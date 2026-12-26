@@ -1,6 +1,13 @@
 import type { MetaFunction } from 'react-router';
 import { NavLink } from 'react-router';
-import { paletteIds, palettes, type Palette, type PaletteMode } from '../styles/palette';
+import {
+  paletteIds,
+  palettes,
+  primitiveColors,
+  primitiveLabels,
+  type Palette,
+  type PaletteMode,
+} from '../styles/palette';
 
 export const meta: MetaFunction = () => [
   { title: 'Chris LoPresto | Design system' },
@@ -31,7 +38,7 @@ function PaletteSample({ palette, mode }: { palette: Palette; mode: PaletteMode 
           <div key={token}>
             <dt>
               <span style={{ background: hex }} aria-hidden="true" />
-              {token === 'accentInk' ? 'On accent' : token}
+              {token === 'accentInk' ? 'On accent' : token === 'highlightInk' ? 'On highlight' : token}
             </dt>
             <dd>{hex}</dd>
           </div>
@@ -45,6 +52,20 @@ export default function DesignSystem() {
   return (
     <article className="site-reference">
       <h1 className="display-type">Color palettes</h1>
+      <section className="reference-primitives">
+        <h2>Core colors</h2>
+        <dl className="primitive-swatches">
+          {(Object.keys(primitiveColors) as (keyof typeof primitiveColors)[]).map((key) => (
+            <div key={key}>
+              <dt>
+                <span style={{ background: primitiveColors[key] }} className="primitive-swatch" aria-hidden="true" />
+                {primitiveLabels[key]}
+              </dt>
+              <dd>{primitiveColors[key]}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       {paletteIds.map((id) => (
         <section key={id} className="palette-comparison">
           <h2>{palettes[id].label}</h2>

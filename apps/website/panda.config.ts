@@ -31,15 +31,15 @@ export default defineConfig({
       },
       semanticTokens: {
         colors: {
-          default: { value: { base: 'var(--site-ink, #202335)', _dark: 'var(--site-ink, #F5F2E9)' } },
-          background: { value: { base: 'var(--site-background, #F6F3EB)', _dark: 'var(--site-background, #15182D)' } },
+          default: { value: { base: 'var(--site-ink, #173C37)', _dark: 'var(--site-ink, #FFF8FC)' } },
+          background: { value: { base: 'var(--site-background, #FCF0F4)', _dark: 'var(--site-background, #103B39)' } },
           backgroundSecondary: {
-            value: { base: 'var(--site-surface, #EBE7DC)', _dark: 'var(--site-surface, #24283F)' },
+            value: { base: 'var(--site-surface, #F6DCE7)', _dark: 'var(--site-surface, #1B4F4B)' },
           },
-          border: { value: { base: 'var(--site-rule, #C5BFB1)', _dark: 'var(--site-rule, #414963)' } },
+          border: { value: { base: 'var(--site-rule, #D7B9C8)', _dark: 'var(--site-rule, #587A77)' } },
           accent: { value: 'var(--site-accent, #FB7628)' },
-          accentSecondary: { value: { base: 'var(--site-surface, #EBE7DC)', _dark: 'var(--site-surface, #24283F)' } },
-          link: { value: { base: 'var(--site-link, #913609)', _dark: 'var(--site-link, #FFAA73)' } },
+          accentSecondary: { value: { base: 'var(--site-surface, #F6DCE7)', _dark: 'var(--site-surface, #1B4F4B)' } },
+          link: { value: { base: 'var(--site-link, #006663)', _dark: 'var(--site-link, #EE8BB6)' } },
         },
       },
     },

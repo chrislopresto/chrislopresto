@@ -29,8 +29,8 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: var(--site-background, #f6f3eb);
-  color: var(--site-ink, #202335);
+  background: var(--site-background, #fcf0f4);
+  color: var(--site-ink, #173c37);
   font-family: var(--site-sans);
   font-size: 1rem;
   line-height: 1.5;
@@ -113,11 +113,14 @@
   background: transparent;
 }
 .mode-options button[aria-pressed='true'] {
-  color: var(--site-ink);
-  background: var(--site-surface);
+  color: var(--site-highlight-ink);
+  background: var(--site-highlight);
 }
 .appearance-controls button:hover {
   color: var(--site-ink);
+}
+.mode-options button[aria-pressed='true']:hover {
+  color: var(--site-highlight-ink);
 }
 .palette-options button span {
   display: block;
@@ -420,8 +423,8 @@
   text-underline-offset: 0.2em;
 }
 .sample-button {
-  background: var(--site-accent);
-  color: var(--site-accent-ink);
+  background: var(--site-highlight);
+  color: var(--site-highlight-ink);
   text-decoration: none;
   padding: 0.5rem 0.85rem;
 }
@@ -595,5 +598,57 @@
   }
   .site-shell--inner .site-header-tools {
     margin-left: 0;
+  }
+}
+
+.reference-primitives {
+  padding-bottom: 2rem;
+  margin-bottom: 2.75rem;
+  border-bottom: 1px solid var(--site-rule);
+}
+.reference-primitives h2 {
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+  font-weight: 620;
+  margin-bottom: 0.85rem;
+}
+.primitive-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  gap: 0.8rem;
+}
+.primitive-swatch {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--site-rule);
+  margin-bottom: 0.6rem;
+}
+.primitive-swatches dt {
+  font-size: 0.9rem;
+  font-weight: 620;
+}
+.primitive-swatches dd {
+  font-family: ui-monospace, monospace;
+  font-size: 0.76rem;
+  color: var(--site-muted);
+}
+@media (max-width: 36rem) {
+  .primitive-swatches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .appearance-controls button {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+  .appearance-controls {
+    gap: 0.35rem;
+  }
+  .palette-options {
+    padding-left: 0.35rem;
+    gap: 0;
+  }
+  .mode-options {
+    gap: 0;
   }
 }

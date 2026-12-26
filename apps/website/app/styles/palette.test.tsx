@@ -28,31 +28,33 @@ afterEach(() => {
 });
 
 describe('site palettes', () => {
-  it('defaults to Midnight and persists a palette independently from color mode', () => {
+  it('defaults to Teal + Pink and persists a palette independently from color mode', () => {
     const { result } = renderHook(() => usePalette(), { wrapper });
     expect(result.current.palette).toBe(DEFAULT_PALETTE);
 
-    act(() => result.current.setPalette('moss'));
-    expect(result.current.palette).toBe('moss');
-    expect(document.documentElement.dataset.palette).toBe('moss');
-    expect(localStorage.getItem(PALETTE_KEY)).toBe(JSON.stringify('moss'));
+    act(() => result.current.setPalette('sage'));
+    expect(result.current.palette).toBe('sage');
+    expect(document.documentElement.dataset.palette).toBe('sage');
+    expect(localStorage.getItem(PALETTE_KEY)).toBe(JSON.stringify('sage'));
   });
 
   it('restores a stored palette', () => {
-    localStorage.setItem(PALETTE_KEY, JSON.stringify('fig'));
+    localStorage.setItem(PALETTE_KEY, JSON.stringify('turquoise'));
     const { result } = renderHook(() => usePalette(), { wrapper });
-    expect(result.current.palette).toBe('fig');
+    expect(result.current.palette).toBe('turquoise');
   });
 
-  it('maintains AA normal-text contrast in all six palette and color mode combinations', () => {
+  it('maintains AA normal-text contrast in all eight palette and color mode combinations', () => {
     for (const palette of paletteIds) {
       for (const mode of ['light', 'dark'] as const) {
-        const { ink, muted, link, background, surface, accent, accentInk } = palettes[palette][mode];
+        const { ink, muted, link, background, surface, accent, accentInk, highlight, highlightInk } =
+          palettes[palette][mode];
         expect(contrast(ink, background)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(ink, surface)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(muted, background)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(link, background)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(accentInk, accent)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(highlightInk, highlight)).toBeGreaterThanOrEqual(4.5);
       }
     }
   });
