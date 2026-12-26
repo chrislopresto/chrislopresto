@@ -850,3 +850,59 @@
     font-size: clamp(1.5rem, 7vw, 2.5rem);
   }
 }
+
+.wordmark-disk-slot {
+  display: inline-flex;
+  width: var(--disk-size);
+  height: var(--disk-size);
+  align-items: center;
+  justify-content: center;
+  vertical-align: var(--disk-offset);
+  margin-inline: 0.005em 0.075em;
+}
+.wordmark-disk-slot .wordmark-disk {
+  flex: none;
+  width: calc(var(--disk-size) * var(--disk-scale));
+  height: calc(var(--disk-size) * var(--disk-scale));
+  margin-inline: 0;
+  box-shadow:
+    calc(0.026em * var(--disk-scale)) calc(0.035em * var(--disk-scale)) 0 var(--wordmark-cyan),
+    calc(0.052em * var(--disk-scale)) calc(0.07em * var(--disk-scale)) 0 var(--wordmark-pink),
+    calc(0.078em * var(--disk-scale)) calc(0.105em * var(--disk-scale)) 0 var(--wordmark-gold);
+}
+.wordmark--plain .wordmark-disk-slot .wordmark-disk {
+  background: var(--flat-ball-color, var(--site-accent));
+  box-shadow: none;
+}
+.wordmark-flat-studies {
+  margin-top: 1rem;
+}
+.wordmark-flat-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+.wordmark-flat-heading h3 {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+.wordmark-flat-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.wordmark-flat-colors button {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--site-muted);
+  border-radius: 50%;
+  background: var(--flat-swatch);
+  cursor: pointer;
+}
+.wordmark-flat-colors button[aria-pressed='true'] {
+  outline: 2px solid var(--site-ink);
+  outline-offset: 2px;
+}
