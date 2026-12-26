@@ -6,6 +6,11 @@ __mise_bootstrap() {
     local localized_dir="$project_dir"/.mise
     export MISE_DATA_DIR="$localized_dir"
     export MISE_CONFIG_DIR="$localized_dir"
+    # Isolate the pinned launcher from the host build image's global tools and parent configs.
+    export MISE_GLOBAL_CONFIG_FILE="$localized_dir/config.toml"
+    export MISE_SYSTEM_CONFIG_FILE="$localized_dir/system.toml"
+    export MISE_SYSTEM_CONFIG_DIR="$localized_dir/system"
+    export MISE_CEILING_PATHS="$(dirname -- "$project_dir")"
     export MISE_CACHE_DIR="$localized_dir/cache"
     export MISE_STATE_DIR="$localized_dir/state"
     local mise_version="${MISE_VERSION:-2026.12.19}"
