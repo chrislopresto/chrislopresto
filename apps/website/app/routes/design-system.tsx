@@ -75,12 +75,51 @@ export default function DesignSystem() {
           </div>
         </section>
       ))}
-      <section className="reference-type">
+      <section className="reference-type" id="typography">
         <h2>Typography</h2>
-        <p className="display-type reference-display">Chris LoPresto</p>
-        <p>Fraunces · Display</p>
+        <div className="reference-specimen-grid">
+          <div className="reference-type-specimen">
+            <h3>Fraunces</h3>
+            <p className="display-type reference-wordmark">Chris LoPresto</p>
+          </div>
+          <div className="reference-type-specimen">
+            <h3>Marvin Visions Big</h3>
+            <p className="reference-marvin reference-wordmark">Chris LoPresto</p>
+          </div>
+        </div>
         <p className="reference-body">Engineering leader. Musician.</p>
         <p>System sans-serif · Text and controls</p>
+      </section>
+
+      <section className="reference-type reference-accents" id="accents">
+        <h2>Print-inspired accents</h2>
+        <div className="reference-specimen-grid">
+          <div>
+            <h3>Offset border</h3>
+            <NavLink
+              className="reference-border-example reference-offset"
+              style={{
+                boxShadow: `4px 4px 0 ${primitiveColors.turquoise}, 8px 8px 0 ${primitiveColors.pink}, 12px 12px 0 ${primitiveColors.gold}`,
+              }}
+              to="/thoughts"
+            >
+              <span className="reference-marvin">Thoughts</span>
+              <span aria-hidden="true">↗</span>
+            </NavLink>
+          </div>
+          <div>
+            <h3>Three-color stripe</h3>
+            <NavLink className="reference-border-example reference-stripe" to="/good-things">
+              <span className="reference-stripe-bars" aria-hidden="true">
+                <span style={{ background: primitiveColors.turquoise }} />
+                <span style={{ background: primitiveColors.pink }} />
+                <span style={{ background: primitiveColors.gold }} />
+              </span>
+              <span className="display-type">Good Things</span>
+              <span aria-hidden="true">↗</span>
+            </NavLink>
+          </div>
+        </div>
       </section>
     </article>
   );
