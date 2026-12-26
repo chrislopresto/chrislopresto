@@ -722,3 +722,131 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Direct-link wordmark studies; intentionally not applied to the homepage. */
+.wordmark-reference-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.wordmark-reference-heading h2 {
+  margin: 0;
+}
+.wordmark-reference-heading > span {
+  color: var(--site-muted);
+  font-size: 0.9rem;
+}
+.wordmark-mode {
+  display: flex;
+  gap: 0.2rem;
+  margin-left: auto;
+}
+.wordmark-mode button {
+  cursor: pointer;
+  color: var(--site-ink);
+  border: 1px solid var(--site-rule);
+  background: transparent;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 560;
+}
+.wordmark-mode button[aria-pressed='true'] {
+  background: var(--site-highlight);
+  color: var(--site-highlight-ink);
+  border-color: var(--site-highlight);
+}
+.wordmark-studies {
+  background: var(--site-background);
+  color: var(--site-ink);
+  border: 1px solid var(--site-rule);
+  padding: clamp(1rem, 3vw, 1.65rem);
+}
+.wordmark-study + .wordmark-study {
+  margin-top: 1.55rem;
+  padding-top: 1.55rem;
+  border-top: 1px solid var(--site-rule);
+}
+.wordmark-study h3 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.85rem;
+}
+.wordmark-specimen {
+  min-width: 0;
+  min-height: 7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1rem, 2.3vw, 1.45rem);
+  border: 1px solid var(--site-rule);
+  background: var(--site-surface);
+}
+.wordmark-specimen p {
+  color: var(--site-muted);
+  font-size: 0.79rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.wordmark {
+  font-size: clamp(1.7rem, 3.2vw, 2.65rem);
+  white-space: nowrap;
+  line-height: 1.1;
+  color: var(--site-ink);
+}
+.wordmark--fraunces {
+  font-family: var(--site-display, 'Site Fraunces', Georgia, serif);
+  font-weight: 700;
+  font-variation-settings:
+    'opsz' 144,
+    'SOFT' 35;
+  letter-spacing: -0.035em;
+  word-spacing: 0.035em;
+  --disk-size: 1.03ex;
+  --disk-offset: -0.012em;
+}
+.wordmark--marvin {
+  font-family: 'Marvin Visions Big', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  --disk-size: 0.71em;
+  --disk-offset: -0.015em;
+}
+.wordmark-disk {
+  display: inline-block;
+  width: var(--disk-size);
+  height: var(--disk-size);
+  border-radius: 50%;
+  background: var(--site-accent);
+  vertical-align: var(--disk-offset);
+  margin-inline: 0.005em 0.025em;
+}
+.wordmark--outline .wordmark-disk {
+  border: 0.035em solid var(--site-ink);
+  box-shadow: 0 0 0 0.028em var(--wordmark-cyan);
+}
+.wordmark--ball-register .wordmark-disk,
+.wordmark--name-register .wordmark-disk {
+  box-shadow:
+    0.026em 0.035em 0 var(--wordmark-cyan),
+    0.052em 0.07em 0 var(--wordmark-pink),
+    0.078em 0.105em 0 var(--wordmark-gold);
+  margin-inline-end: 0.075em;
+}
+.wordmark--name-register {
+  text-shadow:
+    0.026em 0.035em 0 var(--wordmark-cyan),
+    0.052em 0.07em 0 var(--wordmark-pink),
+    0.078em 0.105em 0 var(--wordmark-gold);
+}
+@media (max-width: 42rem) {
+  .wordmark-reference .reference-specimen-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .wordmark {
+    font-size: clamp(1.5rem, 7vw, 2.5rem);
+  }
+}

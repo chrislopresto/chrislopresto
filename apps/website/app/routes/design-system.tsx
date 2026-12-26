@@ -1,3 +1,4 @@
+import { useState, type CSSProperties } from 'react';
 import type { MetaFunction } from 'react-router';
 import { NavLink } from 'react-router';
 import {
@@ -48,6 +49,85 @@ function PaletteSample({ palette, mode }: { palette: Palette; mode: PaletteMode 
   );
 }
 
+type WordmarkPosition = 'first' | 'last' | 'both';
+type WordmarkTreatment = 'plain' | 'outline' | 'ball-register' | 'name-register';
+type WordmarkFont = 'fraunces' | 'marvin';
+
+const wordmarkStudies: { label: string; position: WordmarkPosition; treatment: WordmarkTreatment }[] = [
+  { label: 'First o', position: 'first', treatment: 'plain' },
+  { label: 'Last o', position: 'last', treatment: 'plain' },
+  { label: 'Both o’s', position: 'both', treatment: 'plain' },
+  { label: 'Both o’s · outlined disks', position: 'both', treatment: 'outline' },
+  { label: 'First o · disk registration', position: 'first', treatment: 'ball-register' },
+  { label: 'Last o · name registration', position: 'last', treatment: 'name-register' },
+];
+
+function Wordmark({
+  position,
+  treatment,
+  font,
+}: {
+  position: WordmarkPosition;
+  treatment: WordmarkTreatment;
+  font: WordmarkFont;
+}) {
+  const first = position === 'first' || position === 'both';
+  const last = position === 'last' || position === 'both';
+  const disk = <span className="wordmark-disk" />;
+  return (
+    <div className={`wordmark wordmark--${font} wordmark--${treatment}`} role="img" aria-label="Chris LoPresto">
+      <span aria-hidden="true">
+        Chris{' '}
+        <span className="wordmark-surname">
+          L{first ? disk : 'o'}Prest{last ? disk : 'o'}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function WordmarkStudies() {
+  const [mode, setMode] = useState<PaletteMode>('light');
+  const registrationColors = {
+    '--wordmark-cyan': primitiveColors.turquoise,
+    '--wordmark-pink': primitiveColors.pink,
+    '--wordmark-gold': primitiveColors.gold,
+  } as CSSProperties;
+
+  return (
+    <section className="reference-type wordmark-reference" id="wordmarks">
+      <div className="wordmark-reference-heading">
+        <h2>Wordmarks</h2>
+        <span>Turquoise + Mint</span>
+        <div className="wordmark-mode" role="group" aria-label="Wordmark preview color mode">
+          {(['light', 'dark'] as const).map((value) => (
+            <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>
+              {value === 'light' ? 'Light' : 'Dark'}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="wordmark-studies" data-palette="turquoise" data-color-mode={mode} style={registrationColors}>
+        {wordmarkStudies.map(({ label, position, treatment }) => (
+          <div key={label} className="wordmark-study">
+            <h3>{label}</h3>
+            <div className="reference-specimen-grid">
+              <div className="wordmark-specimen">
+                <p>Fraunces</p>
+                <Wordmark position={position} treatment={treatment} font="fraunces" />
+              </div>
+              <div className="wordmark-specimen">
+                <p>Marvin Visions Big</p>
+                <Wordmark position={position} treatment={treatment} font="marvin" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function DesignSystem() {
   return (
     <article className="site-reference">
@@ -75,6 +155,7 @@ export default function DesignSystem() {
           </div>
         </section>
       ))}
+      <WordmarkStudies />
       <section className="reference-type" id="typography">
         <h2>Typography</h2>
         <div className="reference-specimen-grid">
