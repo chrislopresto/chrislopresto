@@ -64,6 +64,8 @@ Create/connect a Worker named `chrislopresto-website` to this GitHub repository 
 | Preview builds    | Enabled                                          |
 | Build variable    | `SKIP_DEPENDENCY_INSTALL=1`                      |
 
+In the Worker's Builds settings, switch to **Worker Previews** (not legacy version previews). In Domains, enable Preview URLs. Both Production and Previews Base should use the mise build command and `SKIP_DEPENDENCY_INSTALL=1`.
+
 The build command installs dependencies via mise and includes Storybook. The deploy/preview commands use the locally pinned Wrangler, not an unpinned global installation. Include changes to `apps/website/**`, `libs/**`, `bin/mise`, `mise.toml`, `.node-version`, `package.json`, `pnpm-lock.yaml`, and `pnpm-workspace.yaml` in build watch paths (or leave all paths enabled). Keep production bindings and secrets in Cloudflare, not in GitHub.
 
 From the repository root, validate the production bundle locally without deploying:
