@@ -34,35 +34,39 @@ export const Showcase: Story = {
   render: ({ demoText }) => {
     const colorModes = ['light', 'dark'];
     const pseudoDataAttrs = ['normal', 'hover', 'focus'];
-    return colorModes.map((colorMode) => {
-      const colorModeProp = { 'data-color-mode': colorMode };
+    return (
+      <>
+        {colorModes.map((colorMode) => {
+          const colorModeProp = { 'data-color-mode': colorMode };
 
-      return (
-        <div key={`example-${colorMode}`} {...colorModeProp} className={css({ mb: 3, bg: 'background', p: 3 })}>
-          {pseudoDataAttrs.map((attr) => {
-            const pseudoDataAttrProp = { [`data-${attr}`]: true };
-            return (
-              <div key={`example-${colorMode}-${attr}`} className={css({ mb: 3 })}>
-                <div {...colorModeProp}>
-                  <p
-                    className={css({
-                      textStyle: 'body',
-                      color: 'default',
-                      mb: '1',
-                    })}
-                  >
-                    {attr}
-                  </p>
-                  <Link href="https://example.com" {...pseudoDataAttrProp}>
-                    {demoText}
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      );
-    });
+          return (
+            <div key={`example-${colorMode}`} {...colorModeProp} className={css({ mb: 3, bg: 'background', p: 3 })}>
+              {pseudoDataAttrs.map((attr) => {
+                const pseudoDataAttrProp = { [`data-${attr}`]: true };
+                return (
+                  <div key={`example-${colorMode}-${attr}`} className={css({ mb: 3 })}>
+                    <div {...colorModeProp}>
+                      <p
+                        className={css({
+                          textStyle: 'body',
+                          color: 'default',
+                          mb: '1',
+                        })}
+                      >
+                        {attr}
+                      </p>
+                      <Link href="https://example.com" {...pseudoDataAttrProp}>
+                        {demoText}
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+      </>
+    );
   },
 };
 

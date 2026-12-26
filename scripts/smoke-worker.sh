@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+port="${WORKER_SMOKE_PORT:-8787}"
+base="http://127.0.0.1:$port"
+log=$(mktemp)
+pnpm --filter @chrislopresto/website exec wrangler dev --local --ip 127.0.0.1 --port "$port" >"$log" 2>&1 &
+worker=$!
+cleanup() {
+  kill "$worker" 2>/dev/null || true
+  wait "$worker" 2>/dev/null || true
+  rm -f "$log"
+}
+trap cleanup EXIT
+
+ready=0
+for _ in {1..60}; do
+  if curl --silent --fail --max-time 3 "$base/" > /dev/null; then ready=1; break; fi
+  if ! kill -0 "$worker" 2>/dev/null; then break; fi
+  sleep 1
+done
+if [[ "$ready" != 1 ]]; then cat "$log"; exit 1; fi
+for route in / /music /thoughts /good-things /storybook/ /favicon.ico; do
+  echo "Checking $route"
+  curl --silent --show-error --fail --location "$base$route" > /dev/null
+done
+html=$(curl --silent --show-error --fail "$base/")
+asset=$(printf '%s' "$html" | grep -oE '/assets/[^"[:space:]<>]+\.(js|css)' | sed -n '1p')
+[[ -n "$asset" ]]
+curl --silent --show-error --fail "$base$asset" > /dev/null
+status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$base/this-route-does-not-exist")
+[[ "$status" = 404 ]]
+echo 'Worker smoke checks passed.'
