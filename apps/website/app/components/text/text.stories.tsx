@@ -18,7 +18,6 @@ const meta: Meta<StoryComponent> = {
   },
   args: {
     demoText: 'I am a sensationalistic headline',
-    color: '',
   },
   parameters: {
     chromatic: { modes },

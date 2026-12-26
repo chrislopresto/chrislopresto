@@ -1,18 +1,11 @@
 import { cloudflareDevProxy } from '@react-router/dev/vite/cloudflare';
 import { reactRouter } from '@react-router/dev/vite';
-import autoprefixer from 'autoprefixer';
 import { defineConfig } from 'vite';
-import pandacss from '@pandacss/dev/postcss';
 import mdx from '@mdx-js/rollup';
 const isStorybook = process.argv[1]?.includes('storybook');
 
 export default defineConfig({
   build: { minify: true },
-  css: {
-    postcss: {
-      plugins: [pandacss, autoprefixer],
-    },
-  },
   ssr: {
     target: 'webworker',
     noExternal: true,

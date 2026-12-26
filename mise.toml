@@ -37,3 +37,40 @@ run = "pnpm run format:check"
 description = "Check formatting, lint, types, and tests"
 depends = ["format:check", "lint", "typecheck", "test"]
 
+[tasks."browsers:install"]
+description = "Install the Chromium browser used by Vitest"
+run = "pnpm --filter @chrislopresto/website exec playwright install chromium"
+
+[tasks.ci]
+description = "Run the same validation locally and in GitHub Actions"
+depends = ["check"]
+run = "pnpm --filter @chrislopresto/website run cloudflare:build"
+
+[tasks."cloudflare:build"]
+description = "Install dependencies and build the website and Storybook for Cloudflare"
+depends = ["setup"]
+run = "pnpm --filter @chrislopresto/website run cloudflare:build"
+
+[tasks."cloudflare:deploy"]
+description = "Deploy the already-built website Worker"
+run = "pnpm --filter @chrislopresto/website exec wrangler deploy"
+
+[tasks."cloudflare:preview"]
+description = "Deploy a branch preview of the already-built website Worker"
+run = "pnpm --filter @chrislopresto/website exec wrangler preview"
+
+[tasks."cloudflare:check"]
+description = "Bundle the production Worker locally without uploading"
+run = "pnpm --filter @chrislopresto/website exec wrangler deploy --dry-run"
+
+[tasks."cloudflare:smoke"]
+description = "Smoke-test the built Worker and static assets using the local Workers runtime"
+run = "bash scripts/smoke-worker.sh"
+
+[tasks."website:dev"]
+description = "Run the website without Tilt (useful in Codex Cloud)"
+run = "pnpm --filter @chrislopresto/website run dev --host 0.0.0.0"
+
+[tasks."website:storybook"]
+description = "Run Storybook without Tilt"
+run = "pnpm --filter @chrislopresto/website run storybook --host 0.0.0.0"

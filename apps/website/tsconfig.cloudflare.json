@@ -12,6 +12,8 @@
   ],
   "compilerOptions": {
     "composite": true,
+    "allowJs": false,
+    "checkJs": false,
     "strict": true,
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "types": ["@react-router/cloudflare", "@cloudflare/workers-types", "vite/client"],

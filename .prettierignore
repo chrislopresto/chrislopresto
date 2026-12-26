@@ -10,3 +10,6 @@ apps/website/chromatic-diagnostics.json
 apps/website/.react-router
 
 worker-configuration.d.ts
+
+.mise/
+apps/website/build/

@@ -4,52 +4,32 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [22]
+    # Playwright 1.58 supports Ubuntu 24.04; ubuntu-latest now resolves to 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+      - name: Install mise and repository tools
+        uses: jdx/mise-action@v5
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'pnpm'
+          version: '2026.12.19'
       - name: Install dependencies
-        run: pnpm install
+        run: mise run setup
       - name: Display version info
         run: |
-          echo "node `node --version`"
-          echo "pnpm `pnpm --version`"
-          echo "$CORE_DEPENDENCIES" | xargs pnpm list -r --stream
-        env:
-          CORE_DEPENDENCIES:
-            react
-            react-dom
-            react-router
-            @cloudflare/workers-types
-            storybook
-            @testing-library/*
-            chromatic
-            eslint
-            typescript
-            vite
-            vitest
-            wrangler
-      - name: Check code formatting
-        run: pnpm format:check
-      - name: Lint
-        run: pnpm run -r lint
-      - name: Install Playwright
-        run: pnpm exec playwright install
-        working-directory: apps/website
-      - name: Test
-        run: pnpm run -r test
+          mise exec -- node --version
+          mise exec -- pnpm --version
+          mise exec -- pnpm --filter @chrislopresto/website exec wrangler --version
+      - name: Install Playwright Chromium and system dependencies
+        run: mise exec -- pnpm --filter @chrislopresto/website exec playwright install --with-deps chromium
+      - name: Validate and build workspace
+        run: mise run ci
+      - name: Validate Workers build without deploying
+        run: mise run cloudflare:check
+      - name: Smoke-test Worker routes and static assets
+        run: mise run cloudflare:smoke
       - name: Run Chromatic
         uses: chromaui/action@latest
         with:
