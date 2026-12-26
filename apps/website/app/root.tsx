@@ -1,4 +1,5 @@
 import { COLOR_MODE_KEY, useColorMode } from './styles/color-mode';
+import { DEFAULT_PALETTE, PALETTE_KEY, paletteIds, paletteStylesheet, usePalette } from './styles/palette';
 import { css } from '../styled-system/css';
 
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
@@ -12,23 +13,35 @@ export const links: Route.LinksFunction = () => [{ rel: 'stylesheet', href: styl
 
 function App() {
   const { colorMode } = useColorMode();
+  const { palette } = usePalette();
   return (
-    <html lang="en" {...(colorMode ? { 'data-color-mode': colorMode } : {})}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      data-palette={palette}
+      {...(colorMode ? { 'data-color-mode': colorMode } : {})}
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
+        <style>{paletteStylesheet}</style>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               if (typeof window !== 'undefined') {
                 const colorSchemeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
                 const preferredColorMode = colorSchemeMediaQuery.matches ? 'dark' : 'light';
-                const storedColorMode = JSON.parse(localStorage.getItem('${COLOR_MODE_KEY}') || '""');
-                const resolvedColorMode = storedColorMode || preferredColorMode;
-
+                let storedColorMode, storedPalette;
+                try {
+                  storedColorMode = JSON.parse(localStorage.getItem('${COLOR_MODE_KEY}') || 'null');
+                  storedPalette = JSON.parse(localStorage.getItem('${PALETTE_KEY}') || 'null');
+                } catch {}
+                const resolvedColorMode = ['light', 'dark'].includes(storedColorMode) ? storedColorMode : preferredColorMode;
+                const palette = ${JSON.stringify(paletteIds)}.includes(storedPalette) ? storedPalette : '${DEFAULT_PALETTE}';
                 document.documentElement.setAttribute('data-color-mode', resolvedColorMode);
+                document.documentElement.setAttribute('data-palette', palette);
               }
             `,
           }}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Command } from 'cmdk';
+import { RiSearchLine } from '@remixicon/react';
 import { useNavigate, useLocation } from 'react-router';
 import { css } from '../../../styled-system/css';
 import { pages, socials, colorModes } from './command-palette-items';
@@ -88,12 +89,13 @@ const activeItemStyle = css({
 
 type CommandPaletteProps = {
   defaultOpen?: boolean;
+  showTrigger?: boolean;
 };
 
-export function CommandPalette({ defaultOpen = false }: CommandPaletteProps) {
+export function CommandPalette({ defaultOpen = false, showTrigger = false }: CommandPaletteProps) {
   const [open, setOpen] = useState(defaultOpen);
   const navigate = useNavigate();
-  const { setLight, setDark, matchSystem, colorMode } = useColorMode();
+  const { setLight, setDark, matchSystem, preference } = useColorMode();
   const location = useLocation();
 
   useEffect(() => {
@@ -108,88 +110,101 @@ export function CommandPalette({ defaultOpen = false }: CommandPaletteProps) {
   }, []);
 
   return (
-    <Command.Dialog open={open} onOpenChange={setOpen} label="Command palette">
-      <div
-        className={overlayStyle}
-        cmdk-overlay=""
-        role="button"
-        tabIndex={-1}
-        aria-label="Close command palette"
-        onClick={() => setOpen(false)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            setOpen(false);
-          }
-        }}
-      />
-      <div className={contentStyle}>
-        <Command.Input className={inputStyle} placeholder="Type a command or search..." />
-        <Command.List className={listStyle}>
-          <Command.Empty className={css({ p: '3', textStyle: 'body', color: 'default', opacity: 0.6 })}>
-            No results found.
-          </Command.Empty>
-          <Command.Group heading="Pages">
-            {pages.map((page) => {
-              const isActive = !page.external && location.pathname === page.path;
-              return (
+    <>
+      {showTrigger && (
+        <button
+          className="site-command-trigger"
+          type="button"
+          aria-label="Open command palette"
+          title="Search (Ctrl/Command K)"
+          onClick={() => setOpen(true)}
+        >
+          <RiSearchLine aria-hidden="true" size={19} />
+        </button>
+      )}
+      <Command.Dialog open={open} onOpenChange={setOpen} label="Command palette">
+        <div
+          className={overlayStyle}
+          cmdk-overlay=""
+          role="button"
+          tabIndex={-1}
+          aria-label="Close command palette"
+          onClick={() => setOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              setOpen(false);
+            }
+          }}
+        />
+        <div className={contentStyle}>
+          <Command.Input className={inputStyle} placeholder="Type a command or search..." />
+          <Command.List className={listStyle}>
+            <Command.Empty className={css({ p: '3', textStyle: 'body', color: 'default', opacity: 0.6 })}>
+              No results found.
+            </Command.Empty>
+            <Command.Group heading="Pages">
+              {pages.map((page) => {
+                const isActive = !page.external && location.pathname === page.path;
+                return (
+                  <Command.Item
+                    key={page.path}
+                    className={isActive ? activeItemStyle : itemStyle}
+                    keywords={page.keywords}
+                    onSelect={() => {
+                      if (page.external) {
+                        window.open(page.path, '_blank');
+                      } else {
+                        navigate(page.path);
+                      }
+                      setOpen(false);
+                    }}
+                  >
+                    <page.icon size={ICON_SIZE} />
+                    {page.label}
+                  </Command.Item>
+                );
+              })}
+            </Command.Group>
+            <Command.Group heading="Color Mode">
+              {colorModes.map((mode) => {
+                const isActive = mode.value === preference;
+                const Icon = isActive ? mode.activeIcon : mode.icon;
+                return (
+                  <Command.Item
+                    key={mode.value}
+                    className={isActive ? activeItemStyle : itemStyle}
+                    keywords={mode.keywords}
+                    onSelect={() => {
+                      if (mode.value === 'light') setLight();
+                      if (mode.value === 'dark') setDark();
+                      if (mode.value === 'system') matchSystem();
+                      setOpen(false);
+                    }}
+                  >
+                    <Icon size={ICON_SIZE} />
+                    {mode.label}
+                  </Command.Item>
+                );
+              })}
+            </Command.Group>
+            <Command.Group heading="Social">
+              {socials.map((social) => (
                 <Command.Item
-                  key={page.path}
-                  className={isActive ? activeItemStyle : itemStyle}
-                  keywords={page.keywords}
+                  key={social.url}
+                  className={itemStyle}
                   onSelect={() => {
-                    if (page.external) {
-                      window.open(page.path, '_blank');
-                    } else {
-                      navigate(page.path);
-                    }
+                    window.open(social.url, '_blank');
                     setOpen(false);
                   }}
                 >
-                  <page.icon size={ICON_SIZE} />
-                  {page.label}
+                  <social.icon size={ICON_SIZE} />
+                  {social.label}
                 </Command.Item>
-              );
-            })}
-          </Command.Group>
-          <Command.Group heading="Color Mode">
-            {colorModes.map((mode) => {
-              const isActive = mode.value === colorMode;
-              const Icon = isActive ? mode.activeIcon : mode.icon;
-              return (
-                <Command.Item
-                  key={mode.value}
-                  className={isActive ? activeItemStyle : itemStyle}
-                  keywords={mode.keywords}
-                  onSelect={() => {
-                    if (mode.value === 'light') setLight();
-                    if (mode.value === 'dark') setDark();
-                    if (mode.value === 'system') matchSystem();
-                    setOpen(false);
-                  }}
-                >
-                  <Icon size={ICON_SIZE} />
-                  {mode.label}
-                </Command.Item>
-              );
-            })}
-          </Command.Group>
-          <Command.Group heading="Social">
-            {socials.map((social) => (
-              <Command.Item
-                key={social.url}
-                className={itemStyle}
-                onSelect={() => {
-                  window.open(social.url, '_blank');
-                  setOpen(false);
-                }}
-              >
-                <social.icon size={ICON_SIZE} />
-                {social.label}
-              </Command.Item>
-            ))}
-          </Command.Group>
-        </Command.List>
-      </div>
-    </Command.Dialog>
+              ))}
+            </Command.Group>
+          </Command.List>
+        </div>
+      </Command.Dialog>
+    </>
   );
 }

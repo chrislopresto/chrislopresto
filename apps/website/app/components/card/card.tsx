@@ -89,9 +89,8 @@ const Image: FC<ImageProps> = ({ css: cssProp = {}, variant = 'default', alt = '
 const CardComponent: FC<BaseProps> = ({ css: cssProp = {}, children }) => {
   const className = css(
     {
-      boxShadow: '4px 4px 0 token(colors.teal.200)',
-      border: 'solid 2px token(colors.indigo.400)',
-      borderRadius: 'md',
+      border: '1px solid token(colors.border)',
+      borderRadius: 'sm',
       bg: 'backgroundSecondary',
     },
     cssProp,

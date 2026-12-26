@@ -1,56 +1,62 @@
 import { defineTextStyles } from '@pandacss/dev';
 
+const sans = 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
+const display = 'Site Fraunces, Georgia, serif';
+
 export const textStyles = defineTextStyles({
   title: {
-    description: 'Zazzy title used for sci-fi-like effect',
+    description: 'Display title',
     value: {
-      fontFamily: 'marvinVisionsBig',
+      fontFamily: display,
       fontWeight: 'bold',
-      fontSize: { base: '6xl', md: '8xl' },
-      lineHeight: 0.85,
+      fontSize: { base: '5xl', md: '7xl' },
+      lineHeight: 1.05,
+      letterSpacing: '-0.055em',
     },
   },
   subtitle: {
-    description: 'Zazzy subtitle used for sci-fi-like effect',
+    description: 'Display subtitle',
     value: {
-      fontFamily: 'marvinVisionsBig',
+      fontFamily: display,
       fontWeight: 'bold',
       fontSize: { base: '2xl', md: '4xl' },
-      lineHeight: 0.85,
+      lineHeight: 1.1,
+      letterSpacing: '-0.04em',
     },
   },
   heading: {
-    description: 'Heading used for non-sci-fi-like delineation',
+    description: 'Heading',
     value: {
-      fontFamily: 'Helvetica, sans-serif',
+      fontFamily: sans,
       fontWeight: 'bold',
-      fontSize: 'lg',
+      fontSize: 'xl',
       lineHeight: 'snug',
+      letterSpacing: '-0.025em',
     },
   },
   subheading: {
-    description: 'Subheading used for further non-sci-fi-like delineation',
+    description: 'Small heading',
     value: {
-      fontFamily: 'Helvetica, sans-serif',
-      fontWeight: 'bold',
-      fontSize: 'xs',
-      lineHeight: 1.3,
+      fontFamily: sans,
+      fontWeight: 'semibold',
+      fontSize: 'sm',
+      lineHeight: 1.4,
     },
   },
   body: {
     description: 'Body copy',
     value: {
-      fontFamily: 'Helvetica, sans-serif',
-      fontSize: 'sm',
-      lineHeight: 1.3,
+      fontFamily: sans,
+      fontSize: 'md',
+      lineHeight: 1.65,
     },
   },
   deemphasized: {
     description: 'Footnotes and legalese',
     value: {
-      fontFamily: 'Helvetica, sans-serif',
-      fontSize: '2xs',
-      lineHeight: 1.3,
+      fontFamily: sans,
+      fontSize: 'sm',
+      lineHeight: 1.5,
     },
   },
 });
