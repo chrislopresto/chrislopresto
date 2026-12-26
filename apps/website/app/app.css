@@ -200,7 +200,8 @@
   font-variation-settings:
     'opsz' 144,
     'SOFT' 35;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
+  word-spacing: 0.035em;
   line-height: 0.95;
   text-wrap: initial;
 }

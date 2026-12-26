@@ -1,10 +1,20 @@
+import { useSyncExternalStore } from 'react';
 import { RiComputerLine, RiMoonLine, RiSunLine } from '@remixicon/react';
 import { useColorMode } from '../styles/color-mode';
-import { paletteIds, palettes, usePalette } from '../styles/palette';
+import { DEFAULT_PALETTE, paletteIds, palettes, usePalette } from '../styles/palette';
+
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export function AppearanceControls() {
   const { preference, setLight, setDark, matchSystem } = useColorMode();
   const { palette, setPalette } = usePalette();
+  // Keep server and first hydration markup consistent; the root script applies
+  // the saved colors before paint. Then update the control indicators.
+  const hydrated = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+  const activeMode = hydrated ? preference : 'system';
+  const activePalette = hydrated ? palette : DEFAULT_PALETTE;
 
   return (
     <div className="appearance-controls">
@@ -13,7 +23,7 @@ export function AppearanceControls() {
           type="button"
           aria-label="Light mode"
           title="Light"
-          aria-pressed={preference === 'light'}
+          aria-pressed={activeMode === 'light'}
           onClick={setLight}
         >
           <RiSunLine aria-hidden="true" size={19} />
@@ -22,7 +32,7 @@ export function AppearanceControls() {
           type="button"
           aria-label="Dark mode"
           title="Dark"
-          aria-pressed={preference === 'dark'}
+          aria-pressed={activeMode === 'dark'}
           onClick={setDark}
         >
           <RiMoonLine aria-hidden="true" size={19} />
@@ -31,7 +41,7 @@ export function AppearanceControls() {
           type="button"
           aria-label="Match system color mode"
           title="System"
-          aria-pressed={preference === 'system'}
+          aria-pressed={activeMode === 'system'}
           onClick={matchSystem}
         >
           <RiComputerLine aria-hidden="true" size={18} />
@@ -44,7 +54,7 @@ export function AppearanceControls() {
             type="button"
             aria-label={`${palettes[id].label} palette`}
             title={palettes[id].label}
-            aria-pressed={id === palette}
+            aria-pressed={id === activePalette}
             onClick={() => setPalette(id)}
           >
             <span style={{ background: palettes[id].swatch }} aria-hidden="true" />
