@@ -444,7 +444,7 @@ function TuningPanel({
               await navigator.clipboard.writeText(settings);
               setCopied(settings);
             } catch {
-              setCopied(false);
+              setCopied('');
             }
           }}
         >
