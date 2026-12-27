@@ -81,6 +81,11 @@
 .music-page section[id] {
   min-width: 0;
 }
+/* The first section starts directly after the full index. Its anchor
+   lands flush below the dock so the index cannot peek out underneath. */
+.music-page #performances {
+  scroll-margin-top: var(--music-header-offset);
+}
 
 .music-subheading {
   font-size: var(--site-type-small);

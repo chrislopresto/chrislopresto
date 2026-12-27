@@ -183,7 +183,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       // A direct jump may still hold its explicit category independently.
       const indexBottom = index?.getBoundingClientRect().bottom;
       const dockBottom = (header?.getBoundingClientRect().bottom ?? 0) + (dock?.getBoundingClientRect().height ?? 0);
-      if (indexBottom !== undefined && indexBottom > dockBottom) current = 'overview';
+      if (indexBottom !== undefined && indexBottom > dockBottom + 1) current = 'overview';
       publish(current);
       if (fromScroll) syncUrl(current);
     };
