@@ -3,18 +3,24 @@ import { DEFAULT_PALETTE, PALETTE_KEY, paletteIds, paletteStylesheet, usePalette
 import { systemScaleStylesheet } from '../theme/system-scales';
 import { css } from '../styled-system/css';
 
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
 
 import type { Route } from './+types/root';
 import stylesheet from './app.css?url';
 
 import { Provider } from 'jotai';
 
-export const links: Route.LinksFunction = () => [{ rel: 'stylesheet', href: stylesheet }];
+export const links: Route.LinksFunction = () => [
+  { rel: 'stylesheet', href: stylesheet },
+  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+  { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
+  { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+];
 
 function App() {
   const { colorMode } = useColorMode();
   const { palette } = usePalette();
+  const location = useLocation();
   return (
     <html
       lang="en"
@@ -26,6 +32,7 @@ function App() {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
+        <link rel="canonical" href={new URL(location.pathname, 'https://chrislopresto.com').href} />
         <Links />
         <style>{paletteStylesheet + '\n' + systemScaleStylesheet}</style>
         <script

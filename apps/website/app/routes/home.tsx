@@ -1,20 +1,39 @@
 import type { Route } from './+types/home';
-import type { MetaFunction } from 'react-router';
 import { useSearchParams } from 'react-router';
 import { Tabs } from '@base-ui/react/tabs';
 import chrisLouiseSpin from '../images/chris-louise-spin.jpg';
 import { BioMark } from '../components/bio-mark/bio-mark';
 import '../styles/homepage.css';
 
-export const meta: MetaFunction = () => {
+export function meta({ data }: Route.MetaArgs) {
+  const origin = data?.shareOrigin ?? 'https://chrislopresto.com';
+  const title = 'Chris LoPresto';
+  const description = 'Engineering leader. Musician.';
+  const image = `${origin}/share-home.jpg`;
   return [
-    { title: 'Chris LoPresto | Engineering leader. Musician.' },
-    { name: 'description', content: 'Chris LoPresto | Engineering leader. Musician.' },
+    { title: `${title} | ${description}` },
+    { name: 'description', content: description },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:url', content: 'https://chrislopresto.com/' },
+    { property: 'og:image', content: image },
+    { property: 'og:image:type', content: 'image/jpeg' },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
+    {
+      property: 'og:image:alt',
+      content: 'Chris LoPresto wordmark and a photograph of Chris and Louise playing ping pong',
+    },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: title },
+    { name: 'twitter:description', content: description },
+    { name: 'twitter:image', content: image },
   ];
-};
+}
 
-export function loader({ context }: Route.LoaderArgs) {
-  return { message: context.cloudflare.env.VALUE_FROM_CLOUDFLARE };
+export function loader({ context, request }: Route.LoaderArgs) {
+  return { message: context.cloudflare.env.VALUE_FROM_CLOUDFLARE, shareOrigin: new URL(request.url).origin };
 }
 
 const TAB_VALUES = ['software', 'music', 'misc'] as const;

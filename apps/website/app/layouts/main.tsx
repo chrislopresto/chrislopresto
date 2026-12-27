@@ -9,6 +9,12 @@ import { socials } from '../components/command-palette/command-palette-items';
 import { Wordmark } from '../components/wordmark/wordmark';
 import { Signature } from '../components/signature/signature';
 import { Nav } from '../components/nav/nav';
+import {
+  isMusicSectionId,
+  musicSectionFromHash,
+  MusicSectionIndicator,
+  type MusicSectionId,
+} from '../music/music-navigation';
 import { MobileNav, type MobileNavSearchOrigin } from '../components/nav/mobile-nav';
 import '../styles/site-navigation.css';
 
@@ -47,6 +53,25 @@ function Footer() {
 export function Main() {
   const location = useLocation();
   const home = location.pathname === '/';
+  const music = location.pathname === '/music';
+  const [musicSection, setMusicSection] = useState<MusicSectionId>('overview');
+
+  useEffect(() => {
+    if (!music) {
+      setMusicSection('overview');
+      return;
+    }
+    const initialSection = document.querySelector<HTMLElement>('.music-page')?.dataset.activeSection;
+    setMusicSection(
+      musicSectionFromHash(location.hash) ?? (isMusicSectionId(initialSection) ? initialSection : 'overview'),
+    );
+    const onMusicSectionChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ id: unknown }>).detail;
+      if (isMusicSectionId(detail?.id)) setMusicSection(detail.id);
+    };
+    window.addEventListener('music-section-change', onMusicSectionChange);
+    return () => window.removeEventListener('music-section-change', onMusicSectionChange);
+  }, [music, location.hash]);
   const { colorMode } = useColorMode();
   const { palette } = usePalette();
   const [commandOpen, setCommandOpen] = useState(false);
@@ -90,8 +115,15 @@ export function Main() {
       <a className="site-skip-link" href="#main-content">
         Skip to main content
       </a>
-      <header className="site-header site-global-header">
-        {home ? (
+      <header className={`site-header site-global-header${music ? ' site-global-header--music' : ''}`}>
+        {music ? (
+          <div className="site-header-identity">
+            <NavLink to="/" aria-label="Chris LoPresto, home" className="site-home-link">
+              <Wordmark variant="name-registration" className="site-header-mark" />
+            </NavLink>
+            <MusicSectionIndicator section={musicSection} />
+          </div>
+        ) : home ? (
           <Wordmark as="h1" variant="name-registration" className="site-header-mark" />
         ) : (
           <NavLink to="/" aria-label="Chris LoPresto, home" className="site-home-link">
@@ -99,16 +131,17 @@ export function Main() {
           </NavLink>
         )}
         <div className="site-global-actions">
-          <Nav />
+          {!music && <Nav />}
           <CommandPalette
             open={commandOpen}
             onOpenChange={setCommandOpen}
             onNavigate={() => {
               commandReturn.current = null;
             }}
-            showTrigger
+            showTrigger={!music}
           />
           <MobileNav
+            musicSection={music ? musicSection : undefined}
             onSearch={(origin) => {
               commandReturn.current = { ...origin, locationKey: location.key };
               setCommandOpen(true);

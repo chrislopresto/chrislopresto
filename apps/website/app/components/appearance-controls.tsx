@@ -1,7 +1,8 @@
 import '../styles/site-navigation.css';
 import { useId, useSyncExternalStore } from 'react';
 import { Collapsible } from '@base-ui/react/collapsible';
-import { RiArrowDownSLine, RiCheckLine, RiComputerLine, RiMoonLine, RiSunLine } from '@remixicon/react';
+import { RiArrowDownSLine, RiCheckLine } from '@remixicon/react';
+import { DotIcon } from './dot-icon/dot-icon';
 import { useColorMode } from '../styles/color-mode';
 import { DEFAULT_PALETTE, paletteIds, palettes, primitiveColors, usePalette } from '../styles/palette';
 
@@ -17,7 +18,7 @@ const palettePairs = {
 } as const;
 
 const modeLabels = { light: 'Light', dark: 'Dark', system: 'System' } as const;
-const modeIcons = { light: RiSunLine, dark: RiMoonLine, system: RiComputerLine } as const;
+const modeIcons = { light: 'sun', dark: 'moon', system: 'system' } as const;
 
 function useAppearanceState() {
   const colorMode = useColorMode();
@@ -47,7 +48,7 @@ export function AppearanceControls({ presentation = 'compact' }: AppearanceContr
             aria-pressed={activeMode === 'light'}
             onClick={setLight}
           >
-            <RiSunLine aria-hidden="true" size={19} />
+            <DotIcon name="sun" size={19} />
             {presentation === 'labeled' && <span>Light</span>}
           </button>
           <button
@@ -57,7 +58,7 @@ export function AppearanceControls({ presentation = 'compact' }: AppearanceContr
             aria-pressed={activeMode === 'dark'}
             onClick={setDark}
           >
-            <RiMoonLine aria-hidden="true" size={19} />
+            <DotIcon name="moon" size={19} />
             {presentation === 'labeled' && <span>Dark</span>}
           </button>
           <button
@@ -67,7 +68,7 @@ export function AppearanceControls({ presentation = 'compact' }: AppearanceContr
             aria-pressed={activeMode === 'system'}
             onClick={matchSystem}
           >
-            <RiComputerLine aria-hidden="true" size={18} />
+            <DotIcon name="system" size={18} />
             {presentation === 'labeled' && <span>System</span>}
           </button>
         </div>
@@ -107,7 +108,7 @@ export function AppearanceControls({ presentation = 'compact' }: AppearanceContr
  * shared preferences as the navigation drawer. */
 export function AppearanceDisclosure() {
   const { activeMode, activePalette } = useAppearanceState();
-  const ModeIcon = modeIcons[activeMode];
+  const modeIcon = modeIcons[activeMode];
   const statusId = useId();
 
   return (
@@ -124,7 +125,7 @@ export function AppearanceDisclosure() {
           </span>
         </span>
         <span className="footer-appearance-indicators" aria-hidden="true">
-          <ModeIcon size={19} />
+          <DotIcon name={modeIcon} size={19} />
           <span className="appearance-swatch-pair">
             {palettePairs[activePalette].map((color) => (
               <span key={color} className="appearance-swatch" style={{ background: color }} />

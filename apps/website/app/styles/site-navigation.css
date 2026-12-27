@@ -33,6 +33,85 @@
   margin: 0;
   line-height: 1.05;
 }
+.site-header-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.site-global-header--music .site-header-mark,
+.site-menu-header--music .site-header-mark {
+  font-size: clamp(1.05rem, 5.6vw, 2.35rem);
+}
+.site-global-header--music .site-header-identity,
+.site-menu-header--music .site-header-identity {
+  flex: 1 1 auto;
+}
+.music-current-section {
+  --music-accent: var(--site-accent);
+  --music-mahogany: var(--site-link);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 0 0 7.1rem;
+  min-width: 0;
+  padding-inline-start: 0.4rem;
+  border-inline-start: 1px solid var(--site-rule);
+  color: var(--site-muted);
+  font-size: clamp(0.625rem, 2.6vw, 0.875rem);
+  font-weight: 650;
+  line-height: 1.15;
+}
+.music-current-section .music-dot-art {
+  display: block;
+  flex: 0 0 1.35rem;
+  width: 1.35rem;
+  height: 1.2rem;
+  max-width: none;
+  color: var(--site-ink);
+}
+.music-current-section-label {
+  min-width: 0;
+  white-space: nowrap;
+}
+.site-menu-music-art {
+  --music-accent: var(--site-accent);
+  --music-mahogany: var(--site-link);
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  color: var(--site-ink);
+}
+.site-menu-nested .site-menu-music-art .music-dot-art {
+  width: 1.2rem;
+  height: 1rem;
+  max-width: none;
+}
+.site-menu-link[aria-current='location'] {
+  color: var(--site-link);
+}
+.site-menu-link[aria-current='location'] > span:last-child {
+  text-decoration: underline;
+  text-decoration-color: var(--site-accent);
+  text-underline-offset: 0.25em;
+}
+@media (min-width: 27rem) {
+  .site-global-header--music .site-header-identity,
+  .site-menu-header--music .site-header-identity {
+    gap: 0.6rem;
+  }
+  .music-current-section {
+    flex-basis: 8.25rem;
+    padding-inline-start: 0.65rem;
+    gap: 0.45rem;
+  }
+  .music-current-section .music-dot-art {
+    flex-basis: 1.8rem;
+    width: 1.8rem;
+    height: 1.5rem;
+  }
+}
 .site-global-actions,
 .site-menu {
   display: flex;
@@ -518,6 +597,12 @@
   }
   .site-global-header .site-header-mark {
     font-size: 2.35rem;
+  }
+  .site-global-header--music .site-header-mark {
+    font-size: 2.35rem;
+  }
+  .site-menu-header--music .site-header-mark {
+    font-size: 1.55rem;
   }
   .site-global-header .site-desktop-nav {
     display: flex;

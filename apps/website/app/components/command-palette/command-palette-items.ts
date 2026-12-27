@@ -1,26 +1,10 @@
 import { href } from 'react-router';
-import {
-  RiHomeLine,
-  RiHeart2Line,
-  RiMusic2Line,
-  RiChat1Line,
-  RiPresentationLine,
-  RiBookOpenLine,
-  RiTwitterXFill,
-  RiGithubFill,
-  RiLinkedinBoxFill,
-  RiBlueskyFill,
-  RiSunLine,
-  RiSunFill,
-  RiMoonLine,
-  RiMoonFill,
-  RiRefreshLine,
-  RiRefreshFill,
-} from '@remixicon/react';
+import { RiTwitterXFill, RiGithubFill, RiLinkedinBoxFill, RiBlueskyFill } from '@remixicon/react';
+import type { DotIconName } from '../dot-icon/dot-icon';
 export type PageItem = {
   label: string;
   path: string;
-  icon: typeof RiHomeLine;
+  icon: DotIconName;
   keywords?: string[];
   external?: boolean;
 };
@@ -28,35 +12,35 @@ export type PageItem = {
 export type SocialItem = {
   label: string;
   url: string;
-  icon: typeof RiHomeLine;
+  icon: typeof RiTwitterXFill;
 };
 
 export const pages: PageItem[] = [
-  { label: 'Home', path: href('/'), icon: RiHomeLine },
-  { label: 'Good Things', path: href('/good-things'), icon: RiHeart2Line, keywords: ['appreciate', 'favorites'] },
+  { label: 'Home', path: href('/'), icon: 'home' },
+  { label: 'Good Things', path: href('/good-things'), icon: 'heart', keywords: ['appreciate', 'favorites'] },
   {
     label: 'Music',
     path: href('/music'),
-    icon: RiMusic2Line,
+    icon: 'music',
     keywords: ['session', 'piano', 'keys', 'gigs', 'liner notes'],
   },
-  { label: 'Thoughts', path: href('/thoughts'), icon: RiChat1Line },
+  { label: 'Thoughts', path: href('/thoughts'), icon: 'thoughts' },
   {
     label: 'Hot Swapping Our Rails Front End in Secret',
     path: href('/thoughts/hot-swapping-our-rails-front-end-in-secret'),
-    icon: RiPresentationLine,
+    icon: 'presentation',
     keywords: ['railsconf', 'betterment'],
   },
   {
     label: 'Living Style Guide Driven Development',
     path: href('/thoughts/living-style-guide-driven-development'),
-    icon: RiPresentationLine,
+    icon: 'presentation',
     keywords: ['emberconf', 'ember'],
   },
   {
     label: 'Storybook',
     path: '/storybook',
-    icon: RiBookOpenLine,
+    icon: 'book',
     keywords: ['components', 'design system'],
     external: true,
   },
@@ -67,19 +51,17 @@ export type ColorModeValue = 'light' | 'dark' | 'system';
 export type ColorModeItem = {
   label: string;
   value: ColorModeValue;
-  icon: typeof RiHomeLine;
-  activeIcon: typeof RiHomeLine;
+  icon: DotIconName;
   keywords?: string[];
 };
 
 export const colorModes: ColorModeItem[] = [
-  { label: 'Light', value: 'light', icon: RiSunLine, activeIcon: RiSunFill, keywords: ['theme', 'color', 'mode'] },
-  { label: 'Dark', value: 'dark', icon: RiMoonLine, activeIcon: RiMoonFill, keywords: ['theme', 'color', 'mode'] },
+  { label: 'Light', value: 'light', icon: 'sun', keywords: ['theme', 'color', 'mode'] },
+  { label: 'Dark', value: 'dark', icon: 'moon', keywords: ['theme', 'color', 'mode'] },
   {
     label: 'System',
     value: 'system',
-    icon: RiRefreshLine,
-    activeIcon: RiRefreshFill,
+    icon: 'system',
     keywords: ['theme', 'color', 'mode', 'match', 'auto'],
   },
 ];

@@ -40,6 +40,27 @@ function assertStable(before, after, label) {
   }
 }
 
+async function assertShareMetadata(page, path, imageName) {
+  const result = await page.evaluate(() => {
+    const meta = (name) => document.querySelector(`meta[property="${name}"]`)?.getAttribute('content');
+    return {
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+      ogImage: meta('og:image'),
+      ogWidth: meta('og:image:width'),
+      ogHeight: meta('og:image:height'),
+      touchIcon: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href'),
+    };
+  });
+  assert.equal(result.canonical, `https://chrislopresto.com${path}`);
+  assert.equal(result.ogImage, `${base}/${imageName}`);
+  assert.equal(result.ogWidth, '1200');
+  assert.equal(result.ogHeight, '630');
+  assert.equal(result.touchIcon, '/apple-touch-icon.png');
+  const response = await page.request.get(result.ogImage);
+  assert.ok(response.ok());
+  assert.match(response.headers()['content-type'], /image\/jpeg/);
+}
+
 async function checkLoaded(page) {
   await page.locator('main').waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -76,7 +97,10 @@ try {
       await footer.getByRole('button', { name: 'Appearance settings' }).getAttribute('aria-expanded'),
       'false',
     );
-    if (width === 390) await screenshot(page, 'home-390-light');
+    if (width === 390) {
+      await assertShareMetadata(page, '/', 'share-home.jpg');
+      await screenshot(page, 'home-390-light');
+    }
 
     // The controls are intentionally secondary, but must remain usable in
     // every palette and mode, including narrow phones and the desktop layout.
@@ -273,6 +297,7 @@ try {
     await page.goto(base + '/music');
     await checkLoaded(page);
     await page.getByRole('heading', { name: 'Music', exact: true }).waitFor();
+    if (width === 390) await assertShareMetadata(page, '/music', 'share-music.jpg');
     await page.locator('.site-global-header .brand-wordmark').waitFor();
     await page.locator('.music-dot-art').first().waitFor();
     assert.equal(await page.locator('main').count(), 1, 'Music should use the shared main landmark');
@@ -280,6 +305,14 @@ try {
       await page.getByRole('heading', { name: section, exact: true }).waitFor();
     }
     const sectionNav = page.getByRole('navigation', { name: 'Music sections' });
+    const currentSection = page.locator('.site-global-header--music .music-current-section');
+    await currentSection.waitFor();
+    assert.equal(await page.locator('.site-global-header--music .site-desktop-nav').count(), 0);
+    assert.ok(await currentSection.locator('.music-dot-art').count());
+    const headerWidth = await page
+      .locator('.site-global-header--music')
+      .evaluate((el) => [el.clientWidth, el.scrollWidth]);
+    assert.ok(headerWidth[1] <= headerWidth[0] + 1, `Music header clips at ${width}px`);
     const sections = [
       ['Performances', 'performances'],
       ['Recordings', 'recordings'],
@@ -298,7 +331,11 @@ try {
       );
     }
     assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 6);
-    assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 6);
+    assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 0);
+    assert.equal(await page.locator('#recordings iframe').count(), 6);
+    assert.equal(await page.locator('#recordings .music-record-disc').count(), 6);
+    assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
+    assert.equal(await page.locator('#performances .music-timeline-event').count(), 8);
     assert.ok((await page.locator('#photos img').count()) >= 9, 'Original photo gallery preserved');
     assert.doesNotMatch(
       await page.locator('.music-page').innerText(),
@@ -308,8 +345,10 @@ try {
     for (const instrument of ['Yamaha YC88', 'Arturia MiniFreak 49']) {
       await gearSection.getByRole('link', { name: instrument, exact: true }).waitFor();
     }
-    assert.equal(await gearSection.getByText('Akai Advance 61', { exact: true }).count(), 0);
-    assert.equal(await gearSection.getByText('Korg D1', { exact: true }).count(), 0);
+    for (const instrument of ['Roland A-90EX', 'Korg D1', 'Akai Advance 61']) {
+      await gearSection.getByRole('link', { name: new RegExp(instrument, 'i') }).waitFor();
+    }
+    assert.equal(await gearSection.getByText('Assorted iPad synths', { exact: true }).count(), 0);
     for (const [label, id] of sections) {
       const jump = sectionNav.getByRole('link', { name: label, exact: true });
       assert.equal(await jump.getAttribute('href'), `#${id}`);
@@ -317,27 +356,41 @@ try {
       await page.keyboard.press('Enter');
       await page.waitForURL(`**/music#${id}`);
       await page.waitForFunction((sectionId) => {
-        const nav = document.querySelector('nav[aria-label="Music sections"]');
         const header = document.querySelector('.site-global-header');
         const section = document.getElementById(sectionId);
-        if (!nav || !header || !section) return false;
-        const navBox = nav.getBoundingClientRect();
+        if (!header || !section) return false;
         const headerBox = header.getBoundingClientRect();
         const sectionBox = section.getBoundingClientRect();
-        return (
-          navBox.top >= headerBox.bottom - 1 &&
-          navBox.top <= headerBox.bottom + 2 &&
-          sectionBox.top >= navBox.bottom - 2 &&
-          sectionBox.top < window.innerHeight
-        );
+        return sectionBox.top >= headerBox.bottom - 2 && sectionBox.top < window.innerHeight;
       }, id);
+      await page.waitForFunction(
+        (sectionId) =>
+          document
+            .querySelector('.site-global-header--music .music-current-section')
+            ?.getAttribute('data-music-section') === sectionId,
+        id,
+      );
+      assert.equal(await currentSection.locator('.music-current-section-label').innerText(), label);
       await assertNoOverflow(page, `/music#${id}`, width);
+      if (id === 'performances') {
+        const timeline = page.locator('.music-timeline-event');
+        assert.ok((await page.locator('.music-timeline-event time').count()) >= 3);
+        assert.ok((await timeline.count()) >= 8);
+        const a = await timeline.nth(0).boundingBox();
+        const b = await timeline.nth(1).boundingBox();
+        assert.ok(a && b && b.y > a.y + a.height - 1, 'Timeline entries must stack rather than tile');
+        await timeline.nth(1).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await page.waitForFunction(
+          () => document.querySelectorAll('.music-timeline-event')[1]?.getAttribute('data-active') === 'true',
+        );
+      }
     }
-    console.log(`Sticky Music section nav and five keyboard-accessible anchors passed at ${width}px.`);
+    console.log(`Music section nav and five keyboard-accessible anchors passed at ${width}px.`);
     const musicFooter = page.locator('.site-bottom');
     await musicFooter.getByText('Thanks for swinging by.', { exact: true }).waitFor();
     await page.locator('#contact a[href^="mailto:"]').waitFor();
     await page.locator('#contact a[href^="tel:"]').waitFor();
+    await page.getByRole('img', { name: /Dot-matrix gig triangle/ }).waitFor();
     const musicMenu = page.getByRole('button', { name: 'Open navigation menu' });
     for (const [paletteName, modeName, palette, mode] of [
       ['Turquoise + Mint palette', 'Light mode', 'turquoise', 'light'],
@@ -354,11 +407,18 @@ try {
       );
       await assertNoOverflow(page, '/music', width);
       await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector('.site-global-header--music .music-current-section')
+            ?.getAttribute('data-music-section') === 'overview',
+      );
       if (width === 390 || width === 1280) await screenshot(page, `music-${width}-${palette}-${mode}`);
       const beforeMusic = await geometry(page, '.site-global-header .brand-wordmark-art');
       await musicMenu.click();
       const musicDrawer = page.getByRole('dialog');
       await musicDrawer.getByRole('link', { name: 'Music', exact: true }).waitFor();
+      for (const [label] of sections) await musicDrawer.getByRole('link', { name: label, exact: true }).waitFor();
       assert.equal(
         await musicDrawer.getByRole('link', { name: 'Music', exact: true }).getAttribute('aria-current'),
         'page',
@@ -407,24 +467,24 @@ try {
     await service.waitFor();
     assert.equal(await service.getAttribute('aria-checked'), 'false');
     const recordingTitle = 'Lena Hall — Somebody';
-    const play = page.getByRole('button', { name: `Play: ${recordingTitle}`, exact: true });
-    await play.click();
     let player = page.locator(`iframe[title="${recordingTitle}"]`);
     assert.match(await player.getAttribute('src'), /^https:\/\/open\.spotify\.com\/embed\//);
-    await page.getByRole('button', { name: `Close player: ${recordingTitle}`, exact: true }).click();
+    assert.equal(await player.getAttribute('height'), '152');
+    const spotifyFrame = await player.evaluate((el) => ({
+      width: el.getBoundingClientRect().width,
+      border: getComputedStyle(el).borderWidth,
+    }));
+    assert.ok(spotifyFrame.width > 200);
+    assert.equal(spotifyFrame.border, '0px');
     await service.click();
     assert.equal(await service.getAttribute('aria-checked'), 'true');
-    await play.click();
     player = page.locator(`iframe[title="${recordingTitle}"]`);
     assert.match(await player.getAttribute('src'), /^https:\/\/embed\.music\.apple\.com\//);
-    await page.getByRole('button', { name: `Close player: ${recordingTitle}`, exact: true }).click();
+    assert.equal(await player.getAttribute('height'), '175');
     const soundcloudTitle = 'Immediately';
-    await page.getByRole('button', { name: `Play: ${soundcloudTitle}`, exact: true }).click();
-    assert.match(
-      await page.locator(`iframe[title="${soundcloudTitle}"]`).getAttribute('src'),
-      /^https:\/\/w\.soundcloud\.com\//,
-    );
-    await page.getByRole('button', { name: `Close player: ${soundcloudTitle}`, exact: true }).click();
+    const soundcloudUrl = await page.locator(`iframe[title="${soundcloudTitle}"]`).getAttribute('src');
+    assert.match(soundcloudUrl, /^https:\/\/w\.soundcloud\.com\//);
+    assert.match(soundcloudUrl, /auto_play=false/);
     const videoTitle = 'Hugo — Bread and Butter · Live on Letterman';
     await page.getByRole('button', { name: `Play: ${videoTitle}`, exact: true }).click();
     assert.match(

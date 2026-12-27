@@ -1,7 +1,7 @@
 import '../../styles/site-navigation.css';
 import { useEffect, useState } from 'react';
 import { Command } from 'cmdk';
-import { RiSearchLine } from '@remixicon/react';
+import { DotIcon } from '../dot-icon/dot-icon';
 import { useNavigate, useLocation } from 'react-router';
 import { css } from '../../../styled-system/css';
 import { pages, socials, colorModes } from './command-palette-items';
@@ -133,7 +133,7 @@ export function CommandPalette({
           title="Search (Ctrl/Command K)"
           onClick={() => setOpen(true)}
         >
-          <RiSearchLine aria-hidden="true" size={19} />
+          <DotIcon name="search" size={21} />
         </button>
       )}
       <Command.Dialog open={open} onOpenChange={setOpen} label="Command palette">
@@ -174,7 +174,7 @@ export function CommandPalette({
                       setOpen(false);
                     }}
                   >
-                    <page.icon size={ICON_SIZE} />
+                    <DotIcon name={page.icon} size={ICON_SIZE + 2} />
                     {page.label}
                   </Command.Item>
                 );
@@ -183,7 +183,6 @@ export function CommandPalette({
             <Command.Group heading="Color Mode">
               {colorModes.map((mode) => {
                 const isActive = mode.value === preference;
-                const Icon = isActive ? mode.activeIcon : mode.icon;
                 return (
                   <Command.Item
                     key={mode.value}
@@ -196,7 +195,7 @@ export function CommandPalette({
                       setOpen(false);
                     }}
                   >
-                    <Icon size={ICON_SIZE} />
+                    <DotIcon name={mode.icon} size={ICON_SIZE + 2} />
                     {mode.label}
                   </Command.Item>
                 );

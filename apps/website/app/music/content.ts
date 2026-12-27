@@ -325,7 +325,6 @@ export const gear: GearGroup[] = [
       { name: 'Yamaha YC88', url: 'https://usa.yamaha.com/musical-instruments/keyboards/products/stagekeyboards/yc/' },
       { name: 'Arturia MiniFreak 49', url: 'https://www.arturia.com/products/hardware-synths/minifreak-49/overview' },
       { name: 'Nord Electro 4', url: 'https://www.nordkeyboards.com/legacy-products/nord-electro-4/' },
-      { name: 'Assorted iPad synths' },
     ],
   },
   {
@@ -340,6 +339,12 @@ export const gear: GearGroup[] = [
     kind: 'Past keyboards',
     items: [
       { name: 'Nord Lead 4', url: 'https://www.nordkeyboards.com/legacy-products/nord-lead-4/' },
+      { name: 'Roland A-90EX', url: 'https://www.roland.com/us/products/a-90/' },
+      { name: 'Korg D1', url: 'https://www.korg.com/us/products/digitalpianos/d1/' },
+      {
+        name: 'Akai Advance 61 controller',
+        url: 'https://www.akaipro.com/downloads-and-support/downloads/?product=Advance+61',
+      },
       { name: 'M-Audio Axiom Pro 61', url: 'https://www.m-audio.com/legacy/axiom-pro-61.html' },
       {
         name: 'Yamaha MOTIF XS8',
