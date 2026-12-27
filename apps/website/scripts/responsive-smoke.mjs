@@ -605,7 +605,7 @@ try {
           .count(),
         0,
       );
-      for (const [label] of sections) await musicDrawer.getByRole('link', { name: label, exact: true }).waitFor();
+      for (const [, id] of sections) await musicDrawer.locator(`a[href="/music#${id}"]`).waitFor();
       assert.equal(await musicDrawer.locator('a[href="/music"]').getAttribute('aria-current'), 'page');
       assert.equal(
         await musicDrawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
