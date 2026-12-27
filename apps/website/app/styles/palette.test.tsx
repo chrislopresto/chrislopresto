@@ -53,6 +53,8 @@ describe('site palettes', () => {
         expect(contrast(ink, surface)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(muted, background)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(link, background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(muted, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(link, surface)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(accentInk, accent)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(highlightInk, highlight)).toBeGreaterThanOrEqual(4.5);
       }

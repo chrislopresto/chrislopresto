@@ -54,7 +54,7 @@ export const palettes = {
       accentInk: '#23140B',
       highlight: primitiveColors.pink,
       highlightInk: primitiveColors.black,
-      link: primitiveColors.pink,
+      link: '#F8ADD0',
     },
   },
   turquoise: {
