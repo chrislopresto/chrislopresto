@@ -91,7 +91,18 @@ try {
     await assertNoOverflow(page, '/', width);
     const footer = page.locator('footer');
     await footer.getByText('Thanks for swinging by.', { exact: true }).waitFor();
-    await footer.getByRole('img', { name: 'Chris LoPresto', exact: true }).waitFor();
+    const signature = footer.getByRole('img', { name: 'Chris LoPresto', exact: true });
+    await signature.waitFor();
+    await footer.getByRole('heading', { name: 'Social', exact: true }).waitFor();
+    await footer.getByRole('heading', { name: 'Appearance', exact: true }).waitFor();
+    if (width === 1280) {
+      await signature.scrollIntoViewIfNeeded();
+      const signatureBefore = await signature.boundingBox();
+      await signature.hover();
+      await page.waitForTimeout(300);
+      assertStable(signatureBefore, await signature.boundingBox(), 'Signature hover');
+      await page.mouse.move(0, 0);
+    }
 
     assert.equal(
       await footer.getByRole('button', { name: 'Appearance settings' }).getAttribute('aria-expanded'),
@@ -185,6 +196,7 @@ try {
       ]) {
         await page.getByRole('tab', { name: bio, exact: true }).click();
         const panel = page.getByRole('tabpanel', { name: bio });
+        assert.doesNotMatch(await panel.innerText(), /\bA (software bio|music bio|miscellaneous blurb)\b/i);
         const graphicElement = panel.getByRole('img', { name: graphic, exact: true });
         await graphicElement.waitFor();
         const graphicWidth = await graphicElement.evaluate((el) => el.getBoundingClientRect().width);

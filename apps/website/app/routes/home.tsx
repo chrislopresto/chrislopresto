@@ -97,7 +97,6 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           <Tabs.Panel value="software" className="home-bio-panel">
             <section className="home-bio-content">
               <BioMark kind="software" />
-              <h3>A software bio...</h3>
               <p>
                 Chris is an engineering leader with experience building teams and inspiring change. He has a track
                 record of accelerating product development while leveling up engineering and design orgs. Over the
@@ -110,7 +109,6 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           <Tabs.Panel value="music" className="home-bio-panel">
             <section className="home-bio-content">
               <BioMark kind="music" />
-              <h3>A music bio...</h3>
               <p>
                 Chris has performed at iconic venues<sup>1</sup> and dive bars
                 <sup>2</sup> around the world
@@ -134,7 +132,6 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           <Tabs.Panel value="misc" className="home-bio-panel">
             <section className="home-bio-content">
               <BioMark kind="misc" />
-              <h3>A miscellaneous blurb...</h3>
               <p>
                 Chris is an Eagle Scout who has visited 47 of the 50 states and ridden a private elevator with a pope
                 <sup>4</sup>. He is always game to debate which is better, cake or pie

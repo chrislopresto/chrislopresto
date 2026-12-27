@@ -113,26 +113,27 @@ export function AppearanceDisclosure() {
 
   return (
     <Collapsible.Root className="footer-appearance">
+      <h2>Appearance</h2>
       <Collapsible.Trigger
         className="footer-appearance-trigger"
         aria-label="Appearance settings"
         aria-describedby={statusId}
       >
-        <span className="footer-appearance-copy">
-          <span className="footer-appearance-title">Appearance</span>
-          <span className="footer-appearance-status" id={statusId}>
-            {modeLabels[activeMode]} · {palettes[activePalette].label}
+        <span className="footer-appearance-status" id={statusId}>
+          <span className="footer-appearance-current">
+            <DotIcon name={modeIcon} size={18} />
+            <span>{modeLabels[activeMode]}</span>
+          </span>
+          <span className="footer-appearance-current">
+            <span className="appearance-swatch-pair" aria-hidden="true">
+              {palettePairs[activePalette].map((color) => (
+                <span key={color} className="appearance-swatch" style={{ background: color }} />
+              ))}
+            </span>
+            <span>{palettes[activePalette].label}</span>
           </span>
         </span>
-        <span className="footer-appearance-indicators" aria-hidden="true">
-          <DotIcon name={modeIcon} size={19} />
-          <span className="appearance-swatch-pair">
-            {palettePairs[activePalette].map((color) => (
-              <span key={color} className="appearance-swatch" style={{ background: color }} />
-            ))}
-          </span>
-          <RiArrowDownSLine className="footer-appearance-chevron" size={20} />
-        </span>
+        <RiArrowDownSLine className="footer-appearance-chevron" aria-hidden="true" size={20} />
       </Collapsible.Trigger>
       <Collapsible.Panel className="footer-appearance-panel">
         <AppearanceControls presentation="labeled" />
