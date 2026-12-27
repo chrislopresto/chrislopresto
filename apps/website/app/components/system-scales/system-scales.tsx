@@ -99,14 +99,36 @@ export function SystemScales() {
               section · fonts.site.heading · weight {weightScale.section} · line {leadingScale.section} · tracking{' '}
               {trackingScale.section}
             </code>
-            <div className="section-type">Performances</div>
+            <div
+              className="section-type"
+              style={{
+                fontFamily: 'var(--site-font-heading)',
+                fontSize: 'var(--site-type-section)',
+                fontWeight: 'var(--site-weight-section)',
+                lineHeight: 'var(--site-leading-section)',
+                letterSpacing: 'var(--site-tracking-section)',
+              }}
+            >
+              Performances
+            </div>
           </div>
           <div>
             <code>
               heading · fonts.site.heading · weight {weightScale.heading} · line {leadingScale.heading} · tracking{' '}
               {trackingScale.heading}
             </code>
-            <div className="content-heading-type">Conference Talks</div>
+            <div
+              className="content-heading-type"
+              style={{
+                fontFamily: 'var(--site-font-heading)',
+                fontSize: 'var(--site-type-heading)',
+                fontWeight: 'var(--site-weight-heading)',
+                lineHeight: 'var(--site-leading-heading)',
+                letterSpacing: 'var(--site-tracking-heading)',
+              }}
+            >
+              Conference Talks
+            </div>
           </div>
           <div>
             <code>body · fonts.site.sans</code>
