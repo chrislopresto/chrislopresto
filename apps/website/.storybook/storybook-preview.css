@@ -27,6 +27,14 @@
   font-weight: 700;
 }
 
+.sbdocs .brand-wordmark span {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
 .sbdocs .system-scales :is(h2, h3, h4) {
   font-family: var(--site-font-sans);
   color: var(--site-ink);
