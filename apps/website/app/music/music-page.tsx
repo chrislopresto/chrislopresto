@@ -26,6 +26,10 @@ import studioSoloPhoto from './images/chris-lopresto-studio-solo.jpg';
 import lettermanRigPhoto from './images/chris-lopresto-letterman-rig.jpg';
 import salvagePhoto from './images/chris-lopresto-salvage.jpg';
 import earlyGigPhoto from './images/chris-lopresto-early-gig.jpg';
+import xFactorPhoto from './images/chris-lopresto-x-factor.jpg';
+import hennessyPhoto from './images/hennessy-beijing.webp';
+import risaPhoto from './images/risa-binder-cbs.webp';
+import cbsLogo from './images/cbs-this-morning-logo.webp';
 
 const sections = [
   { id: 'performances', label: 'Performances' },
@@ -38,6 +42,15 @@ const sections = [
 type SectionId = (typeof sections)[number]['id'];
 type MusicLocation = SectionId | 'overview';
 
+type PerformanceStill = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption?: string;
+  logo?: boolean;
+};
+
 type Performance = {
   id: string;
   name: string;
@@ -47,7 +60,8 @@ type Performance = {
   dateLabel?: string;
   datePrecision?: 'day' | 'month' | 'year';
   dateSource?: string;
-  dateNote?: string;
+  stills?: PerformanceStill[];
+  venue?: string;
   videos: VideoContent[];
 };
 
@@ -82,10 +96,19 @@ const performances: Performance[] = [
       const metadata: Partial<
         Record<
           string,
-          Pick<Performance, 'id' | 'shortName' | 'date' | 'dateLabel' | 'datePrecision' | 'dateSource' | 'dateNote'>
+          Pick<
+            Performance,
+            'id' | 'shortName' | 'date' | 'dateLabel' | 'datePrecision' | 'dateSource' | 'stills' | 'venue'
+          >
         >
       > = {
-        'eQT-dIrLnjU': { id: 'mekong', shortName: 'Mekong River Delta' },
+        'eQT-dIrLnjU': {
+          id: 'mekong',
+          shortName: 'Mekong River Delta',
+          date: '2010',
+          dateLabel: '2010',
+          datePrecision: 'year',
+        },
         hu55FP2DB5g: {
           id: 'rockwood',
           shortName: 'Rockwood Music Hall',
@@ -97,8 +120,9 @@ const performances: Performance[] = [
         'L-5vFTePPSc': {
           id: 'stephanie-white',
           shortName: 'Stephanie White',
-          dateNote: 'Date unconfirmed · video posted Aug 19, 2010',
-          dateSource: 'https://www.youtube.com/watch?v=L-5vFTePPSc',
+          date: '2010-08',
+          dateLabel: 'Aug 2010',
+          datePrecision: 'month',
         },
       };
       return {
@@ -111,10 +135,29 @@ const performances: Performance[] = [
     const metadata: Partial<
       Record<
         string,
-        Pick<Performance, 'id' | 'shortName' | 'date' | 'dateLabel' | 'datePrecision' | 'dateSource' | 'dateNote'>
+        Pick<
+          Performance,
+          'id' | 'shortName' | 'date' | 'dateLabel' | 'datePrecision' | 'dateSource' | 'stills' | 'venue'
+        >
       >
     > = {
-      'Hennessy Art Of Mixing / MTV Asia': { id: 'mtv-asia', shortName: 'MTV Asia' },
+      'Hennessy Art Of Mixing / MTV Asia': {
+        id: 'mtv-asia',
+        shortName: 'Hennessy Artistry',
+        date: '2010-09-04',
+        dateLabel: 'Sep 4, 2010',
+        datePrecision: 'day',
+        venue: 'National Indoor Stadium · Beijing',
+        stills: [
+          {
+            src: hennessyPhoto,
+            width: 1100,
+            height: 733,
+            alt: 'Hennessy Artistry concert stage under magenta lighting before a packed audience',
+            caption: 'Hennessy Artistry Beijing',
+          },
+        ],
+      },
       'X Factor / US Season 1': {
         id: 'x-factor',
         shortName: 'X Factor',
@@ -123,6 +166,15 @@ const performances: Performance[] = [
         datePrecision: 'month',
         dateSource:
           'https://www.latimes.com/archives/blogs/show-tracker/story/2011-10-14/the-x-factor-recap-our-first-visit-to-the-judges-homes',
+        stills: [
+          {
+            src: xFactorPhoto,
+            width: 380,
+            height: 286,
+            alt: 'A singer performing on a sunny patio beside a grand piano during an X Factor session',
+            caption: 'X Factor semifinalists · Hamptons',
+          },
+        ],
       },
       'CBS This Morning': {
         id: 'cbs-morning',
@@ -131,6 +183,22 @@ const performances: Performance[] = [
         dateLabel: '2013 · broadcast',
         datePrecision: 'year',
         dateSource: 'https://blog.gretschguitars.com/2013/05/risa-binder-featured-on-cbs-this-morning-saturday/',
+        stills: [
+          {
+            src: risaPhoto,
+            width: 599,
+            height: 900,
+            alt: 'Promotional portrait of singer-songwriter Risa Binder',
+            caption: 'Risa Binder',
+          },
+          {
+            src: cbsLogo,
+            width: 480,
+            height: 287,
+            alt: 'CBS This Morning logo',
+            logo: true,
+          },
+        ],
       },
     };
     return {
@@ -178,11 +246,7 @@ function PerformanceDate({ performance }: { performance: Performance }) {
     >
       {performance.dateLabel}
     </time>
-  ) : (
-    <span title={performance.dateSource ? `Source: ${performance.dateSource}` : undefined}>
-      {performance.dateNote ?? 'Date unconfirmed'}
-    </span>
-  );
+  ) : null;
 }
 
 function PerformanceCard({ performance, active }: { performance: Performance; active: boolean }) {
@@ -192,13 +256,28 @@ function PerformanceCard({ performance, active }: { performance: Performance; ac
       id={`performance-${performance.id}`}
       data-active={active}
     >
-      <div className="music-timeline-date">
-        <PerformanceDate performance={performance} />
-      </div>
+      {performance.date && (
+        <div className="music-timeline-date">
+          <PerformanceDate performance={performance} />
+        </div>
+      )}
       <div className="music-performance-heading">
         <h3>{performance.name}</h3>
       </div>
+      {performance.venue && <p className="music-performance-venue">{performance.venue}</p>}
       {performance.detail && <p className="music-media-note">{performance.detail}</p>}
+      {performance.stills && (
+        <div
+          className={`music-performance-stills ${performance.stills.length > 1 ? 'music-performance-stills--paired' : ''}`}
+        >
+          {performance.stills.map((still) => (
+            <figure key={still.src} className={still.logo ? 'music-performance-logo' : 'music-performance-still'}>
+              <img src={still.src} alt={still.alt} width={still.width} height={still.height} loading="lazy" />
+              {still.caption && <figcaption>{still.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      )}
       {performance.videos.length > 0 && (
         <div className="music-video-grid">
           {performance.videos.map((video) => (
@@ -283,7 +362,9 @@ export function MusicPage() {
   // nearest the reading edge, and publish only changed category states.
   useEffect(() => {
     const page = pageRef.current;
-    const header = document.querySelector<HTMLElement>('.site-global-header');
+    const header =
+      document.querySelector<HTMLElement>('.site-header-stack') ??
+      document.querySelector<HTMLElement>('.site-global-header');
     if (!page) return;
     let frame = 0;
     const measure = () => {
@@ -357,20 +438,16 @@ export function MusicPage() {
           <div className="music-hero-heading">
             <div>
               <h1 id="music-title">Music</h1>
-              <p className="music-hero-credential">Session musician · keyboards / vocals</p>
+              <p className="music-hero-credential">
+                Session musician · <span>keyboards / vocals</span>
+              </p>
             </div>
             <MusicDotArt kind="keyboard" />
           </div>
-          <dl className="music-rider">
-            <div>
-              <dt>Also play</dt>
-              <dd>Piano, synths, guitars, bass, flute</dd>
-            </div>
-            <div>
-              <dt>Genres</dt>
-              <dd>Rock, jazz, singer/songwriter</dd>
-            </div>
-          </dl>
+          <div className="music-secondary-info">
+            <p>Piano, synths, guitars, bass, flute</p>
+            <p>Rock, jazz, singer/songwriter</p>
+          </div>
         </div>
         <PhotoPrint
           src={studioSoloPhoto}

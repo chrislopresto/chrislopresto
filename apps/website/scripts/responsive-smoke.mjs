@@ -292,7 +292,17 @@ try {
     // external player endpoints, without playing or retrieving media.
     await context.route(
       /^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com|open\.spotify\.com|embed\.music\.apple\.com|w\.soundcloud\.com)\//,
-      (route) => route.abort(),
+      (route) => {
+        if (new URL(route.request().url()).hostname === 'open.spotify.com') {
+          // Deliberately contrasting mock verifies the embed's rounded clipping
+          // without loading any third-party music or player content.
+          return route.fulfill({
+            contentType: 'text/html',
+            body: '<!doctype html><style>html,body{margin:0;height:100%;background:white}main{height:100%;border-radius:12px;background:#253b2d;color:white;display:grid;place-items:center;font:14px system-ui}</style><main>Spotify player · test mock</main>',
+          });
+        }
+        return route.abort();
+      },
     );
     await page.goto(base + '/music');
     await checkLoaded(page);
@@ -305,10 +315,17 @@ try {
       await page.getByRole('heading', { name: section, exact: true }).waitFor();
     }
     const sectionNav = page.getByRole('navigation', { name: 'Music sections' });
-    const currentSection = page.locator('.site-global-header--music .music-current-section');
+    const currentSection = page.locator('.site-header-stack .music-current-section');
     await currentSection.waitFor();
     assert.equal(await page.locator('.site-global-header--music .site-desktop-nav').count(), 0);
+    assert.equal(await page.locator('.site-global-header--music .music-page-title').innerText(), 'Music');
     assert.ok(await currentSection.locator('.music-dot-art').count());
+    const primary = await page.locator('.site-global-header--music').boundingBox();
+    const dock = await page.locator('.music-section-dock').boundingBox();
+    assert.ok(
+      primary && dock && dock.y >= primary.y + primary.height - 1,
+      'Category dock must sit below primary Music header',
+    );
     const headerWidth = await page
       .locator('.site-global-header--music')
       .evaluate((el) => [el.clientWidth, el.scrollWidth]);
@@ -336,10 +353,27 @@ try {
     assert.equal(await page.locator('#recordings .music-record-disc').count(), 6);
     assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
     assert.equal(await page.locator('#performances .music-timeline-event').count(), 8);
+    assert.equal(await page.locator('#performance-mtv-asia time').getAttribute('datetime'), '2010-09-04');
+    assert.equal(await page.locator('#performance-mekong time').getAttribute('datetime'), '2010');
+    assert.equal(await page.locator('#performance-stephanie-white time').getAttribute('datetime'), '2010-08');
+    assert.equal(
+      await page.locator('.music-hero-credential span').evaluate((el) => getComputedStyle(el).whiteSpace),
+      'nowrap',
+    );
+    for (const id of ['cbs-morning', 'x-factor', 'mtv-asia']) {
+      const still = page.locator(`#performance-${id} .music-performance-stills img`).first();
+      await still.scrollIntoViewIfNeeded();
+      await page.waitForFunction(
+        (id) => document.querySelector(`#performance-${id} .music-performance-stills img`)?.naturalWidth > 0,
+        id,
+      );
+    }
+    await page.locator('#performance-cbs-morning .music-performance-logo img').waitFor();
+
     assert.ok((await page.locator('#photos img').count()) >= 9, 'Original photo gallery preserved');
     assert.doesNotMatch(
       await page.locator('.music-page').innerText(),
-      /CLP-0732|Side [AB]\b|On tape|On air|On record/i,
+      /CLP-0732|Side [AB]\b|On tape|On air|On record|Date unconfirmed|Also play|Genres/i,
     );
     const gearSection = page.locator('#gear');
     for (const instrument of ['Yamaha YC88', 'Arturia MiniFreak 49']) {
@@ -356,7 +390,7 @@ try {
       await page.keyboard.press('Enter');
       await page.waitForURL(`**/music#${id}`);
       await page.waitForFunction((sectionId) => {
-        const header = document.querySelector('.site-global-header');
+        const header = document.querySelector('.site-header-stack');
         const section = document.getElementById(sectionId);
         if (!header || !section) return false;
         const headerBox = header.getBoundingClientRect();
@@ -365,12 +399,12 @@ try {
       }, id);
       await page.waitForFunction(
         (sectionId) =>
-          document
-            .querySelector('.site-global-header--music .music-current-section')
-            ?.getAttribute('data-music-section') === sectionId,
+          document.querySelector('.site-header-stack .music-current-section')?.getAttribute('data-music-section') ===
+          sectionId,
         id,
       );
       assert.equal(await currentSection.locator('.music-current-section-label').innerText(), label);
+      assert.equal(await page.locator('.site-global-header--music .music-page-title').innerText(), 'Music');
       await assertNoOverflow(page, `/music#${id}`, width);
       if (id === 'performances') {
         const timeline = page.locator('.music-timeline-event');
@@ -409,15 +443,20 @@ try {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForFunction(
         () =>
-          document
-            .querySelector('.site-global-header--music .music-current-section')
-            ?.getAttribute('data-music-section') === 'overview',
+          document.querySelector('.site-header-stack .music-current-section')?.getAttribute('data-music-section') ===
+          'overview',
       );
       if (width === 390 || width === 1280) await screenshot(page, `music-${width}-${palette}-${mode}`);
       const beforeMusic = await geometry(page, '.site-global-header .brand-wordmark-art');
       await musicMenu.click();
       const musicDrawer = page.getByRole('dialog');
       await musicDrawer.getByRole('link', { name: 'Music', exact: true }).waitFor();
+      assert.equal(
+        await musicDrawer
+          .locator('.site-menu-header .music-current-section, .site-menu-header .music-page-title')
+          .count(),
+        0,
+      );
       for (const [label] of sections) await musicDrawer.getByRole('link', { name: label, exact: true }).waitFor();
       assert.equal(
         await musicDrawer.getByRole('link', { name: 'Music', exact: true }).getAttribute('aria-current'),
@@ -452,16 +491,14 @@ try {
       );
     }
     if (width === 390 || width === 1280) {
-      await page.getByRole('heading', { name: 'Performances', exact: true }).scrollIntoViewIfNeeded();
-      await screenshot(page, `music-videos-${width}`);
-      await page.getByRole('heading', { name: 'Recordings', exact: true }).scrollIntoViewIfNeeded();
-      await screenshot(page, `music-recordings-${width}`);
-      await page.getByRole('heading', { name: 'Gear', exact: true }).scrollIntoViewIfNeeded();
-      await screenshot(page, `music-gear-${width}`);
-      await page.getByRole('heading', { name: 'Photos', exact: true }).scrollIntoViewIfNeeded();
-      await screenshot(page, `music-photos-${width}`);
-      await page.getByRole('heading', { name: 'Contact', exact: true }).scrollIntoViewIfNeeded();
-      await screenshot(page, `music-booking-${width}`);
+      for (const [, id] of sections) {
+        await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await page.waitForFunction(
+          (id) => document.querySelector('.music-current-section')?.getAttribute('data-music-section') === id,
+          id,
+        );
+        await screenshot(page, `music-${id}-${width}`);
+      }
     }
     const service = page.getByRole('switch', { name: 'Streaming service: Spotify or Apple Music' });
     await service.waitFor();
@@ -473,9 +510,13 @@ try {
     const spotifyFrame = await player.evaluate((el) => ({
       width: el.getBoundingClientRect().width,
       border: getComputedStyle(el).borderWidth,
+      radius: getComputedStyle(el).borderRadius,
+      overflow: getComputedStyle(el).overflow,
     }));
     assert.ok(spotifyFrame.width > 200);
     assert.equal(spotifyFrame.border, '0px');
+    assert.equal(spotifyFrame.radius, '12px');
+    assert.equal(spotifyFrame.overflow, 'hidden');
     await service.click();
     assert.equal(await service.getAttribute('aria-checked'), 'true');
     player = page.locator(`iframe[title="${recordingTitle}"]`);

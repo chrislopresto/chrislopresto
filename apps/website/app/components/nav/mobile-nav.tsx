@@ -3,15 +3,14 @@ import { useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { Drawer } from '@base-ui/react/drawer';
 import { DotIcon } from '../dot-icon/dot-icon';
-import { MusicDotArt } from '../../music/components/music-dot-art/music-dot-art';
-import { MusicSectionIndicator, musicSections, type MusicSectionId } from '../../music/music-navigation';
+import { MusicSectionArt, musicSections, type MusicSectionId } from '../../music/music-navigation';
 import { css } from '../../../styled-system/css';
 import type { SystemStyleObject } from '../../../styled-system/types';
 import { pages, socials } from '../command-palette/command-palette-items';
 import { Wordmark } from '../wordmark/wordmark';
 import { AppearanceControls } from '../appearance-controls';
 
-const ICON_SIZE = 18;
+const ICON_SIZE = 20;
 
 function pathDepth(path: string) {
   return path.replace(/\/$/, '').split('/').length - 1;
@@ -99,7 +98,6 @@ export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch, mu
                 <Drawer.Title className="site-menu-title">
                   <Wordmark variant="name-registration" className="site-header-mark" />
                 </Drawer.Title>
-                {musicSection && <MusicSectionIndicator section={musicSection} />}
               </div>
               <Drawer.Close className="site-menu-icon" aria-label="Close navigation menu">
                 <DotIcon name="close" size={24} />
@@ -171,7 +169,7 @@ export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch, mu
                                     }}
                                   >
                                     <span className="site-menu-music-art">
-                                      <MusicDotArt kind={section.art} decorative />
+                                      <MusicSectionArt kind={section.art} size={22} />
                                     </span>
                                     <span>{section.label}</span>
                                   </Link>

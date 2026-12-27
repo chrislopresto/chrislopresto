@@ -50,23 +50,35 @@ function dotPath(dots: Dot[], r = 0.34) {
 }
 
 const vertices = [
-  { x: 45, y: 13 },
-  { x: 10, y: 58 },
-  { x: 80, y: 58 },
+  { x: 55, y: 18 },
+  { x: 16, y: 65 },
+  { x: 94, y: 65 },
 ];
 const triangle = vertices.flatMap((vertex, i) => edge(vertex, vertices[(i + 1) % vertices.length]));
 const cornerDots = vertices.flatMap(({ x, y }) =>
-  Array.from({ length: 25 }, (_, i) => ({ x: x + (i % 5) - 2, y: y + Math.floor(i / 5) - 2 })).filter(
-    (dot) => Math.abs(dot.x - x) + Math.abs(dot.y - y) <= 2,
+  Array.from({ length: 49 }, (_, i) => ({ x: x + (i % 7) - 3, y: y + Math.floor(i / 7) - 3 })).filter(
+    (dot) => Math.hypot(dot.x - x, dot.y - y) <= 3,
   ),
 );
-const labels = [...word('MUSIC', 45, 2), ...word('MONEY', 16, 64), ...word('HANG', 74, 64)];
-const motto = word('2+', 45, 40).map(({ x, y }) => ({ x: 45 + (x - 45) * 1.7, y: 43 + (y - 43) * 1.7 }));
+const labels = [...word('MUSIC', 55, 3), ...word('MONEY', 19, 75), ...word('HANG', 91, 75)];
+const motto = word('2+', 55, 46).map(({ x, y }) => ({ x: 55 + (x - 55) * 1.6, y: 51 + (y - 51) * 1.6 }));
+
+// The interior evokes a little hardware VU-meter: a warm pulse, a
+// sequencer-like rhythm, and a ring of ink around the "2+" reminder.
+const meter = [2, 4, 7, 5, 3, 6, 8, 4, 2].flatMap((height, index) =>
+  Array.from({ length: height }, (_, y) => ({ x: 43 + index * 3, y: 40 - y })),
+);
+const meterPeaks = [2, 4, 7, 5, 3, 6, 8, 4, 2].map((height, index) => ({ x: 43 + index * 3, y: 41 - height }));
+const halo = Array.from({ length: 60 }, (_, i) => {
+  const angle = (i * Math.PI * 2) / 60;
+  return { x: Math.round(55 + Math.cos(angle) * 14), y: Math.round(51 + Math.sin(angle) * 9) };
+}).filter((_, index) => index % 3 !== 1);
+const levelMarks = edge({ x: 36, y: 65 }, { x: 74, y: 65 }).filter((_, index) => index % 3 === 0);
 
 /** Three things make a good gig; two of the three is enough. */
 export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {} }) => (
   <svg
-    viewBox="0 0 90 73"
+    viewBox="0 0 110 85"
     role="img"
     aria-label="Dot-matrix gig triangle: Music, Money, and Hang at the corners; 2 or more"
     className={css(
@@ -77,6 +89,10 @@ export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {}
     <path d={dotPath(triangle)} fill="var(--music-ink-soft)" />
     <path d={dotPath(labels, 0.39)} fill="var(--music-ink)" />
     <path d={dotPath(cornerDots, 0.43)} fill="var(--music-accent)" />
+    <path d={dotPath(halo, 0.3)} fill="var(--music-rule)" />
+    <path d={dotPath(meter, 0.38)} fill="var(--music-ink)" />
+    <path d={dotPath(meterPeaks, 0.44)} fill="var(--music-accent)" />
+    <path d={dotPath(levelMarks, 0.43)} fill="var(--music-accent)" />
     <path d={dotPath(motto, 0.62)} fill="var(--music-mahogany)" />
   </svg>
 );

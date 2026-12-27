@@ -47,26 +47,59 @@
 .site-menu-header--music .site-header-identity {
   flex: 1 1 auto;
 }
-.music-current-section {
-  --music-accent: var(--site-accent);
-  --music-mahogany: var(--site-link);
+.site-header-stack {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  width: 100%;
+  flex: 0 0 auto;
+  background: var(--site-background);
+}
+.site-shell .site-header-stack .site-global-header {
+  position: static;
+}
+.music-page-title {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  flex: 0 0 7.1rem;
-  min-width: 0;
+  gap: 0.35rem;
+  flex: 0 0 auto;
   padding-inline-start: 0.4rem;
   border-inline-start: 1px solid var(--site-rule);
-  color: var(--site-muted);
-  font-size: clamp(0.625rem, 2.6vw, 0.875rem);
-  font-weight: 650;
+  color: var(--site-ink);
+  font-size: var(--site-type-small);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.music-page-title .music-dot-art {
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  max-width: none;
+}
+.music-section-dock {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: var(--site-layout-gutter);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  border-bottom: 1px solid var(--site-rule);
+}
+.music-current-section {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  color: var(--site-ink);
+  font-size: var(--site-type-small);
+  font-weight: 700;
   line-height: 1.15;
 }
 .music-current-section .music-dot-art {
   display: block;
-  flex: 0 0 1.35rem;
-  width: 1.35rem;
-  height: 1.2rem;
+  flex: 0 0 1.55rem;
+  width: 1.55rem;
+  height: 1.55rem;
   max-width: none;
   color: var(--site-ink);
 }
@@ -75,17 +108,15 @@
   white-space: nowrap;
 }
 .site-menu-music-art {
-  --music-accent: var(--site-accent);
-  --music-mahogany: var(--site-link);
   display: inline-grid;
   place-items: center;
-  flex: 0 0 1.25rem;
-  width: 1.25rem;
+  flex: 0 0 1.5rem;
+  width: 1.5rem;
   color: var(--site-ink);
 }
 .site-menu-nested .site-menu-music-art .music-dot-art {
-  width: 1.2rem;
-  height: 1rem;
+  width: 1.35rem;
+  height: 1.35rem;
   max-width: none;
 }
 .site-menu-link[aria-current='location'] {
@@ -101,15 +132,9 @@
   .site-menu-header--music .site-header-identity {
     gap: 0.6rem;
   }
-  .music-current-section {
-    flex-basis: 8.25rem;
+  .music-page-title {
     padding-inline-start: 0.65rem;
     gap: 0.45rem;
-  }
-  .music-current-section .music-dot-art {
-    flex-basis: 1.8rem;
-    width: 1.8rem;
-    height: 1.5rem;
   }
 }
 .site-global-actions,
@@ -299,8 +324,8 @@
   font-weight: 500;
 }
 .site-menu-nested .site-menu-link svg {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1.1rem;
+  height: 1.1rem;
 }
 .site-menu-nested .site-menu-link:hover,
 .site-menu-nested .site-menu-link[aria-current='page'] {
@@ -601,8 +626,9 @@
   .site-global-header--music .site-header-mark {
     font-size: 2.35rem;
   }
+  .site-menu-title .site-header-mark,
   .site-menu-header--music .site-header-mark {
-    font-size: 1.55rem;
+    font-size: 2.35rem;
   }
   .site-global-header .site-desktop-nav {
     display: flex;

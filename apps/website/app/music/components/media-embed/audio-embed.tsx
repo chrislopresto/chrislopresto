@@ -41,6 +41,9 @@ export function AudioEmbed({ source, title, css: cssProp = {} }: AudioEmbedProps
   return (
     <iframe
       className={css({ display: 'block', marginTop: '.8rem', width: '100%', border: 0 }, cssProp)}
+      style={
+        source.provider === 'spotify' ? { borderRadius: 12, overflow: 'hidden', background: 'transparent' } : undefined
+      }
       src={src}
       width="100%"
       height={height}
