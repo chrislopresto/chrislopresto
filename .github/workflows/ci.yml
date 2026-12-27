@@ -29,7 +29,16 @@ jobs:
       - name: Validate Workers build without deploying
         run: mise run cloudflare:check
       - name: Smoke-test Worker routes and static assets
+        env:
+          RESPONSIVE_SCREENSHOT_DIR: ${{ runner.temp }}/responsive-screenshots
         run: mise run cloudflare:smoke
+      - name: Upload responsive screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-site-screenshots
+          path: ${{ runner.temp }}/responsive-screenshots
+          if-no-files-found: ignore
       - name: Run Chromatic
         uses: chromaui/action@latest
         with:

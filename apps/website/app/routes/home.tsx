@@ -2,9 +2,11 @@ import type { Route } from './+types/home';
 import type { MetaFunction } from 'react-router';
 import { useSearchParams } from 'react-router';
 import { Tabs } from '@base-ui/react/tabs';
-import { Wordmark } from '../components/wordmark/wordmark';
-import { SiteNavigation } from '../components/site-navigation';
 import chrisLouiseSpin from '../images/chris-louise-spin.jpg';
+import railsConf2018 from '../images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
+import paintedPiano from '../music/images/chris-lopresto-la-vibes.jpg';
+import headshot from '../music/images/chris-lopresto-headshot.jpg';
+import '../styles/homepage.css';
 
 export const meta: MetaFunction = () => {
   return [
@@ -42,102 +44,113 @@ export default function Index({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <div className="home-page">
-      <section className="home-hero" aria-labelledby="home-name">
-        <div className="home-intro">
-          <Wordmark as="h1" variant="name-registration" layout="stacked" className="home-name" id="home-name" />
-          <p className="home-role">
-            Engineering leader.
-            <br />
-            Musician.
-          </p>
-          <SiteNavigation variant="hero" />
-        </div>
-        <figure className="home-photo">
-          <img src={chrisLouiseSpin} alt="Chris and Louise playing a game of ping pong" width="960" height="640" />
-        </figure>
-      </section>
-      <section className="home-about" id="about" aria-labelledby="about-title">
-        <h2 className="display-type" id="about-title">
+    <div className="home-revision">
+      <figure className="home-primary-print">
+        <img src={chrisLouiseSpin} alt="Chris and Louise playing a game of ping pong" width="960" height="640" />
+      </figure>
+
+      <section className="home-about-intro" aria-labelledby="home-about-heading">
+        <h2 className="home-about-heading" id="home-about-heading">
           About Chris
         </h2>
-        <div className="home-bio">
-          <p className="home-bio-lede">
-            I am a software engineering leader and musician. I live within striking distance of New York City with my
-            wife, daughter, and dog. I grew up as an oldest child in Delaware, the oldest state. I have degrees in Jazz
-            Performance (piano) and Computer Science. {loaderData.message}
-          </p>
+        <p>
+          I am a software engineering leader and musician. I live within striking distance of New York City with my
+          wife, daughter, and dog. I grew up as an oldest child in Delaware, the oldest state. I have degrees in Jazz
+          Performance (piano) and Computer Science. {loaderData.message}
+        </p>
+      </section>
 
-          <Tabs.Root value={currentTab} onValueChange={handleTabChange}>
-            <Tabs.List className="bio-tabs">
-              <Tabs.Tab value="software" className="bio-tab">
-                Software
-              </Tabs.Tab>
-              <Tabs.Tab value="music" className="bio-tab">
-                Music
-              </Tabs.Tab>
-              <Tabs.Tab value="misc" className="bio-tab">
-                Misc
-              </Tabs.Tab>
-            </Tabs.List>
+      <section className="home-bio-section" aria-label="More about Chris">
+        <Tabs.Root value={currentTab} onValueChange={handleTabChange}>
+          <Tabs.List className="home-bio-tabs">
+            <Tabs.Tab value="software" className="home-bio-trigger">
+              Software
+            </Tabs.Tab>
+            <Tabs.Tab value="music" className="home-bio-trigger">
+              Music
+            </Tabs.Tab>
+            <Tabs.Tab value="misc" className="home-bio-trigger">
+              Misc
+            </Tabs.Tab>
+          </Tabs.List>
 
-            <Tabs.Panel value="software">
-              <section>
-                <h3>Software</h3>
-                <p className="bio-paragraph">
-                  Chris is an engineering leader with experience building teams and inspiring change. He has a track
-                  record of accelerating product development while leveling up engineering and design orgs. Over the
-                  course of his career, Chris has played with Patriot Missile System schematics, been CTO of a
-                  venture-funded startup, given conference talks, and accrued several stories.
+          <Tabs.Panel value="software" className="home-bio-panel">
+            <section className="home-bio-content">
+              <h3>A software bio...</h3>
+              <p>
+                Chris is an engineering leader with experience building teams and inspiring change. He has a track
+                record of accelerating product development while leveling up engineering and design orgs. Over the
+                course of his career, Chris has played with Patriot Missile System schematics, been CTO of a
+                venture-funded startup, given conference talks, and accrued several stories.
+              </p>
+            </section>
+            <figure className="home-bio-print home-bio-print--software">
+              <img src={railsConf2018} alt="Chris LoPresto speaking at RailsConf 2018" />
+              <figcaption>RailsConf 2018</figcaption>
+            </figure>
+          </Tabs.Panel>
+
+          <Tabs.Panel value="music" className="home-bio-panel">
+            <section className="home-bio-content">
+              <h3>A music bio...</h3>
+              <p>
+                Chris has performed at iconic venues<sup>1</sup> and dive bars
+                <sup>2</sup> around the world
+                <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo. Chris has performed on
+                Late Night with David Letterman, Jimmy Kimmel Live!, X Factor, and morning shows that film far too
+                early.
+              </p>
+              <div className="home-bio-footnotes">
+                <hr />
+                <p>
+                  <sup>1</sup>&nbsp;Carnegie Hall
+                  <br />
+                  <sup>2</sup>&nbsp;The Ground Floor
+                  <br />
+                  <sup>3</sup>&nbsp;Olympic arena in Beijing
                 </p>
-              </section>
-            </Tabs.Panel>
+              </div>
+            </section>
+            <figure className="home-bio-print home-bio-print--music">
+              <img
+                src={paintedPiano}
+                alt="Chris LoPresto in sunglasses playing a hand-painted upright piano covered in op-art eyes and swirls"
+                width="1440"
+                height="1440"
+                loading="lazy"
+              />
+              <figcaption>Los Angeles, CA</figcaption>
+            </figure>
+          </Tabs.Panel>
 
-            <Tabs.Panel value="music">
-              <section>
-                <h3>Music</h3>
-                <p className="bio-paragraph">
-                  Chris has performed at iconic venues<sup>1</sup> and dive bars
-                  <sup>2</sup> around the world
-                  <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo. Chris has performed
-                  on Late Night with David Letterman, Jimmy Kimmel Live!, X Factor, and morning shows that film far too
-                  early.
+          <Tabs.Panel value="misc" className="home-bio-panel">
+            <section className="home-bio-content">
+              <h3>A miscellaneous blurb...</h3>
+              <p>
+                Chris is an Eagle Scout who has visited 47 of the 50 states and ridden a private elevator with a pope
+                <sup>4</sup>. He is always game to debate which is better, cake or pie
+                <sup>5</sup>.
+              </p>
+              <div className="home-bio-footnotes">
+                <hr />
+                <p>
+                  <sup>4</sup>&nbsp;Neither of us was pope at the time
+                  <br />
+                  <sup>5</sup>&nbsp;Cake
                 </p>
-                <section className="bio-notes">
-                  <hr />
-                  <p>
-                    <sup>1</sup>&nbsp;Carnegie Hall
-                    <br />
-                    <sup>2</sup>&nbsp;The Ground Floor
-                    <br />
-                    <sup>3</sup>&nbsp;Olympic arena in Beijing
-                    <br />
-                  </p>
-                </section>
-              </section>
-            </Tabs.Panel>
-
-            <Tabs.Panel value="misc">
-              <section>
-                <h3>Misc</h3>
-                <p className="bio-paragraph">
-                  Chris is an Eagle Scout who has visited 47 of the 50 states and ridden a private elevator with a pope
-                  <sup>4</sup>. He is always game to debate which is better, cake or pie
-                  <sup>5</sup>.
-                </p>
-                <section className="bio-notes">
-                  <hr />
-                  <p>
-                    <sup>4</sup>&nbsp;Neither of us was pope at the time
-                    <br />
-                    <sup>5</sup>&nbsp;Cake
-                    <br />
-                  </p>
-                </section>
-              </section>
-            </Tabs.Panel>
-          </Tabs.Root>
-        </div>
+              </div>
+            </section>
+            <figure className="home-bio-print home-bio-print--misc">
+              <img
+                src={headshot}
+                alt="Black-and-white self-portrait of Chris LoPresto in aviator sunglasses and a henley"
+                width="744"
+                height="841"
+                loading="lazy"
+              />
+            </figure>
+          </Tabs.Panel>
+        </Tabs.Root>
       </section>
     </div>
   );

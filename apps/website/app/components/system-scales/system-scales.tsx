@@ -76,9 +76,7 @@ export function SystemScales() {
                 Aa 01
               </div>
               <div>
-                <strong>
-                  {font === 'brand' ? 'Marvin Visions Big' : font === 'editorial' ? 'Fraunces' : 'System sans'}
-                </strong>
+                <strong>{font === 'brand' ? 'Marvin Visions Big' : 'System sans'}</strong>
               </div>
               <code>fonts.site.{font}</code>
             </div>

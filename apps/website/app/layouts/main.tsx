@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useColorMode } from '../styles/color-mode';
 import { palettes, usePalette } from '../styles/palette';
 import type { MetaFunction } from 'react-router';
@@ -7,7 +7,10 @@ import { AppearanceControls } from '../components/appearance-controls';
 import { CommandPalette } from '../components/command-palette/command-palette';
 import { socials } from '../components/command-palette/command-palette-items';
 import { Wordmark } from '../components/wordmark/wordmark';
-import { SiteNavigation } from '../components/site-navigation';
+import { Signature } from '../components/signature/signature';
+import { Nav } from '../components/nav/nav';
+import { MobileNav } from '../components/nav/mobile-nav';
+import '../styles/site-navigation.css';
 
 export const meta: MetaFunction = () => {
   return [
@@ -16,19 +19,27 @@ export const meta: MetaFunction = () => {
   ];
 };
 
+const socialHandles = ['@chrislopresto', '@chrislopresto', 'chrislopresto', '@chrislopresto.bsky.social'];
+
 function Footer() {
   return (
-    <footer className="site-footer">
-      <a className="site-footer-name" href="/">
-        <Wordmark />
-      </a>
-      <nav aria-label="Social profiles" className="site-socials">
-        {socials.map(({ icon: Icon, label, url }) => (
-          <a key={url} href={url} aria-label={label} title={label}>
-            <Icon size={19} aria-hidden="true" />
-          </a>
-        ))}
-      </nav>
+    <footer className="site-bottom">
+      <div className="site-footer-content">
+        <div className="site-signoff">
+          <p>Thanks for swinging by.</p>
+          <Signature description="Chris LoPresto's signature" />
+        </div>
+        <nav aria-label="Social profiles" className="footer-socials">
+          <h2>Social</h2>
+          {socials.map(({ icon: Icon, label, url }, index) => (
+            <a key={url} href={url} aria-label={label}>
+              <Icon size={18} aria-hidden="true" />
+              <span>{socialHandles[index]}</span>
+            </a>
+          ))}
+        </nav>
+        <AppearanceControls presentation="labeled" />
+      </div>
     </footer>
   );
 }
@@ -37,6 +48,7 @@ export function Main() {
   const home = useLocation().pathname === '/';
   const { colorMode } = useColorMode();
   const { palette } = usePalette();
+  const [commandOpen, setCommandOpen] = useState(false);
   useEffect(() => {
     if (!colorMode) return;
     const meta = document.createElement('meta');
@@ -47,21 +59,27 @@ export function Main() {
       meta.remove();
     };
   }, [colorMode, palette]);
+
   return (
     <div className={`site-shell ${home ? 'site-shell--home' : 'site-shell--inner'}`}>
-      <header className="site-header">
-        {!home && (
-          <NavLink to="/" className="site-home-link">
-            <Wordmark />
+      <a className="site-skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <header className="site-header site-global-header">
+        {home ? (
+          <Wordmark as="h1" variant="name-registration" className="site-header-mark" />
+        ) : (
+          <NavLink to="/" aria-label="Chris LoPresto, home" className="site-home-link">
+            <Wordmark variant="name-registration" className="site-header-mark" />
           </NavLink>
         )}
-        {!home && <SiteNavigation />}
-        <div className="site-header-tools">
-          <CommandPalette showTrigger />
-          <AppearanceControls />
+        <div className="site-global-actions">
+          <Nav />
+          <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} showTrigger />
+          <MobileNav onSearch={() => setCommandOpen(true)} />
         </div>
       </header>
-      <main className="site-main">
+      <main id="main-content" className="site-main" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />

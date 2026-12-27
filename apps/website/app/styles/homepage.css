@@ -1,0 +1,206 @@
+/* A single reading order at every width: photograph, introduction, then bios. */
+.home-revision {
+  display: grid;
+  gap: var(--site-spacing-lg);
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-block: var(--site-spacing-sm) var(--site-spacing-xl);
+}
+
+.home-primary-print {
+  margin: 0 var(--site-spacing-xs) 0 0;
+  border: var(--site-border-fine) solid var(--site-ink);
+  box-shadow:
+    2px 2px 0 var(--site-color-turquoise),
+    4px 4px 0 var(--site-color-pink),
+    6px 6px 0 var(--site-color-gold);
+  min-width: 0;
+  align-self: start;
+}
+
+.home-primary-print img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.home-about-intro {
+  align-self: center;
+  min-width: 0;
+}
+
+.home-about-heading {
+  color: var(--site-ink);
+  font-family: var(--site-font-brand);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  text-shadow:
+    1px 1px 0 var(--site-color-turquoise),
+    2px 2px 0 var(--site-color-pink),
+    3px 3px 0 var(--site-color-gold);
+  margin-bottom: var(--site-spacing-sm);
+}
+
+.home-about-intro p {
+  font-size: var(--site-type-body);
+  line-height: 1.62;
+  max-width: 38rem;
+}
+
+.home-bio-section {
+  min-width: 0;
+}
+
+.home-bio-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--site-spacing-xxs);
+  border-bottom: var(--site-border-fine) solid var(--site-rule);
+  margin-bottom: var(--site-spacing-md);
+}
+
+.home-bio-trigger {
+  min-height: 44px;
+  padding: var(--site-spacing-xs);
+  border: 0;
+  border-bottom: var(--site-border-accent) solid transparent;
+  background: transparent;
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+  font-weight: 650;
+  text-align: center;
+  cursor: pointer;
+}
+
+.home-bio-trigger:hover {
+  color: var(--site-ink);
+  background: var(--site-surface);
+}
+
+.home-bio-trigger[data-active],
+.home-bio-trigger[aria-selected='true'] {
+  border-bottom-color: var(--site-accent);
+  background: var(--site-surface);
+  color: var(--site-ink);
+}
+
+.home-bio-panel:not([hidden]) {
+  display: grid;
+  gap: var(--site-spacing-lg);
+  min-width: 0;
+  align-items: start;
+}
+
+.home-bio-content {
+  min-width: 0;
+}
+
+.home-bio-content h3 {
+  font-size: var(--site-type-heading);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: var(--site-spacing-xs);
+}
+
+.home-bio-content p {
+  font-size: var(--site-type-body);
+  line-height: 1.65;
+}
+
+.home-bio-footnotes {
+  color: var(--site-muted);
+  margin-top: var(--site-spacing-md);
+}
+
+.home-bio-footnotes hr {
+  border: 0;
+  height: var(--site-border-fine);
+  background: var(--site-rule);
+  width: 4rem;
+  margin-bottom: var(--site-spacing-xs);
+}
+
+.home-bio-footnotes p {
+  font-size: var(--site-type-small);
+  line-height: 1.5;
+}
+
+.home-bio-print {
+  background: var(--site-surface);
+  border: var(--site-border-fine) solid var(--site-ink);
+  margin: 0 var(--site-spacing-xs) var(--site-spacing-xs) 0;
+  box-shadow:
+    2px 2px 0 var(--site-color-turquoise),
+    4px 4px 0 var(--site-color-pink),
+    6px 6px 0 var(--site-color-gold);
+  min-width: 0;
+  max-width: 100%;
+  justify-self: start;
+}
+
+.home-bio-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.home-bio-print--music {
+  max-width: 21rem;
+}
+
+.home-bio-print--misc {
+  max-width: 16rem;
+}
+
+.home-bio-print figcaption {
+  padding: var(--site-spacing-xs) var(--site-spacing-sm);
+  font-size: var(--site-type-small);
+  font-weight: 600;
+  color: var(--site-muted);
+}
+
+@media (min-width: 42rem) {
+  .home-revision {
+    gap: var(--site-spacing-xl);
+  }
+
+  .home-bio-tabs {
+    display: flex;
+    gap: var(--site-spacing-xs);
+  }
+
+  .home-bio-trigger {
+    min-width: 7rem;
+    padding-inline: var(--site-spacing-md);
+  }
+
+  .home-bio-panel:not([hidden]) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--site-spacing-xl);
+  }
+}
+
+@media (min-width: 56rem) {
+  .home-revision {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: var(--site-spacing-2xl);
+    row-gap: var(--site-spacing-xl);
+    padding-block: var(--site-spacing-lg) var(--site-spacing-2xl);
+  }
+
+  .home-about-intro p {
+    font-size: var(--site-type-lead);
+  }
+
+  .home-bio-section {
+    grid-column: 1 / -1;
+    margin-top: var(--site-spacing-sm);
+  }
+
+  .home-bio-panel:not([hidden]) {
+    gap: var(--site-spacing-2xl);
+  }
+}

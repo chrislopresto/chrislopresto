@@ -16,7 +16,7 @@
 }
 
 .sbdocs .system-scales .display-type {
-  font-family: var(--site-font-editorial);
+  font-family: var(--site-font-sans);
   font-size: var(--site-type-display);
   color: var(--site-ink);
 }

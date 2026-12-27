@@ -1,7 +1,7 @@
 import { defineTextStyles } from '@pandacss/dev';
 
 const sans = 'site.sans';
-const display = 'site.editorial';
+const display = 'site.brand';
 
 export const textStyles = defineTextStyles({
   title: {
@@ -11,7 +11,7 @@ export const textStyles = defineTextStyles({
       fontWeight: 'bold',
       fontSize: 'site.display',
       lineHeight: 1.05,
-      letterSpacing: '-0.055em',
+      letterSpacing: '-0.02em',
     },
   },
   subtitle: {
@@ -21,7 +21,7 @@ export const textStyles = defineTextStyles({
       fontWeight: 'bold',
       fontSize: 'site.section',
       lineHeight: 1.1,
-      letterSpacing: '-0.04em',
+      letterSpacing: '-0.02em',
     },
   },
   heading: {

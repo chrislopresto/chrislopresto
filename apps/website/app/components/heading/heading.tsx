@@ -15,11 +15,11 @@ export const headingCss = cva({
     variant: {
       title: {
         textStyle: 'title',
-        fontVariationSettings: "'opsz' 144, 'SOFT' 35",
+        textShadow: '1px 1px 0 var(--site-color-turquoise), 2px 2px 0 var(--site-color-pink)',
       },
       subtitle: {
         textStyle: 'subtitle',
-        fontVariationSettings: "'opsz' 144, 'SOFT' 35",
+        textShadow: '1px 1px 0 var(--site-color-turquoise), 2px 2px 0 var(--site-color-pink)',
       },
       heading: {
         textStyle: 'heading',

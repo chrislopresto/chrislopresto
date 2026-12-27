@@ -14,26 +14,25 @@ export const typeScale = {
   micro: '0.75rem',
   small: '0.875rem',
   body: '1rem',
-  lead: 'clamp(1.125rem, 1.8vw, 1.35rem)',
-  heading: 'clamp(1.35rem, 2.3vw, 2rem)',
-  section: 'clamp(2rem, 3.7vw, 3.25rem)',
-  display: 'clamp(2.75rem, 6vw, 5rem)',
+  lead: 'clamp(1.125rem, 1.5vw, 1.25rem)',
+  heading: 'clamp(1.25rem, 1.8vw, 1.5rem)',
+  section: 'clamp(1.5rem, 2.7vw, 2.5rem)',
+  display: 'clamp(1.875rem, 3.8vw, 3.5rem)',
 } as const;
 
 export const fontScale = {
   sans: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
-  editorial: "'Site Fraunces', Georgia, serif",
   brand: "'Marvin Visions Big', sans-serif",
 } as const;
 
 export const radiusScale = { none: '0px', subtle: '0.25rem', control: '0.5rem', round: '999px' } as const;
 export const borderScale = { fine: '1px', strong: '2px', accent: '3px' } as const;
 export const layoutScale = {
-  gutter: 'clamp(1.25rem, 5.4vw, 5rem)',
+  gutter: 'clamp(1rem, 3.2vw, 3rem)',
   shell: '82rem',
   content: '70rem',
   reading: '42rem',
-  sectionGap: 'clamp(2rem, 6vw, 5rem)',
+  sectionGap: 'clamp(1rem, 2.7vw, 2.75rem)',
 } as const;
 
 export const printScale = {

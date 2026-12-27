@@ -1,3 +1,4 @@
+import '../../styles/site-navigation.css';
 import { useEffect, useState } from 'react';
 import { Command } from 'cmdk';
 import { RiSearchLine } from '@remixicon/react';
@@ -5,6 +6,7 @@ import { useNavigate, useLocation } from 'react-router';
 import { css } from '../../../styled-system/css';
 import { pages, socials, colorModes } from './command-palette-items';
 import { useColorMode } from '../../styles/color-mode';
+import { paletteIds, palettes, usePalette } from '../../styles/palette';
 
 const ICON_SIZE = 16;
 
@@ -90,24 +92,34 @@ const activeItemStyle = css({
 type CommandPaletteProps = {
   defaultOpen?: boolean;
   showTrigger?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
-export function CommandPalette({ defaultOpen = false, showTrigger = false }: CommandPaletteProps) {
-  const [open, setOpen] = useState(defaultOpen);
+export function CommandPalette({
+  defaultOpen = false,
+  showTrigger = false,
+  open: controlledOpen,
+  onOpenChange,
+}: CommandPaletteProps) {
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const navigate = useNavigate();
   const { setLight, setDark, matchSystem, preference } = useColorMode();
+  const { palette, setPalette } = usePalette();
   const location = useLocation();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        setOpen((prev) => !prev);
+        setOpen(!open);
       }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [open, setOpen]);
 
   return (
     <>
@@ -186,6 +198,26 @@ export function CommandPalette({ defaultOpen = false, showTrigger = false }: Com
                   </Command.Item>
                 );
               })}
+            </Command.Group>
+            <Command.Group heading="Color Palette">
+              {paletteIds.map((id) => (
+                <Command.Item
+                  key={id}
+                  className={palette === id ? activeItemStyle : itemStyle}
+                  keywords={['palette', 'color', 'colour', 'appearance', 'theme']}
+                  onSelect={() => {
+                    setPalette(id);
+                    setOpen(false);
+                  }}
+                >
+                  <span
+                    className="command-palette-swatch"
+                    style={{ background: palettes[id].swatch }}
+                    aria-hidden="true"
+                  />
+                  {palettes[id].label}
+                </Command.Item>
+              ))}
             </Command.Group>
             <Command.Group heading="Social">
               {socials.map((social) => (
