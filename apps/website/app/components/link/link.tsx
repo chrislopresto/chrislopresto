@@ -9,32 +9,20 @@ type LinkProps = useRender.ComponentProps<'a'> & {
 
 export const activeCss = css.raw({
   textDecoration: 'underline',
-  _light: {
-    textShadow: '1px 1px 3px token(colors.accent/50)',
-  },
-  _dark: {
-    textShadow: '1px 1px 2px token(colors.accent/90)',
-  },
   textDecorationColor: 'accent',
-  textDecorationThickness: '1px',
+  textDecorationThickness: '2px',
+  textUnderlineOffset: '0.2em',
 });
 
 export const linkCss = css.raw({
-  '&.active': { fontWeight: 'bold', textShadow: '2px 2px 0px token(colors.accentSecondary)' },
+  '&.active': { fontWeight: 'semibold', ...activeCss },
   color: 'link',
+  textUnderlineOffset: '0.2em',
   _hover: activeCss,
   _active: activeCss,
-  _focus: {
-    ...activeCss,
-    outlineColor: 'transparent',
-    _light: {
-      boxShadow: '0 0 1px 1px token(colors.accent/50)',
-      borderRadius: '2px',
-    },
-    _dark: {
-      boxShadow: '0 0 1px 2.5px white',
-      borderRadius: '1px',
-    },
+  _focusVisible: {
+    outline: '2px solid token(colors.link)',
+    outlineOffset: '3px',
   },
 });
 

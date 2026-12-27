@@ -1,5 +1,6 @@
 import { COLOR_MODE_KEY, useColorMode } from './styles/color-mode';
 import { DEFAULT_PALETTE, PALETTE_KEY, paletteIds, paletteStylesheet, usePalette } from './styles/palette';
+import { systemScaleStylesheet } from '../theme/system-scales';
 import { css } from '../styled-system/css';
 
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
@@ -26,7 +27,7 @@ function App() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
-        <style>{paletteStylesheet}</style>
+        <style>{paletteStylesheet + '\n' + systemScaleStylesheet}</style>
         <script
           dangerouslySetInnerHTML={{
             __html: `

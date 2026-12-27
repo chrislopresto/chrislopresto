@@ -2,6 +2,7 @@ import type { Route } from './+types/home';
 import type { MetaFunction } from 'react-router';
 import { useSearchParams } from 'react-router';
 import { Tabs } from '@base-ui/react/tabs';
+import { Wordmark } from '../components/wordmark/wordmark';
 import { SiteNavigation } from '../components/site-navigation';
 import chrisLouiseSpin from '../images/chris-louise-spin.jpg';
 
@@ -44,10 +45,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
     <div className="home-page">
       <section className="home-hero" aria-labelledby="home-name">
         <div className="home-intro">
-          <h1 className="home-name display-type" id="home-name">
-            <span>Chris</span>
-            <span>LoPresto</span>
-          </h1>
+          <Wordmark as="h1" variant="name-registration" layout="stacked" className="home-name" id="home-name" />
           <p className="home-role">
             Engineering leader.
             <br />
@@ -57,7 +55,6 @@ export default function Index({ loaderData }: Route.ComponentProps) {
         </div>
         <figure className="home-photo">
           <img src={chrisLouiseSpin} alt="Chris and Louise playing a game of ping pong" width="960" height="640" />
-          <span className="home-ball" aria-hidden="true" />
         </figure>
       </section>
       <section className="home-about" id="about" aria-labelledby="about-title">

@@ -1,0 +1,20 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Wordmark } from './wordmark';
+
+const meta: Meta<typeof Wordmark> = {
+  title: 'Components/Wordmark',
+  component: Wordmark,
+  tags: ['autodocs'],
+  args: { variant: 'flat', layout: 'inline', discColor: 'orange' },
+};
+
+export default meta;
+type Story = StoryObj<typeof Wordmark>;
+
+export const Flat: Story = {};
+export const OOnlyRegistration: Story = { args: { variant: 'o-registration' } };
+export const FullNameRegistration: Story = { args: { variant: 'name-registration' } };
+export const Hero: Story = {
+  args: { variant: 'name-registration', layout: 'stacked', style: { fontSize: 'clamp(3rem, 10vw, 7rem)' } },
+};
+export const MatchText: Story = { args: { variant: 'flat', discColor: 'ink' } };

@@ -147,7 +147,7 @@ export type Palette = keyof typeof palettes;
 export type PaletteMode = 'light' | 'dark';
 
 export const paletteIds = Object.keys(palettes) as Palette[];
-export const DEFAULT_PALETTE = 'teal';
+export const DEFAULT_PALETTE = 'turquoise';
 
 export function paletteDeclaration(palette: Palette, mode: PaletteMode) {
   return Object.entries(palettes[palette][mode])
@@ -159,6 +159,9 @@ export function paletteDeclaration(palette: Palette, mode: PaletteMode) {
 }
 
 export const paletteStylesheet = [
+  `:root { ${Object.entries(primitiveColors)
+    .map(([name, hex]) => `--site-color-${name}: ${hex};`)
+    .join(' ')} }`,
   `:root, [data-color-mode="light"] { ${paletteDeclaration(DEFAULT_PALETTE, 'light')} color-scheme: light; }`,
   `[data-color-mode="dark"] { ${paletteDeclaration(DEFAULT_PALETTE, 'dark')} color-scheme: dark; }`,
   `@media (prefers-color-scheme: dark) { :root:not([data-color-mode]) { ${paletteDeclaration(DEFAULT_PALETTE, 'dark')} color-scheme: dark; } }`,

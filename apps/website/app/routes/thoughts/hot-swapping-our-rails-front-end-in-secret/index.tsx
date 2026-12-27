@@ -1,5 +1,6 @@
 import type { MetaFunction } from 'react-router';
 import { Link as ReactRouterLink } from 'react-router';
+import { Page } from '../../../components/page/page';
 import { Heading } from '../../../components/heading/heading';
 import { css } from '../../../../styled-system/css';
 import { Link } from '../../../components/link/link';
@@ -14,15 +15,12 @@ export const meta: MetaFunction = () => {
 
 export default function Index() {
   return (
-    <div>
-      <section className={css({ vr: true })}>
-        <Heading as="h2" variant="subtitle">
-          Hot Swapping Our Rails Front End in Secret
-        </Heading>
+    <Page className="talk-detail">
+      <Page.Header title="Hot Swapping Our Rails Front End in Secret">
         <p>RailsConf 2018</p>
-      </section>
-      <section className={css({ vr: true })}>
-        <Heading as="h3" variant="heading">
+      </Page.Header>
+      <Page.Section className={css({ vr: true })}>
+        <Heading as="h2" variant="heading">
           Synopsis
         </Heading>
         <p className={css({ vr: true })}>
@@ -39,9 +37,9 @@ export default function Index() {
           process.
         </p>
         <p>Constraint breeds creativity.</p>
-      </section>
-      <section className={css({ vr: true })}>
-        <Heading as="h3" variant="heading">
+      </Page.Section>
+      <Page.Section className={css({ vr: true })}>
+        <Heading as="h2" variant="heading">
           Video
         </Heading>
         <div className={css({ aspectRatio: '16/9' })}>
@@ -56,9 +54,9 @@ export default function Index() {
           />
         </div>
         <Link render={<ReactRouterLink to="transcript">Full transcript</ReactRouterLink>} />
-      </section>
-      <section className={css({ vr: true })}>
-        <Heading as="h3" variant="heading">
+      </Page.Section>
+      <Page.Section className={css({ vr: true })}>
+        <Heading as="h2" variant="heading">
           Slides
         </Heading>
         <Link
@@ -71,7 +69,7 @@ export default function Index() {
             </ReactRouterLink>
           }
         />
-      </section>
-    </div>
+      </Page.Section>
+    </Page>
   );
 }

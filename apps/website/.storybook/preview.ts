@@ -3,7 +3,16 @@ import { withThemeByDataAttribute } from '@storybook/addon-themes';
 import './storybook-preview.css';
 import '../app/app.css';
 import '../app/fonts';
+import { paletteStylesheet } from '../app/styles/palette';
+import { systemScaleStylesheet } from '../theme/system-scales';
 import { storybookAddonThemes as themes } from './color-modes';
+
+if (typeof document !== 'undefined' && !document.getElementById('site-system-tokens')) {
+  const style = document.createElement('style');
+  style.id = 'site-system-tokens';
+  style.textContent = paletteStylesheet + '\n' + systemScaleStylesheet;
+  document.head.append(style);
+}
 
 const preview: Preview = {
   parameters: {

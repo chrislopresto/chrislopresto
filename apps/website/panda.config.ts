@@ -2,6 +2,7 @@ import { defineConfig } from '@pandacss/dev';
 import { cssReset } from './theme/css-reset';
 import pandaPreset from '@pandacss/preset-panda';
 import { textStyles } from './theme/text-styles';
+import { systemTokens } from './theme/system-scales';
 
 export default defineConfig({
   outExtension: 'js',
@@ -25,12 +26,21 @@ export default defineConfig({
     extend: {
       textStyles,
       tokens: {
+        ...systemTokens,
         fonts: {
+          ...systemTokens.fonts,
           marvinVisionsBig: { value: 'Marvin Visions Big, sans-serif' },
         },
       },
       semanticTokens: {
         colors: {
+          ink: { value: 'var(--site-ink)' },
+          surface: { value: 'var(--site-surface)' },
+          muted: { value: 'var(--site-muted)' },
+          rule: { value: 'var(--site-rule)' },
+          highlight: { value: 'var(--site-highlight)' },
+          highlightInk: { value: 'var(--site-highlight-ink)' },
+          accentInk: { value: 'var(--site-accent-ink)' },
           default: { value: { base: 'var(--site-ink, #173C37)', _dark: 'var(--site-ink, #FFF8FC)' } },
           background: { value: { base: 'var(--site-background, #FCF0F4)', _dark: 'var(--site-background, #103B39)' } },
           backgroundSecondary: {

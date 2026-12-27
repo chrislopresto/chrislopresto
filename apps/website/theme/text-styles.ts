@@ -1,7 +1,7 @@
 import { defineTextStyles } from '@pandacss/dev';
 
-const sans = 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-const display = 'Site Fraunces, Georgia, serif';
+const sans = 'site.sans';
+const display = 'site.editorial';
 
 export const textStyles = defineTextStyles({
   title: {
@@ -9,7 +9,7 @@ export const textStyles = defineTextStyles({
     value: {
       fontFamily: display,
       fontWeight: 'bold',
-      fontSize: { base: '5xl', md: '7xl' },
+      fontSize: 'site.display',
       lineHeight: 1.05,
       letterSpacing: '-0.055em',
     },
@@ -19,7 +19,7 @@ export const textStyles = defineTextStyles({
     value: {
       fontFamily: display,
       fontWeight: 'bold',
-      fontSize: { base: '2xl', md: '4xl' },
+      fontSize: 'site.section',
       lineHeight: 1.1,
       letterSpacing: '-0.04em',
     },
@@ -29,7 +29,7 @@ export const textStyles = defineTextStyles({
     value: {
       fontFamily: sans,
       fontWeight: 'bold',
-      fontSize: 'xl',
+      fontSize: 'site.heading',
       lineHeight: 'snug',
       letterSpacing: '-0.025em',
     },
@@ -39,7 +39,7 @@ export const textStyles = defineTextStyles({
     value: {
       fontFamily: sans,
       fontWeight: 'semibold',
-      fontSize: 'sm',
+      fontSize: 'site.small',
       lineHeight: 1.4,
     },
   },
@@ -47,7 +47,7 @@ export const textStyles = defineTextStyles({
     description: 'Body copy',
     value: {
       fontFamily: sans,
-      fontSize: 'md',
+      fontSize: 'site.body',
       lineHeight: 1.65,
     },
   },
@@ -55,7 +55,7 @@ export const textStyles = defineTextStyles({
     description: 'Footnotes and legalese',
     value: {
       fontFamily: sans,
-      fontSize: 'sm',
+      fontSize: 'site.small',
       lineHeight: 1.5,
     },
   },

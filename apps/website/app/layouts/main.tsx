@@ -1,8 +1,12 @@
+import { useEffect } from 'react';
+import { useColorMode } from '../styles/color-mode';
+import { palettes, usePalette } from '../styles/palette';
 import type { MetaFunction } from 'react-router';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { AppearanceControls } from '../components/appearance-controls';
 import { CommandPalette } from '../components/command-palette/command-palette';
 import { socials } from '../components/command-palette/command-palette-items';
+import { Wordmark } from '../components/wordmark/wordmark';
 import { SiteNavigation } from '../components/site-navigation';
 
 export const meta: MetaFunction = () => {
@@ -16,7 +20,7 @@ function Footer() {
   return (
     <footer className="site-footer">
       <a className="site-footer-name" href="/">
-        Chris LoPresto
+        <Wordmark />
       </a>
       <nav aria-label="Social profiles" className="site-socials">
         {socials.map(({ icon: Icon, label, url }) => (
@@ -31,13 +35,22 @@ function Footer() {
 
 export function Main() {
   const home = useLocation().pathname === '/';
+  const { colorMode } = useColorMode();
+  const { palette } = usePalette();
+  useEffect(() => {
+    if (!colorMode) return;
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = palettes[palette][colorMode].background;
+    document.head.append(meta);
+    return () => meta.remove();
+  }, [colorMode, palette]);
   return (
     <div className={`site-shell ${home ? 'site-shell--home' : 'site-shell--inner'}`}>
       <header className="site-header">
         {!home && (
           <NavLink to="/" className="site-home-link">
-            <span className="site-dot" aria-hidden="true" />
-            Chris LoPresto
+            <Wordmark />
           </NavLink>
         )}
         {!home && <SiteNavigation />}

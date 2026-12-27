@@ -4,6 +4,7 @@ export default [
   layout('./layouts/main.tsx', [
     index('./routes/home.tsx'),
     route('/design-system', './routes/design-system.tsx'),
+    route('/design-system/studies', './routes/design-studies.tsx'),
     route('/good-things', './routes/good-things.tsx'),
     route('/thoughts', './routes/thoughts.tsx'),
     route(

@@ -1,5 +1,7 @@
 import type { MetaFunction } from 'react-router';
 import { useSearchParams } from 'react-router';
+import { Page } from '../components/page/page';
+import { FilterList } from '../components/filter-list/filter-list';
 import { Heading } from '../components/heading/heading';
 import { css } from '../../styled-system/css';
 import { things } from '../good-things/good-things';
@@ -45,56 +47,23 @@ export default function Things() {
   }
 
   return (
-    <div>
-      <Heading variant="heading" as="h1" css={{ mb: '1' }}>
-        Good Things
-      </Heading>
-      <p className={css({ textStyle: 'body', vr: true })}>A few good things I appreciate in life.</p>
-      <div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2', mb: '4' })}>
-        <button
-          onClick={clearTags}
-          className={css({
-            textStyle: 'subheading',
-            px: '2',
-            py: '1',
-            borderRadius: 'md',
-            border: '1px solid',
-            borderColor: activeTags.length === 0 ? 'var(--site-highlight, #EE8BB6)' : 'border',
-            backgroundColor: activeTags.length === 0 ? 'var(--site-highlight, #EE8BB6)' : 'transparent',
-            color: activeTags.length === 0 ? 'var(--site-highlight-ink, #121413)' : 'default',
-            cursor: 'pointer',
-            textTransform: 'lowercase',
-          })}
-        >
+    <Page>
+      <Page.Header title="Good Things">
+        <p>A few good things I appreciate in life.</p>
+      </Page.Header>
+      <FilterList aria-label="Filter good things">
+        <FilterList.Item pressed={activeTags.length === 0} onClick={clearTags}>
           all
-        </button>
-        {allTags.map((tag) => {
-          const isActive = activeTags.includes(tag);
-          return (
-            <button
-              key={tag}
-              onClick={() => toggleTag(tag)}
-              className={css({
-                textStyle: 'subheading',
-                px: '2',
-                py: '1',
-                borderRadius: 'md',
-                border: '1px solid',
-                borderColor: isActive ? 'var(--site-highlight, #EE8BB6)' : 'border',
-                backgroundColor: isActive ? 'var(--site-highlight, #EE8BB6)' : 'transparent',
-                color: isActive ? 'var(--site-highlight-ink, #121413)' : 'default',
-                cursor: 'pointer',
-                textTransform: 'lowercase',
-              })}
-            >
-              {tag}
-            </button>
-          );
-        })}
-      </div>
-      <ul className={css({ listStyle: 'none', padding: 0, margin: 0 })}>
+        </FilterList.Item>
+        {allTags.map((tag) => (
+          <FilterList.Item key={tag} pressed={activeTags.includes(tag)} onClick={() => toggleTag(tag)}>
+            {tag}
+          </FilterList.Item>
+        ))}
+      </FilterList>
+      <ul className="good-things-list">
         {filteredThings.map((thing) => (
-          <li key={thing.name} className={css({ vr: true })}>
+          <li key={thing.name}>
             <div
               className={css({
                 display: 'flex',
@@ -114,7 +83,7 @@ export default function Things() {
                 })}
               />
               <div>
-                <Heading variant="subheading" as="h2" css={{ mb: '0.5' }}>
+                <Heading variant="heading" as="h2" css={{ mb: '0.5' }}>
                   {thing.name}
                 </Heading>
                 <p className={css({ textStyle: 'body' })}>
@@ -138,6 +107,6 @@ export default function Things() {
           </li>
         ))}
       </ul>
-    </div>
+    </Page>
   );
 }

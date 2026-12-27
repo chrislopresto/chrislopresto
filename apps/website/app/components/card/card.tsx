@@ -9,7 +9,7 @@ type BaseProps = {
 };
 
 const Body: FC<BaseProps> = ({ css: cssProp = {}, children }) => {
-  const className = css({ p: '4' }, cssProp);
+  const className = css({ p: 'site.lg' }, cssProp);
   return <div className={className}>{children}</div>;
 };
 
@@ -32,7 +32,7 @@ const cardImageContainerCss = css({
   overflow: 'hidden',
   padding: 'var(--spacing)',
   position: 'relative',
-  borderTopRadius: 'sm',
+  borderTopRadius: 'site.subtle',
 
   _before: {
     backgroundColor: 'var(--foreground)',
@@ -90,8 +90,8 @@ const CardComponent: FC<BaseProps> = ({ css: cssProp = {}, children }) => {
   const className = css(
     {
       border: '1px solid token(colors.border)',
-      borderRadius: 'sm',
-      bg: 'backgroundSecondary',
+      borderRadius: 'site.subtle',
+      bg: 'surface',
     },
     cssProp,
   );

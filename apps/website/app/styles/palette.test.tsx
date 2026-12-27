@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 describe('site palettes', () => {
-  it('defaults to Teal + Pink and persists a palette independently from color mode', () => {
+  it('defaults to Turquoise + Mint and persists a palette independently from color mode', () => {
     const { result } = renderHook(() => usePalette(), { wrapper });
     expect(result.current.palette).toBe(DEFAULT_PALETTE);
 
