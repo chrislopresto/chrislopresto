@@ -287,7 +287,7 @@ export const galleryPhotos: GalleryPhoto[] = [
 ];
 
 export const tvCredits = [
-  { show: 'Late Night With David Letterman', detail: 'Roc Nation / Epic Records recording artist Hugo' },
+  { show: 'Late Show with David Letterman', detail: 'Roc Nation / Epic Records recording artist Hugo' },
   { show: 'Jimmy Kimmel Live!', detail: 'Roc Nation / Epic Records recording artist Hugo' },
   { show: 'Hennessy Art Of Mixing / MTV Asia', detail: 'Roc Nation / Epic Records recording artist Hugo' },
   { show: 'X Factor / US Season 1', detail: 'Piano for male semifinalists' },

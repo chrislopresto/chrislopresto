@@ -113,7 +113,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                 Chris has performed at iconic venues<sup>1</sup> and dive bars
                 <sup>2</sup> around the world
                 <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo. Chris has performed on
-                Late Night with David Letterman, Jimmy Kimmel Live!, X Factor, and morning shows that film far too
+                Late Show with David Letterman, Jimmy Kimmel Live!, X Factor, and morning shows that film far too
                 early.
               </p>
               <div className="home-bio-footnotes">

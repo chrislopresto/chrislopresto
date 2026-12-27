@@ -67,7 +67,7 @@ type Performance = {
 const performances: Performance[] = [
   {
     id: 'letterman',
-    name: 'Late Night with David Letterman',
+    name: 'Late Show with David Letterman',
     shortName: 'Letterman',
     date: '2011-05-10',
     dateLabel: 'May 10, 2011',
