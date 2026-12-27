@@ -79,7 +79,7 @@
 .music-section-dock {
   display: flex;
   align-items: center;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding-inline: var(--site-layout-gutter);
   background: var(--site-surface);
   color: var(--site-ink);
@@ -675,4 +675,37 @@
     align-items: flex-start;
     flex-direction: column;
   }
+}
+/* The signoff reads as a letter, and the expanded palette picker makes
+   its pressed state discernible without relying on color alone. */
+.site-signoff {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 0.55rem;
+}
+.site-signoff p {
+  font-weight: 400;
+}
+.appearance-controls--labeled .palette-options {
+  gap: 0.25rem 0.4rem;
+}
+.appearance-controls--labeled .palette-options button {
+  border: 1px solid transparent;
+  border-radius: var(--site-radius-control);
+  padding: 0.3rem 0.4rem;
+}
+.appearance-controls--labeled .palette-options button:hover {
+  background: color-mix(in srgb, var(--site-ink) 4%, transparent);
+}
+.appearance-controls--labeled .palette-options button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--site-ink) 55%, var(--site-rule));
+  background: color-mix(in srgb, var(--site-ink) 8%, transparent);
+  color: var(--site-ink);
+  font-weight: 700;
+}
+.appearance-controls--labeled .palette-options button[aria-pressed='true'] .appearance-selection-check {
+  visibility: visible;
+  color: var(--site-ink);
 }

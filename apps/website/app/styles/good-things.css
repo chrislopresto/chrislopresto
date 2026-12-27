@@ -177,11 +177,11 @@
 
 .thing-title {
   color: var(--site-ink);
-  font-family: var(--site-font-sans);
+  font-family: var(--site-font-heading);
   font-size: var(--site-type-body);
-  font-weight: 750;
-  letter-spacing: -0.025em;
-  line-height: 1.22;
+  font-weight: var(--site-weight-section);
+  letter-spacing: var(--site-tracking-heading);
+  line-height: var(--site-leading-heading);
   overflow-wrap: anywhere;
 }
 

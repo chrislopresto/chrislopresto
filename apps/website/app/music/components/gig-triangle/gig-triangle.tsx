@@ -1,4 +1,5 @@
-import type { FC } from 'react';
+import { useEffect, useRef, useState, type FC } from 'react';
+import './gig-triangle.css';
 import { css } from '../../../../styled-system/css';
 import type { SystemStyleObject } from '../../../../styled-system/types';
 
@@ -50,49 +51,125 @@ function dotPath(dots: Dot[], r = 0.34) {
 }
 
 const vertices = [
-  { x: 55, y: 18 },
-  { x: 16, y: 65 },
-  { x: 94, y: 65 },
+  { x: 60, y: 19 },
+  { x: 16, y: 75 },
+  { x: 104, y: 75 },
 ];
 const triangle = vertices.flatMap((vertex, i) => edge(vertex, vertices[(i + 1) % vertices.length]));
-const cornerDots = vertices.flatMap(({ x, y }) =>
-  Array.from({ length: 49 }, (_, i) => ({ x: x + (i % 7) - 3, y: y + Math.floor(i / 7) - 3 })).filter(
-    (dot) => Math.hypot(dot.x - x, dot.y - y) <= 3,
-  ),
-);
-const labels = [...word('MUSIC', 55, 3), ...word('MONEY', 19, 75), ...word('HANG', 91, 75)];
-const motto = word('2+', 55, 46).map(({ x, y }) => ({ x: 55 + (x - 55) * 1.6, y: 51 + (y - 51) * 1.6 }));
+const labels = [...word('MUSIC', 60, 3), ...word('MONEY', 18, 84), ...word('HANG', 102, 84)];
+const motto = word('2+', 60, 28);
 
-// The interior evokes a little hardware VU-meter: a warm pulse, a
-// sequencer-like rhythm, and a ring of ink around the "2+" reminder.
-const meter = [2, 4, 7, 5, 3, 6, 8, 4, 2].flatMap((height, index) =>
-  Array.from({ length: height }, (_, y) => ({ x: 43 + index * 3, y: 40 - y })),
-);
-const meterPeaks = [2, 4, 7, 5, 3, 6, 8, 4, 2].map((height, index) => ({ x: 43 + index * 3, y: 41 - height }));
-const halo = Array.from({ length: 60 }, (_, i) => {
-  const angle = (i * Math.PI * 2) / 60;
-  return { x: Math.round(55 + Math.cos(angle) * 14), y: Math.round(51 + Math.sin(angle) * 9) };
-}).filter((_, index) => index % 3 !== 1);
-const levelMarks = edge({ x: 36, y: 65 }, { x: 74, y: 65 }).filter((_, index) => index % 3 === 0);
+const cornerColors = [
+  'var(--site-color-turquoise, #30C6C4)',
+  'var(--site-color-gold, #E6B341)',
+  'var(--site-color-pink, #EE8BB6)',
+] as const;
+
+function bitmap(rows: string[], x: number, y: number): Dot[] {
+  return rows.flatMap((row, yy) => [...row].flatMap((pixel, xx) => (pixel === '1' ? [{ x: x + xx, y: y + yy }] : [])));
+}
+
+const ornaments = [
+  // Eighth note, dollar sign, and person silhouette, centered in the ink squares.
+  bitmap(['0000111', '0000101', '0000100', '0000100', '0111100', '1111100', '0111000'], 57, 16),
+  bitmap(['00100', '01111', '10100', '01110', '00101', '11110', '00100'], 14, 72),
+  bitmap(['0011100', '0011100', '0011100', '0001000', '0111110', '1111111', '1111111'], 101, 72),
+];
+
+// A hardware-style EQ display, with staggered lit columns. Each cell remains
+// square as the animation changes level; the surrounding graphic never moves.
+const meterHeights = [4, 6, 8, 10, 12, 13, 12, 10, 8, 6, 4];
+const meterColors = [
+  'var(--site-color-turquoise, #30C6C4)',
+  'var(--site-color-gold, #E6B341)',
+  'var(--site-color-pink, #EE8BB6)',
+] as const;
+const meterX = (index: number) => 34 + index * 5;
+const meterY = (level: number) => 69 - level * 2.45;
+
+function meterColor(level: number, height: number) {
+  const ratio = level / (height - 1);
+  return meterColors[ratio < 0.55 ? 0 : ratio < 0.8 ? 1 : 2];
+}
 
 /** Three things make a good gig; two of the three is enough. */
-export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {} }) => (
-  <svg
-    viewBox="0 0 110 85"
-    role="img"
-    aria-label="Dot-matrix gig triangle: Music, Money, and Hang at the corners; 2 or more"
-    className={css(
-      { display: 'block', width: '100%', maxWidth: '22rem', height: 'auto', marginInline: 'auto' },
-      cssProp,
-    )}
-  >
-    <path d={dotPath(triangle)} fill="var(--music-ink-soft)" />
-    <path d={dotPath(labels, 0.39)} fill="var(--music-ink)" />
-    <path d={dotPath(cornerDots, 0.43)} fill="var(--music-accent)" />
-    <path d={dotPath(halo, 0.3)} fill="var(--music-rule)" />
-    <path d={dotPath(meter, 0.38)} fill="var(--music-ink)" />
-    <path d={dotPath(meterPeaks, 0.44)} fill="var(--music-accent)" />
-    <path d={dotPath(levelMarks, 0.43)} fill="var(--music-accent)" />
-    <path d={dotPath(motto, 0.62)} fill="var(--music-mahogany)" />
-  </svg>
-);
+export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {} }) => {
+  const ref = useRef<SVGSVGElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.25 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <svg
+      ref={ref}
+      data-eq-visible={visible ? 'true' : 'false'}
+      viewBox="0 0 120 93"
+      role="img"
+      aria-label="Dot-matrix gig triangle: Music, Money, and Hang at the corners; 2 or more"
+      className={css(
+        { display: 'block', width: '100%', maxWidth: '22rem', height: 'auto', marginInline: 'auto' },
+        cssProp,
+      )}
+    >
+      <path d={dotPath(triangle, 0.4)} fill="var(--music-ink-soft)" />
+      <path d={dotPath(labels, 0.44)} fill="var(--music-ink)" />
+      {vertices.map(({ x, y }, index) => (
+        <g key={index}>
+          <rect
+            x={x - 5.5}
+            y={y - 5.5}
+            width={11}
+            height={11}
+            fill={cornerColors[index]}
+            stroke="var(--music-ink)"
+            strokeWidth={0.65}
+          />
+          <path d={dotPath(ornaments[index], 0.46)} fill="var(--site-color-black, #121413)" />
+        </g>
+      ))}
+      <path d={dotPath(motto, 0.45)} fill="var(--music-ink)" />
+      {meterHeights.map((height, index) => (
+        <g key={index} className={`gig-eq-column gig-eq-column--${index % 5}`}>
+          {Array.from({ length: height }, (_, level) => (
+            <rect
+              key={level}
+              x={meterX(index)}
+              y={meterY(level)}
+              width={2}
+              height={1.65}
+              rx={0.15}
+              fill="var(--music-rule)"
+              opacity={0.6}
+            />
+          ))}
+          <g className="gig-eq-active">
+            {Array.from({ length: height }, (_, level) => (
+              <rect
+                key={level}
+                x={meterX(index)}
+                y={meterY(level)}
+                width={2}
+                height={1.65}
+                rx={0.15}
+                fill={meterColor(level, height)}
+              />
+            ))}
+          </g>
+        </g>
+      ))}
+      <path
+        d={dotPath(
+          edge({ x: 34, y: 73 }, { x: 86, y: 73 }).filter((_, index) => index % 3 === 0),
+          0.42,
+        )}
+        fill="var(--music-ink-soft)"
+      />
+    </svg>
+  );
+};

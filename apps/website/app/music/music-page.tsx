@@ -22,6 +22,8 @@ import { ObfuscatedContact } from './components/obfuscated-contact/obfuscated-co
 import { MusicSection, SectionHeading } from './components/music-section/music-section';
 import { GigTriangle } from './components/gig-triangle/gig-triangle';
 import { MusicDotArt } from './components/music-dot-art/music-dot-art';
+import { MusicSectionArt, musicSections } from './music-navigation';
+import { DotIcon } from '../components/dot-icon/dot-icon';
 import studioSoloPhoto from './images/chris-lopresto-studio-solo.jpg';
 import lettermanRigPhoto from './images/chris-lopresto-letterman-rig.jpg';
 import salvagePhoto from './images/chris-lopresto-salvage.jpg';
@@ -31,13 +33,7 @@ import hennessyPhoto from './images/hennessy-beijing.webp';
 import risaPhoto from './images/risa-binder-cbs.webp';
 import cbsLogo from './images/cbs-this-morning-logo.webp';
 
-const sections = [
-  { id: 'performances', label: 'Performances' },
-  { id: 'recordings', label: 'Recordings' },
-  { id: 'gear', label: 'Gear' },
-  { id: 'photos', label: 'Photos' },
-  { id: 'contact', label: 'Contact' },
-] as const;
+const sections = musicSections.filter((section) => section.id !== 'overview');
 
 type SectionId = (typeof sections)[number]['id'];
 type MusicLocation = SectionId | 'overview';
@@ -460,9 +456,10 @@ export function MusicPage() {
       </section>
 
       <nav aria-label="Music sections" className="music-jump-nav">
-        {sections.map(({ id, label }) => (
+        {sections.map(({ id, label, art }) => (
           <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined}>
-            {label}
+            <MusicSectionArt kind={art} />
+            <span>{label}</span>
           </a>
         ))}
       </nav>
@@ -672,7 +669,14 @@ export function MusicPage() {
         <div className="music-contact-grid">
           <div>
             <ObfuscatedContact contact={contactParts} />
-            <p className="music-media-note music-contact-note">Humans only. Please no bots.</p>
+            <p className="music-media-note music-contact-note">
+              <span>
+                <DotIcon name="human" size={18} /> Humans only.
+              </span>
+              <span>
+                <DotIcon name="robot" size={18} /> Please no bots.
+              </span>
+            </p>
           </div>
           <figure>
             <GigTriangle />

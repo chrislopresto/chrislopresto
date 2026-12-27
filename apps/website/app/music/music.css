@@ -1,6 +1,6 @@
 /* Music uses the site's type, semantic palette and print offsets. */
 .music-page {
-  --music-header-offset: 61px;
+  --music-header-offset: 104px;
   min-width: 0;
 }
 .music-hero {
@@ -68,34 +68,44 @@
   max-width: 40%;
 }
 
-/* The full section index stays near the top for direct navigation; the
-   shared sticky header reflects the current section as the page scrolls. */
+/* The initial full section index uses the same compact marks and typography
+   as the docked current category. It wraps rather than hiding destinations. */
 .music-jump-nav {
   display: flex;
   align-items: stretch;
   flex-wrap: wrap;
-  gap: 0.15rem var(--site-spacing-sm);
+  gap: 0 var(--site-spacing-xs);
   max-width: 100%;
-  background: var(--site-background);
+  padding-inline: var(--site-spacing-xs);
+  background: var(--site-surface);
   border-block: 1px solid var(--site-rule);
 }
 .music-jump-nav a {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex: 0 0 auto;
-  min-height: 44px;
+  gap: 0.55rem;
+  min-height: 2.75rem;
   min-width: 44px;
-  padding-inline: 0.3rem;
-  color: var(--site-muted);
-  font-size: clamp(0.75rem, 3.5vw, 0.875rem);
-  font-weight: 600;
+  padding-inline: 0.25rem;
+  color: var(--site-ink);
+  font-size: var(--site-type-small);
+  font-weight: 700;
+  line-height: 1.15;
   text-decoration: none;
   white-space: nowrap;
 }
+.music-jump-nav .music-dot-art {
+  display: block;
+  flex: 0 0 1.55rem;
+  width: 1.55rem;
+  height: 1.55rem;
+  max-width: none;
+  color: var(--site-ink);
+}
 .music-jump-nav a:hover,
 .music-jump-nav a[aria-current='location'] {
-  color: var(--site-ink);
   box-shadow: inset 0 -3px var(--site-accent);
 }
 .music-jump-nav a:focus-visible {
@@ -203,6 +213,10 @@
 }
 .music-video-grid {
   display: grid;
+  /* The existing YouTube hqdefault posters are 480px wide. Keep every
+     video and its activated iframe at that common maximum. */
+  width: 100%;
+  max-width: 480px;
   gap: var(--site-spacing-md);
   margin-top: var(--site-spacing-xs);
   grid-template-columns: minmax(0, 1fr);
@@ -394,17 +408,18 @@
   margin: 0;
 }
 .music-contact-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem var(--site-spacing-md);
   margin-top: var(--site-spacing-md);
 }
-@media (max-width: 559px) {
-  .music-jump-nav {
-    gap: 0.15rem;
-    justify-content: space-between;
-  }
-  .music-jump-nav a {
-    font-size: 0.75rem;
-    padding-inline: 0.2rem;
-  }
+.music-contact-note > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.music-contact-note svg {
+  flex: 0 0 auto;
 }
 @media (min-width: 560px) {
   .music-jump-nav {
@@ -419,7 +434,7 @@
 }
 @media (min-width: 768px) {
   .music-page {
-    --music-header-offset: 68px;
+    --music-header-offset: 112px;
   }
   .music-hero {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);

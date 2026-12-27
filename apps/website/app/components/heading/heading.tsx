@@ -21,6 +21,9 @@ export const headingCss = cva({
         textStyle: 'subtitle',
         textShadow: '1px 1px 0 var(--site-color-turquoise), 2px 2px 0 var(--site-color-pink)',
       },
+      section: {
+        textStyle: 'section',
+      },
       heading: {
         textStyle: 'heading',
       },

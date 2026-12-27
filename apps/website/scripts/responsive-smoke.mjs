@@ -93,6 +93,11 @@ try {
     await footer.getByText('Thanks for swinging by.', { exact: true }).waitFor();
     const signature = footer.getByRole('img', { name: 'Chris LoPresto', exact: true });
     await signature.waitFor();
+    const thanks = footer.getByText('Thanks for swinging by.', { exact: true });
+    const signoffBounds = await thanks.boundingBox();
+    const signatureBounds = await signature.boundingBox();
+    assert.ok(signatureBounds.y > signoffBounds.y + signoffBounds.height - 1, 'Signature belongs beneath signoff');
+    assert.equal(await thanks.evaluate((el) => getComputedStyle(el).fontWeight), '400');
     await footer.getByRole('heading', { name: 'Social', exact: true }).waitFor();
     await footer.getByRole('heading', { name: 'Appearance', exact: true }).waitFor();
     if (width === 1280) {
@@ -123,6 +128,9 @@ try {
       const [paletteName, modeName, palette, mode] = appearance;
       await footerAppearance(footer, true);
       await choose(page, footer, paletteName);
+      const selectedPalette = footer.getByRole('button', { name: paletteName, exact: true });
+      assert.equal(await selectedPalette.getAttribute('aria-pressed'), 'true');
+      assert.notEqual(await selectedPalette.evaluate((el) => getComputedStyle(el).borderTopColor), 'rgba(0, 0, 0, 0)');
       await choose(page, footer, modeName);
       await page.waitForFunction(
         ([p, m]) => document.documentElement.dataset.palette === p && document.documentElement.dataset.colorMode === m,
@@ -192,7 +200,7 @@ try {
       for (const [bio, graphic] of [
         ['Software', 'Dot-matrix computer terminal'],
         ['Music', 'Dot-matrix piano keyboard with musical notes'],
-        ['Misc', 'Dot-matrix terminal with musical notes'],
+        ['Misc', 'Dot-matrix playing card'],
       ]) {
         await page.getByRole('tab', { name: bio, exact: true }).click();
         const panel = page.getByRole('tabpanel', { name: bio });
@@ -279,7 +287,7 @@ try {
       await page.getByRole('tab', { name: 'Misc', exact: true }).click();
       await page
         .getByRole('tabpanel', { name: 'Misc' })
-        .getByRole('img', { name: 'Dot-matrix terminal with musical notes' })
+        .getByRole('img', { name: 'Dot-matrix playing card' })
         .waitFor();
       assert.ok(page.url().includes('bio=misc'));
     }
@@ -350,6 +358,17 @@ try {
       ['Contact', 'contact'],
     ];
     assert.equal(await sectionNav.getByRole('link').count(), sections.length);
+    for (const [label] of sections) {
+      const mark = sectionNav.getByRole('link', { name: label, exact: true }).locator('.music-dot-art');
+      await mark.waitFor();
+      const markBounds = await mark.boundingBox();
+      const dockMark = await currentSection.locator('.music-dot-art').boundingBox();
+      assert.ok(Math.abs(markBounds.width - dockMark.width) < 1, 'Category nav and dock artwork sizes must agree');
+    }
+    const musicHeading = page.getByRole('heading', { name: 'Recordings', exact: true });
+    await page.evaluate(() => document.fonts.ready);
+    assert.match(await musicHeading.evaluate((el) => getComputedStyle(el).fontFamily), /Space Grotesk/);
+    assert.equal(await page.evaluate(() => document.fonts.check('700 28px "Space Grotesk"')), true);
     const navWidths = await sectionNav.evaluate((el) => [el.clientWidth, el.scrollWidth]);
     if (width >= 375) assert.ok(navWidths[1] <= navWidths[0] + 1, `Music category nav clips labels at ${width}px`);
     for (const [, id] of sections) {
@@ -360,6 +379,13 @@ try {
       );
     }
     assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 6);
+    const videoWidths = await page
+      .locator('#performances button[aria-label^="Play:"]')
+      .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
+    assert.ok(
+      videoWidths.every((w) => w <= 481 && Math.abs(w - videoWidths[0]) < 1),
+      `Video facades must share a 480px maximum width: ${videoWidths}`,
+    );
     assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 0);
     assert.equal(await page.locator('#recordings iframe').count(), 6);
     assert.equal(await page.locator('#recordings .music-record-disc').count(), 6);
@@ -436,7 +462,16 @@ try {
     await musicFooter.getByText('Thanks for swinging by.', { exact: true }).waitFor();
     await page.locator('#contact a[href^="mailto:"]').waitFor();
     await page.locator('#contact a[href^="tel:"]').waitFor();
-    await page.getByRole('img', { name: /Dot-matrix gig triangle/ }).waitFor();
+    const triangle = page.getByRole('img', { name: /Dot-matrix gig triangle/ });
+    await triangle.waitFor();
+    await page.getByText('Humans only. Please no bots.', { exact: true }).waitFor();
+    await triangle.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('[data-eq-visible="true"] .gig-eq-active') !== null);
+    const eq = triangle.locator('.gig-eq-active').first();
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationName), 'gig-eq-level');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationName), 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     const musicMenu = page.getByRole('button', { name: 'Open navigation menu' });
     for (const [paletteName, modeName, palette, mode] of [
       ['Turquoise + Mint palette', 'Light mode', 'turquoise', 'light'],
@@ -558,6 +593,26 @@ try {
     console.log(
       `Responsive Worker routes passed at ${width}px (header ${Math.round(headerHeight)}px; gallery y=${Math.round(galleryTop)}px).`,
     );
+    if (width === 390 || width === 1280) {
+      await page.goto(base + '/design-system');
+      await checkLoaded(page);
+      await page.getByRole('heading', { name: 'Typography roles', exact: true }).waitFor();
+      await page.locator('.system-role-samples').scrollIntoViewIfNeeded();
+      assert.match(
+        await page.locator('.system-role-samples .section-type').evaluate((el) => getComputedStyle(el).fontFamily),
+        /Space Grotesk/,
+      );
+      await assertNoOverflow(page, '/design-system', width);
+      await screenshot(page, `system-type-${width}`);
+      await page.goto(base + '/storybook/iframe.html?id=foundations-system-scales--docs&viewMode=docs');
+      await page.getByRole('heading', { name: 'Typography roles', exact: true }).waitFor();
+      await page.locator('.system-role-samples').scrollIntoViewIfNeeded();
+      assert.match(
+        await page.locator('.system-role-samples .section-type').evaluate((el) => getComputedStyle(el).fontFamily),
+        /Space Grotesk/,
+      );
+      await screenshot(page, `storybook-type-${width}`);
+    }
     await context.close();
   }
 } finally {

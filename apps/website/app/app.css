@@ -21,6 +21,14 @@
   src: url('./music/fonts/fraunces-variable.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('./fonts/SpaceGrotesk-Variable.woff2') format('woff2');
+}
+
 /* Page layout starts at phone width. Wider layouts progressively add room. */
 .site-shell {
   --site-gutter: var(--site-layout-gutter);
@@ -54,8 +62,22 @@
   max-width: var(--site-layout-content);
   padding-block: var(--site-layout-sectionGap);
 }
+.section-type {
+  font-family: var(--site-font-heading);
+  font-size: var(--site-type-section);
+  font-weight: var(--site-weight-section);
+  line-height: var(--site-leading-section);
+  letter-spacing: var(--site-tracking-section);
+}
+.content-heading-type {
+  font-family: var(--site-font-heading);
+  font-size: var(--site-type-heading);
+  font-weight: var(--site-weight-heading);
+  line-height: var(--site-leading-heading);
+  letter-spacing: var(--site-tracking-heading);
+}
 .display-type {
-  font-family: var(--site-font-sans);
+  font-family: var(--site-font-heading);
   font-weight: 750;
   letter-spacing: -0.035em;
   line-height: 1.08;
@@ -808,8 +830,11 @@
   margin-block-start: var(--site-spacing-lg);
 }
 .page-section-title {
-  font-size: var(--site-type-heading);
-  font-weight: 700;
+  font-family: var(--site-font-heading);
+  font-size: var(--site-type-section);
+  font-weight: var(--site-weight-section);
+  line-height: var(--site-leading-section);
+  letter-spacing: var(--site-tracking-section);
   margin-bottom: var(--site-spacing-xs);
 }
 .talk-list {
@@ -844,10 +869,11 @@
   object-fit: cover;
 }
 .talk-entry h3 {
-  font-size: var(--site-type-lead);
-  line-height: 1.25;
-  font-weight: 740;
-  letter-spacing: -0.025em;
+  font-family: var(--site-font-heading);
+  font-size: var(--site-type-heading);
+  line-height: var(--site-leading-heading);
+  font-weight: var(--site-weight-heading);
+  letter-spacing: var(--site-tracking-heading);
 }
 .talk-meta {
   color: var(--site-muted);
@@ -937,14 +963,19 @@
   border-top: var(--site-border-fine) solid var(--site-rule);
 }
 .system-scales h2 {
+  font-family: var(--site-font-heading);
   font-size: var(--site-type-section);
-  font-weight: 700;
+  font-weight: var(--site-weight-section);
+  line-height: var(--site-leading-section);
   margin-bottom: var(--site-spacing-lg);
-  letter-spacing: -0.04em;
+  letter-spacing: var(--site-tracking-section);
 }
 .system-scales h3 {
+  font-family: var(--site-font-heading);
   font-size: var(--site-type-heading);
-  font-weight: 650;
+  font-weight: var(--site-weight-heading);
+  line-height: var(--site-leading-heading);
+  letter-spacing: var(--site-tracking-heading);
   margin-block: var(--site-spacing-xl) var(--site-spacing-md);
 }
 .system-scales h4 {
@@ -1128,4 +1159,19 @@
     grid-template-columns: 1fr;
     gap: var(--site-spacing-xs);
   }
+}
+
+.system-role-samples {
+  display: grid;
+  gap: var(--site-spacing-sm);
+}
+.system-role-samples > div {
+  display: grid;
+  gap: var(--site-spacing-xs);
+  padding: var(--site-spacing-md);
+  border: 1px solid var(--site-rule);
+}
+.system-role-samples code {
+  color: var(--site-muted);
+  overflow-wrap: anywhere;
 }

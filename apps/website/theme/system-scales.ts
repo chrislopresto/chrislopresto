@@ -23,7 +23,12 @@ export const typeScale = {
 export const fontScale = {
   sans: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
   brand: "'Marvin Visions Big', sans-serif",
+  heading: "'Space Grotesk', ui-sans-serif, system-ui, sans-serif",
 } as const;
+
+export const weightScale = { section: '700', heading: '650' } as const;
+export const leadingScale = { section: '1.12', heading: '1.25' } as const;
+export const trackingScale = { section: '-0.045em', heading: '-0.025em' } as const;
 
 export const radiusScale = { none: '0px', subtle: '0.25rem', control: '0.5rem', round: '999px' } as const;
 export const borderScale = { fine: '1px', strong: '2px', accent: '3px' } as const;
@@ -49,6 +54,9 @@ export const systemTokens = {
   spacing: { site: tokenValues(spacingScale) },
   fontSizes: { site: tokenValues(typeScale) },
   fonts: { site: tokenValues(fontScale) },
+  fontWeights: { site: tokenValues(weightScale) },
+  lineHeights: { site: tokenValues(leadingScale) },
+  letterSpacings: { site: tokenValues(trackingScale) },
   radii: { site: tokenValues(radiusScale) },
   borderWidths: { site: tokenValues(borderScale) },
 };
@@ -57,6 +65,9 @@ export const systemScaleGroups = {
   spacing: spacingScale,
   type: typeScale,
   font: fontScale,
+  weight: weightScale,
+  leading: leadingScale,
+  tracking: trackingScale,
   radius: radiusScale,
   border: borderScale,
   layout: layoutScale,

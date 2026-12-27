@@ -3,11 +3,15 @@ import {
   borderScale,
   fontScale,
   layoutScale,
+  leadingScale,
   printScale,
   radiusScale,
   spacingScale,
   typeScale,
+  trackingScale,
+  weightScale,
 } from '../../../theme/system-scales';
+import { Heading } from '../heading/heading';
 import { Wordmark } from '../wordmark/wordmark';
 
 const colorModes = ['light', 'dark'] as const;
@@ -76,12 +80,40 @@ export function SystemScales() {
                 Aa 01
               </div>
               <div>
-                <strong>{font === 'brand' ? 'Marvin Visions Big' : 'System sans'}</strong>
+                <strong>{{ brand: 'Marvin Visions Big', heading: 'Space Grotesk', sans: 'System sans' }[font]}</strong>
               </div>
               <code>fonts.site.{font}</code>
             </div>
           ))}
         </div>
+        <h3>Typography roles</h3>
+        <div className="system-role-samples">
+          <div>
+            <code>title · fonts.site.brand</code>
+            <Heading as="h5" variant="title">
+              Good Things
+            </Heading>
+          </div>
+          <div>
+            <code>
+              section · fonts.site.heading · weight {weightScale.section} · line {leadingScale.section} · tracking{' '}
+              {trackingScale.section}
+            </code>
+            <div className="section-type">Performances</div>
+          </div>
+          <div>
+            <code>
+              heading · fonts.site.heading · weight {weightScale.heading} · line {leadingScale.heading} · tracking{' '}
+              {trackingScale.heading}
+            </code>
+            <div className="content-heading-type">Conference Talks</div>
+          </div>
+          <div>
+            <code>body · fonts.site.sans</code>
+            <p>Selected session work. Pick your player.</p>
+          </div>
+        </div>
+        <h3>Font sizes</h3>
         <dl className="system-type-scale">
           {Object.entries(typeScale)
             .reverse()

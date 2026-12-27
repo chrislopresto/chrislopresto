@@ -1,7 +1,7 @@
 import type { FC, ReactNode } from 'react';
 import { css, cva } from '../../../../styled-system/css';
 import type { SystemStyleObject } from '../../../../styled-system/types';
-import { displayType, wrapCss } from '../../theme';
+import { wrapCss } from '../../theme';
 import { MusicDotArt, type MusicMarkKind } from '../music-dot-art/music-dot-art';
 
 /** Album-like section rhythm on the site's palette tokens. */
@@ -109,7 +109,7 @@ export const SideLabel: FC<{ disc: string; cat: string; css?: SystemStyleObject 
   </div>
 );
 
-/** Section h2 in the same brand face as the site identity. */
+/** Expressive shared section type with larger category artwork. */
 export const SectionHeading: FC<{
   id?: string;
   css?: SystemStyleObject;
@@ -118,11 +118,8 @@ export const SectionHeading: FC<{
 }> = ({ id, css: cssProp = {}, children, mark }) => (
   <h2
     id={id}
-    className={css(
-      displayType,
+    className={`section-type ${css(
       {
-        fontSize: 'clamp(1.6rem, 4vw, 2.5rem)',
-        lineHeight: 1.12,
         margin: '.4rem 0 .7rem',
         display: 'flex',
         alignItems: 'center',
@@ -131,7 +128,7 @@ export const SectionHeading: FC<{
         color: 'var(--music-section-heading, var(--music-ink))',
       },
       cssProp,
-    )}
+    )}`}
   >
     {children}
     {mark && <MusicDotArt kind={mark} decorative />}

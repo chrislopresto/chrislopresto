@@ -2,6 +2,7 @@ import { defineTextStyles } from '@pandacss/dev';
 
 const sans = 'site.sans';
 const display = 'site.brand';
+const heading = 'site.heading';
 
 export const textStyles = defineTextStyles({
   title: {
@@ -24,14 +25,24 @@ export const textStyles = defineTextStyles({
       letterSpacing: '-0.02em',
     },
   },
-  heading: {
-    description: 'Heading',
+  section: {
+    description: 'Expressive section heading',
     value: {
-      fontFamily: sans,
-      fontWeight: 'bold',
+      fontFamily: heading,
+      fontWeight: 'site.section',
+      fontSize: 'site.section',
+      lineHeight: 'site.section',
+      letterSpacing: 'site.section',
+    },
+  },
+  heading: {
+    description: 'Content heading',
+    value: {
+      fontFamily: heading,
+      fontWeight: 'site.heading',
       fontSize: 'site.heading',
-      lineHeight: 'snug',
-      letterSpacing: '-0.025em',
+      lineHeight: 'site.heading',
+      letterSpacing: 'site.heading',
     },
   },
   subheading: {

@@ -1,0 +1,55 @@
+/* A purely visual EQ, clipped in discrete steps to keep cell geometry sharp. */
+.gig-eq-active {
+  clip-path: inset(20% 0 0) fill-box;
+}
+[data-eq-visible='true'] .gig-eq-active {
+  animation: gig-eq-level 1.65s steps(1, end) 2;
+}
+[data-eq-visible='true'] .gig-eq-column--1 .gig-eq-active {
+  animation-duration: 1.9s;
+  animation-delay: -0.72s;
+}
+[data-eq-visible='true'] .gig-eq-column--2 .gig-eq-active {
+  animation-duration: 1.42s;
+  animation-delay: -1.14s;
+}
+[data-eq-visible='true'] .gig-eq-column--3 .gig-eq-active {
+  animation-duration: 2.1s;
+  animation-delay: -0.4s;
+}
+[data-eq-visible='true'] .gig-eq-column--4 .gig-eq-active {
+  animation-duration: 1.56s;
+  animation-delay: -0.9s;
+}
+@keyframes gig-eq-level {
+  0%,
+  100% {
+    clip-path: inset(20% 0 0) fill-box;
+  }
+  13% {
+    clip-path: inset(43% 0 0) fill-box;
+  }
+  25% {
+    clip-path: inset(7% 0 0) fill-box;
+  }
+  37% {
+    clip-path: inset(54% 0 0) fill-box;
+  }
+  50% {
+    clip-path: inset(0 0 0) fill-box;
+  }
+  64% {
+    clip-path: inset(32% 0 0) fill-box;
+  }
+  77% {
+    clip-path: inset(48% 0 0) fill-box;
+  }
+  89% {
+    clip-path: inset(13% 0 0) fill-box;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-eq-visible='true'] .gig-eq-active {
+    animation: none;
+  }
+}
