@@ -315,6 +315,13 @@ function WordmarkKerning() {
 
 type TuneShape = 'disk' | 'glyph';
 type TunePosition = { left: number; right: number; up: number };
+type TuneTreatment = 'plain' | 'ball-register' | 'name-register';
+
+const tuneTreatments: Record<TuneTreatment, string> = {
+  plain: 'Flat',
+  'ball-register': 'O-only registration',
+  'name-register': 'Full-name registration',
+};
 
 const tunePresets: Record<TuneShape, Record<string, TunePosition>> = {
   disk: {
@@ -333,24 +340,26 @@ function TuningPanel({
   shape,
   color,
   mode,
+  guides,
 }: {
   shape: TuneShape;
   color: keyof typeof primitiveColors;
   mode: PaletteMode;
+  guides: boolean;
 }) {
   const presets = tunePresets[shape];
-  const [position, setPosition] = useState<TunePosition>(presets.Balanced);
+  const [treatment, setTreatment] = useState<TuneTreatment>('plain');
+  const [positions, setPositions] = useState<Record<TuneTreatment, TunePosition>>({
+    plain: presets.Balanced,
+    'ball-register': presets.Balanced,
+    'name-register': presets.Balanced,
+  });
+  const position = positions[treatment];
   const [copied, setCopied] = useState('');
   const label = shape === 'disk' ? 'Solid disk' : 'Marvin letter o';
-  const settings = `${label}: 80% · L–O ${position.left}% · O–P ${position.right}% · Up ${position.up}% · ${primitiveLabels[color]} · ${mode}`;
-  const style = {
-    '--tune-left': position.left / 100,
-    '--tune-right': position.right / 100,
-    '--tune-up': position.up / 100,
-  } as CSSProperties;
-
+  const settings = `${label} · ${tuneTreatments[treatment]}: 80% · L–O ${position.left}% · O–P ${position.right}% · Up ${position.up}% · ${primitiveLabels[color]} · ${mode}`;
   function applyPosition(next: TunePosition) {
-    setPosition(next);
+    setPositions((previous) => ({ ...previous, [treatment]: next }));
     setCopied('');
   }
 
@@ -359,8 +368,24 @@ function TuningPanel({
       <div className="wordmark-tuning-title">
         <h3>{label}</h3>
         <button type="button" className="wordmark-tuning-button" onClick={() => applyPosition(presets.Balanced)}>
-          Reset
+          Reset selected
         </button>
+      </div>
+      <div className="wordmark-tuning-treatments" role="group" aria-label={`${label} registration treatment`}>
+        {(Object.keys(tuneTreatments) as TuneTreatment[]).map((value) => (
+          <button
+            key={value}
+            type="button"
+            className="wordmark-tuning-button"
+            aria-pressed={treatment === value}
+            onClick={() => {
+              setTreatment(value);
+              setCopied('');
+            }}
+          >
+            {tuneTreatments[value]}
+          </button>
+        ))}
       </div>
       <div className="wordmark-tuning-presets" role="group" aria-label={`${label} spacing presets`}>
         {Object.entries(presets).map(([name, preset]) => (
@@ -377,17 +402,23 @@ function TuningPanel({
           </button>
         ))}
       </div>
-      <div className="reference-specimen-grid" style={style}>
-        {(
-          [
-            ['plain', 'Flat'],
-            ['ball-register', 'Layered'],
-          ] as const
-        ).map(([treatment, title]) => (
-          <div className="wordmark-specimen" key={treatment}>
-            <p>{title}</p>
+      <div className="wordmark-tuning-comparison">
+        {(Object.keys(tuneTreatments) as TuneTreatment[]).map((value) => (
+          <div
+            className="wordmark-specimen"
+            key={value}
+            data-selected={treatment === value}
+            style={
+              {
+                '--tune-left': positions[value].left / 100,
+                '--tune-right': positions[value].right / 100,
+                '--tune-up': positions[value].up / 100,
+              } as CSSProperties
+            }
+          >
+            <p>{tuneTreatments[value]}</p>
             <div
-              className={`wordmark wordmark--marvin wordmark--${treatment} wordmark--tight wordmark--tunable`}
+              className={`wordmark wordmark--marvin wordmark--${value} wordmark--tight wordmark--tunable${guides ? ' wordmark--guides' : ''}`}
               role="img"
               aria-label="Chris LoPresto"
             >
@@ -409,6 +440,7 @@ function TuningPanel({
           </div>
         ))}
       </div>
+      <div className="wordmark-tuning-active">Editing: {tuneTreatments[treatment]}</div>
       <div className="wordmark-tuning-controls">
         {(
           [
@@ -457,6 +489,7 @@ function TuningPanel({
 
 function WordmarkTuning() {
   const [mode, setMode] = useState<PaletteMode>('dark');
+  const [guides, setGuides] = useState(false);
   const [color, setColor] = useState<keyof typeof primitiveColors>('orange');
   const sampleStyles = {
     '--wordmark-cyan': primitiveColors.turquoise,
@@ -494,8 +527,15 @@ function WordmarkTuning() {
             ))}
           </div>
         </div>
-        <TuningPanel shape="disk" color={color} mode={mode} />
-        <TuningPanel shape="glyph" color={color} mode={mode} />
+        <div className="wordmark-tuning-guide-control">
+          <label>
+            <input type="checkbox" checked={guides} onChange={(event) => setGuides(event.target.checked)} />
+            Vertical guides
+          </label>
+          <span>Solid: left O edge · Dashed: right O edge</span>
+        </div>
+        <TuningPanel shape="disk" color={color} mode={mode} guides={guides} />
+        <TuningPanel shape="glyph" color={color} mode={mode} guides={guides} />
       </div>
     </section>
   );
