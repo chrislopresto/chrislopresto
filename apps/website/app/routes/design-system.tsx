@@ -313,6 +313,194 @@ function WordmarkKerning() {
   );
 }
 
+type TuneShape = 'disk' | 'glyph';
+type TunePosition = { left: number; right: number; up: number };
+
+const tunePresets: Record<TuneShape, Record<string, TunePosition>> = {
+  disk: {
+    Balanced: { left: 1.5, right: 2.5, up: 6 },
+    Roomier: { left: 4, right: 5, up: 6 },
+    'Previous tight': { left: -2.5, right: -1.5, up: 0 },
+  },
+  glyph: {
+    Balanced: { left: 1.5, right: 2.5, up: 3 },
+    Roomier: { left: 4, right: 5, up: 3 },
+    'Previous tight': { left: -2.5, right: -2.5, up: 7 },
+  },
+};
+
+function TuningPanel({
+  shape,
+  color,
+  mode,
+}: {
+  shape: TuneShape;
+  color: keyof typeof primitiveColors;
+  mode: PaletteMode;
+}) {
+  const presets = tunePresets[shape];
+  const [position, setPosition] = useState<TunePosition>(presets.Balanced);
+  const [copied, setCopied] = useState('');
+  const label = shape === 'disk' ? 'Solid disk' : 'Marvin letter o';
+  const settings = `${label}: 80% · L–O ${position.left}% · O–P ${position.right}% · Up ${position.up}% · ${primitiveLabels[color]} · ${mode}`;
+  const style = {
+    '--tune-left': position.left / 100,
+    '--tune-right': position.right / 100,
+    '--tune-up': position.up / 100,
+  } as CSSProperties;
+
+  function applyPosition(next: TunePosition) {
+    setPosition(next);
+    setCopied('');
+  }
+
+  return (
+    <div className="wordmark-study wordmark-tuning-panel">
+      <div className="wordmark-tuning-title">
+        <h3>{label}</h3>
+        <button type="button" className="wordmark-tuning-button" onClick={() => applyPosition(presets.Balanced)}>
+          Reset
+        </button>
+      </div>
+      <div className="wordmark-tuning-presets" role="group" aria-label={`${label} spacing presets`}>
+        {Object.entries(presets).map(([name, preset]) => (
+          <button
+            key={name}
+            type="button"
+            className="wordmark-tuning-button"
+            aria-pressed={Object.keys(preset).every(
+              (key) => position[key as keyof TunePosition] === preset[key as keyof TunePosition],
+            )}
+            onClick={() => applyPosition(preset)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="reference-specimen-grid" style={style}>
+        {(
+          [
+            ['plain', 'Flat'],
+            ['ball-register', 'Layered'],
+          ] as const
+        ).map(([treatment, title]) => (
+          <div className="wordmark-specimen" key={treatment}>
+            <p>{title}</p>
+            <div
+              className={`wordmark wordmark--marvin wordmark--${treatment} wordmark--tight wordmark--tunable`}
+              role="img"
+              aria-label="Chris LoPresto"
+            >
+              <span aria-hidden="true">
+                Chris{' '}
+                <span className="wordmark-surname">
+                  L
+                  {shape === 'disk' ? (
+                    <span className="wordmark-disk-slot" style={{ '--disk-scale': 0.8 } as CSSProperties}>
+                      <span className="wordmark-disk" />
+                    </span>
+                  ) : (
+                    <span className="wordmark-glyph-o">o</span>
+                  )}
+                  Presto
+                </span>
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="wordmark-tuning-controls">
+        {(
+          [
+            ['left', 'L–O spacing', -6, 12],
+            ['right', 'O–P spacing', -6, 12],
+            ['up', 'Vertical offset (up +)', -10, 14],
+          ] as const
+        ).map(([key, title, min, max]) => (
+          <label key={key}>
+            <span>
+              {title}
+              <output>{position[key]}%</output>
+            </span>
+            <input
+              type="range"
+              min={min}
+              max={max}
+              step={0.5}
+              value={position[key]}
+              aria-label={`${label}: ${title}`}
+              onChange={(event) => applyPosition({ ...position, [key]: Number(event.target.value) })}
+            />
+          </label>
+        ))}
+      </div>
+      <div className="wordmark-tuning-summary">
+        <code>{settings}</code>
+        <button
+          type="button"
+          className="wordmark-tuning-button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(settings);
+              setCopied(settings);
+            } catch {
+              setCopied(false);
+            }
+          }}
+        >
+          {copied === settings ? 'Copied' : 'Copy settings'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function WordmarkTuning() {
+  const [mode, setMode] = useState<PaletteMode>('dark');
+  const [color, setColor] = useState<keyof typeof primitiveColors>('orange');
+  const sampleStyles = {
+    '--wordmark-cyan': primitiveColors.turquoise,
+    '--wordmark-pink': primitiveColors.pink,
+    '--wordmark-gold': primitiveColors.gold,
+    '--wordmark-o-color': primitiveColors[color],
+  } as CSSProperties;
+  return (
+    <section className="reference-type wordmark-reference" id="wordmark-tuning">
+      <div className="wordmark-reference-heading">
+        <h2>Wordmark positioning</h2>
+        <span>80% first o · spacing as % of font size</span>
+        <div className="wordmark-mode" role="group" aria-label="Positioning preview color mode">
+          {(['light', 'dark'] as const).map((value) => (
+            <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>
+              {value === 'light' ? 'Light' : 'Dark'}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="wordmark-studies" data-palette="turquoise" data-color-mode={mode} style={sampleStyles}>
+        <div className="wordmark-flat-heading">
+          <h3>First-o color</h3>
+          <div className="wordmark-flat-colors" role="group" aria-label="Positioning first-o color">
+            {(Object.keys(primitiveColors) as (keyof typeof primitiveColors)[]).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={primitiveLabels[value]}
+                title={primitiveLabels[value]}
+                aria-pressed={color === value}
+                style={{ '--flat-swatch': primitiveColors[value] } as CSSProperties}
+                onClick={() => setColor(value)}
+              />
+            ))}
+          </div>
+        </div>
+        <TuningPanel shape="disk" color={color} mode={mode} />
+        <TuningPanel shape="glyph" color={color} mode={mode} />
+      </div>
+    </section>
+  );
+}
+
 export default function DesignSystem() {
   return (
     <article className="site-reference">
@@ -340,6 +528,7 @@ export default function DesignSystem() {
           </div>
         </section>
       ))}
+      <WordmarkTuning />
       <WordmarkKerning />
       <WordmarkSizes />
       <WordmarkStudies />

@@ -928,3 +928,91 @@
     0.052em 0.07em 0 var(--wordmark-pink),
     0.078em 0.105em 0 var(--wordmark-gold);
 }
+
+/* The controls are expressed relative to the full-size Marvin type. */
+.wordmark--tunable .wordmark-disk-slot {
+  margin-inline: calc(var(--tune-left) * 1em) calc(var(--tune-right) * 1em);
+  transform: translateY(calc(var(--tune-up) * -1em));
+}
+.wordmark--tunable .wordmark-glyph-o {
+  margin-inline: calc(var(--tune-left) * 1.25em) calc(var(--tune-right) * 1.25em);
+  transform: translateY(calc(var(--tune-up) * -1.25em));
+}
+.wordmark-tuning-title,
+.wordmark-tuning-presets,
+.wordmark-tuning-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.wordmark-tuning-title {
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+.wordmark-tuning-title h3 {
+  margin: 0;
+}
+.wordmark-tuning-presets {
+  margin-bottom: 0.75rem;
+}
+.wordmark-tuning-button {
+  border: 1px solid var(--site-rule);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+  min-height: 2.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.wordmark-tuning-button[aria-pressed='true'] {
+  background: var(--site-highlight);
+  color: var(--site-highlight-ink);
+  border-color: var(--site-highlight);
+}
+.wordmark-tuning-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem 1.5rem;
+  margin-top: 1rem;
+}
+.wordmark-tuning-controls label {
+  min-width: 0;
+  color: var(--site-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.wordmark-tuning-controls label > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.wordmark-tuning-controls output {
+  font-variant-numeric: tabular-nums;
+  color: var(--site-highlight);
+}
+.wordmark-tuning-controls input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--site-accent);
+  cursor: pointer;
+}
+.wordmark-tuning-summary {
+  justify-content: space-between;
+  margin-top: 0.75rem;
+}
+.wordmark-tuning-summary code {
+  font-size: 0.8rem;
+  color: var(--site-muted);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (max-width: 42rem) {
+  .wordmark-tuning-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+}
