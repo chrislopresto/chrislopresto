@@ -57,20 +57,22 @@ export function Main() {
   const [musicSection, setMusicSection] = useState<MusicSectionId>('overview');
 
   useEffect(() => {
-    if (!music) {
-      setMusicSection('overview');
-      return;
-    }
-    const initialSection = document.querySelector<HTMLElement>('.music-page')?.dataset.activeSection;
-    setMusicSection(
-      musicSectionFromHash(location.hash) ?? (isMusicSectionId(initialSection) ? initialSection : 'overview'),
-    );
+    if (!music) return;
+    const frame = requestAnimationFrame(() => {
+      const initialSection = document.querySelector<HTMLElement>('.music-page')?.dataset.activeSection;
+      setMusicSection(
+        musicSectionFromHash(location.hash) ?? (isMusicSectionId(initialSection) ? initialSection : 'overview'),
+      );
+    });
     const onMusicSectionChange = (event: Event) => {
       const detail = (event as CustomEvent<{ id: unknown }>).detail;
       if (isMusicSectionId(detail?.id)) setMusicSection(detail.id);
     };
     window.addEventListener('music-section-change', onMusicSectionChange);
-    return () => window.removeEventListener('music-section-change', onMusicSectionChange);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('music-section-change', onMusicSectionChange);
+    };
   }, [music, location.hash]);
   const { colorMode } = useColorMode();
   const { palette } = usePalette();
