@@ -932,11 +932,23 @@
 /* The controls are expressed relative to the full-size Marvin type. */
 .wordmark--tunable .wordmark-disk-slot {
   margin-inline: calc(var(--tune-left) * 1em) calc(var(--tune-right) * 1em);
-  transform: translateY(calc(var(--tune-up) * -1em));
+  position: relative;
+  top: calc(var(--tune-up) * -1em);
+  transform: none;
 }
 .wordmark--tunable .wordmark-glyph-o {
   margin-inline: calc(var(--tune-left) * 1.25em) calc(var(--tune-right) * 1.25em);
-  transform: translateY(calc(var(--tune-up) * -1.25em));
+  position: relative;
+  top: calc(var(--tune-up) * -1.25em);
+  transform: none;
+}
+/* Keep the P and following letters above the O registration, with the guides on top. */
+.wordmark--tunable.wordmark--name-register .wordmark-tuning-tail {
+  position: relative;
+  z-index: 1;
+}
+.wordmark--tunable.wordmark--name-register .wordmark-surname {
+  isolation: isolate;
 }
 .wordmark-tuning-title,
 .wordmark-tuning-presets,
@@ -1083,8 +1095,9 @@
   height: 1.35em;
   border-left: 1px solid var(--site-ink);
   pointer-events: none;
-  transform: translateY(-50%);
-  z-index: 1;
+  transform: translateY(-50%) scaleX(0.33);
+  transform-origin: left center;
+  z-index: 2;
 }
 .wordmark--guides .wordmark-glyph-o::before,
 .wordmark--guides .wordmark-glyph-o::after {
@@ -1096,6 +1109,7 @@
 .wordmark--guides :is(.wordmark-disk-slot, .wordmark-glyph-o)::after {
   right: 0;
   border-left-style: dashed;
+  transform-origin: right center;
 }
 @media (max-width: 56rem) {
   .wordmark-tuning-comparison {
@@ -1107,4 +1121,29 @@
   .wordmark-tuning-comparison .wordmark {
     font-size: clamp(1.5rem, 7vw, 2.5rem);
   }
+}
+
+.wordmark-flat-colors {
+  align-items: center;
+}
+.wordmark-flat-colors .wordmark-match-color {
+  width: auto;
+  height: auto;
+  min-height: 1.75rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  background: transparent;
+  color: var(--site-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.wordmark-match-color span {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--site-muted);
 }

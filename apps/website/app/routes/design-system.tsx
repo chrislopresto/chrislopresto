@@ -316,6 +316,7 @@ function WordmarkKerning() {
 type TuneShape = 'disk' | 'glyph';
 type TunePosition = { left: number; right: number; up: number };
 type TuneTreatment = 'plain' | 'ball-register' | 'name-register';
+type TuneColor = keyof typeof primitiveColors | 'match-text';
 
 const tuneTreatments: Record<TuneTreatment, string> = {
   plain: 'Flat',
@@ -336,6 +337,12 @@ const tunePresets: Record<TuneShape, Record<string, TunePosition>> = {
   },
 };
 
+const diskDefaults: Record<TuneTreatment, TunePosition> = {
+  plain: { left: 0, right: 1, up: -1 },
+  'ball-register': { left: 1.5, right: 6, up: -1 },
+  'name-register': { left: 1.5, right: 0.5, up: -1 },
+};
+
 function TuningPanel({
   shape,
   color,
@@ -343,21 +350,26 @@ function TuningPanel({
   guides,
 }: {
   shape: TuneShape;
-  color: keyof typeof primitiveColors;
+  color: TuneColor;
   mode: PaletteMode;
   guides: boolean;
 }) {
-  const presets = tunePresets[shape];
   const [treatment, setTreatment] = useState<TuneTreatment>('plain');
-  const [positions, setPositions] = useState<Record<TuneTreatment, TunePosition>>({
-    plain: presets.Balanced,
-    'ball-register': presets.Balanced,
-    'name-register': presets.Balanced,
-  });
+  const defaults =
+    shape === 'disk'
+      ? diskDefaults
+      : {
+          plain: tunePresets.glyph.Balanced,
+          'ball-register': tunePresets.glyph.Balanced,
+          'name-register': tunePresets.glyph.Balanced,
+        };
+  const presets = shape === 'disk' ? { Saved: defaults[treatment], ...tunePresets.disk } : tunePresets.glyph;
+  const [positions, setPositions] = useState<Record<TuneTreatment, TunePosition>>(defaults);
   const position = positions[treatment];
   const [copied, setCopied] = useState('');
   const label = shape === 'disk' ? 'Solid disk' : 'Marvin letter o';
-  const settings = `${label} · ${tuneTreatments[treatment]}: 80% · L–O ${position.left}% · O–P ${position.right}% · Up ${position.up}% · ${primitiveLabels[color]} · ${mode}`;
+  const colorLabel = color === 'match-text' ? `Match text (${palettes.turquoise[mode].ink})` : primitiveLabels[color];
+  const settings = `${label} · ${tuneTreatments[treatment]}: 80% · L–O ${position.left}% · O–P ${position.right}% · Up ${position.up}% · ${colorLabel} · ${mode}`;
   function applyPosition(next: TunePosition) {
     setPositions((previous) => ({ ...previous, [treatment]: next }));
     setCopied('');
@@ -367,7 +379,7 @@ function TuningPanel({
     <div className="wordmark-study wordmark-tuning-panel">
       <div className="wordmark-tuning-title">
         <h3>{label}</h3>
-        <button type="button" className="wordmark-tuning-button" onClick={() => applyPosition(presets.Balanced)}>
+        <button type="button" className="wordmark-tuning-button" onClick={() => applyPosition(defaults[treatment])}>
           Reset selected
         </button>
       </div>
@@ -433,7 +445,7 @@ function TuningPanel({
                   ) : (
                     <span className="wordmark-glyph-o">o</span>
                   )}
-                  Presto
+                  <span className="wordmark-tuning-tail">Presto</span>
                 </span>
               </span>
             </div>
@@ -490,12 +502,12 @@ function TuningPanel({
 function WordmarkTuning() {
   const [mode, setMode] = useState<PaletteMode>('dark');
   const [guides, setGuides] = useState(false);
-  const [color, setColor] = useState<keyof typeof primitiveColors>('orange');
+  const [color, setColor] = useState<TuneColor>('orange');
   const sampleStyles = {
     '--wordmark-cyan': primitiveColors.turquoise,
     '--wordmark-pink': primitiveColors.pink,
     '--wordmark-gold': primitiveColors.gold,
-    '--wordmark-o-color': primitiveColors[color],
+    '--wordmark-o-color': color === 'match-text' ? palettes.turquoise[mode].ink : primitiveColors[color],
   } as CSSProperties;
   return (
     <section className="reference-type wordmark-reference" id="wordmark-tuning">
@@ -525,6 +537,16 @@ function WordmarkTuning() {
                 onClick={() => setColor(value)}
               />
             ))}
+            <button
+              type="button"
+              className="wordmark-match-color"
+              aria-label="Match text"
+              aria-pressed={color === 'match-text'}
+              onClick={() => setColor('match-text')}
+            >
+              <span style={{ background: palettes.turquoise[mode].ink }} aria-hidden="true" />
+              Match text · {palettes.turquoise[mode].ink}
+            </button>
           </div>
         </div>
         <div className="wordmark-tuning-guide-control">
