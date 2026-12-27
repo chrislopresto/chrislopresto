@@ -300,7 +300,7 @@ export function MusicPage() {
       setActiveSection(current);
       let currentPerformance: string | null = null;
       if (current === 'performances') {
-        const readingEdge = headerBottom + Math.min(128, window.innerHeight * 0.18);
+        const readingEdge = headerBottom + 8;
         for (const performance of timeline) {
           const event = page.querySelector<HTMLElement>(`#performance-${performance.id}`);
           if (event && event.getBoundingClientRect().top <= readingEdge) currentPerformance = performance.id;
