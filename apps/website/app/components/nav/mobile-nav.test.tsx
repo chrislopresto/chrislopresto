@@ -29,7 +29,7 @@ describe('MobileNav', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
     const menu = await screen.findByRole('dialog');
-    expect(within(menu).getByRole('link', { name: 'Home', exact: true }).getAttribute('href')).toBe('/');
+    expect(within(menu).getByRole('link', { name: /^Home$/ }).getAttribute('href')).toBe('/');
     expect(within(menu).getByRole('link', { name: 'Living Style Guide Driven Development' }).getAttribute('href')).toBe(
       '/thoughts/living-style-guide-driven-development',
     );
