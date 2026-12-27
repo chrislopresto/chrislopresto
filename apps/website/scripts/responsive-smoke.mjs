@@ -516,7 +516,7 @@ try {
     assert.ok(spotifyFrame.width > 200);
     assert.equal(spotifyFrame.border, '0px');
     assert.equal(spotifyFrame.radius, '12px');
-    assert.equal(spotifyFrame.overflow, 'hidden');
+    assert.ok(['hidden', 'clip'].includes(spotifyFrame.overflow), 'Spotify frame must clip to its radius');
     await service.click();
     assert.equal(await service.getAttribute('aria-checked'), 'true');
     player = page.locator(`iframe[title="${recordingTitle}"]`);
