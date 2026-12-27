@@ -34,112 +34,74 @@ import studioSoloPhoto from './images/chris-lopresto-studio-solo.jpg';
 import lettermanRigPhoto from './images/chris-lopresto-letterman-rig.jpg';
 import salvagePhoto from './images/chris-lopresto-salvage.jpg';
 import earlyGigPhoto from './images/chris-lopresto-early-gig.jpg';
-import { NavLink } from 'react-router';
+import { MusicDotArt } from './components/music-dot-art/music-dot-art';
 
-/* ── Kodachrome paper grain (mockup body::after) ─────────────────────── */
-
-const GRAIN_BACKGROUND = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0.08'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")`;
-
-const grainCss: SystemStyleObject = {
-  position: 'fixed',
-  inset: 0,
-  zIndex: 40,
-  pointerEvents: 'none',
-  opacity: 0.35,
-};
-
-/* ── Spine ───────────────────────────────────────────────────────────── */
-
-const spineCss: SystemStyleObject = {
-  borderBottom: '3px double var(--music-mahogany)',
-  background: 'var(--music-paper-deep)',
-  fontSize: '.72rem',
-  letterSpacing: '.14em',
-  textTransform: 'uppercase',
-  '& b': { fontWeight: 700 },
-  paddingInline: '8px',
-};
-
-const spineRowCss: SystemStyleObject = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '.25rem 1.5rem',
-  justifyContent: 'space-between',
-  paddingTop: '.55rem',
-  paddingBottom: '.55rem',
-};
-
-/* ── Hero ────────────────────────────────────────────────────────────── */
+/* ── Hero ── */
 
 const heroCss: SystemStyleObject = {
-  padding: 'clamp(2.5rem, 7vw, 5.5rem) 8px clamp(2rem, 5vw, 4rem) 8px',
+  paddingBlock: 'var(--site-spacing-sm) var(--site-spacing-xl)',
 };
 
 const heroGridCss: SystemStyleObject = {
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)',
-  gap: 'clamp(1.5rem, 5vw, 4rem)',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: 'var(--site-spacing-lg)',
   alignItems: 'start',
-  '@media (max-width: 800px)': { gridTemplateColumns: '1fr' },
+  '@media (min-width: 700px)': {
+    gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)',
+    gap: 'var(--site-spacing-2xl)',
+    alignItems: 'center',
+  },
 };
 
 const h1Css: SystemStyleObject = {
   ...displayType,
-  fontSize: 'clamp(2.9rem, 9.5vw, 5.6rem)',
-  lineHeight: 0.92,
-  letterSpacing: '-.015em',
-  textTransform: 'uppercase',
+  fontSize: 'clamp(2rem, 5vw, 3.5rem)',
+  lineHeight: 1.02,
   color: 'var(--music-ink)',
+  textShadow:
+    '1px 1px 0 var(--site-color-turquoise), 2px 2px 0 var(--site-color-pink), 3px 3px 0 var(--site-color-gold)',
   margin: 0,
 };
 
-/** The "o" in "LoPresto": the H1 is uppercased, so drop this glyph back to a
- *  smaller lowercase form for a bit of logotype personality. */
-const smallOCss: SystemStyleObject = {
-  textTransform: 'none',
-  fontSize: '1.1em',
-  fontWeight: 700,
-};
-
 const identityCss: SystemStyleObject = {
-  marginTop: '1.8rem',
-  marginBottom: 0,
-  maxWidth: '30rem',
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '.35rem .6rem',
   listStyle: 'none',
   padding: 0,
+  margin: '0 0 var(--site-spacing-md)',
   '& li': {
-    fontSize: 'clamp(.95rem, 1.6vw, 1.1rem)',
-    fontWeight: 700,
-    padding: '.32rem 0',
-    borderBottom: '1px dotted var(--music-mahogany)',
-    _before: {
-      content: '"×"',
-      color: 'var(--music-mustard)',
-      marginRight: '.7rem',
-      fontWeight: 400,
-    },
+    fontSize: 'var(--site-type-body)',
+    fontWeight: 650,
+    lineHeight: 1.5,
+  },
+  '& li:not(:last-child)::after': {
+    content: '"·"',
+    color: 'var(--music-mahogany)',
+    marginInlineStart: '.6rem',
+    display: 'inline',
   },
 };
 
 const riderCss: SystemStyleObject = {
-  marginTop: '1.6rem',
-  marginBottom: 0,
-  fontSize: '.8rem',
-  lineHeight: 1.9,
+  margin: 0,
+  fontSize: 'var(--site-type-small)',
+  lineHeight: 1.55,
   '& div': {
-    borderLeft: '3px solid var(--music-paper-deep)',
-    paddingLeft: '.8rem',
-    marginBottom: '.35rem',
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    gap: '.2rem',
+    borderTop: '1px solid var(--music-rule)',
+    paddingBlock: '.65rem',
+    '@media (min-width: 500px)': { gridTemplateColumns: '7rem minmax(0, 1fr)' },
   },
   '& dt': {
-    display: 'inline',
-    color: 'var(--music-olive)',
-    fontWeight: 700,
-    textTransform: 'uppercase',
-    letterSpacing: '.12em',
-    fontSize: '.68rem',
+    fontWeight: 650,
+    color: 'var(--music-ink-soft)',
+    fontSize: 'var(--site-type-small)',
   },
-  '& dd': { display: 'inline', margin: '0 0 0 .4rem' },
+  '& dd': { margin: 0, minWidth: 0 },
 };
 
 /* ── Side A: dark inner sleeve (videos) ──────────────────────────────── */
@@ -157,35 +119,34 @@ const reelTagCss: SystemStyleObject = {
   position: 'absolute',
   top: '.6rem',
   left: '.6rem',
-  fontSize: '.62rem',
+  fontSize: 'var(--site-type-small)',
   fontWeight: 700,
   letterSpacing: '.16em',
   textTransform: 'uppercase',
-  background: 'var(--music-mustard)',
-  color: 'var(--music-inner)',
+  background: 'var(--music-highlight)',
+  color: 'var(--music-highlight-ink)',
   padding: '.18rem .5rem .12rem',
 };
 
 const flagTrackNoCss: SystemStyleObject = {
   color: 'var(--music-mustard)',
   fontWeight: 700,
-  fontSize: '.8rem',
+  fontSize: 'var(--site-type-small)',
   letterSpacing: '.15em',
 };
 
 const flagTitleCss: SystemStyleObject = {
-  fontFamily: 'var(--music-font-display)',
-  fontWeight: 800,
-  fontVariationSettings: "'opsz' 80, 'SOFT' 60",
+  fontFamily: 'var(--music-font-body)',
+  fontWeight: 750,
   fontSize: 'clamp(1.5rem, 3.4vw, 2.2rem)',
   lineHeight: 1.08,
-  color: 'var(--music-paper)',
+  color: 'var(--music-ink)',
   margin: '.4rem 0 .8rem',
 };
 
 const flagCaptionCss: SystemStyleObject = {
   fontSize: '.86rem',
-  color: 'var(--music-cream-dim)',
+  color: 'var(--music-ink-soft)',
   margin: 0,
 };
 
@@ -196,13 +157,13 @@ const flagQuoteCss: SystemStyleObject = {
 
 const reelGridCss: SystemStyleObject = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(14.5rem, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(14.5rem, 100%), 1fr))',
   gap: 'clamp(1.2rem, 3vw, 2rem)',
 };
 
 const reelTrackNoCss: SystemStyleObject = {
   color: 'var(--music-mustard)',
-  fontSize: '.72rem',
+  fontSize: 'var(--site-type-small)',
   fontWeight: 700,
   letterSpacing: '.15em',
 };
@@ -211,13 +172,13 @@ const reelTitleCss: SystemStyleObject = {
   fontSize: '.92rem',
   fontWeight: 700,
   lineHeight: 1.3,
-  color: 'var(--music-paper)',
+  color: 'var(--music-ink)',
   margin: '.75rem 0 .35rem',
 };
 
 const reelCaptionCss: SystemStyleObject = {
   fontSize: '.78rem',
-  color: 'var(--music-cream-dim)',
+  color: 'var(--music-ink-soft)',
   margin: 0,
 };
 
@@ -227,16 +188,16 @@ const rigStillCss: SystemStyleObject = {
   gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.4fr)',
   gap: 'clamp(1.4rem, 4vw, 3rem)',
   alignItems: 'center',
-  borderTop: '1px dotted var(--music-cream-dim)',
+  borderTop: '1px solid var(--music-rule)',
   paddingTop: 'clamp(1.8rem, 4vw, 2.6rem)',
   '@media (max-width: 800px)': { gridTemplateColumns: '1fr' },
 };
 
 const rigCaptionCss: SystemStyleObject = {
   fontSize: '.82rem',
-  color: 'var(--music-cream-dim)',
+  color: 'var(--music-ink-soft)',
   '& strong': {
-    color: 'var(--music-paper)',
+    color: 'var(--music-ink)',
     display: 'block',
     marginBottom: '.5rem',
     fontSize: '.95rem',
@@ -256,8 +217,8 @@ const rigImgCss: SystemStyleObject = {
   display: 'block',
   maxWidth: '100%',
   height: 'auto',
-  border: '1px solid rgba(217, 200, 158, .35)',
-  filter: 'sepia(.18) saturate(.9)',
+  border: '1px solid var(--music-ink)',
+  boxShadow: '2px 2px 0 var(--site-color-turquoise), 4px 4px 0 var(--site-color-pink)',
   '@media (max-width: 800px)': { order: -1 },
 };
 
@@ -265,14 +226,14 @@ const rigImgCss: SystemStyleObject = {
 
 const tracklistCss: SystemStyleObject = {
   listStyle: 'none',
-  maxWidth: '46rem',
+  maxWidth: '52rem',
   margin: 0,
   padding: 0,
 };
 
 const trackCss: SystemStyleObject = {
   padding: '1.05rem 0 .95rem',
-  borderBottom: '1px dotted var(--music-mahogany)',
+  borderBottom: '1px solid var(--music-rule)',
 };
 
 const trackLineCss: SystemStyleObject = {
@@ -285,7 +246,7 @@ const trackLineCss: SystemStyleObject = {
 const trackNoCss: SystemStyleObject = {
   fontWeight: 700,
   color: 'var(--music-red)',
-  fontSize: '.8rem',
+  fontSize: 'var(--site-type-small)',
   minWidth: '2rem',
 };
 
@@ -303,7 +264,7 @@ const trackLeaderCss: SystemStyleObject = {
 };
 
 const trackRoleCss: SystemStyleObject = {
-  fontSize: '.68rem',
+  fontSize: 'var(--site-type-small)',
   letterSpacing: '.14em',
   textTransform: 'uppercase',
   color: 'var(--music-olive)',
@@ -313,7 +274,7 @@ const trackRoleCss: SystemStyleObject = {
 };
 
 const trackMemoCss: SystemStyleObject = {
-  fontSize: '.8rem',
+  fontSize: 'var(--site-type-small)',
   color: 'var(--music-ink-soft)',
   margin: '.35rem 0 0 2.7rem',
   maxWidth: '36rem',
@@ -350,9 +311,11 @@ const trackEmbedCss: SystemStyleObject = {
 };
 
 const vinylRowCss: SystemStyleObject = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1rem',
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: '.65rem',
+  alignItems: 'start',
+  '@media (min-width: 560px)': { gridTemplateColumns: '3rem minmax(0, 1fr)', gap: '1rem' },
 };
 
 const vinylBodyCss: SystemStyleObject = {
@@ -362,34 +325,23 @@ const vinylBodyCss: SystemStyleObject = {
 
 const vinylCss = cva({
   base: {
-    flex: 'none',
     width: '3.1rem',
     height: '3.1rem',
     borderRadius: '50%',
-    boxShadow: 'inset 0 0 0 1px rgba(38,25,13,.5), 0 2px 5px rgba(38,25,13,.3)',
     display: 'grid',
     placeItems: 'center',
-    fontFamily: 'var(--music-font-display)',
-    fontWeight: 900,
-    fontSize: '.68rem',
+    fontWeight: 750,
+    fontSize: 'var(--site-type-small)',
+    color: 'var(--music-accent-ink)',
+    boxShadow: '0 0 0 1px var(--music-rule)',
+    backgroundImage:
+      'radial-gradient(circle at 50% 50%, var(--music-paper-lift) 0 6%, transparent 7%), radial-gradient(circle at 50% 50%, var(--record-label) 0 36%, #121413 37%, #242625 48%, #121413 49%, #343635 59%, #121413 60%)',
   },
   variants: {
     label: {
-      mustard: {
-        background:
-          'radial-gradient(circle at 50% 50%, var(--music-paper) 0 17%, transparent 17.5%), radial-gradient(circle at 50% 50%, var(--music-mustard) 0 34%, var(--music-ink) 34.5%)',
-        color: 'var(--music-ink)',
-      },
-      red: {
-        background:
-          'radial-gradient(circle at 50% 50%, var(--music-paper) 0 17%, transparent 17.5%), radial-gradient(circle at 50% 50%, var(--music-red) 0 34%, var(--music-ink) 34.5%)',
-        color: 'var(--music-paper)',
-      },
-      olive: {
-        background:
-          'radial-gradient(circle at 50% 50%, var(--music-paper) 0 17%, transparent 17.5%), radial-gradient(circle at 50% 50%, var(--music-olive) 0 34%, var(--music-ink) 34.5%)',
-        color: 'var(--music-paper)',
-      },
+      mustard: { '--record-label': 'var(--site-color-gold)' },
+      red: { '--record-label': 'var(--site-color-pink)' },
+      olive: { '--record-label': 'var(--site-color-turquoise)' },
     },
   },
   defaultVariants: { label: 'mustard' },
@@ -397,7 +349,7 @@ const vinylCss = cva({
 
 const acetateHeadingCss: SystemStyleObject = {
   margin: '2.6rem 0 .4rem',
-  fontSize: '.72rem',
+  fontSize: 'var(--site-type-small)',
   fontWeight: 700,
   letterSpacing: '.2em',
   textTransform: 'uppercase',
@@ -420,8 +372,8 @@ const creditsCss: SystemStyleObject = {
     alignItems: 'baseline',
     gap: '.7rem',
     padding: '.7rem 0',
-    borderBottom: '1px dotted var(--music-mahogany)',
-    fontSize: '.9rem',
+    borderBottom: '1px solid var(--music-rule)',
+    fontSize: 'var(--site-type-small)',
     '@media (max-width: 540px)': { flexWrap: 'wrap' },
   },
 };
@@ -438,7 +390,7 @@ const creditLeaderCss: SystemStyleObject = {
 };
 
 const creditWithCss: SystemStyleObject = {
-  fontSize: '.74rem',
+  fontSize: 'var(--site-type-small)',
   color: 'var(--music-ink-soft)',
   textAlign: 'right',
   maxWidth: '15rem',
@@ -449,13 +401,13 @@ const creditWithCss: SystemStyleObject = {
 
 const fineColsCss: SystemStyleObject = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(15rem, 100%), 1fr))',
   gap: 'clamp(1.6rem, 4vw, 3rem)',
   marginBottom: 'clamp(2.4rem, 5vw, 3.5rem)',
 };
 
 const fineColHeadingCss: SystemStyleObject = {
-  fontSize: '.74rem',
+  fontSize: 'var(--site-type-small)',
   letterSpacing: '.2em',
   textTransform: 'uppercase',
   color: 'var(--music-red)',
@@ -475,14 +427,14 @@ const fineListCss: SystemStyleObject = {
 
 const fineKindCss: SystemStyleObject = {
   color: 'var(--music-olive)',
-  fontSize: '.68rem',
+  fontSize: 'var(--site-type-small)',
   textTransform: 'uppercase',
   letterSpacing: '.12em',
   display: 'block',
 };
 
 const fineAsideCss: SystemStyleObject = {
-  fontSize: '.72rem',
+  fontSize: 'var(--site-type-small)',
   color: 'var(--music-ink-soft)',
   fontStyle: 'italic',
 };
@@ -498,7 +450,6 @@ const salvageStripCss: SystemStyleObject = {
 const pullQuoteCss: SystemStyleObject = {
   fontFamily: 'var(--music-font-display)',
   fontWeight: 800,
-  fontVariationSettings: "'opsz' 80, 'SOFT' 80",
   fontSize: 'clamp(1.4rem, 3vw, 2rem)',
   lineHeight: 1.15,
   color: 'var(--music-mahogany)',
@@ -548,7 +499,7 @@ const triangleFigCss: SystemStyleObject = {
 };
 
 const bookingFineNoteCss: SystemStyleObject = {
-  fontSize: '.72rem',
+  fontSize: 'var(--site-type-small)',
   color: 'var(--music-olive)',
   margin: '.9rem 0 0',
   maxWidth: '26rem',
@@ -557,13 +508,9 @@ const bookingFineNoteCss: SystemStyleObject = {
 /* ── Closer + footer ─────────────────────────────────────────────────── */
 
 const footerCss: SystemStyleObject = {
-  background: 'var(--music-inner)',
-  color: 'var(--music-cream-dim)',
-  fontSize: '.68rem',
-  letterSpacing: '.12em',
-  textTransform: 'uppercase',
-  borderTop: '1px dotted rgba(217, 200, 158, .3)',
-  paddingInline: '8px',
+  color: 'var(--music-ink-soft)',
+  fontSize: 'var(--site-type-small)',
+  borderTop: '1px solid var(--music-rule)',
 };
 
 const footerRowCss: SystemStyleObject = {
@@ -606,35 +553,22 @@ export function MusicPage() {
   const [service, setService] = useState<StreamingService>('spotify');
 
   return (
-    <main className={css(musicRootCss)}>
-      {/* Kodachrome paper grain over everything (mockup body::after) */}
-      <div aria-hidden="true" className={css(grainCss)} style={{ backgroundImage: GRAIN_BACKGROUND }} />
-
-      {/* ── Spine ─────────────────────────────────────────────────── */}
-      <header className={css(spineCss)}>
-        <div className={css(wrapCss, spineRowCss)}>
-          <span>
-            <NavLink to="/">
-              <b>Chris LoPresto</b>
-            </NavLink>
-          </span>
-          <span>Music</span>
-          <span className={css({ color: 'var(--music-red)' })}>CAT. NO. CLP-0732</span>
-        </div>
-      </header>
-
-      {/* ── Hero ──────────────────────────────────────────────────── */}
+    <div className={`music-page ${css(musicRootCss)}`}>
+      {/* Hero */}
       <section className={css(heroCss)} aria-labelledby="music-title">
         <div className={css(wrapCss, heroGridCss)}>
           <div>
-            <EyebrowStamp>Keyboards · Vocals</EyebrowStamp>
-            <h1 id="music-title" className={css(h1Css)}>
-              Chris{' '}
-              <span className={css({ color: 'var(--music-mustard)' })}>
-                L<span className={css(smallOCss)}>o</span>
-              </span>
-              Presto
-            </h1>
+            <div className="music-hero-heading">
+              <div>
+                <h1 id="music-title" className={css(h1Css)}>
+                  Music
+                </h1>
+                <p className="music-hero-index">
+                  Keyboards · Vocals <span>CLP-0732</span>
+                </p>
+              </div>
+              <MusicDotArt kind="keyboard" />
+            </div>
             <ul className={css(identityCss)}>
               {identityLines.map((line) => (
                 <li key={line}>{line}</li>
@@ -650,6 +584,7 @@ export function MusicPage() {
             </dl>
           </div>
           <TippedPhoto
+            css={{ maxWidth: '100%' }}
             src={studioSoloPhoto}
             alt="Chris LoPresto alone at a grand piano in a dark rehearsal room"
             width={600}
@@ -659,11 +594,21 @@ export function MusicPage() {
           />
         </div>
       </section>
+      <nav aria-label="Music sections" className="music-jump-nav">
+        <a href="#videos">On tape</a>
+        <a href="#recordings">On record</a>
+        <a href="#television">On air</a>
+        <a href="#fine-print">Equipment</a>
+        <a href="#photos">Photos</a>
+        <a href="#booking">Booking</a>
+      </nav>
 
       {/* ── Side A: moving pictures (dark inner sleeve) ───────────── */}
       <MusicSection tone="inner" id="videos" aria-labelledby="videos-title">
         <SideLabel disc="Side A" cat="Moving Pictures" />
-        <SectionHeading id="videos-title">On tape</SectionHeading>
+        <SectionHeading id="videos-title" mark="cassette">
+          On tape
+        </SectionHeading>
         <SectionNote>Broadcast performances, video shoots, and gigs on tape.</SectionNote>
 
         {/* flagship */}
@@ -720,7 +665,9 @@ export function MusicPage() {
       {/* ── Side B: recordings ────────────────────────────────────── */}
       <MusicSection tone="paper" id="recordings" aria-labelledby="recordings-title">
         <SideLabel disc="Side B" cat="Recordings · Selected Sessions" />
-        <SectionHeading id="recordings-title">On record</SectionHeading>
+        <SectionHeading id="recordings-title" mark="record">
+          On record
+        </SectionHeading>
         <SectionNote>Selected session work. Pick your player.</SectionNote>
 
         <ServiceToggle value={service} onChange={setService} css={{ marginBottom: '2.2rem' }} />
@@ -800,7 +747,9 @@ export function MusicPage() {
       {/* ── TV credits ────────────────────────────────────────────── */}
       <MusicSection tone="paperDeep" id="television" aria-labelledby="television-title">
         <SideLabel disc="As broadcast" cat="Television · Credits" />
-        <SectionHeading id="television-title">On air</SectionHeading>
+        <SectionHeading id="television-title" mark="broadcast">
+          On air
+        </SectionHeading>
         <ul className={css(creditsCss)}>
           {tvCredits.map((credit) => (
             <li key={credit.show}>
@@ -881,7 +830,9 @@ export function MusicPage() {
       {/* ── The insert: contact sheet ─────────────────────────────── */}
       <MusicSection tone="inner" id="photos" aria-labelledby="photos-title">
         <SideLabel disc="As seen in" cat="Photos · Undated" />
-        <SectionHeading id="photos-title">Selected photos</SectionHeading>
+        <SectionHeading id="photos-title" mark="camera">
+          Selected photos
+        </SectionHeading>
         <SectionNote>On and off the road. Unordered. Somewhat filtered.</SectionNote>
 
         <div className={css(galleryCss)}>
@@ -939,7 +890,7 @@ export function MusicPage() {
           loading="lazy"
           caption="Early residency."
           hand="1982"
-          css={{ marginInline: 'auto', maxWidth: '26rem', transform: 'rotate(-1.6deg)' }}
+          css={{ marginInline: 'auto', maxWidth: '26rem' }}
         />
         <SectionHeading id="closer-title" css={{ margin: '2rem 0 .4rem' }}>
           Always the piano.
@@ -947,12 +898,12 @@ export function MusicPage() {
       </MusicSection>
 
       {/* ── Footer ────────────────────────────────────────────────── */}
-      <footer className={css(footerCss)}>
+      <div className={css(footerCss)}>
         <div className={css(wrapCss, footerRowCss)}>
           <span>© Chris LoPresto</span>
           <span>CLP-0732</span>
         </div>
-      </footer>
-    </main>
+      </div>
+    </div>
   );
 }

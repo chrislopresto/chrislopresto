@@ -447,9 +447,66 @@
   text-decoration: underline;
   color: var(--site-link);
 }
-.site-footer-content > .appearance-controls {
+.site-footer-content > .footer-appearance {
   border-top: 1px solid var(--site-rule);
   padding-top: var(--site-spacing-md);
+}
+.footer-appearance {
+  min-width: 0;
+}
+.footer-appearance-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.7rem;
+  min-height: 3rem;
+  color: var(--site-muted);
+  font-family: var(--site-font-sans);
+  background: transparent;
+  border: 0;
+  padding: 0.2rem 0;
+  cursor: pointer;
+  text-align: left;
+}
+.footer-appearance-trigger:hover {
+  color: var(--site-link);
+}
+.footer-appearance-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.footer-appearance-title {
+  font-size: var(--site-type-small);
+  font-weight: 650;
+  color: var(--site-ink);
+}
+.footer-appearance-status {
+  font-size: var(--site-type-small);
+  line-height: 1.3;
+}
+.footer-appearance-indicators {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 0 0 auto;
+}
+.footer-appearance-chevron {
+  transition: transform 150ms ease;
+}
+.footer-appearance-trigger[aria-expanded='true'] .footer-appearance-chevron {
+  transform: rotate(180deg);
+}
+.footer-appearance-panel {
+  padding-top: var(--site-spacing-md);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-appearance-chevron {
+    transition: none;
+  }
 }
 @media (min-width: 48rem) {
   .site-menu-popup {
@@ -479,14 +536,14 @@
   .site-footer-content .site-signoff {
     grid-column: 1 / -1;
   }
-  .site-footer-content > .appearance-controls {
+  .site-footer-content > .footer-appearance {
     border-top: 0;
     padding-top: 0;
   }
 }
 @media (min-width: 69rem) {
   .site-footer-content {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.7fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.1fr);
     align-items: start;
   }
   .site-footer-content .site-signoff {

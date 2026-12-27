@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useColorMode } from '../styles/color-mode';
 import { palettes, usePalette } from '../styles/palette';
 import type { MetaFunction } from 'react-router';
 import { NavLink, Outlet, useLocation } from 'react-router';
-import { AppearanceControls } from '../components/appearance-controls';
+import { AppearanceDisclosure } from '../components/appearance-controls';
 import { CommandPalette } from '../components/command-palette/command-palette';
 import { socials } from '../components/command-palette/command-palette-items';
 import { Wordmark } from '../components/wordmark/wordmark';
 import { Signature } from '../components/signature/signature';
 import { Nav } from '../components/nav/nav';
-import { MobileNav } from '../components/nav/mobile-nav';
+import { MobileNav, type MobileNavSearchOrigin } from '../components/nav/mobile-nav';
 import '../styles/site-navigation.css';
 
 export const meta: MetaFunction = () => {
@@ -38,17 +38,42 @@ function Footer() {
             </a>
           ))}
         </nav>
-        <AppearanceControls presentation="labeled" />
+        <AppearanceDisclosure />
       </div>
     </footer>
   );
 }
 
 export function Main() {
-  const home = useLocation().pathname === '/';
+  const location = useLocation();
+  const home = location.pathname === '/';
   const { colorMode } = useColorMode();
   const { palette } = usePalette();
   const [commandOpen, setCommandOpen] = useState(false);
+  const commandReturn = useRef<(MobileNavSearchOrigin & { locationKey: string }) | null>(null);
+
+  useEffect(() => {
+    if (commandOpen || !commandReturn.current) return;
+    const origin = commandReturn.current;
+    if (origin.locationKey !== location.key) {
+      commandReturn.current = null;
+      return;
+    }
+    let secondFrame = 0;
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        if (commandReturn.current !== origin) return;
+        commandReturn.current = null;
+        if (origin.trigger.isConnected) origin.trigger.focus({ preventScroll: true });
+        window.scrollTo({ left: origin.scrollX, top: origin.scrollY, behavior: 'instant' });
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [commandOpen, location.key]);
+
   useEffect(() => {
     if (!colorMode) return;
     const meta = document.createElement('meta');
@@ -75,8 +100,20 @@ export function Main() {
         )}
         <div className="site-global-actions">
           <Nav />
-          <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} showTrigger />
-          <MobileNav onSearch={() => setCommandOpen(true)} />
+          <CommandPalette
+            open={commandOpen}
+            onOpenChange={setCommandOpen}
+            onNavigate={() => {
+              commandReturn.current = null;
+            }}
+            showTrigger
+          />
+          <MobileNav
+            onSearch={(origin) => {
+              commandReturn.current = { ...origin, locationKey: location.key };
+              setCommandOpen(true);
+            }}
+          />
         </div>
       </header>
       <main id="main-content" className="site-main" tabIndex={-1}>

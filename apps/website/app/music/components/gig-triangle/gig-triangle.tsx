@@ -27,12 +27,7 @@ export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {}
         <feDisplacementMap in="SourceGraphic" in2="n" scale="5" />
       </filter>
     </defs>
-    <g
-      filter="url(#music-graphite)"
-      fill="none"
-      strokeLinecap="round"
-      style={{ stroke: 'var(--music-ink-soft, #4A3722)' }}
-    >
+    <g filter="url(#music-graphite)" fill="none" strokeLinecap="round" style={{ stroke: 'var(--music-ink-soft)' }}>
       {/* double-stroked triangle for graphite feel */}
       <path d="M180 48 L60 252 L300 252 Z" strokeWidth="2.6" />
       <path d="M182 52 L66 249 L295 248 Z" strokeWidth="1.1" opacity=".55" />
@@ -44,12 +39,12 @@ export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {}
       <ellipse cx="180" cy="185" rx="58" ry="26" strokeWidth="1.6" opacity=".7" transform="rotate(-4 180 185)" />
     </g>
     <g
-      fontFamily="'Courier Prime','Courier New',monospace"
+      fontFamily="var(--music-font-mono)"
       fontWeight="700"
       fontSize="17"
       textAnchor="middle"
       letterSpacing="2"
-      style={{ fill: 'var(--music-ink, #26190D)' }}
+      style={{ fill: 'var(--music-ink)' }}
     >
       <text x="180" y="34">
         MUSIC
@@ -64,11 +59,11 @@ export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {}
     <text
       x="180"
       y="193"
-      fontFamily="'Caveat',cursive"
+      fontFamily="var(--music-font-body)"
       fontSize="30"
       textAnchor="middle"
       transform="rotate(-4 180 190)"
-      style={{ fill: 'var(--music-red, #A6472E)' }}
+      style={{ fill: 'var(--music-mahogany)' }}
     >
       have two+
     </text>

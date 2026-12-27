@@ -1,6 +1,7 @@
 import '../styles/site-navigation.css';
-import { useSyncExternalStore } from 'react';
-import { RiCheckLine, RiComputerLine, RiMoonLine, RiSunLine } from '@remixicon/react';
+import { useId, useSyncExternalStore } from 'react';
+import { Collapsible } from '@base-ui/react/collapsible';
+import { RiArrowDownSLine, RiCheckLine, RiComputerLine, RiMoonLine, RiSunLine } from '@remixicon/react';
 import { useColorMode } from '../styles/color-mode';
 import { DEFAULT_PALETTE, paletteIds, palettes, primitiveColors, usePalette } from '../styles/palette';
 
@@ -15,16 +16,24 @@ const palettePairs = {
   blackwhite: [primitiveColors.black, primitiveColors.white],
 } as const;
 
-type AppearanceControlsProps = { presentation?: 'compact' | 'labeled' };
+const modeLabels = { light: 'Light', dark: 'Dark', system: 'System' } as const;
+const modeIcons = { light: RiSunLine, dark: RiMoonLine, system: RiComputerLine } as const;
 
-export function AppearanceControls({ presentation = 'compact' }: AppearanceControlsProps) {
-  const { preference, setLight, setDark, matchSystem } = useColorMode();
-  const { palette, setPalette } = usePalette();
+function useAppearanceState() {
+  const colorMode = useColorMode();
+  const paletteState = usePalette();
   // Keep server and first hydration markup consistent; the root script applies
   // the saved colors before paint. Then update the control indicators.
   const hydrated = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
-  const activeMode = hydrated ? preference : 'system';
-  const activePalette = hydrated ? palette : DEFAULT_PALETTE;
+  const activeMode = hydrated ? colorMode.preference : 'system';
+  const activePalette = hydrated ? paletteState.palette : DEFAULT_PALETTE;
+  return { ...colorMode, ...paletteState, activeMode, activePalette };
+}
+
+type AppearanceControlsProps = { presentation?: 'compact' | 'labeled' };
+
+export function AppearanceControls({ presentation = 'compact' }: AppearanceControlsProps) {
+  const { setLight, setDark, matchSystem, setPalette, activeMode, activePalette } = useAppearanceState();
 
   return (
     <div className={`appearance-controls appearance-controls--${presentation}`}>
@@ -91,5 +100,42 @@ export function AppearanceControls({ presentation = 'compact' }: AppearanceContr
         </div>
       </div>
     </div>
+  );
+}
+
+/** Compact footer entry point. The opened panel uses the same controls and
+ * shared preferences as the navigation drawer. */
+export function AppearanceDisclosure() {
+  const { activeMode, activePalette } = useAppearanceState();
+  const ModeIcon = modeIcons[activeMode];
+  const statusId = useId();
+
+  return (
+    <Collapsible.Root className="footer-appearance">
+      <Collapsible.Trigger
+        className="footer-appearance-trigger"
+        aria-label="Appearance settings"
+        aria-describedby={statusId}
+      >
+        <span className="footer-appearance-copy">
+          <span className="footer-appearance-title">Appearance</span>
+          <span className="footer-appearance-status" id={statusId}>
+            {modeLabels[activeMode]} · {palettes[activePalette].label}
+          </span>
+        </span>
+        <span className="footer-appearance-indicators" aria-hidden="true">
+          <ModeIcon size={19} />
+          <span className="appearance-swatch-pair">
+            {palettePairs[activePalette].map((color) => (
+              <span key={color} className="appearance-swatch" style={{ background: color }} />
+            ))}
+          </span>
+          <RiArrowDownSLine className="footer-appearance-chevron" size={20} />
+        </span>
+      </Collapsible.Trigger>
+      <Collapsible.Panel className="footer-appearance-panel">
+        <AppearanceControls presentation="labeled" />
+      </Collapsible.Panel>
+    </Collapsible.Root>
   );
 }

@@ -2,37 +2,31 @@ import type { FC, ReactNode } from 'react';
 import { css, cva } from '../../../../styled-system/css';
 import type { SystemStyleObject } from '../../../../styled-system/types';
 import { displayType, wrapCss } from '../../theme';
+import { MusicDotArt, type MusicMarkKind } from '../music-dot-art/music-dot-art';
 
-/**
- * Section scaffolding for the "Liner Notes" page. Tones mirror the mockup:
- * - paper:     default page stock (no chrome)
- * - paperDeep: sun-faded sleeve band (mockup .tv)
- * - inner:     dark gatefold inner sleeve (mockup .inner-sleeve / .closer)
- *
- * The inner tone re-points the --music-section-* vars so SideLabel /
- * SectionHeading / SectionNote recolor themselves without prop drilling.
- */
+/** Album-like section rhythm on the site's palette tokens. */
 const sectionToneCss = cva({
   base: {
-    paddingBlock: 'clamp(2.6rem, 7vw, 5rem)',
-    paddingInline: '8px',
+    paddingBlock: 'clamp(1.5rem, 4vw, 3rem)',
+    minWidth: 0,
+    borderTop: '1px solid var(--music-rule)',
   },
   variants: {
     tone: {
       paper: {},
       paperDeep: {
         background: 'var(--music-paper-deep)',
-        borderTop: '1px solid var(--music-mahogany)',
-        borderBottom: '1px solid var(--music-mahogany)',
+        paddingInline: 'var(--site-spacing-md)',
+        '@media (min-width: 700px)': { paddingInline: 'var(--site-spacing-xl)' },
       },
       inner: {
         background: 'var(--music-inner)',
-        color: 'var(--music-cream-dk)',
-        borderTop: '6px solid var(--music-mahogany)',
-        borderBottom: '6px solid var(--music-mahogany)',
+        color: 'var(--music-ink)',
+        paddingInline: 'var(--site-spacing-md)',
+        '@media (min-width: 700px)': { paddingInline: 'var(--site-spacing-xl)' },
         '--music-section-rule': 'var(--music-cream-dim)',
         '--music-section-cat': 'var(--music-cream-dim)',
-        '--music-section-heading': 'var(--music-paper)',
+        '--music-section-heading': 'var(--music-ink)',
         '--music-section-note': 'var(--music-cream-dim)',
       },
     },
@@ -74,17 +68,20 @@ export const SideLabel: FC<{ disc: string; cat: string; css?: SystemStyleObject 
     className={css(
       {
         display: 'flex',
-        alignItems: 'baseline',
-        gap: '1.1rem',
-        marginBottom: '.4rem',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '.45rem',
+        marginBottom: '.65rem',
       },
       cssProp,
     )}
   >
     <span
-      className={css(displayType, {
-        fontSize: 'clamp(1.9rem, 4vw, 2.6rem)',
-        color: 'var(--music-mustard)',
+      className={css({
+        fontWeight: 700,
+        fontFamily: 'var(--music-font-mono)',
+        fontSize: 'var(--site-type-small)',
+        color: 'var(--music-mahogany)',
         whiteSpace: 'nowrap',
       })}
     >
@@ -94,14 +91,14 @@ export const SideLabel: FC<{ disc: string; cat: string; css?: SystemStyleObject 
       aria-hidden="true"
       className={css({
         flex: '1',
-        borderBottom: '3px double var(--music-section-rule, var(--music-mahogany))',
+        borderBottom: '1px solid var(--music-rule)',
       })}
     />
     <span
       className={css({
-        fontSize: '.7rem',
-        letterSpacing: '.18em',
-        textTransform: 'uppercase',
+        fontSize: 'var(--site-type-small)',
+        fontFamily: 'var(--music-font-mono)',
+        letterSpacing: '.02em',
         color: 'var(--music-section-cat, var(--music-olive))',
         // Let the catalog text wrap on narrow phones instead of clipping.
         '@media (min-width: 541px)': { whiteSpace: 'nowrap' },
@@ -112,26 +109,32 @@ export const SideLabel: FC<{ disc: string; cat: string; css?: SystemStyleObject 
   </div>
 );
 
-/** Section h2 in the Fraunces display voice. */
-export const SectionHeading: FC<{ id?: string; css?: SystemStyleObject; children?: ReactNode }> = ({
-  id,
-  css: cssProp = {},
-  children,
-}) => (
+/** Section h2 in the same brand face as the site identity. */
+export const SectionHeading: FC<{
+  id?: string;
+  css?: SystemStyleObject;
+  children?: ReactNode;
+  mark?: MusicMarkKind;
+}> = ({ id, css: cssProp = {}, children, mark }) => (
   <h2
     id={id}
     className={css(
       displayType,
       {
-        fontSize: 'clamp(2rem, 5.5vw, 3.4rem)',
-        lineHeight: 1.02,
-        margin: '.4rem 0 1rem',
+        fontSize: 'clamp(1.6rem, 4vw, 2.5rem)',
+        lineHeight: 1.12,
+        margin: '.4rem 0 .7rem',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 'var(--site-spacing-sm)',
         color: 'var(--music-section-heading, var(--music-ink))',
       },
       cssProp,
     )}
   >
     {children}
+    {mark && <MusicDotArt kind={mark} decorative />}
   </h2>
 );
 
@@ -140,11 +143,11 @@ export const SectionNote: FC<{ css?: SystemStyleObject; children?: ReactNode }> 
   <p
     className={css(
       {
-        fontSize: '.85rem',
+        fontSize: 'var(--site-type-body)',
         maxWidth: '42rem',
         color: 'var(--music-section-note, var(--music-ink-soft))',
         marginTop: 0,
-        marginBottom: '2.2rem',
+        marginBottom: 'var(--site-spacing-lg)',
       },
       cssProp,
     )}
@@ -162,17 +165,13 @@ export const EyebrowStamp: FC<{ css?: SystemStyleObject; children?: ReactNode }>
     className={css(
       {
         display: 'inline-block',
-        fontSize: '.72rem',
+        fontSize: 'var(--site-type-small)',
         fontWeight: 700,
-        letterSpacing: '.22em',
-        textTransform: 'uppercase',
-        color: 'var(--music-red)',
-        border: '2px solid var(--music-red)',
-        padding: '.3rem .7rem .22rem',
-        borderRadius: '2px',
-        transform: 'rotate(-1.6deg)',
-        marginBottom: '1.4rem',
-        opacity: 0.85,
+        fontFamily: 'var(--music-font-mono)',
+        color: 'var(--music-mahogany)',
+        borderBottom: '2px solid var(--music-accent)',
+        paddingBottom: '.2rem',
+        marginBottom: 'var(--site-spacing-sm)',
       },
       cssProp,
     )}
@@ -183,31 +182,23 @@ export const EyebrowStamp: FC<{ css?: SystemStyleObject; children?: ReactNode }>
 
 const tippedCss = cva({
   base: {
-    position: 'relative',
     margin: 0,
     background: 'var(--music-paper-lift)',
-    padding: '.65rem .65rem 1rem',
-    boxShadow: '0 3px 14px rgba(38, 25, 13, .28)',
+    border: '1px solid var(--music-ink)',
+    boxShadow:
+      '2px 2px 0 var(--site-color-turquoise), 4px 4px 0 var(--site-color-pink), 6px 6px 0 var(--site-color-gold)',
+    width: 'calc(100% - 6px)',
     maxWidth: '24rem',
-    '@media (max-width: 800px)': { marginTop: '1.5rem' },
+    minWidth: 0,
   },
   variants: {
     tilt: {
-      right: { transform: 'rotate(1.8deg)' },
-      left: { transform: 'rotate(-2deg)' },
+      right: {},
+      left: {},
     },
   },
   defaultVariants: { tilt: 'right' },
 });
-
-const tapeCss: SystemStyleObject = {
-  position: 'absolute',
-  width: '5.2rem',
-  height: '1.6rem',
-  background: 'rgba(214, 196, 148, .8)',
-  boxShadow: '0 1px 3px rgba(38,25,13,.18)',
-  opacity: 0.9,
-};
 
 type TippedPhotoProps = {
   src: string;
@@ -236,14 +227,6 @@ export const TippedPhoto: FC<TippedPhotoProps> = ({
   css: cssProp = {},
 }) => (
   <figure className={css(tippedCss.raw({ tilt }), cssProp)}>
-    <span
-      aria-hidden="true"
-      className={css(tapeCss, { top: '-0.7rem', left: '-1.6rem', transform: 'rotate(-38deg)' })}
-    />
-    <span
-      aria-hidden="true"
-      className={css(tapeCss, { top: '-0.7rem', right: '-1.6rem', transform: 'rotate(38deg)' })}
-    />
     <img
       src={src}
       alt={alt}
@@ -252,16 +235,15 @@ export const TippedPhoto: FC<TippedPhotoProps> = ({
       loading={loading}
       className={css({
         display: 'block',
-        maxWidth: '100%',
+        width: '100%',
         height: 'auto',
-        filter: 'sepia(.12) contrast(1.02)',
       })}
     />
     {(caption || hand) && (
       <figcaption
         className={css({
-          fontSize: '.74rem',
-          paddingTop: '.6rem',
+          fontSize: 'var(--site-type-small)',
+          padding: 'var(--site-spacing-xs) var(--site-spacing-sm)',
           color: 'var(--music-ink-soft)',
         })}
       >
@@ -270,8 +252,8 @@ export const TippedPhoto: FC<TippedPhotoProps> = ({
         {hand && (
           <span
             className={css({
-              fontFamily: 'var(--music-font-pencil)',
-              fontSize: '1.15rem',
+              fontFamily: 'var(--music-font-mono)',
+              fontSize: 'var(--site-type-small)',
               color: 'var(--music-mahogany)',
             })}
           >

@@ -94,6 +94,7 @@ type CommandPaletteProps = {
   showTrigger?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  onNavigate?: () => void;
 };
 
 export function CommandPalette({
@@ -101,6 +102,7 @@ export function CommandPalette({
   showTrigger = false,
   open: controlledOpen,
   onOpenChange,
+  onNavigate,
 }: CommandPaletteProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const open = controlledOpen ?? internalOpen;
@@ -166,6 +168,7 @@ export function CommandPalette({
                       if (page.external) {
                         window.open(page.path, '_blank');
                       } else {
+                        onNavigate?.();
                         navigate(page.path);
                       }
                       setOpen(false);

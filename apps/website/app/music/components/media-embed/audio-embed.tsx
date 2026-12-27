@@ -15,19 +15,21 @@ export type AudioEmbedProps = {
 };
 
 const pillCss = css({
-  border: '2px solid var(--music-ink)',
-  borderRadius: '3px',
+  border: '1px solid var(--music-ink)',
+  borderRadius: 'var(--site-radius-control, .5rem)',
+  minHeight: '44px',
   background: 'var(--music-paper-deep)',
   color: 'var(--music-ink)',
   fontFamily: 'inherit',
-  fontSize: '.72rem',
+  fontSize: 'var(--site-type-small)',
   fontWeight: 700,
-  letterSpacing: '.14em',
+  letterSpacing: '.01em',
   textTransform: 'uppercase',
-  padding: '.3rem .7rem',
+  padding: '.55rem .85rem',
   cursor: 'pointer',
   _hover: {
-    color: 'var(--music-red)',
+    background: 'var(--music-highlight)',
+    color: 'var(--music-highlight-ink)',
   },
 });
 

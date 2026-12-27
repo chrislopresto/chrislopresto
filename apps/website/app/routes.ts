@@ -6,6 +6,7 @@ export default [
     route('/design-system', './routes/design-system.tsx'),
     route('/design-system/studies', './routes/design-studies.tsx'),
     route('/good-things', './routes/good-things.tsx'),
+    route('/music', './music/route.tsx'),
     route('/thoughts', './routes/thoughts.tsx'),
     route(
       '/thoughts/hot-swapping-our-rails-front-end-in-secret',
@@ -25,7 +26,6 @@ export default [
       './routes/thoughts/living-style-guide-driven-development/transcript.tsx',
     ),
   ]),
-  route('/music', './music/route.tsx'),
   route(
     '/thoughts/hot-swapping-our-rails-front-end-in-secret/slides',
     './routes/thoughts/hot-swapping-our-rails-front-end-in-secret/slides.tsx',

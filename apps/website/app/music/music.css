@@ -1,61 +1,73 @@
-/*
- * Self-hosted fonts for the /music "Liner Notes" aesthetic only.
- * Loaded via the route's `links` export — deliberately not in app.css.
- * Latin subsets from Google Fonts (OFL): Fraunces (variable, opsz+wght+SOFT),
- * Courier Prime 400/700 + 400 italic, Caveat (variable wght).
- */
-
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 400 900;
-  font-display: swap;
-  src: url('./fonts/fraunces-variable.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+/* Route-specific composition only; fonts and palette inherit the site. */
+.music-hero-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--site-spacing-sm);
+  margin-bottom: var(--site-spacing-md);
 }
-
-@font-face {
-  font-family: 'Courier Prime';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('./fonts/courier-prime-400.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+.music-hero-heading > div {
+  min-width: 0;
 }
-
-@font-face {
-  font-family: 'Courier Prime';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('./fonts/courier-prime-700.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+.music-hero-index {
+  color: var(--site-muted);
+  font-family: var(--music-font-mono);
+  font-size: var(--site-type-small);
+  margin-top: var(--site-spacing-xs);
 }
-
-@font-face {
-  font-family: 'Courier Prime';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('./fonts/courier-prime-400-italic.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+.music-hero-index span {
+  display: block;
+  font-size: var(--site-type-micro);
 }
-
-@font-face {
-  font-family: 'Caveat';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('./fonts/caveat-variable.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+.music-dot-art {
+  display: block;
+  flex: 0 0 auto;
+  width: 3.25rem;
+  height: auto;
+  color: var(--site-ink);
+}
+.music-dot-art--keyboard {
+  width: clamp(6.5rem, 34vw, 14rem);
+  max-width: 46%;
+}
+.music-jump-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--site-spacing-xs) var(--site-spacing-md);
+  padding-block: var(--site-spacing-sm);
+  margin-bottom: var(--site-spacing-md);
+  border-top: 1px solid var(--site-rule);
+}
+.music-jump-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--site-link);
+  font-size: var(--site-type-small);
+  font-weight: 650;
+  text-underline-offset: 0.2em;
+}
+.music-jump-nav a::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--site-accent);
+  margin-right: 0.4rem;
+}
+.music-page section[id] {
+  scroll-margin-top: calc(4.25rem + var(--site-spacing-lg));
+}
+@media (min-width: 700px) {
+  .music-hero-index span {
+    display: inline;
+    margin-left: var(--site-spacing-xs);
+  }
+  .music-dot-art {
+    width: 4.5rem;
+  }
+  .music-dot-art--keyboard {
+    width: clamp(8rem, 18vw, 15rem);
+  }
 }

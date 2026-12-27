@@ -45,6 +45,14 @@ async function checkLoaded(page) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+async function footerAppearance(footer, open) {
+  const toggle = footer.getByRole('button', { name: 'Appearance settings' });
+  const expanded = (await toggle.getAttribute('aria-expanded')) === 'true';
+  if (expanded !== open) await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), String(open));
+  await footer.getByRole('group', { name: 'Color mode' }).waitFor({ state: open ? 'visible' : 'hidden' });
+}
+
 async function choose(page, scope, name) {
   await scope.getByRole('button', { name, exact: true }).click();
 }
@@ -64,6 +72,10 @@ try {
     await footer.getByText('Thanks for swinging by.', { exact: true }).waitFor();
     await footer.getByRole('img', { name: 'Chris LoPresto', exact: true }).waitFor();
 
+    assert.equal(
+      await footer.getByRole('button', { name: 'Appearance settings' }).getAttribute('aria-expanded'),
+      'false',
+    );
     if (width === 390) await screenshot(page, 'home-390-light');
 
     // The controls are intentionally secondary, but must remain usable in
@@ -74,18 +86,25 @@ try {
       ['Black + White palette', 'Dark mode', 'blackwhite', 'dark'],
     ]) {
       const [paletteName, modeName, palette, mode] = appearance;
+      await footerAppearance(footer, true);
       await choose(page, footer, paletteName);
       await choose(page, footer, modeName);
       await page.waitForFunction(
         ([p, m]) => document.documentElement.dataset.palette === p && document.documentElement.dataset.colorMode === m,
         [palette, mode],
       );
+      await footerAppearance(footer, false);
       await assertNoOverflow(page, 'footer', width);
       const footerWidth = await footer.evaluate((el) => [el.clientWidth, el.scrollWidth]);
       assert.ok(footerWidth[1] <= footerWidth[0] + 1, 'Footer controls overflow at ' + width);
       if (width === 390 || width === 1280) {
         await footer.scrollIntoViewIfNeeded();
         await screenshot(page, `footer-${width}-${palette}-${mode}`);
+        if (width === 390 && mode === 'light') {
+          await footerAppearance(footer, true);
+          await screenshot(page, 'footer-appearance-390-expanded');
+          await footerAppearance(footer, false);
+        }
       }
       const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
       await menuButton.scrollIntoViewIfNeeded();
@@ -172,13 +191,38 @@ try {
       await screenshot(page, 'menu-390-sage-dark');
       await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
       await drawer.waitFor({ state: 'hidden' });
+      await footerAppearance(footer, true);
       await choose(page, footer, 'Turquoise + Mint palette');
       await choose(page, footer, 'Light mode');
+      await footerAppearance(footer, false);
       await page.waitForFunction(
         () =>
           document.documentElement.dataset.palette === 'turquoise' &&
           document.documentElement.dataset.colorMode === 'light',
       );
+
+      // Start with the sticky hamburger on a scrolled page. Closing cmdk
+      // must restore scroll and a visible focus target, not a removed drawer button.
+      await footer.scrollIntoViewIfNeeded();
+      const scrollY = await page.evaluate(() => window.scrollY);
+      assert.ok(scrollY > 100, 'Expected a scrolled page before drawer command search');
+      await menuButton.click();
+      await drawer.getByRole('button', { name: 'Search or run a command' }).click();
+      const commandInput = page.getByPlaceholder('Type a command or search...');
+      await commandInput.waitFor();
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute('placeholder') === 'Type a command or search...',
+      );
+      await commandInput.fill('Good Things');
+      await page.getByRole('option', { name: 'Good Things', exact: true }).waitFor();
+      await page.keyboard.press('Escape');
+      await commandInput.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Open navigation menu');
+      assert.ok(
+        Math.abs((await page.evaluate(() => window.scrollY)) - scrollY) < 1,
+        'Drawer command search changed page scroll',
+      );
+      console.log('Scrolled mobile drawer search restored focus and scroll after Escape.');
 
       await page.keyboard.press('Control+k');
       const search = page.getByPlaceholder('Type a command or search...');
@@ -187,7 +231,9 @@ try {
       await page.waitForFunction(() => document.documentElement.dataset.palette === 'teal');
       await page.reload();
       await page.waitForFunction(() => document.documentElement.dataset.palette === 'teal');
+      await footerAppearance(footer, true);
       await choose(page, footer, 'Turquoise + Mint palette');
+      await footerAppearance(footer, false);
 
       await page.getByRole('tab', { name: 'Music', exact: true }).click();
       await page
@@ -217,6 +263,119 @@ try {
       await page.waitForFunction(() => document.querySelectorAll('.things-gallery-item').length === 5);
       await assertNoOverflow(page, '/good-things?tags=watches', width);
     }
+
+    // Verify the Music experience uses the shared shell and preserves all
+    // external player endpoints, without playing or retrieving media.
+    await context.route(
+      /^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com|open\.spotify\.com|embed\.music\.apple\.com|w\.soundcloud\.com)\//,
+      (route) => route.abort(),
+    );
+    await page.goto(base + '/music');
+    await checkLoaded(page);
+    await page.getByRole('heading', { name: 'Music', exact: true }).waitFor();
+    await page.locator('.site-global-header .brand-wordmark').waitFor();
+    await page.locator('.music-dot-art').first().waitFor();
+    assert.equal(await page.locator('main').count(), 1, 'Music should use the shared main landmark');
+    for (const section of ['On tape', 'On record', 'On air', 'Selected photos', 'Please reach out']) {
+      await page.getByRole('heading', { name: section, exact: true }).waitFor();
+    }
+    const musicFooter = page.locator('.site-bottom');
+    await musicFooter.getByText('Thanks for swinging by.', { exact: true }).waitFor();
+    await page.locator('#booking a[href^="mailto:"]').waitFor();
+    await page.locator('#booking a[href^="tel:"]').waitFor();
+    const musicMenu = page.getByRole('button', { name: 'Open navigation menu' });
+    for (const [paletteName, modeName, palette, mode] of [
+      ['Turquoise + Mint palette', 'Light mode', 'turquoise', 'light'],
+      ['Turquoise + Mint palette', 'Dark mode', 'turquoise', 'dark'],
+      ['Black + White palette', 'Dark mode', 'blackwhite', 'dark'],
+    ]) {
+      await footerAppearance(musicFooter, true);
+      await choose(page, musicFooter, paletteName);
+      await choose(page, musicFooter, modeName);
+      await footerAppearance(musicFooter, false);
+      await page.waitForFunction(
+        ([p, m]) => document.documentElement.dataset.palette === p && document.documentElement.dataset.colorMode === m,
+        [palette, mode],
+      );
+      await assertNoOverflow(page, '/music', width);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      if (width === 390 || width === 1280) await screenshot(page, `music-${width}-${palette}-${mode}`);
+      const beforeMusic = await geometry(page, '.site-global-header .brand-wordmark-art');
+      await musicMenu.click();
+      const musicDrawer = page.getByRole('dialog');
+      await musicDrawer.getByRole('link', { name: 'Music', exact: true }).waitFor();
+      assert.equal(
+        await musicDrawer.getByRole('link', { name: 'Music', exact: true }).getAttribute('aria-current'),
+        'page',
+      );
+      assert.equal(
+        await musicDrawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
+        'true',
+      );
+      assert.equal(
+        await musicDrawer.getByRole('button', { name: paletteName, exact: true }).getAttribute('aria-pressed'),
+        'true',
+      );
+      assertStable(
+        beforeMusic,
+        await geometry(page, '.site-global-header .brand-wordmark-art'),
+        `Music drawer ${width}px`,
+      );
+      if (width < 768) {
+        assertStable(
+          beforeMusic,
+          await geometry(page, '.site-menu-header .brand-wordmark-art'),
+          `Music drawer wordmark ${width}px`,
+        );
+      }
+      await musicDrawer.getByRole('button', { name: 'Close navigation menu' }).click();
+      await musicDrawer.waitFor({ state: 'hidden' });
+      assertStable(
+        beforeMusic,
+        await geometry(page, '.site-global-header .brand-wordmark-art'),
+        `Music drawer closed ${width}px`,
+      );
+    }
+    if (width === 390 || width === 1280) {
+      await page.locator('#videos').scrollIntoViewIfNeeded();
+      await screenshot(page, `music-videos-${width}`);
+      await page.locator('#recordings').scrollIntoViewIfNeeded();
+      await screenshot(page, `music-recordings-${width}`);
+      await page.locator('#photos').scrollIntoViewIfNeeded();
+      await screenshot(page, `music-photos-${width}`);
+      await page.locator('#booking').scrollIntoViewIfNeeded();
+      await screenshot(page, `music-booking-${width}`);
+    }
+    const service = page.getByRole('switch', { name: 'Streaming service: Spotify or Apple Music' });
+    await service.waitFor();
+    assert.equal(await service.getAttribute('aria-checked'), 'false');
+    const recordingTitle = 'Lena Hall — Somebody';
+    const play = page.getByRole('button', { name: `Play: ${recordingTitle}`, exact: true });
+    await play.click();
+    let player = page.locator(`iframe[title="${recordingTitle}"]`);
+    assert.match(await player.getAttribute('src'), /^https:\/\/open\.spotify\.com\/embed\//);
+    await page.getByRole('button', { name: `Close player: ${recordingTitle}`, exact: true }).click();
+    await service.click();
+    assert.equal(await service.getAttribute('aria-checked'), 'true');
+    await play.click();
+    player = page.locator(`iframe[title="${recordingTitle}"]`);
+    assert.match(await player.getAttribute('src'), /^https:\/\/embed\.music\.apple\.com\//);
+    await page.getByRole('button', { name: `Close player: ${recordingTitle}`, exact: true }).click();
+    const soundcloudTitle = 'Immediately';
+    await page.getByRole('button', { name: `Play: ${soundcloudTitle}`, exact: true }).click();
+    assert.match(
+      await page.locator(`iframe[title="${soundcloudTitle}"]`).getAttribute('src'),
+      /^https:\/\/w\.soundcloud\.com\//,
+    );
+    await page.getByRole('button', { name: `Close player: ${soundcloudTitle}`, exact: true }).click();
+    const videoTitle = 'Hugo — Bread and Butter · Live on Letterman';
+    await page.getByRole('button', { name: `Play: ${videoTitle}`, exact: true }).click();
+    assert.match(
+      await page.locator(`iframe[title="${videoTitle}"]`).getAttribute('src'),
+      /^https:\/\/www\.youtube-nocookie\.com\/embed\//,
+    );
+    await assertNoOverflow(page, '/music player facades', width);
+    console.log(`Music route, shared shell, three appearances and media-facade URLs passed at ${width}px.`);
 
     await page.goto(base + '/thoughts');
     await checkLoaded(page);

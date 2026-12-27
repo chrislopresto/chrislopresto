@@ -12,17 +12,19 @@ export type ObfuscatedContactProps = {
 };
 
 const cardCss: SystemStyleObject = {
-  border: '2px solid var(--music-ink)',
+  border: '1px solid var(--music-ink)',
   background: 'var(--music-paper-lift)',
-  boxShadow: '5px 5px 0 var(--music-paper-deep)',
-  padding: '1.4rem 1.5rem',
+  boxShadow:
+    '2px 2px 0 var(--site-color-turquoise), 4px 4px 0 var(--site-color-pink), 6px 6px 0 var(--site-color-gold)',
+  padding: 'var(--site-spacing-md)',
+  width: 'calc(100% - 6px)',
   maxWidth: '26rem',
 };
 
 const labelCss = css({
   display: 'block',
-  fontSize: '.66rem',
-  letterSpacing: '.2em',
+  fontSize: 'var(--site-type-small)',
+  letterSpacing: '.03em',
   textTransform: 'uppercase',
   color: 'var(--music-red)',
 });

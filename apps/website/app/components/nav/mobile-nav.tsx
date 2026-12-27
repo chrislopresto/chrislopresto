@@ -1,5 +1,5 @@
 import '../../styles/site-navigation.css';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { NavLink } from 'react-router';
 import { Drawer } from '@base-ui/react/drawer';
 import { RiMenuLine, RiCloseLine, RiSearchLine } from '@remixicon/react';
@@ -26,19 +26,50 @@ for (const page of pages) {
   }
 }
 
+export type MobileNavSearchOrigin = { trigger: HTMLButtonElement; scrollX: number; scrollY: number };
+
 type MobileNavProps = {
   css?: SystemStyleObject;
   defaultOpen?: boolean;
-  onSearch?: () => void;
+  onSearch?: (origin: MobileNavSearchOrigin) => void;
 };
 
 export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch }: MobileNavProps) {
   const [open, setOpen] = useState(defaultOpen);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const pendingSearch = useRef(false);
+  const scrollBeforeOpen = useRef<{ scrollX: number; scrollY: number } | null>(null);
 
   return (
     <div className={`site-menu ${css(cssProp)}`}>
-      <Drawer.Root open={open} onOpenChange={setOpen} swipeDirection="right">
-        <Drawer.Trigger className="site-menu-icon" aria-label="Open navigation menu">
+      <Drawer.Root
+        open={open}
+        onOpenChange={(nextOpen) => {
+          if (nextOpen) {
+            scrollBeforeOpen.current = { scrollX: window.scrollX, scrollY: window.scrollY };
+          }
+          setOpen(nextOpen);
+        }}
+        onOpenChangeComplete={(nextOpen) => {
+          if (nextOpen || !pendingSearch.current) return;
+          pendingSearch.current = false;
+          // Let the drawer's modal focus trap and body scroll lock finish before
+          // presenting a second modal. The hamburger is the return-focus target.
+          window.requestAnimationFrame(() => {
+            const trigger = triggerRef.current;
+            if (!trigger || !onSearch) return;
+            const { scrollX, scrollY } = scrollBeforeOpen.current ?? {
+              scrollX: window.scrollX,
+              scrollY: window.scrollY,
+            };
+            trigger.focus({ preventScroll: true });
+            window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+            onSearch({ trigger, scrollX, scrollY });
+          });
+        }}
+        swipeDirection="right"
+      >
+        <Drawer.Trigger ref={triggerRef} className="site-menu-icon" aria-label="Open navigation menu">
           <RiMenuLine size={24} aria-hidden="true" />
         </Drawer.Trigger>
         <Drawer.Portal>
@@ -58,8 +89,8 @@ export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch }: 
                   type="button"
                   className="site-menu-search"
                   onClick={() => {
+                    pendingSearch.current = true;
                     setOpen(false);
-                    window.setTimeout(onSearch, 0);
                   }}
                 >
                   <RiSearchLine size={ICON_SIZE} aria-hidden="true" />
