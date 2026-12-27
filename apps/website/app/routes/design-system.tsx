@@ -340,7 +340,7 @@ const tunePresets: Record<TuneShape, Record<string, TunePosition>> = {
 const diskDefaults: Record<TuneTreatment, TunePosition> = {
   plain: { left: 0, right: 1, up: -1 },
   'ball-register': { left: 1.5, right: 6, up: -1 },
-  'name-register': { left: 1.5, right: 0.5, up: -1 },
+  'name-register': { left: 1, right: 1, up: -2 },
 };
 
 function TuningPanel({

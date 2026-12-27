@@ -943,11 +943,11 @@
   transform: none;
 }
 /* Keep the P and following letters above the O registration, with the guides on top. */
-.wordmark--tunable.wordmark--name-register .wordmark-tuning-tail {
+.wordmark--tunable:is(.wordmark--name-register, .wordmark--ball-register) .wordmark-tuning-tail {
   position: relative;
   z-index: 1;
 }
-.wordmark--tunable.wordmark--name-register .wordmark-surname {
+.wordmark--tunable:is(.wordmark--name-register, .wordmark--ball-register) .wordmark-surname {
   isolation: isolate;
 }
 .wordmark-tuning-title,
