@@ -116,4 +116,12 @@ export default [
   customConfigJsxA11y,
   ...customConfigStorybook,
   ...customConfigTs,
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
 ];
