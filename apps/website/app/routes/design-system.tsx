@@ -266,11 +266,21 @@ function WordmarkKerning() {
             </div>
           </div>
         </div>
-        {([['disk', 'Solid disk'], ['glyph', 'Marvin letter o']] as const).map(([shape, label]) => (
+        {(
+          [
+            ['disk', 'Solid disk'],
+            ['glyph', 'Marvin letter o'],
+          ] as const
+        ).map(([shape, label]) => (
           <div className="wordmark-study" key={shape}>
             <h3>{label} · tight spacing</h3>
             <div className="reference-specimen-grid">
-              {([['plain', 'Flat'], ['ball-register', 'Layered o']] as const).map(([treatment, title]) => (
+              {(
+                [
+                  ['plain', 'Flat'],
+                  ['ball-register', 'Layered o'],
+                ] as const
+              ).map(([treatment, title]) => (
                 <div className="wordmark-specimen" key={treatment}>
                   <p>{title}</p>
                   <div
