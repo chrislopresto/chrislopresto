@@ -42,8 +42,10 @@ export function Main() {
     const meta = document.createElement('meta');
     meta.name = 'theme-color';
     meta.content = palettes[palette][colorMode].background;
-    document.head.append(meta);
-    return () => meta.remove();
+    document.head.appendChild(meta);
+    return () => {
+      meta.remove();
+    };
   }, [colorMode, palette]);
   return (
     <div className={`site-shell ${home ? 'site-shell--home' : 'site-shell--inner'}`}>

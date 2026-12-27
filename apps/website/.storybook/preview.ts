@@ -11,7 +11,7 @@ if (typeof document !== 'undefined' && !document.getElementById('site-system-tok
   const style = document.createElement('style');
   style.id = 'site-system-tokens';
   style.textContent = paletteStylesheet + '\n' + systemScaleStylesheet;
-  document.head.append(style);
+  document.head.appendChild(style);
 }
 
 const preview: Preview = {
