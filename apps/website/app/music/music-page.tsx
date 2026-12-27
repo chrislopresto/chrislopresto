@@ -22,7 +22,8 @@ import { ObfuscatedContact } from './components/obfuscated-contact/obfuscated-co
 import { MusicSection, SectionHeading } from './components/music-section/music-section';
 import { GigTriangle } from './components/gig-triangle/gig-triangle';
 import { MusicDotArt } from './components/music-dot-art/music-dot-art';
-import { MusicSectionArt, musicSections } from './music-navigation';
+import { musicCategories, musicSectionFromHash } from './music-navigation';
+import { CategoryNavigation, useCategorySection } from '../components/category-navigation/category-navigation';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import studioSoloPhoto from './images/chris-lopresto-studio-solo.jpg';
 import lettermanRigPhoto from './images/chris-lopresto-letterman-rig.jpg';
@@ -32,11 +33,6 @@ import xFactorPhoto from './images/chris-lopresto-x-factor.jpg';
 import hennessyPhoto from './images/hennessy-beijing.webp';
 import risaPhoto from './images/risa-binder-cbs.webp';
 import cbsLogo from './images/cbs-this-morning-logo.webp';
-
-const sections = musicSections.filter((section) => section.id !== 'overview');
-
-type SectionId = (typeof sections)[number]['id'];
-type MusicLocation = SectionId | 'overview';
 
 type PerformanceStill = {
   src: string;
@@ -350,12 +346,17 @@ function PerformanceCollection({ items, active }: { items: Performance[]; active
 
 export function MusicPage() {
   const [service, setService] = useState<StreamingService>('spotify');
-  const [activeSection, setActiveSection] = useState<MusicLocation>('overview');
   const [activePerformance, setActivePerformance] = useState<string | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
+  const activeSection = useCategorySection({
+    page: 'music',
+    pageRef,
+    categories: musicCategories,
+    resolveHash: musicSectionFromHash,
+  });
 
-  // Measure the actual common header, track the section and timeline event
-  // nearest the reading edge, and publish only changed category states.
+  // Track the event within the active performance section at the same
+  // reading edge as the shared category navigator.
   useEffect(() => {
     const page = pageRef.current;
     const header =
@@ -363,21 +364,10 @@ export function MusicPage() {
       document.querySelector<HTMLElement>('.site-global-header');
     if (!page) return;
     let frame = 0;
-    const measure = () => {
-      page.style.setProperty('--music-header-offset', `${header?.getBoundingClientRect().height ?? 0}px`);
-    };
     const update = () => {
-      const headerBottom = (header?.getBoundingClientRect().height ?? 0) + 24;
-      let current: MusicLocation = 'overview';
-      for (const { id } of sections) {
-        const section = page.querySelector<HTMLElement>(`#${id}`);
-        if (section && section.getBoundingClientRect().top <= headerBottom) current = id;
-      }
-      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) current = 'contact';
-      setActiveSection(current);
       let currentPerformance: string | null = null;
-      if (current === 'performances') {
-        const readingEdge = headerBottom + 8;
+      if (activeSection === 'performances') {
+        const readingEdge = (header?.getBoundingClientRect().bottom ?? 0) + 32;
         for (const performance of timeline) {
           const event = page.querySelector<HTMLElement>(`#performance-${performance.id}`);
           if (event && event.getBoundingClientRect().top <= readingEdge) currentPerformance = performance.id;
@@ -390,14 +380,10 @@ export function MusicPage() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(update);
     };
-    const observer = new ResizeObserver(() => {
-      measure();
-      update();
-    });
+    const observer = new ResizeObserver(onScroll);
     observer.observe(page);
     if (header) observer.observe(header);
-    measure();
-    update();
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
@@ -406,7 +392,7 @@ export function MusicPage() {
       window.removeEventListener('resize', onScroll);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [activeSection]);
 
   useEffect(() => {
     if (!activePerformance) return;
@@ -419,16 +405,13 @@ export function MusicPage() {
     else if (current.bottom > rail.bottom) index.scrollTop += current.bottom - rail.bottom;
   }, [activePerformance]);
 
-  useEffect(() => {
-    const label = sections.find((section) => section.id === activeSection)?.label ?? 'Music';
-    const frame = requestAnimationFrame(() => {
-      window.dispatchEvent(new CustomEvent('music-section-change', { detail: { id: activeSection, label } }));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [activeSection]);
-
   return (
-    <div className={`music-page ${css(musicRootCss)}`} ref={pageRef} data-active-section={activeSection}>
+    <div
+      className={`music-page ${css(musicRootCss)}`}
+      ref={pageRef}
+      data-category-page="music"
+      data-active-section={activeSection}
+    >
       <section className="music-hero" aria-labelledby="music-title">
         <div>
           <div className="music-hero-heading">
@@ -455,14 +438,12 @@ export function MusicPage() {
         />
       </section>
 
-      <nav aria-label="Music sections" className="music-jump-nav">
-        {sections.map(({ id, label, art }) => (
-          <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined}>
-            <MusicSectionArt kind={art} />
-            <span>{label}</span>
-          </a>
-        ))}
-      </nav>
+      <CategoryNavigation
+        items={musicCategories}
+        activeSection={activeSection}
+        label="Music sections"
+        className="music-jump-nav"
+      />
 
       <MusicSection id="performances" aria-labelledby="performances-title">
         <span className="music-anchor-alias" id="videos" aria-hidden="true" />
@@ -674,7 +655,10 @@ export function MusicPage() {
                 <DotIcon name="human" size={18} /> Humans only.
               </span>
               <span>
-                <DotIcon name="robot" size={18} /> Please no bots.
+                <span className="music-no-bots-icon">
+                  <DotIcon name="robot" size={18} />
+                </span>{' '}
+                Please no bots.
               </span>
             </p>
           </div>

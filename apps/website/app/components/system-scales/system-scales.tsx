@@ -11,7 +11,6 @@ import {
   trackingScale,
   weightScale,
 } from '../../../theme/system-scales';
-import { Heading } from '../heading/heading';
 import { Wordmark } from '../wordmark/wordmark';
 
 const colorModes = ['light', 'dark'] as const;
@@ -76,7 +75,15 @@ export function SystemScales() {
         <div className="system-font-samples">
           {(Object.keys(fontScale) as (keyof typeof fontScale)[]).map((font) => (
             <div key={font}>
-              <div className="system-font-sample" style={{ fontFamily: `var(--site-font-${font})` }}>
+              <div
+                className="system-font-sample"
+                style={{
+                  fontFamily: `var(--site-font-${font})`,
+                  fontSize: 'var(--site-type-display)',
+                  fontWeight: 700,
+                  lineHeight: 1.1,
+                }}
+              >
                 Aa 01
               </div>
               <div>
@@ -90,9 +97,19 @@ export function SystemScales() {
         <div className="system-role-samples">
           <div>
             <code>title · fonts.site.brand</code>
-            <Heading as="h5" variant="title">
+            <div
+              className="system-brand-example"
+              style={{
+                fontFamily: 'var(--site-font-brand)',
+                fontSize: 'var(--site-type-display)',
+                fontWeight: 700,
+                lineHeight: 1.05,
+                letterSpacing: '-0.02em',
+                textShadow: '1px 1px 0 var(--site-color-turquoise), 2px 2px 0 var(--site-color-pink)',
+              }}
+            >
               Good Things
-            </Heading>
+            </div>
           </div>
           <div>
             <code>
@@ -132,7 +149,9 @@ export function SystemScales() {
           </div>
           <div>
             <code>body · fonts.site.sans</code>
-            <p>Selected session work. Pick your player.</p>
+            <div style={{ fontFamily: 'var(--site-font-sans)', fontSize: 'var(--site-type-body)', lineHeight: 1.65 }}>
+              Selected session work. Pick your player.
+            </div>
           </div>
         </div>
         <h3>Font sizes</h3>
@@ -145,7 +164,9 @@ export function SystemScales() {
                   <code>fontSizes.site.{name}</code>
                   <span>{value}</span>
                 </dt>
-                <dd style={{ fontSize: `var(--site-type-${name})` }}>Aa Bb 0123</dd>
+                <dd style={{ fontSize: `var(--site-type-${name})`, fontFamily: 'var(--site-font-sans)' }}>
+                  Aa Bb 0123
+                </dd>
               </div>
             ))}
         </dl>

@@ -96,59 +96,55 @@ function meterColor(level: number, height: number) {
 export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {} }) => {
   const ref = useRef<SVGSVGElement>(null);
   const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  useEffect(() => {
+    const update = () => setPageVisible(document.visibilityState === 'visible');
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
 
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.25 });
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0 });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <svg
-      ref={ref}
-      data-eq-visible={visible ? 'true' : 'false'}
-      viewBox="0 0 120 93"
-      role="img"
-      aria-label="Dot-matrix gig triangle: Music, Money, and Hang at the corners; 2 or more"
-      className={css(
-        { display: 'block', width: '100%', maxWidth: '22rem', height: 'auto', marginInline: 'auto' },
-        cssProp,
-      )}
-    >
-      <path d={dotPath(triangle, 0.4)} fill="var(--music-ink-soft)" />
-      <path d={dotPath(labels, 0.44)} fill="var(--music-ink)" />
-      {vertices.map(({ x, y }, index) => (
-        <g key={index}>
-          <rect
-            x={x - 5.5}
-            y={y - 5.5}
-            width={11}
-            height={11}
-            fill={cornerColors[index]}
-            stroke="var(--music-ink)"
-            strokeWidth={0.65}
-          />
-          <path d={dotPath(ornaments[index], 0.46)} fill="var(--site-color-black, #121413)" />
-        </g>
-      ))}
-      <path d={dotPath(motto, 0.45)} fill="var(--music-ink)" />
-      {meterHeights.map((height, index) => (
-        <g key={index} className={`gig-eq-column gig-eq-column--${index % 5}`}>
-          {Array.from({ length: height }, (_, level) => (
+    <div className="gig-eq" data-eq-running={visible && pageVisible && !paused ? 'true' : 'false'}>
+      <svg
+        ref={ref}
+        data-eq-visible={visible ? 'true' : 'false'}
+        viewBox="0 0 120 93"
+        role="img"
+        aria-label="Dot-matrix gig triangle: Music, Money, and Hang at the corners; 2 or more"
+        className={css(
+          { display: 'block', width: '100%', maxWidth: '22rem', height: 'auto', marginInline: 'auto' },
+          cssProp,
+        )}
+      >
+        <path d={dotPath(triangle, 0.4)} fill="var(--music-ink-soft)" />
+        <path d={dotPath(labels, 0.44)} fill="var(--music-ink)" />
+        {vertices.map(({ x, y }, index) => (
+          <g key={index}>
             <rect
-              key={level}
-              x={meterX(index)}
-              y={meterY(level)}
-              width={2}
-              height={1.65}
-              rx={0.15}
-              fill="var(--music-rule)"
-              opacity={0.6}
+              x={x - 5.5}
+              y={y - 5.5}
+              width={11}
+              height={11}
+              fill={cornerColors[index]}
+              stroke="var(--music-ink)"
+              strokeWidth={0.65}
             />
-          ))}
-          <g className="gig-eq-active">
+            <path d={dotPath(ornaments[index], 0.46)} fill="var(--site-color-black, #121413)" />
+          </g>
+        ))}
+        <path d={dotPath(motto, 0.45)} fill="var(--music-ink)" />
+        {meterHeights.map((height, index) => (
+          <g key={index} className={`gig-eq-column gig-eq-column--${index % 5}`}>
             {Array.from({ length: height }, (_, level) => (
               <rect
                 key={level}
@@ -157,19 +153,36 @@ export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {}
                 width={2}
                 height={1.65}
                 rx={0.15}
-                fill={meterColor(level, height)}
+                fill="var(--music-rule)"
+                opacity={0.6}
               />
             ))}
+            <g className="gig-eq-active">
+              {Array.from({ length: height }, (_, level) => (
+                <rect
+                  key={level}
+                  x={meterX(index)}
+                  y={meterY(level)}
+                  width={2}
+                  height={1.65}
+                  rx={0.15}
+                  fill={meterColor(level, height)}
+                />
+              ))}
+            </g>
           </g>
-        </g>
-      ))}
-      <path
-        d={dotPath(
-          edge({ x: 34, y: 73 }, { x: 86, y: 73 }).filter((_, index) => index % 3 === 0),
-          0.42,
-        )}
-        fill="var(--music-ink-soft)"
-      />
-    </svg>
+        ))}
+        <path
+          d={dotPath(
+            edge({ x: 34, y: 73 }, { x: 86, y: 73 }).filter((_, index) => index % 3 === 0),
+            0.42,
+          )}
+          fill="var(--music-ink-soft)"
+        />
+      </svg>
+      <button className="gig-eq-toggle" type="button" onClick={() => setPaused((value) => !value)}>
+        {paused ? 'Resume animation' : 'Pause animation'}
+      </button>
+    </div>
   );
 };

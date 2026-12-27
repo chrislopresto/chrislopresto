@@ -61,6 +61,16 @@ async function assertShareMetadata(page, path, imageName) {
   assert.match(response.headers()['content-type'], /image\/jpeg/);
 }
 
+async function assertHeader(page, label) {
+  const header = page.locator('.site-global-header');
+  await header.locator('.site-page-title').waitFor();
+  assert.equal(await header.locator('.site-page-title').innerText(), label);
+  assert.equal(await header.locator('.site-desktop-nav, .site-command-trigger').count(), 0);
+  await header.getByRole('button', { name: 'Open navigation menu' }).waitFor();
+  const dimensions = await header.evaluate((el) => [el.clientWidth, el.scrollWidth]);
+  assert.ok(dimensions[1] <= dimensions[0] + 1, `Header overflow on ${label}`);
+}
+
 async function checkLoaded(page) {
   await page.locator('main').waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -85,6 +95,7 @@ try {
 
     await page.goto(base + '/');
     await checkLoaded(page);
+    await assertHeader(page, 'Home');
     await page.getByRole('heading', { name: 'Chris LoPresto', exact: true }).waitFor();
     const headerHeight = await page.locator('.site-global-header').evaluate((el) => el.getBoundingClientRect().height);
     assert.ok(headerHeight < 110, `Header uses ${headerHeight}px at ${width}px`);
@@ -157,7 +168,7 @@ try {
         '.site-global-header .site-menu-icon',
         '.home-primary-print',
         '.home-about-intro',
-        '.home-bio-tabs',
+        '.home-jump-nav',
       ];
       const before = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
       await menuButton.click();
@@ -202,8 +213,17 @@ try {
         ['Music', 'Dot-matrix piano keyboard with musical notes'],
         ['Misc', 'Dot-matrix playing card'],
       ]) {
-        await page.getByRole('tab', { name: bio, exact: true }).click();
-        const panel = page.getByRole('tabpanel', { name: bio });
+        const id = bio.toLowerCase();
+        const nav = page.getByRole('navigation', { name: 'Home sections' });
+        const jump = nav.getByRole('link', { name: bio, exact: true });
+        await jump.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForURL(`**/#${id}`);
+        await page.waitForFunction(
+          (id) => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === id,
+          id,
+        );
+        const panel = page.locator(`#${id}`);
         assert.doesNotMatch(await panel.innerText(), /\bA (software bio|music bio|miscellaneous blurb)\b/i);
         const graphicElement = panel.getByRole('img', { name: graphic, exact: true });
         await graphicElement.waitFor();
@@ -215,8 +235,34 @@ try {
           await screenshot(page, `bio-${bio.toLowerCase()}-${width}-${palette}-${mode}`);
         }
       }
-      await page.getByRole('tab', { name: 'Software', exact: true }).click();
-      await page.getByRole('tabpanel', { name: 'Software' }).waitFor();
+      await page
+        .getByRole('navigation', { name: 'Home sections' })
+        .getByRole('link', { name: 'Software', exact: true })
+        .click();
+      await page.waitForURL('**/#software');
+      assert.equal(await page.getByRole('tab').count(), 0, 'Home bios are stacked, not tab panels');
+      for (const id of ['software', 'music', 'misc', 'good-things', 'thoughts', 'design-system'])
+        await page.locator(`#${id}`).waitFor();
+      for (const [label, id] of [
+        ['Good Things', 'good-things'],
+        ['Thoughts', 'thoughts'],
+        ['Design System', 'design-system'],
+      ]) {
+        const jump = page
+          .getByRole('navigation', { name: 'Home sections' })
+          .getByRole('link', { name: label, exact: true });
+        await jump.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForURL(`**/#${id}`);
+        await page.waitForFunction(
+          (id) => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === id,
+          id,
+        );
+      }
+      await page.locator('#good-things a[href="/good-things"]').waitFor();
+      await page.locator('#music a[href="/music"]').waitFor();
+      await page.locator('#thoughts a[href="/thoughts"]').waitFor();
+      await page.locator('#design-system a[href^="/storybook"]').waitFor();
     }
 
     if (width === 390) {
@@ -279,22 +325,34 @@ try {
       await choose(page, footer, 'Turquoise + Mint palette');
       await footerAppearance(footer, false);
 
-      await page.getByRole('tab', { name: 'Music', exact: true }).click();
+      await page.goto(base + '/?bio=misc');
+      await page.waitForURL('**/#misc');
+      await page.locator('#misc').getByRole('img', { name: 'Dot-matrix playing card' }).waitFor();
+      await page.waitForFunction(
+        () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'misc',
+      );
+      await page.waitForTimeout(180);
+      await page.locator('#music').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await page.waitForURL('**/#music');
+      await page.waitForFunction(
+        () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'music',
+      );
+      await page.locator('#music').getByRole('img', { name: 'Dot-matrix piano keyboard with musical notes' }).waitFor();
       await page
-        .getByRole('tabpanel', { name: 'Music' })
-        .getByRole('img', { name: 'Dot-matrix piano keyboard with musical notes' })
-        .waitFor();
-      await page.getByRole('tab', { name: 'Misc', exact: true }).click();
-      await page
-        .getByRole('tabpanel', { name: 'Misc' })
-        .getByRole('img', { name: 'Dot-matrix playing card' })
-        .waitFor();
-      assert.ok(page.url().includes('bio=misc'));
+        .getByRole('navigation', { name: 'Home sections' })
+        .getByRole('link', { name: 'Software', exact: true })
+        .click();
+      await page.waitForURL('**/#software');
+      await page.goBack();
+      await page.waitForURL('**/#music');
+      await page.goForward();
+      await page.waitForURL('**/#software');
     }
     console.log(`Appearance and bio graphics passed at ${width}px in turquoise light/dark and black-white dark.`);
 
     await page.goto(base + '/good-things');
     await checkLoaded(page);
+    await assertHeader(page, 'Good Things');
     await page.getByRole('heading', { name: 'Good Things', exact: true }).waitFor();
     await assertNoOverflow(page, '/good-things', width);
     const galleryTop = await page.locator('.things-gallery').evaluate((el) => el.getBoundingClientRect().top);
@@ -326,6 +384,7 @@ try {
     );
     await page.goto(base + '/music');
     await checkLoaded(page);
+    await assertHeader(page, 'Music');
     await page.getByRole('heading', { name: 'Music', exact: true }).waitFor();
     if (width === 390) await assertShareMetadata(page, '/music', 'share-music.jpg');
     await page.locator('.site-global-header .brand-wordmark').waitFor();
@@ -337,18 +396,16 @@ try {
     const sectionNav = page.getByRole('navigation', { name: 'Music sections' });
     const currentSection = page.locator('.site-header-stack .music-current-section');
     await currentSection.waitFor();
-    assert.equal(await page.locator('.site-global-header--music .site-desktop-nav').count(), 0);
-    assert.equal(await page.locator('.site-global-header--music .music-page-title').innerText(), 'Music');
+    assert.equal(await page.locator('.site-global-header .site-desktop-nav').count(), 0);
+    assert.equal(await page.locator('.site-global-header .music-page-title').innerText(), 'Music');
     assert.ok(await currentSection.locator('.music-dot-art').count());
-    const primary = await page.locator('.site-global-header--music').boundingBox();
+    const primary = await page.locator('.site-global-header').boundingBox();
     const dock = await page.locator('.music-section-dock').boundingBox();
     assert.ok(
       primary && dock && dock.y >= primary.y + primary.height - 1,
       'Category dock must sit below primary Music header',
     );
-    const headerWidth = await page
-      .locator('.site-global-header--music')
-      .evaluate((el) => [el.clientWidth, el.scrollWidth]);
+    const headerWidth = await page.locator('.site-global-header').evaluate((el) => [el.clientWidth, el.scrollWidth]);
     assert.ok(headerWidth[1] <= headerWidth[0] + 1, `Music header clips at ${width}px`);
     const sections = [
       ['Performances', 'performances'],
@@ -442,7 +499,7 @@ try {
         id,
       );
       assert.equal(await currentSection.locator('.music-current-section-label').innerText(), label);
-      assert.equal(await page.locator('.site-global-header--music .music-page-title').innerText(), 'Music');
+      assert.equal(await page.locator('.site-global-header .music-page-title').innerText(), 'Music');
       await assertNoOverflow(page, `/music#${id}`, width);
       if (id === 'performances') {
         const timeline = page.locator('.music-timeline-event');
@@ -451,6 +508,7 @@ try {
         const a = await timeline.nth(0).boundingBox();
         const b = await timeline.nth(1).boundingBox();
         assert.ok(a && b && b.y > a.y + a.height - 1, 'Timeline entries must stack rather than tile');
+        await page.waitForTimeout(180);
         await timeline.nth(1).evaluate((el) => el.scrollIntoView({ block: 'start' }));
         await page.waitForFunction(
           () => document.querySelectorAll('.music-timeline-event')[1]?.getAttribute('data-active') === 'true',
@@ -469,8 +527,15 @@ try {
     await page.waitForFunction(() => document.querySelector('[data-eq-visible="true"] .gig-eq-active') !== null);
     const eq = triangle.locator('.gig-eq-active').first();
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationName), 'gig-eq-level');
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationIterationCount), 'infinite');
+    const pause = page.getByRole('button', { name: 'Pause animation' });
+    await pause.click();
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationPlayState), 'paused');
+    await page.getByRole('button', { name: 'Resume animation' }).click();
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationPlayState), 'running');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationName), 'none');
+    await pause.waitFor({ state: 'hidden' });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const musicMenu = page.getByRole('button', { name: 'Open navigation menu' });
     for (const [paletteName, modeName, palette, mode] of [
@@ -497,7 +562,7 @@ try {
       const beforeMusic = await geometry(page, '.site-global-header .brand-wordmark-art');
       await musicMenu.click();
       const musicDrawer = page.getByRole('dialog');
-      await musicDrawer.getByRole('link', { name: 'Music', exact: true }).waitFor();
+      await musicDrawer.locator('a[href="/music"]').waitFor();
       assert.equal(
         await musicDrawer
           .locator('.site-menu-header .music-current-section, .site-menu-header .music-page-title')
@@ -505,10 +570,7 @@ try {
         0,
       );
       for (const [label] of sections) await musicDrawer.getByRole('link', { name: label, exact: true }).waitFor();
-      assert.equal(
-        await musicDrawer.getByRole('link', { name: 'Music', exact: true }).getAttribute('aria-current'),
-        'page',
-      );
+      assert.equal(await musicDrawer.locator('a[href="/music"]').getAttribute('aria-current'), 'page');
       assert.equal(
         await musicDrawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
         'true',
@@ -539,7 +601,9 @@ try {
     }
     if (width === 390 || width === 1280) {
       for (const [, id] of sections) {
+        await page.waitForTimeout(180);
         await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await page.waitForURL(`**/music#${id}`);
         await page.waitForFunction(
           (id) => document.querySelector('.music-current-section')?.getAttribute('data-music-section') === id,
           id,
@@ -585,10 +649,31 @@ try {
     await page.goto(base + '/thoughts');
     await checkLoaded(page);
     await page.getByRole('heading', { name: 'Thoughts', exact: true }).waitFor();
+    await assertHeader(page, 'Thoughts');
+    const thoughtsNav = page.getByRole('navigation', { name: 'Thoughts sections' });
+    for (const [label, id] of [
+      ['Talks', 'talks'],
+      ['Articles', 'articles'],
+    ]) {
+      const jump = thoughtsNav.getByRole('link', { name: label, exact: true });
+      await jump.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(`**/thoughts#${id}`);
+      await page.waitForFunction(
+        (id) => document.querySelector('.thoughts-current-section')?.getAttribute('data-thoughts-section') === id,
+        id,
+      );
+      await assertHeader(page, 'Thoughts');
+    }
+    await page.locator('#articles').getByText('Coming soon.', { exact: true }).waitFor();
+    await page.waitForTimeout(180);
+    await page.locator('#talks').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.waitForURL('**/thoughts#talks');
     await assertNoOverflow(page, '/thoughts', width);
     if (width === 390) await screenshot(page, 'thoughts-390');
     await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret');
     await page.getByRole('heading', { name: 'Hot Swapping Our Rails Front End in Secret', exact: true }).waitFor();
+    await assertHeader(page, 'Thoughts');
     await assertNoOverflow(page, '/thoughts/...', width);
     console.log(
       `Responsive Worker routes passed at ${width}px (header ${Math.round(headerHeight)}px; gallery y=${Math.round(galleryTop)}px).`,
@@ -596,8 +681,13 @@ try {
     if (width === 390 || width === 1280) {
       await page.goto(base + '/design-system');
       await checkLoaded(page);
+      await assertHeader(page, 'Design system');
       await page.getByRole('heading', { name: 'Typography roles', exact: true }).waitFor();
       await page.locator('.system-role-samples').scrollIntoViewIfNeeded();
+      assert.match(
+        await page.locator('.system-brand-example').evaluate((el) => getComputedStyle(el).fontFamily),
+        /Marvin Visions Big/,
+      );
       assert.match(
         await page.locator('.system-role-samples .section-type').evaluate((el) => getComputedStyle(el).fontFamily),
         /Space Grotesk/,

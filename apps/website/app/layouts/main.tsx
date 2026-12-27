@@ -8,14 +8,15 @@ import { CommandPalette } from '../components/command-palette/command-palette';
 import { socials } from '../components/command-palette/command-palette-items';
 import { Wordmark } from '../components/wordmark/wordmark';
 import { Signature } from '../components/signature/signature';
-import { Nav } from '../components/nav/nav';
+import { DotIcon, type DotIconName } from '../components/dot-icon/dot-icon';
 import {
-  isMusicSectionId,
-  musicSectionFromHash,
-  MusicSectionIndicator,
-  MusicPageTitle,
-  type MusicSectionId,
-} from '../music/music-navigation';
+  CategoryIndicator,
+  homeCategories,
+  thoughtsCategories,
+  type CategoryItem,
+  type CategoryPage,
+} from '../components/category-navigation/category-navigation';
+import { isMusicSectionId, musicCategories, MusicSectionIndicator } from '../music/music-navigation';
 import { MobileNav, type MobileNavSearchOrigin } from '../components/nav/mobile-nav';
 import '../styles/site-navigation.css';
 
@@ -51,30 +52,65 @@ function Footer() {
   );
 }
 
+const pageIdentity = (pathname: string): { id: string; label: string; icon: DotIconName } => {
+  if (pathname === '/') return { id: 'home', label: 'Home', icon: 'home' };
+  if (pathname === '/music') return { id: 'music', label: 'Music', icon: 'keyboard' };
+  if (pathname.startsWith('/thoughts')) return { id: 'thoughts', label: 'Thoughts', icon: 'thoughts' };
+  if (pathname.startsWith('/good-things')) return { id: 'good-things', label: 'Good Things', icon: 'heart' };
+  return { id: 'design-system', label: 'Design system', icon: 'book' };
+};
+
+const categorySets: Record<CategoryPage, readonly CategoryItem[]> = {
+  home: homeCategories,
+  music: musicCategories,
+  thoughts: thoughtsCategories,
+};
+const overviewIcons: Record<CategoryPage, DotIconName> = { home: 'home', music: 'keyboard', thoughts: 'thoughts' };
+
 export function Main() {
   const location = useLocation();
   const home = location.pathname === '/';
   const music = location.pathname === '/music';
-  const [musicSection, setMusicSection] = useState<MusicSectionId>('overview');
+  const page = pageIdentity(location.pathname);
+  const categoryPage: CategoryPage | null = home
+    ? 'home'
+    : music
+      ? 'music'
+      : location.pathname === '/thoughts'
+        ? 'thoughts'
+        : null;
+  const [currentCategory, setCurrentCategory] = useState<{ page: CategoryPage; id: string } | null>(null);
+  const activeCategory = currentCategory && currentCategory.page === categoryPage ? currentCategory.id : 'overview';
+  const categoryItem = categoryPage
+    ? (categorySets[categoryPage].find((item) => item.id === activeCategory) ?? {
+        id: 'overview',
+        label: 'Overview',
+        icon: overviewIcons[categoryPage],
+      })
+    : null;
 
   useEffect(() => {
-    if (!music) return;
+    if (!categoryPage) return;
+    const isValid = (id: unknown): id is string =>
+      id === 'overview' || categorySets[categoryPage].some((item) => item.id === id);
     const frame = requestAnimationFrame(() => {
-      const initialSection = document.querySelector<HTMLElement>('.music-page')?.dataset.activeSection;
-      setMusicSection(
-        musicSectionFromHash(location.hash) ?? (isMusicSectionId(initialSection) ? initialSection : 'overview'),
+      const id = document.querySelector<HTMLElement>(`[data-category-page="${categoryPage}"]`)?.dataset.activeSection;
+      setCurrentCategory((previous) =>
+        previous?.page === categoryPage ? previous : { page: categoryPage, id: isValid(id) ? id : 'overview' },
       );
     });
-    const onMusicSectionChange = (event: Event) => {
-      const detail = (event as CustomEvent<{ id: unknown }>).detail;
-      if (isMusicSectionId(detail?.id)) setMusicSection(detail.id);
+    const onCategoryChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ page?: unknown; id?: unknown }>).detail;
+      if (detail?.page === categoryPage && isValid(detail.id)) {
+        setCurrentCategory({ page: categoryPage, id: detail.id });
+      }
     };
-    window.addEventListener('music-section-change', onMusicSectionChange);
+    window.addEventListener('site-category-change', onCategoryChange);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('music-section-change', onMusicSectionChange);
+      window.removeEventListener('site-category-change', onCategoryChange);
     };
-  }, [music, location.hash]);
+  }, [categoryPage]);
   const { colorMode } = useColorMode();
   const { palette } = usePalette();
   const [commandOpen, setCommandOpen] = useState(false);
@@ -114,33 +150,32 @@ export function Main() {
   }, [colorMode, palette]);
 
   const header = (
-    <header className={`site-header site-global-header${music ? ' site-global-header--music' : ''}`}>
-      {music ? (
-        <div className="site-header-identity">
+    <header className="site-header site-global-header">
+      <div className="site-header-identity">
+        {home ? (
+          <Wordmark as="h1" variant="name-registration" className="site-header-mark" />
+        ) : (
           <NavLink to="/" aria-label="Chris LoPresto, home" className="site-home-link">
             <Wordmark variant="name-registration" className="site-header-mark" />
           </NavLink>
-          <MusicPageTitle />
-        </div>
-      ) : home ? (
-        <Wordmark as="h1" variant="name-registration" className="site-header-mark" />
-      ) : (
-        <NavLink to="/" aria-label="Chris LoPresto, home" className="site-home-link">
-          <Wordmark variant="name-registration" className="site-header-mark" />
-        </NavLink>
-      )}
+        )}
+        <span className={`site-page-title${music ? ' music-page-title' : ''}`} data-page-id={page.id}>
+          <DotIcon name={page.icon} size={24} />
+          <span>{page.label}</span>
+        </span>
+      </div>
       <div className="site-global-actions">
-        {!music && <Nav />}
         <CommandPalette
           open={commandOpen}
           onOpenChange={setCommandOpen}
           onNavigate={() => {
             commandReturn.current = null;
           }}
-          showTrigger={!music}
+          showTrigger={false}
         />
         <MobileNav
-          musicSection={music ? musicSection : undefined}
+          musicSection={music && isMusicSectionId(activeCategory) ? activeCategory : undefined}
+          currentCategory={categoryPage ? { page: categoryPage, id: activeCategory } : undefined}
           onSearch={(origin) => {
             commandReturn.current = { ...origin, locationKey: location.key };
             setCommandOpen(true);
@@ -155,11 +190,17 @@ export function Main() {
       <a className="site-skip-link" href="#main-content">
         Skip to main content
       </a>
-      {music ? (
+      {categoryPage && categoryItem ? (
         <div className="site-header-stack">
           {header}
-          <div className="music-section-dock">
-            <MusicSectionIndicator section={musicSection} />
+          <div
+            className={`site-category-dock ${categoryPage === 'music' ? 'music-section-dock' : `${categoryPage}-category-dock`}`}
+          >
+            {music && isMusicSectionId(activeCategory) ? (
+              <MusicSectionIndicator section={activeCategory} />
+            ) : (
+              <CategoryIndicator page={categoryPage} item={categoryItem} />
+            )}
           </div>
         </div>
       ) : (

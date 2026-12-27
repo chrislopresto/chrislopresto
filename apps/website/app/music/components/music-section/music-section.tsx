@@ -2,7 +2,8 @@ import type { FC, ReactNode } from 'react';
 import { css, cva } from '../../../../styled-system/css';
 import type { SystemStyleObject } from '../../../../styled-system/types';
 import { wrapCss } from '../../theme';
-import { MusicDotArt, type MusicMarkKind } from '../music-dot-art/music-dot-art';
+import { MusicSectionArt } from '../../music-navigation';
+import type { MusicMarkKind } from '../music-dot-art/music-dot-art';
 
 /** Album-like section rhythm on the site's palette tokens. */
 const sectionToneCss = cva({
@@ -123,15 +124,16 @@ export const SectionHeading: FC<{
         margin: '.4rem 0 .7rem',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 'var(--site-spacing-sm)',
+        justifyContent: 'flex-start',
+        gap: '0.55rem',
+        '& .music-compact-art': { width: '1.55rem', height: '1.55rem', maxWidth: 'none', flex: '0 0 auto' },
         color: 'var(--music-section-heading, var(--music-ink))',
       },
       cssProp,
     )}`}
   >
+    {mark && <MusicSectionArt kind={mark} size={25} />}
     {children}
-    {mark && <MusicDotArt kind={mark} decorative />}
   </h2>
 );
 

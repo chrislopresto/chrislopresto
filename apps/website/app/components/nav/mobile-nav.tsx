@@ -3,7 +3,14 @@ import { useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { Drawer } from '@base-ui/react/drawer';
 import { DotIcon } from '../dot-icon/dot-icon';
-import { MusicSectionArt, musicSections, type MusicSectionId } from '../../music/music-navigation';
+import { musicCategories, type MusicSectionId } from '../../music/music-navigation';
+import {
+  CategoryMark,
+  homeCategories,
+  thoughtsCategories,
+  type CategoryItem,
+  type CategoryPage,
+} from '../category-navigation/category-navigation';
 import { css } from '../../../styled-system/css';
 import type { SystemStyleObject } from '../../../styled-system/types';
 import { pages, socials } from '../command-palette/command-palette-items';
@@ -11,6 +18,11 @@ import { Wordmark } from '../wordmark/wordmark';
 import { AppearanceControls } from '../appearance-controls';
 
 const ICON_SIZE = 20;
+const categoryLinks: Record<string, { page: CategoryPage; items: readonly CategoryItem[] }> = {
+  '/': { page: 'home', items: homeCategories },
+  '/music': { page: 'music', items: musicCategories },
+  '/thoughts': { page: 'thoughts', items: thoughtsCategories },
+};
 
 function pathDepth(path: string) {
   return path.replace(/\/$/, '').split('/').length - 1;
@@ -34,13 +46,20 @@ type MobileNavProps = {
   defaultOpen?: boolean;
   onSearch?: (origin: MobileNavSearchOrigin) => void;
   musicSection?: MusicSectionId;
+  currentCategory?: { page: CategoryPage; id: string };
 };
 
-export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch, musicSection }: MobileNavProps) {
+export function MobileNav({
+  css: cssProp = {},
+  defaultOpen = false,
+  onSearch,
+  musicSection,
+  currentCategory,
+}: MobileNavProps) {
   const [open, setOpen] = useState(defaultOpen);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const pendingSearch = useRef(false);
-  const pendingMusicSection = useRef<MusicSectionId | null>(null);
+  const pendingCategory = useRef<{ page: CategoryPage; id: string; path: string } | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const scrollBeforeOpen = useRef<{ scrollX: number; scrollY: number } | null>(null);
@@ -57,14 +76,19 @@ export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch, mu
         }}
         onOpenChangeComplete={(nextOpen) => {
           if (nextOpen) return;
-          const destination = pendingMusicSection.current;
+          const destination = pendingCategory.current;
           if (destination) {
-            pendingMusicSection.current = null;
+            pendingCategory.current = null;
             window.requestAnimationFrame(() => {
-              if (location.pathname === '/music' && location.hash === `#${destination}`) {
-                document.getElementById(destination)?.scrollIntoView({ block: 'start' });
+              if (location.pathname === destination.path) {
+                window.dispatchEvent(new CustomEvent('site-category-jump', { detail: { id: destination.id } }));
+                if (window.location.hash === `#${destination.id}`) {
+                  document.getElementById(destination.id)?.scrollIntoView({ block: 'start' });
+                } else {
+                  window.location.hash = destination.id;
+                }
               } else {
-                navigate(`/music#${destination}`);
+                navigate(`${destination.path}#${destination.id}`);
               }
             });
             return;
@@ -93,7 +117,7 @@ export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch, mu
         <Drawer.Portal>
           <Drawer.Backdrop className="site-menu-backdrop" />
           <Drawer.Popup className="site-menu-popup">
-            <div className={`site-menu-header${musicSection ? ' site-menu-header--music' : ''}`}>
+            <div className="site-menu-header">
               <div className="site-header-identity">
                 <Drawer.Title className="site-menu-title">
                   <Wordmark variant="name-registration" className="site-header-mark" />
@@ -144,37 +168,45 @@ export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch, mu
                             {link}
                           </NavLink>
                         )}
-                        {page.path === '/music' && (
-                          <ul className="site-menu-nested site-menu-music-sections">
-                            {musicSections
-                              .filter((section) => section.id !== 'overview')
-                              .map((section) => (
-                                <li key={section.id}>
-                                  <Link
-                                    to={`/music#${section.id}`}
-                                    className="site-menu-link"
-                                    aria-current={musicSection === section.id ? 'location' : undefined}
-                                    onClick={(event) => {
-                                      if (
-                                        event.button ||
-                                        event.metaKey ||
-                                        event.ctrlKey ||
-                                        event.shiftKey ||
-                                        event.altKey
-                                      )
-                                        return;
-                                      event.preventDefault();
-                                      pendingMusicSection.current = section.id;
-                                      setOpen(false);
-                                    }}
-                                  >
-                                    <span className="site-menu-music-art">
-                                      <MusicSectionArt kind={section.art} size={22} />
-                                    </span>
-                                    <span>{section.label}</span>
-                                  </Link>
-                                </li>
-                              ))}
+                        {categoryLinks[page.path] && (
+                          <ul className="site-menu-nested site-menu-category-sections">
+                            {categoryLinks[page.path].items.map((section) => (
+                              <li key={section.id}>
+                                <Link
+                                  to={`${page.path}#${section.id}`}
+                                  className="site-menu-link"
+                                  aria-current={
+                                    (currentCategory?.page === categoryLinks[page.path].page &&
+                                      currentCategory.id === section.id) ||
+                                    (page.path === '/music' && !currentCategory && musicSection === section.id)
+                                      ? 'location'
+                                      : undefined
+                                  }
+                                  onClick={(event) => {
+                                    if (
+                                      event.button ||
+                                      event.metaKey ||
+                                      event.ctrlKey ||
+                                      event.shiftKey ||
+                                      event.altKey
+                                    )
+                                      return;
+                                    event.preventDefault();
+                                    pendingCategory.current = {
+                                      page: categoryLinks[page.path].page,
+                                      path: page.path,
+                                      id: section.id,
+                                    };
+                                    setOpen(false);
+                                  }}
+                                >
+                                  <span className="site-menu-category-art">
+                                    <CategoryMark item={section} size={22} />
+                                  </span>
+                                  <span>{section.label}</span>
+                                </Link>
+                              </li>
+                            ))}
                           </ul>
                         )}
                         {children && (

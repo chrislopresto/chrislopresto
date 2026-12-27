@@ -1,4 +1,5 @@
 import { DotIcon, type DotIconName } from '../components/dot-icon/dot-icon';
+import { CategoryIndicator, type CategoryItem } from '../components/category-navigation/category-navigation';
 import type { MusicMarkKind } from './components/music-dot-art/music-dot-art';
 
 export const musicSections = [
@@ -19,7 +20,7 @@ export function isMusicSectionId(id: unknown): id is MusicSectionId {
 export function musicSectionFromHash(hash: string): MusicSectionId | undefined {
   const id = hash.replace(/^#/, '');
   if (isMusicSectionId(id)) return id;
-  if (id === 'videos' || id === 'television') return 'performances';
+  if (id === 'videos' || id === 'television' || id.startsWith('performance-')) return 'performances';
   if (id === 'fine-print') return 'gear';
   if (id === 'booking') return 'contact';
 }
@@ -33,6 +34,21 @@ const compactMarks = {
   gear: 'pedal',
   contact: 'envelope',
 } as const satisfies Record<MusicMarkKind, DotIconName>;
+
+export const musicCategories = musicSections
+  .filter((section) => section.id !== 'overview')
+  .map((section) => ({
+    ...section,
+    icon: compactMarks[section.art],
+    artClassName: `music-dot-art music-compact-art music-dot-art--${section.art}`,
+  })) satisfies CategoryItem[];
+
+const musicOverview: CategoryItem = {
+  id: 'overview',
+  label: 'Overview',
+  icon: 'keyboard',
+  artClassName: 'music-dot-art music-compact-art music-dot-art--keyboard',
+};
 
 /** At navigation sizes a 15-dot square stays legible; the full-resolution
  * illustrations are reserved for the music sections themselves. */
@@ -56,16 +72,6 @@ export function MusicPageTitle() {
 }
 
 export function MusicSectionIndicator({ section }: { section: MusicSectionId }) {
-  const item = musicSections.find((entry) => entry.id === section) ?? musicSections[0];
-  return (
-    <span
-      className="music-current-section"
-      data-music-section={item.id}
-      role="group"
-      aria-label="Current music section"
-    >
-      <MusicSectionArt kind={item.art} size={28} />
-      <span className="music-current-section-label">{item.id === 'overview' ? 'Overview' : item.label}</span>
-    </span>
-  );
+  const item = musicCategories.find((entry) => entry.id === section) ?? musicOverview;
+  return <CategoryIndicator page="music" item={item} />;
 }

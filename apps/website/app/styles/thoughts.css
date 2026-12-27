@@ -1,0 +1,17 @@
+.thoughts-category-section {
+  scroll-margin-top: calc(var(--category-header-offset, 104px) + var(--site-spacing-md));
+}
+.thoughts-category-section#articles {
+  border-top: 1px solid var(--site-rule);
+  padding-block-start: var(--site-spacing-lg);
+}
+.thoughts-category-section h2.page-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.thoughts-category-section h2.page-section-title svg {
+  flex: 0 0 auto;
+  width: 1.55rem;
+  height: 1.55rem;
+}
