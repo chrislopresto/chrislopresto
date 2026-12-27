@@ -405,7 +405,7 @@ try {
     await page.getByRole('heading', { name: 'Music', exact: true }).waitFor();
     if (width === 390) await assertShareMetadata(page, '/music', 'share-music.jpg');
     await page.locator('.site-global-header .brand-wordmark').waitFor();
-    await page.locator('.music-dot-art').first().waitFor();
+    await page.locator('main .music-dot-art').first().waitFor();
     assert.equal(await page.locator('main').count(), 1, 'Music should use the shared main landmark');
     for (const section of ['Performances', 'Recordings', 'Gear', 'Photos', 'Contact']) {
       await page.getByRole('heading', { name: section, exact: true }).waitFor();
