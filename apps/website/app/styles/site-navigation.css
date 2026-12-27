@@ -105,11 +105,35 @@
 .site-category-nav {
   display: flex;
   align-items: stretch;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0 var(--site-spacing-xs);
+  min-width: 0;
   max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-rule) transparent;
   padding-inline: var(--site-spacing-xs);
-  background: var(--site-surface);
+  /* Local covers move with the row; fixed edge shadows appear only where
+     more sections are available. Native scrolling remains untouched. */
+  background-color: var(--site-surface);
+  background-image:
+    linear-gradient(90deg, var(--site-surface) 30%, transparent),
+    linear-gradient(270deg, var(--site-surface) 30%, transparent),
+    linear-gradient(90deg, color-mix(in srgb, var(--site-ink) 13%, transparent), transparent),
+    linear-gradient(270deg, color-mix(in srgb, var(--site-ink) 13%, transparent), transparent);
+  background-size:
+    1rem 100%,
+    1rem 100%,
+    0.45rem 100%,
+    0.45rem 100%;
+  background-position:
+    left center,
+    right center,
+    left center,
+    right center;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
   border-block: 1px solid var(--site-rule);
 }
 .site-category-nav a {
@@ -282,6 +306,14 @@
   font-weight: 700;
   font-size: inherit;
   margin: 0;
+}
+.site-menu-title .site-home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
 }
 .site-menu-sections {
   display: grid;

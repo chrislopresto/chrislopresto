@@ -1,26 +1,26 @@
 /* A purely visual EQ, clipped in discrete steps to keep cell geometry sharp. */
 .gig-eq-active {
   clip-path: inset(20% 0 0) fill-box;
-  animation: gig-eq-level 1.65s steps(1, end) infinite;
+  animation: gig-eq-level 2.25s steps(1, end) infinite;
   animation-play-state: paused;
 }
 .gig-eq[data-eq-running='true'] .gig-eq-active {
   animation-play-state: running;
 }
 .gig-eq-column--1 .gig-eq-active {
-  animation-duration: 1.9s;
+  animation-duration: 2.6s;
   animation-delay: -0.72s;
 }
 .gig-eq-column--2 .gig-eq-active {
-  animation-duration: 1.42s;
+  animation-duration: 1.95s;
   animation-delay: -1.14s;
 }
 .gig-eq-column--3 .gig-eq-active {
-  animation-duration: 2.1s;
+  animation-duration: 2.85s;
   animation-delay: -0.4s;
 }
 .gig-eq-column--4 .gig-eq-active {
-  animation-duration: 1.56s;
+  animation-duration: 2.1s;
   animation-delay: -0.9s;
 }
 @keyframes gig-eq-level {
@@ -59,20 +59,18 @@
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  min-width: 10rem;
-  padding: 0.3rem 0.65rem;
-  border: 0;
+  width: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
   background: transparent;
   color: var(--music-ink-soft);
-  font: inherit;
-  font-size: 0.75rem;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
 }
 .gig-eq-toggle:hover,
 .gig-eq-toggle:focus-visible {
   color: var(--music-ink);
+  border-color: var(--music-rule);
 }
 .gig-eq-toggle:focus-visible {
   outline: 2px solid currentColor;

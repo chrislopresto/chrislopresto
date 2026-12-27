@@ -1,0 +1,57 @@
+.contact-page {
+  max-width: 44rem;
+}
+.contact-page .page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--site-spacing-lg);
+}
+.contact-page .page-header .page-title {
+  margin: 0;
+}
+.contact-page .page-header .page-intro {
+  flex: 0 0 auto;
+  max-width: 32%;
+  margin: 0;
+}
+.contact-page .music-dot-art--contact {
+  display: block;
+  width: clamp(4rem, 18vw, 7rem);
+  max-width: 100%;
+  height: auto;
+  color: var(--site-ink);
+}
+.contact-page .contact-details {
+  padding-block: var(--site-spacing-sm) var(--site-spacing-xl);
+  margin-block-start: 0;
+}
+.contact-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem var(--site-spacing-md);
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+  margin: var(--site-spacing-lg) 0 0;
+}
+.contact-note > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.contact-note svg {
+  flex: 0 0 auto;
+}
+.contact-no-bots-icon {
+  position: relative;
+  display: inline-flex;
+}
+.contact-no-bots-icon::after {
+  content: '';
+  position: absolute;
+  inset: 50% -1px auto;
+  height: 2px;
+  background: var(--site-accent);
+  transform: rotate(-45deg);
+  box-shadow: 0 0 0 1px var(--site-background);
+}

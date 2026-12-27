@@ -71,6 +71,22 @@ async function assertHeader(page, label) {
   assert.ok(dimensions[1] <= dimensions[0] + 1, `Header overflow on ${label}`);
 }
 
+async function assertScrollableCategoryNav(nav, width) {
+  const props = await nav.evaluate((el) => {
+    const styles = getComputedStyle(el);
+    return { wrap: styles.flexWrap, overflow: styles.overflowX, width: el.clientWidth, scroll: el.scrollWidth };
+  });
+  assert.equal(props.wrap, 'nowrap', 'The category index stays one row');
+  assert.ok(['auto', 'scroll'].includes(props.overflow), 'Category index scrolls horizontally');
+  assert.ok(props.width <= width, 'Category index may not widen the page');
+  if (props.scroll > props.width + 1) {
+    const lastLink = nav.getByRole('link').last();
+    await lastLink.focus();
+    await nav.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+    assert.ok(await nav.evaluate((el) => el.scrollLeft > 0), 'Focused offscreen category becomes visible');
+  }
+}
+
 async function checkLoaded(page) {
   await page.locator('main').waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -217,6 +233,7 @@ try {
       await page.waitForTimeout(180);
       await page.locator('.home-current-section').waitFor({ state: 'hidden' });
       assert.equal(await homeNav.getByRole('link').count(), 4);
+      await assertScrollableCategoryNav(homeNav, width);
       assert.equal(await page.getByRole('tab').count(), 0);
       for (const [label, id] of [
         ['Bio', 'bio'],
@@ -438,8 +455,7 @@ try {
     await page.evaluate(() => document.fonts.ready);
     assert.match(await musicHeading.evaluate((el) => getComputedStyle(el).fontFamily), /Space Grotesk/);
     assert.equal(await page.evaluate(() => document.fonts.check('700 28px "Space Grotesk"')), true);
-    const navWidths = await sectionNav.evaluate((el) => [el.clientWidth, el.scrollWidth]);
-    if (width >= 375) assert.ok(navWidths[1] <= navWidths[0] + 1, `Music category nav clips labels at ${width}px`);
+    await assertScrollableCategoryNav(sectionNav, width);
     for (const [, id] of sections) {
       assert.equal(
         await page.locator(`#${id} .music-dot-art`).count(),
@@ -547,6 +563,10 @@ try {
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationName), 'gig-eq-level');
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationIterationCount), 'infinite');
     const pause = page.getByRole('button', { name: 'Pause animation' });
+    assert.equal(await pause.innerText(), '', 'EQ control is icon-only');
+    const pauseBounds = await pause.boundingBox();
+    assert.ok(pauseBounds.width >= 43 && pauseBounds.height >= 43, 'EQ control retains touch target');
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationDuration), '2.25s');
     await pause.click();
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationPlayState), 'paused');
     await page.getByRole('button', { name: 'Resume animation' }).click();
@@ -668,6 +688,7 @@ try {
     await assertHeader(page, 'Thoughts');
     assert.equal(await page.locator('.thoughts-current-section').isVisible(), false, 'Thoughts has no overview dock');
     const thoughtsNav = page.getByRole('navigation', { name: 'Thoughts sections' });
+    await assertScrollableCategoryNav(thoughtsNav, width);
     await thoughtsNav.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(180);
     await page.locator('.thoughts-current-section').waitFor({ state: 'hidden' });
@@ -698,7 +719,33 @@ try {
     console.log(
       `Responsive Worker routes passed at ${width}px (header ${Math.round(headerHeight)}px; gallery y=${Math.round(galleryTop)}px).`,
     );
+    await page.goto(base + '/contact');
+    await checkLoaded(page);
+    await assertHeader(page, 'Contact');
+    await page.getByRole('heading', { name: 'Contact', exact: true }).waitFor();
+    await page.locator('main a[href^="mailto:"]').waitFor();
+    await page.locator('main a[href^="tel:"]').waitFor();
+    const contactHtml = await (await page.request.get(base + '/contact')).text();
+    assert.doesNotMatch(contactHtml, /href="(?:mailto:|tel:)/i, 'Contact links are assembled only after hydration');
+    assert.equal(await page.locator('.contact-no-bots-icon').count(), 1);
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://chrislopresto.com/contact');
+    await assertNoOverflow(page, '/contact', width);
     if (width === 390 || width === 1280) {
+      await screenshot(page, `contact-${width}`);
+      await page.getByRole('button', { name: 'Open navigation menu' }).click();
+      const contactDrawer = page.getByRole('dialog');
+      await contactDrawer.locator('a[href="/contact"]').waitFor();
+      const drawerHome = contactDrawer.locator('.site-menu-header a[href="/"]');
+      await drawerHome.click();
+      await page.waitForURL('**/');
+      await contactDrawer.waitFor({ state: 'hidden' });
+      await assertHeader(page, 'Home');
+      await page.keyboard.press('Control+k');
+      const contactSearch = page.getByPlaceholder('Type a command or search...');
+      await contactSearch.fill('Contact');
+      await page.getByRole('option', { name: 'Contact', exact: true }).click();
+      await page.waitForURL('**/contact');
+      await assertHeader(page, 'Contact');
       await page.goto(base + '/design-system');
       await checkLoaded(page);
       await assertHeader(page, 'Design system');

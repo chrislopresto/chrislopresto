@@ -25,6 +25,7 @@ export const pages: PageItem[] = [
     keywords: ['session', 'piano', 'keys', 'gigs', 'liner notes'],
   },
   { label: 'Thoughts', path: href('/thoughts'), icon: 'thoughts' },
+  { label: 'Contact', path: href('/contact'), icon: 'envelope', keywords: ['email', 'booking', 'get in touch'] },
   {
     label: 'Hot Swapping Our Rails Front End in Secret',
     path: href('/thoughts/hot-swapping-our-rails-front-end-in-secret'),

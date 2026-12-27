@@ -7,6 +7,7 @@ export default [
     route('/design-system/studies', './routes/design-studies.tsx'),
     route('/good-things', './routes/good-things.tsx'),
     route('/music', './music/route.tsx'),
+    route('/contact', './routes/contact.tsx'),
     route('/thoughts', './routes/thoughts.tsx'),
     route(
       '/thoughts/hot-swapping-our-rails-front-end-in-secret',

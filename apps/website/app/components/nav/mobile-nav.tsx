@@ -59,6 +59,7 @@ export function MobileNav({
   const [open, setOpen] = useState(defaultOpen);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const pendingSearch = useRef(false);
+  const pendingHome = useRef(false);
   const pendingCategory = useRef<{ page: CategoryPage; id: string; path: string } | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -76,6 +77,16 @@ export function MobileNav({
         }}
         onOpenChangeComplete={(nextOpen) => {
           if (nextOpen) return;
+          if (pendingHome.current) {
+            pendingHome.current = false;
+            window.requestAnimationFrame(() => {
+              navigate('/');
+              if (location.pathname === '/') {
+                window.requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+              }
+            });
+            return;
+          }
           const destination = pendingCategory.current;
           if (destination) {
             pendingCategory.current = null;
@@ -120,7 +131,19 @@ export function MobileNav({
             <div className="site-menu-header">
               <div className="site-header-identity">
                 <Drawer.Title className="site-menu-title">
-                  <Wordmark variant="name-registration" className="site-header-mark" />
+                  <Link
+                    to="/"
+                    aria-label="Chris LoPresto, home"
+                    className="site-home-link"
+                    onClick={(event) => {
+                      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      pendingHome.current = true;
+                      setOpen(false);
+                    }}
+                  >
+                    <Wordmark variant="name-registration" className="site-header-mark" />
+                  </Link>
                 </Drawer.Title>
               </div>
               <Drawer.Close className="site-menu-icon" aria-label="Close navigation menu">

@@ -37,6 +37,16 @@ export function CategoryNavigation({
           key={item.id}
           href={`#${item.id}`}
           aria-current={activeSection === item.id ? 'location' : undefined}
+          onFocus={(event) => {
+            const link = event.currentTarget;
+            const row = link.parentElement;
+            if (!row) return;
+            const visible = row.getBoundingClientRect();
+            const item = link.getBoundingClientRect();
+            if (item.left < visible.left) row.scrollBy({ left: item.left - visible.left, behavior: 'instant' });
+            else if (item.right > visible.right)
+              row.scrollBy({ left: item.right - visible.right, behavior: 'instant' });
+          }}
           onClick={(event) => {
             if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             window.dispatchEvent(new CustomEvent('site-category-jump', { detail: { id: item.id } }));
