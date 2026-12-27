@@ -1,15 +1,61 @@
-[data-color-mode='light'] {
-  background-color: #f3f4f6;
+[data-color-mode],
+[data-color-mode] .docs-story {
+  background-color: var(--site-background);
+  color: var(--site-ink);
 }
 
-[data-color-mode='dark'] {
-  background-color: #1f2937;
+/* Storybook Docs applies a separate typographic reset. Keep the actual site
+   specimens and the shared scales component on their own design tokens. */
+.sbdocs .system-scales {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--site-spacing-md);
+  font-family: var(--site-font-sans);
+  color: var(--site-ink);
 }
 
-[data-color-mode='light'] .docs-story {
-  background-color: #f3f4f6;
+.sbdocs .system-scales .display-type {
+  font-family: var(--site-font-sans);
+  font-size: var(--site-type-display);
+  color: var(--site-ink);
 }
 
-[data-color-mode='dark'] .docs-story {
-  background-color: #1f2937;
+.sbdocs .system-scales .brand-wordmark,
+.sbdocs .brand-wordmark {
+  font-family: var(--site-font-brand);
+  font-weight: 700;
+}
+
+.sbdocs .brand-wordmark span {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.sbdocs .system-scales :is(h2, h3, h4) {
+  font-family: var(--site-font-sans);
+  color: var(--site-ink);
+}
+
+.sbdocs .system-scales dt {
+  font-style: normal;
+}
+
+.sbdocs .system-scales dd {
+  margin-block: 0;
+}
+
+.sbdocs .system-scales code {
+  font-family: monospace;
+}
+
+.sbdocs .system-scales .system-font-sample {
+  line-height: 1.1;
+}
+
+.sbdocs .system-scales .system-type-scale dd {
+  line-height: 1.1;
 }

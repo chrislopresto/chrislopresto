@@ -8,6 +8,7 @@ export const PREFERS_DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 
 export type UseColorModeResult = {
   colorMode: ColorMode;
+  preference: ColorMode | 'system';
   toggle: () => void;
   setLight: () => void;
   setDark: () => void;
@@ -51,8 +52,16 @@ export function useColorMode(): UseColorModeResult {
   );
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-color-mode', resolvedColorMode);
+    if (resolvedColorMode) document.documentElement.setAttribute('data-color-mode', resolvedColorMode);
   }, [resolvedColorMode]);
 
-  return { colorMode: resolvedColorMode, toggle, setLight, setDark, setColorMode: setPreferredColorMode, matchSystem };
+  return {
+    colorMode: resolvedColorMode,
+    preference: preferredColorMode ?? 'system',
+    toggle,
+    setLight,
+    setDark,
+    setColorMode: setPreferredColorMode,
+    matchSystem,
+  };
 }

@@ -30,7 +30,7 @@ const meta: Meta<StoryComponent> = {
   },
   args: {
     variant: 'title',
-    demoText: "DON'T PANIC",
+    demoText: 'Good Things',
     as: 'h2',
     color: '',
   },
@@ -84,6 +84,6 @@ export const Showcase: Story = {
     },
   },
   args: {
-    demoText: "Don't panic",
+    demoText: 'Recordings',
   },
 };

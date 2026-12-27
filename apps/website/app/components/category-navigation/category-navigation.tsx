@@ -1,0 +1,291 @@
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useLocation } from 'react-router';
+import { DotIcon, type DotIconName } from '../dot-icon/dot-icon';
+
+export type CategoryPage = 'home' | 'music' | 'thoughts';
+export type CategoryItem = { id: string; label: string; icon: DotIconName; artClassName?: string };
+export const homeCategories = [
+  { id: 'bio', label: 'Bio', icon: 'human' },
+  { id: 'music', label: 'Music', icon: 'keyboard' },
+  { id: 'good-things', label: 'Good Things', icon: 'heart' },
+  { id: 'thoughts', label: 'Thoughts', icon: 'thoughts' },
+] as const satisfies readonly CategoryItem[];
+export const thoughtsCategories = [
+  { id: 'talks', label: 'Talks', icon: 'presentation' },
+  { id: 'articles', label: 'Articles', icon: 'article' },
+] as const satisfies readonly CategoryItem[];
+
+export function CategoryMark({ item, size = 28 }: { item: CategoryItem; size?: number }) {
+  return <DotIcon name={item.icon} size={size} className={`category-dot-art ${item.artClassName ?? ''}`} />;
+}
+
+export function CategoryNavigation({
+  items,
+  activeSection,
+  label,
+  className = '',
+}: {
+  items: readonly CategoryItem[];
+  activeSection: string;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <nav aria-label={label} className={`site-category-nav ${className}`}>
+      {items.map((item) => (
+        <a
+          key={item.id}
+          href={`#${item.id}`}
+          aria-current={activeSection === item.id ? 'location' : undefined}
+          onFocus={(event) => {
+            const link = event.currentTarget;
+            const row = link.parentElement;
+            if (!row) return;
+            const visible = row.getBoundingClientRect();
+            const item = link.getBoundingClientRect();
+            if (item.left < visible.left) row.scrollBy({ left: item.left - visible.left, behavior: 'instant' });
+            else if (item.right > visible.right)
+              row.scrollBy({ left: item.right - visible.right, behavior: 'instant' });
+          }}
+          onClick={(event) => {
+            if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            window.dispatchEvent(new CustomEvent('site-category-jump', { detail: { id: item.id } }));
+          }}
+        >
+          <CategoryMark item={item} />
+          <span>{item.label}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+export function CategoryIndicator({ page, item }: { page: CategoryPage; item: CategoryItem }) {
+  const aliases =
+    page === 'music'
+      ? { className: 'music-current-section', labelClass: 'music-current-section-label', 'data-music-section': item.id }
+      : page === 'home'
+        ? { className: 'home-current-section', labelClass: 'home-current-section-label', 'data-home-section': item.id }
+        : {
+            className: 'thoughts-current-section',
+            labelClass: 'thoughts-current-section-label',
+            'data-thoughts-section': item.id,
+          };
+  const { className, labelClass, ...data } = aliases;
+  return (
+    <span
+      className={`site-current-category ${className}`}
+      data-category-id={item.id}
+      {...data}
+      role="group"
+      aria-label={`Current ${page} section`}
+    >
+      <CategoryMark item={item} />
+      <span className={`site-current-category-label ${labelClass}`}>{item.label}</span>
+    </span>
+  );
+}
+
+type CategoryOptions = {
+  page: CategoryPage;
+  pageRef: RefObject<HTMLElement | null>;
+  categories: readonly CategoryItem[];
+  legacyQueryKey?: string;
+  /** Resolve historical or nested target anchors to their visible category. */
+  resolveHash?: (hash: string) => string | undefined;
+};
+
+type AnchorLock = { id: string; settledY: number | null };
+
+export function useCategorySection({ page, pageRef, categories, legacyQueryKey, resolveHash }: CategoryOptions) {
+  const [activeSection, setActiveSection] = useState('overview');
+  const location = useLocation();
+  const explicitLocation = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const content = pageRef.current;
+    if (!content) return;
+    const header =
+      document.querySelector<HTMLElement>('.site-header-stack') ??
+      document.querySelector<HTMLElement>('.site-global-header');
+    const validIds = new Set(categories.map(({ id }) => id));
+    const dock = header?.querySelector<HTMLElement>('.site-category-dock');
+    const index = content.querySelector<HTMLElement>('.site-category-nav');
+    const headerOffset = () =>
+      (header?.getBoundingClientRect().height ?? 0) + (dock?.getBoundingClientRect().height ?? 0);
+    let active = '';
+    let frame = 0;
+    let settleTimer = 0;
+    let lock: AnchorLock | null = null;
+    let pendingScroll = false;
+
+    const isModalOpen = () => !!document.querySelector('.site-menu-popup, [cmdk-dialog]');
+    const measure = () => {
+      const height = headerOffset();
+      if (!height) return;
+      content.style.setProperty('--category-header-offset', `${height}px`);
+      if (page === 'music') content.style.setProperty('--music-header-offset', `${height}px`);
+    };
+    const publish = (id: string) => {
+      if (active === id) return;
+      active = id;
+      setActiveSection(id);
+      window.dispatchEvent(new CustomEvent('site-category-change', { detail: { page, id } }));
+    };
+    const clearLock = () => {
+      lock = null;
+      window.clearTimeout(settleTimer);
+    };
+    const settleLock = () => {
+      window.clearTimeout(settleTimer);
+      if (!lock) return;
+      settleTimer = window.setTimeout(() => {
+        if (lock) lock.settledY = window.scrollY;
+      }, 100);
+    };
+    const lockTo = (id: string) => {
+      lock = { id, settledY: null };
+      publish(id);
+      settleLock();
+    };
+    const categoryForHash = (hash: string) => {
+      const raw = hash.replace(/^#/, '');
+      if (validIds.has(raw)) return raw;
+      if (page === 'home' && ['software', 'bio-music', 'misc'].includes(raw)) return 'bio';
+      const resolved = resolveHash?.(hash);
+      return resolved && validIds.has(resolved) ? resolved : undefined;
+    };
+    const syncUrl = (id: string) => {
+      const url = new URL(window.location.href);
+      if (id === 'overview') {
+        if (categoryForHash(url.hash)) url.hash = '';
+      } else {
+        url.hash = id;
+      }
+      if (url.href !== window.location.href) {
+        // Keep React Router's key and history index; no navigation or additional entry.
+        window.history.replaceState(window.history.state, '', url);
+      }
+    };
+    const update = (fromScroll: boolean) => {
+      if (isModalOpen()) return;
+      if (lock) {
+        if (fromScroll && lock.settledY !== null && Math.abs(window.scrollY - lock.settledY) > 2) {
+          clearLock();
+        } else {
+          if (fromScroll && lock.settledY === null) settleLock();
+          publish(lock.id);
+          return;
+        }
+      }
+      const edge = (header?.getBoundingClientRect().bottom ?? 0) + (dock?.getBoundingClientRect().height ?? 0) + 24;
+      let current = 'overview';
+      for (const { id } of categories) {
+        const section = document.getElementById(id);
+        if (section && content.contains(section) && section.getBoundingClientRect().top <= edge) current = id;
+      }
+      // Short last sections can be reached without crossing the reading edge.
+      // Explicit anchor locks take precedence over the document-bottom fallback.
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        current = categories.at(-1)?.id ?? current;
+      }
+      // The full index owns navigation until it has passed behind the dock.
+      // A direct jump may still hold its explicit category independently.
+      const indexBottom = index?.getBoundingClientRect().bottom;
+      const dockBottom = (header?.getBoundingClientRect().bottom ?? 0) + (dock?.getBoundingClientRect().height ?? 0);
+      if (indexBottom !== undefined && indexBottom > dockBottom + 1) current = 'overview';
+      publish(current);
+      if (fromScroll) syncUrl(current);
+    };
+    const schedule = (fromScroll = false) => {
+      pendingScroll ||= fromScroll;
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const didScroll = pendingScroll;
+        pendingScroll = false;
+        measure();
+        update(didScroll);
+      });
+    };
+    const readLocation = () => {
+      const url = new URL(window.location.href);
+      const category = categoryForHash(url.hash);
+      if (category) {
+        lockTo(category);
+        return;
+      }
+      const legacy = legacyQueryKey && url.searchParams.get(legacyQueryKey);
+      const legacyTarget = page === 'home' && legacy === 'music' ? 'bio-music' : legacy;
+      const legacyCategory = legacyTarget ? categoryForHash(`#${legacyTarget}`) : undefined;
+      if (!url.hash && legacyQueryKey && legacyTarget && legacyCategory) {
+        url.searchParams.delete(legacyQueryKey);
+        url.hash = legacyTarget;
+        window.history.replaceState(window.history.state, '', url);
+        lockTo(legacyCategory);
+        window.requestAnimationFrame(() => {
+          measure();
+          document.getElementById(legacyTarget)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+          settleLock();
+        });
+        return;
+      }
+      clearLock();
+      schedule();
+    };
+    const onJump = (event: Event) => {
+      const id = (event as CustomEvent<{ id?: unknown }>).detail?.id;
+      if (typeof id === 'string' && validIds.has(id)) lockTo(id);
+    };
+    const onScroll = () => schedule(true);
+    const onResize = () => schedule();
+    const onIntent = () => {
+      if (!isModalOpen()) clearLock();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) onIntent();
+    };
+
+    explicitLocation.current = readLocation;
+    const initialFrame = window.requestAnimationFrame(() => {
+      measure();
+      readLocation();
+      update(false);
+    });
+    const observer = new ResizeObserver(onResize);
+    observer.observe(content);
+    if (header) observer.observe(header);
+    if (dock) observer.observe(dock);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('hashchange', readLocation);
+    window.addEventListener('popstate', readLocation);
+    window.addEventListener('site-category-jump', onJump);
+    window.addEventListener('wheel', onIntent, { passive: true });
+    window.addEventListener('touchmove', onIntent, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      explicitLocation.current = null;
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(initialFrame);
+      window.clearTimeout(settleTimer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('hashchange', readLocation);
+      window.removeEventListener('popstate', readLocation);
+      window.removeEventListener('site-category-jump', onJump);
+      window.removeEventListener('wheel', onIntent);
+      window.removeEventListener('touchmove', onIntent);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [page, pageRef, categories, legacyQueryKey, resolveHash]);
+
+  // React Router's hash navigation uses pushState, which does not fire a
+  // native hashchange event. Read the actual URL for either route mechanism.
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => explicitLocation.current?.());
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.key, location.hash, location.search]);
+
+  return activeSection;
+}

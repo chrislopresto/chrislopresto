@@ -1,175 +1,233 @@
 import type { Route } from './+types/home';
-import type { MetaFunction } from 'react-router';
-import { useSearchParams } from 'react-router';
-import { Tabs } from '@base-ui/react/tabs';
-import { Heading } from '../components/heading/heading';
-import { css } from '../../styled-system/css';
+import { Link } from 'react-router';
+import { useRef } from 'react';
+import {
+  CategoryNavigation,
+  homeCategories,
+  useCategorySection,
+} from '../components/category-navigation/category-navigation';
 import chrisLouiseSpin from '../images/chris-louise-spin.jpg';
+import musicPhoto from '../music/images/chris-lopresto-stage-rig.jpg';
+import nomosPhoto from '../images/good-things/nomos-ahoi-neomatik-siren-blue.webp';
+import hotSaucePhoto from '../images/good-things/el-yucateco-green-chile-habanero.png';
+import sambaPhoto from '../images/good-things/adidas-samba-og.jpg';
+import railsConfPhoto from '../images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
+import emberConfPhoto from '../images/chris-lopresto-speaking-at-ember-conf-2016.jpg';
+import { DotIcon } from '../components/dot-icon/dot-icon';
+import { BioMark } from '../components/bio-mark/bio-mark';
+import '../styles/homepage.css';
 
-export const meta: MetaFunction = () => {
+export function meta({ data }: Route.MetaArgs) {
+  const origin = data?.shareOrigin ?? 'https://chrislopresto.com';
+  const title = 'Chris LoPresto';
+  const description = 'Engineering leader. Musician.';
+  const image = `${origin}/share-home.jpg`;
   return [
-    { title: 'Chris LoPresto | Engineering leader. Musician.' },
-    { name: 'description', content: 'Chris LoPresto | Engineering leader. Musician.' },
+    { title: `${title} | ${description}` },
+    { name: 'description', content: description },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:url', content: 'https://chrislopresto.com/' },
+    { property: 'og:image', content: image },
+    { property: 'og:image:type', content: 'image/jpeg' },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
+    {
+      property: 'og:image:alt',
+      content: 'Chris LoPresto wordmark and a photograph of Chris and Louise playing ping pong',
+    },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: title },
+    { name: 'twitter:description', content: description },
+    { name: 'twitter:image', content: image },
   ];
-};
-
-export function loader({ context }: Route.LoaderArgs) {
-  return { message: context.cloudflare.env.VALUE_FROM_CLOUDFLARE };
 }
 
-const TAB_VALUES = ['software', 'music', 'misc'] as const;
-type TabValue = (typeof TAB_VALUES)[number];
-
-const footnoteSeparatorCss = css({
-  mt: '8',
-  mb: '2',
-  width: '40%',
-  border: 'none',
-  height: '2px',
-  background: 'linear-gradient(to right, token(colors.border), transparent)',
-});
-
-const tabListCss = css({
-  display: 'flex',
-  gap: '1',
-  mb: '4',
-  borderBottom: 'solid 2px token(colors.border)',
-});
-
-const tabTriggerCss = css({
-  textStyle: 'subheading',
-  textTransform: 'uppercase',
-  px: '4',
-  py: '2',
-  cursor: 'pointer',
-  fontFamily: 'inherit',
-  color: 'token(colors.gray.400)',
-  borderRadius: 'sm',
-  borderBottom: 'solid 3px transparent',
-  mb: '-2px',
-  transition: 'color 0.15s, border-color 0.15s',
-  textDecoration: 'none',
-  _hover: {
-    color: 'default',
-  },
-  '&[data-active]': {
-    color: 'default',
-    borderBottomColor: { _light: 'token(colors.teal.400)', _dark: 'token(colors.teal.500)' },
-  },
-});
+export function loader({ context, request }: Route.LoaderArgs) {
+  return { message: context.cloudflare.env.VALUE_FROM_CLOUDFLARE, shareOrigin: new URL(request.url).origin };
+}
 
 export default function Index({ loaderData }: Route.ComponentProps) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const rawBio = searchParams.get('bio');
-  const currentTab: TabValue = TAB_VALUES.includes(rawBio as TabValue) ? (rawBio as TabValue) : 'software';
-
-  function handleTabChange(value: string | null) {
-    if (!value) return;
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (value === 'software') {
-          next.delete('bio');
-        } else {
-          next.set('bio', value);
-        }
-        return next;
-      },
-      { replace: false, preventScrollReset: true },
-    );
-  }
+  const pageRef = useRef<HTMLDivElement>(null);
+  const activeSection = useCategorySection({
+    page: 'home',
+    pageRef,
+    categories: homeCategories,
+    legacyQueryKey: 'bio',
+  });
 
   return (
-    <div>
-      <img
-        src={chrisLouiseSpin}
-        alt="Chris and Louise playing a game of ping pong"
-        className={css({
-          borderRadius: 'md',
-          boxShadow: '4px 4px 0 token(colors.teal.200)',
-          border: 'solid 2px token(colors.indigo.400)',
-          mb: '3',
-        })}
-      />
+    <div className="home-revision" ref={pageRef} data-category-page="home" data-active-section={activeSection}>
+      <figure className="home-primary-print">
+        <img src={chrisLouiseSpin} alt="Chris and Louise playing a game of ping pong" width="960" height="640" />
+      </figure>
 
-      <Heading as="h2" variant="subtitle" css={{ vr: true }}>
-        About Chris
-      </Heading>
+      <section className="home-about-intro" aria-labelledby="home-about-heading">
+        <h2 className="home-about-heading" id="home-about-heading">
+          About Chris
+        </h2>
+        <p>
+          I am a software engineering leader and musician. I live within striking distance of New York City with my
+          wife, daughter, and dog. I grew up as an oldest child in Delaware, the oldest state. I have degrees in Jazz
+          Performance (piano) and Computer Science. {loaderData.message}
+        </p>
+      </section>
 
-      <p className={css({ vr: true })}>
-        I am a software engineering leader and musician. I live within striking distance of New York City with my wife,
-        daughter, and dog. I grew up as an oldest child in Delaware, the oldest state. I have degrees in Jazz
-        Performance (piano) and Computer Science. {loaderData.message}
-      </p>
+      <div className="home-bio-section">
+        <CategoryNavigation
+          items={homeCategories}
+          activeSection={activeSection}
+          label="Home sections"
+          className="home-jump-nav"
+        />
 
-      <Tabs.Root value={currentTab} onValueChange={handleTabChange}>
-        <Tabs.List className={tabListCss}>
-          <Tabs.Tab value="software" className={tabTriggerCss}>
-            Software
-          </Tabs.Tab>
-          <Tabs.Tab value="music" className={tabTriggerCss}>
+        <section className="home-primary-section" id="bio" aria-labelledby="home-bio-heading">
+          <h2 id="home-bio-heading">
+            <DotIcon name={homeCategories[0].icon} size={30} />
+            Bio
+          </h2>
+          <div className="home-bio-group">
+            <section className="home-bio-content" id="software" aria-labelledby="home-software-heading">
+              <h3 id="home-software-heading">
+                <DotIcon name="system" size={21} />
+                Software
+              </h3>
+              <BioMark kind="software" />
+              <p>
+                Chris is an engineering leader with experience building teams and inspiring change. He has a track
+                record of accelerating product development while leveling up engineering and design orgs. Over the
+                course of his career, Chris has played with Patriot Missile System schematics, been CTO of a
+                venture-funded startup, given conference talks, and accrued several stories.
+              </p>
+            </section>
+
+            <section className="home-bio-content" id="bio-music" aria-labelledby="home-bio-music-heading">
+              <h3 id="home-bio-music-heading">
+                <DotIcon name="keyboard" size={21} />
+                Music
+              </h3>
+              <BioMark kind="music" />
+              <p>
+                Chris has performed at iconic venues<sup>1</sup> and dive bars
+                <sup>2</sup> around the world
+                <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo. Chris has performed on
+                Late Show with David Letterman, Jimmy Kimmel Live!, X Factor, and morning shows that film far too early.
+              </p>
+              <div className="home-bio-footnotes">
+                <hr />
+                <p>
+                  <sup>1</sup>&nbsp;Carnegie Hall
+                  <br />
+                  <sup>2</sup>&nbsp;The Ground Floor
+                  <br />
+                  <sup>3</sup>&nbsp;Olympic arena in Beijing
+                </p>
+              </div>
+            </section>
+
+            <section className="home-bio-content" id="misc" aria-labelledby="home-misc-heading">
+              <h3 id="home-misc-heading">
+                <DotIcon name="playingCard" size={21} />
+                Misc
+              </h3>
+              <BioMark kind="misc" />
+              <p>
+                Chris is an Eagle Scout who has visited 47 of the 50 states and ridden a private elevator with a pope
+                <sup>4</sup>. He is always game to debate which is better, cake or pie
+                <sup>5</sup>.
+              </p>
+              <div className="home-bio-footnotes">
+                <hr />
+                <p>
+                  <sup>4</sup>&nbsp;Neither of us was pope at the time
+                  <br />
+                  <sup>5</sup>&nbsp;Cake
+                </p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section className="home-primary-section" id="music" aria-labelledby="home-music-heading">
+          <h2 id="home-music-heading">
+            <DotIcon name={homeCategories[1].icon} size={30} />
             Music
-          </Tabs.Tab>
-          <Tabs.Tab value="misc" className={tabTriggerCss}>
-            Misc
-          </Tabs.Tab>
-        </Tabs.List>
+          </h2>
+          <div className="home-music-preview">
+            <img
+              src={musicPhoto}
+              alt="Chris LoPresto at the keys under red stage lighting"
+              loading="lazy"
+              decoding="async"
+            />
+            <ul>
+              <li>
+                <Link to="/music#performances">
+                  Hugo — Bread and Butter<span>Late Show with David Letterman</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/music#recordings">
+                  Lena Hall — Somebody<span>Piano</span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <Link to="/music" className="home-section-link">
+            Music page <span aria-hidden="true">→</span>
+          </Link>
+        </section>
 
-        <Tabs.Panel value="software">
-          <section>
-            <Heading variant="heading">A software bio...</Heading>
-            <p className={css({ vr: true })}>
-              Chris is an an engineering leader with experience building teams and inspiring change. He has a track
-              record of accelerating product development while leveling up engineering and design orgs. Over the course
-              of his career, Chris has played with Patriot Missile System schematics, been CTO of a venture-funded
-              startup, given conference talks, and accrued several stories.
-            </p>
-          </section>
-        </Tabs.Panel>
+        <section className="home-primary-section" id="good-things" aria-labelledby="home-good-things-heading">
+          <h2 id="home-good-things-heading">
+            <DotIcon name={homeCategories[2].icon} size={30} />
+            Good Things
+          </h2>
+          <p>A few good things I appreciate in life.</p>
+          <ul className="home-things-preview">
+            {[
+              { image: nomosPhoto, name: 'NOMOS Ahoi Neomatik Siren Blue' },
+              { image: hotSaucePhoto, name: 'El Yucateco Green Chile Habanero' },
+              { image: sambaPhoto, name: 'Adidas Samba OG' },
+            ].map(({ image, name }) => (
+              <li key={name}>
+                <div className="home-thing-image">
+                  <img src={image} alt="" loading="lazy" decoding="async" />
+                </div>
+                <span>{name}</span>
+              </li>
+            ))}
+          </ul>
+          <Link to="/good-things" className="home-section-link">
+            All Good Things <span aria-hidden="true">→</span>
+          </Link>
+        </section>
 
-        <Tabs.Panel value="music">
-          <section>
-            <Heading variant="heading">A music bio...</Heading>
-            <p className={css({ vr: true })}>
-              Chris has performed at iconic venues<sup>1</sup> and dive bars
-              <sup>2</sup> around the world
-              <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo. Chris has performed on
-              Late Night with David Letterman, Jimmy Kimmel Live!, X Factor, and morning shows that film far too early.
-            </p>
-            <section className={css({ textStyle: 'deemphasized' })}>
-              <hr className={footnoteSeparatorCss} />
-              <p>
-                <sup>1</sup>&nbsp;Carnegie Hall
-                <br />
-                <sup>2</sup>&nbsp;The Ground Floor
-                <br />
-                <sup>3</sup>&nbsp;Olympic arena in Beijing
-                <br />
-              </p>
-            </section>
-          </section>
-        </Tabs.Panel>
-
-        <Tabs.Panel value="misc">
-          <section>
-            <Heading variant="heading">A miscellaneous blurb...</Heading>
-            <p className={css({ vr: true })}>
-              Chris is an Eagle Scout who has visited 47 of the 50 states and ridden a private elevator with a pope
-              <sup>4</sup>. He is always game to debate which is better, cake or pie
-              <sup>5</sup>.
-            </p>
-            <section className={css({ textStyle: 'deemphasized' })}>
-              <hr className={footnoteSeparatorCss} />
-              <p>
-                <sup>4</sup>&nbsp;Neither of us was pope at the time
-                <br />
-                <sup>5</sup>&nbsp;Cake
-                <br />
-              </p>
-            </section>
-          </section>
-        </Tabs.Panel>
-      </Tabs.Root>
+        <section className="home-primary-section" id="thoughts" aria-labelledby="home-thoughts-heading">
+          <h2 id="home-thoughts-heading">
+            <DotIcon name={homeCategories[3].icon} size={30} />
+            Thoughts
+          </h2>
+          <div className="home-talks-preview">
+            <Link to="/thoughts/hot-swapping-our-rails-front-end-in-secret">
+              <img src={railsConfPhoto} alt="" loading="lazy" decoding="async" />
+              <span>
+                Hot Swapping Our Rails Front End in Secret<small>RailsConf 2018</small>
+              </span>
+            </Link>
+            <Link to="/thoughts/living-style-guide-driven-development">
+              <img src={emberConfPhoto} alt="" loading="lazy" decoding="async" />
+              <span>
+                Living Style Guide Driven Development<small>EmberConf 2016</small>
+              </span>
+            </Link>
+          </div>
+          <Link to="/thoughts" className="home-section-link">
+            All Thoughts <span aria-hidden="true">→</span>
+          </Link>
+        </section>
+      </div>
     </div>
   );
 }

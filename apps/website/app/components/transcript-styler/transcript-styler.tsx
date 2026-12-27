@@ -8,10 +8,12 @@ type TranscriptStylerProps = {
 };
 
 export const transcriptStylerCss = css.raw({
+  maxWidth: 'var(--site-layout-reading)',
+  marginInline: 'auto',
   '& h1': {
     vr: true,
     textStyle: 'subtitle',
-    textShadow: { _light: '3px 3px 0px token(colors.teal.200)', _dark: '3px 3px 0px token(colors.teal.600)' },
+    letterSpacing: '-0.035em',
   },
   '& h2': {
     vr: true,
@@ -19,9 +21,9 @@ export const transcriptStylerCss = css.raw({
   },
   '& p': { vr: true },
   '& img': {
-    borderRadius: 'md',
-    boxShadow: '4px 4px 0 token(colors.teal.200)',
-    border: 'solid 2px token(colors.indigo.400)',
+    borderRadius: 'site.subtle',
+    boxShadow: '3px 3px 0 var(--site-highlight)',
+    border: 'solid 1px token(colors.rule)',
     mb: '3',
   },
 });

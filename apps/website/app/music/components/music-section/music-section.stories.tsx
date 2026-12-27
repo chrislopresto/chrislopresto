@@ -2,14 +2,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { css } from '../../../../styled-system/css';
 import { musicRootCss } from '../../theme';
-import { EyebrowStamp, MusicSection, SectionHeading, SectionNote, SideLabel, TippedPhoto } from './music-section';
+import { MusicSection, SectionHeading, SectionNote, TippedPhoto } from './music-section';
+import '../../music.css';
 import earlyGigPhoto from '../../images/chris-lopresto-early-gig.jpg';
 
 const meta: Meta<typeof MusicSection> = {
   title: 'Music/MusicSection',
-  // The /music page is a single committed "Liner Notes" look: every color
-  // comes from the --music-* vars set by musicRootCss, so these stories
-  // render identically under the light and dark decorators.
+  // Music section specimens use the same semantic site palette.
   decorators: [
     (Story) => (
       <div className={css(musicRootCss)}>
@@ -22,34 +21,26 @@ export default meta;
 
 type Story = StoryObj<typeof MusicSection>;
 
-export const Tones: Story = {
+export const Categories: Story = {
   render: () => (
     <>
-      <MusicSection tone="paper" aria-label="Paper tone">
-        <SideLabel disc="Side B" cat="Recordings · Selected Sessions" />
-        <SectionHeading>On record</SectionHeading>
-        <SectionNote>The default page stock — aged sheet music, typewriter voice.</SectionNote>
+      <MusicSection aria-label="Performances">
+        <SectionHeading mark="broadcast">Performances</SectionHeading>
       </MusicSection>
-      <MusicSection tone="paperDeep" aria-label="Paper-deep tone">
-        <SideLabel disc="As broadcast" cat="Television · Personnel Credits" />
-        <SectionHeading>On air</SectionHeading>
-        <SectionNote>Sun-faded sleeve band with hairline mahogany rules top and bottom.</SectionNote>
+      <MusicSection aria-label="Recordings">
+        <SectionHeading mark="record">Recordings</SectionHeading>
+        <SectionNote>Selected session work. Pick your player.</SectionNote>
       </MusicSection>
-      <MusicSection tone="inner" aria-label="Inner-sleeve tone">
-        <SideLabel disc="Side A" cat="Moving Pictures · 6 Reels" />
-        <SectionHeading>On tape</SectionHeading>
-        <SectionNote>The dark gatefold inner sleeve — the side-label rule and note recolor themselves.</SectionNote>
+      <MusicSection aria-label="Gear">
+        <SectionHeading mark="gear">Gear</SectionHeading>
+      </MusicSection>
+      <MusicSection aria-label="Photos">
+        <SectionHeading mark="camera">Photos</SectionHeading>
+      </MusicSection>
+      <MusicSection aria-label="Contact">
+        <SectionHeading mark="contact">Contact</SectionHeading>
       </MusicSection>
     </>
-  ),
-};
-
-export const Stamp: Story = {
-  render: () => (
-    <MusicSection tone="paper" aria-label="Eyebrow stamp">
-      <EyebrowStamp>Archival · Gatefold Edition</EyebrowStamp>
-      <SectionHeading>Rubber-stamped eyebrow</SectionHeading>
-    </MusicSection>
   ),
 };
 

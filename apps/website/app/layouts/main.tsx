@@ -1,27 +1,24 @@
-import { lazy, Suspense } from 'react';
-import type { MetaFunction } from 'react-router';
-import { Signature } from '../components/signature/signature';
-import { css } from '../../styled-system/css';
-import {
-  RiGithubFill,
-  RiLinkedinBoxFill,
-  RiTwitterXFill,
-  RiBlueskyFill,
-  RiSunFill,
-  RiSunLine,
-  RiMoonFill,
-  RiMoonLine,
-  RiRefreshLine,
-} from '@remixicon/react';
+import { useEffect, useRef, useState } from 'react';
 import { useColorMode } from '../styles/color-mode';
-import { Nav } from '../components/nav/nav';
-const MobileNav = lazy(() => import('../components/nav/mobile-nav').then((m) => ({ default: m.MobileNav })));
+import { palettes, usePalette } from '../styles/palette';
+import type { MetaFunction } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
+import { AppearanceDisclosure } from '../components/appearance-controls';
 import { CommandPalette } from '../components/command-palette/command-palette';
-import { NavLink, Outlet } from 'react-router';
-import { NameLede } from '../components/name-lede/name-lede';
-import { VisuallyHidden } from '../components/visually-hidden/visually-hidden';
-import { Toggle } from '@base-ui/react/toggle';
-import { ToggleGroup } from '@base-ui/react/toggle-group';
+import { socials } from '../components/command-palette/command-palette-items';
+import { Wordmark } from '../components/wordmark/wordmark';
+import { Signature } from '../components/signature/signature';
+import { DotIcon, type DotIconName } from '../components/dot-icon/dot-icon';
+import {
+  CategoryIndicator,
+  homeCategories,
+  thoughtsCategories,
+  type CategoryItem,
+  type CategoryPage,
+} from '../components/category-navigation/category-navigation';
+import { isMusicSectionId, musicCategories, MusicSectionIndicator } from '../music/music-navigation';
+import { MobileNav, type MobileNavSearchOrigin } from '../components/nav/mobile-nav';
+import '../styles/site-navigation.css';
 
 export const meta: MetaFunction = () => {
   return [
@@ -30,189 +27,191 @@ export const meta: MetaFunction = () => {
   ];
 };
 
-const ICON_SIZE = 16;
+const socialHandles = ['@chrislopresto', '@chrislopresto', 'chrislopresto', '@chrislopresto.bsky.social'];
 
 function Footer() {
-  const { setLight, setDark, matchSystem, colorMode } = useColorMode();
-  const updateColorMode = (groupValue: Array<'light' | 'dark' | 'system'>) => {
-    const value = groupValue[0];
-    if (value === 'light') setLight();
-    if (value === 'dark') setDark();
-    if (value === 'system') matchSystem();
-  };
-
   return (
-    <div
-      className={css({
-        display: 'grid',
-        gridTemplateColumns: { base: '1fr', md: '1fr 1fr 1fr' },
-        gap: '4',
-        rowGap: { base: '8', md: '4' },
-      })}
-    >
-      <div>
-        <p className={css({ vr: true })}>Thanks for swinging by.</p>
-        <Signature variant="hyper" />
+    <footer className="site-bottom">
+      <div className="site-footer-content">
+        <div className="site-signoff">
+          <p>Thanks for swinging by.</p>
+          <Signature description="Chris LoPresto's signature" />
+        </div>
+        <nav aria-label="Social profiles" className="footer-socials">
+          <h2>Social</h2>
+          {socials.map(({ icon: Icon, label, url }, index) => (
+            <a key={url} href={url} aria-label={label} title={`${label}: ${socialHandles[index]}`}>
+              <Icon size={18} aria-hidden="true" />
+              <span>{label}</span>
+            </a>
+          ))}
+        </nav>
+        <AppearanceDisclosure />
       </div>
-
-      <div>
-        <p className={css({ mb: '1', textStyle: 'subheading', textTransform: 'uppercase', opacity: 0.6 })}>Social</p>
-        <a href="https://twitter.com/chrislopresto" className={css({ display: 'flex', mb: '1', textStyle: 'body' })}>
-          <RiTwitterXFill size={ICON_SIZE} className={css({ mr: '1' })} />
-          <VisuallyHidden>Twitter X</VisuallyHidden>
-          @chrislopresto
-        </a>
-        <a href="https://github.com/chrislopresto/" className={css({ display: 'flex', mb: '1', textStyle: 'body' })}>
-          <RiGithubFill size={ICON_SIZE} className={css({ mr: '1' })} />
-          <VisuallyHidden>GitHub</VisuallyHidden>
-          @chrislopresto
-        </a>
-        <a
-          href="https://www.linkedin.com/in/chrislopresto/"
-          className={css({ display: 'flex', mb: '1', textStyle: 'body' })}
-        >
-          <RiLinkedinBoxFill size={ICON_SIZE} className={css({ mr: '1' })} />
-          <VisuallyHidden>LinkedIn</VisuallyHidden>
-          chrislopresto
-        </a>
-        <a
-          href="https://bsky.app/profile/chrislopresto.bsky.social"
-          className={css({ display: 'flex', mb: '1', textStyle: 'body' })}
-        >
-          <RiBlueskyFill size={ICON_SIZE} className={css({ mr: '1' })} />
-          <VisuallyHidden>Bluesky</VisuallyHidden>
-          @chrislopresto.bsky.social
-        </a>
-      </div>
-
-      <div>
-        <p className={css({ mb: '1', textStyle: 'subheading', textTransform: 'uppercase', opacity: 0.6 })}>
-          Color Mode
-        </p>
-        <ToggleGroup
-          value={[colorMode]}
-          onValueChange={updateColorMode}
-          className={css({ display: 'flex', flexDirection: 'column', gap: '1' })}
-        >
-          <Toggle
-            aria-label="Light mode"
-            value="light"
-            render={(props, state) => {
-              const Icon = state.pressed ? RiSunFill : RiSunLine;
-              return (
-                <button
-                  {...props}
-                  className={css({
-                    display: 'flex',
-                    alignItems: 'center',
-                    cursor: 'pointer',
-                    textStyle: 'body',
-                    fontWeight: state.pressed ? 'bold' : 'normal',
-                  })}
-                >
-                  <Icon size={ICON_SIZE} className={css({ mr: '1' })} />
-                  Light
-                </button>
-              );
-            }}
-          />
-          <Toggle
-            aria-label="Dark mode"
-            value="dark"
-            render={(props, state) => {
-              const Icon = state.pressed ? RiMoonFill : RiMoonLine;
-              return (
-                <button
-                  {...props}
-                  className={css({
-                    display: 'flex',
-                    alignItems: 'center',
-                    cursor: 'pointer',
-                    textStyle: 'body',
-                    fontWeight: state.pressed ? 'bold' : 'normal',
-                  })}
-                >
-                  <Icon size={ICON_SIZE} className={css({ mr: '1' })} />
-                  Dark
-                </button>
-              );
-            }}
-          />
-          <Toggle
-            aria-label="Match system color mode"
-            value="system"
-            render={(props, state) => (
-              <button
-                {...props}
-                className={css({
-                  display: 'flex',
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  textStyle: 'body',
-                  fontWeight: state.pressed ? 'bold' : 'normal',
-                })}
-              >
-                <RiRefreshLine size={ICON_SIZE} className={css({ mr: '1' })} />
-                System
-              </button>
-            )}
-          />
-        </ToggleGroup>
-      </div>
-    </div>
+    </footer>
   );
 }
 
+const pageIdentity = (pathname: string): { id: string; label: string; icon: DotIconName } => {
+  if (pathname === '/') return { id: 'home', label: 'Home', icon: 'home' };
+  if (pathname === '/music') return { id: 'music', label: 'Music', icon: 'keyboard' };
+  if (pathname.startsWith('/thoughts')) return { id: 'thoughts', label: 'Thoughts', icon: 'thoughts' };
+  if (pathname === '/contact') return { id: 'contact', label: 'Contact', icon: 'envelope' };
+  if (pathname.startsWith('/good-things')) return { id: 'good-things', label: 'Good Things', icon: 'heart' };
+  return { id: 'design-system', label: 'Design system', icon: 'book' };
+};
+
+const categorySets: Record<CategoryPage, readonly CategoryItem[]> = {
+  home: homeCategories,
+  music: musicCategories,
+  thoughts: thoughtsCategories,
+};
+const overviewIcons: Record<CategoryPage, DotIconName> = { home: 'home', music: 'keyboard', thoughts: 'thoughts' };
+
 export function Main() {
-  return (
-    <div className={css({ display: 'flex', flexDirection: 'column', minHeight: '100dvh' })}>
-      <CommandPalette />
-      <section
-        className={css({
-          zIndex: '1',
-          position: 'sticky',
-          top: '0',
-          bg: 'background',
-          p: '2',
-        })}
-      >
-        <div
-          className={css({
-            display: 'flex',
-            gap: '8',
-            alignItems: 'center',
-            justifyContent: { base: 'space-between', md: 'flex-start' },
-            maxWidth: '1000px',
-            mx: 'auto',
-          })}
-        >
-          <NavLink to="/">
-            <NameLede css={{ display: 'inline' }} />
+  const location = useLocation();
+  const home = location.pathname === '/';
+  const music = location.pathname === '/music';
+  const page = pageIdentity(location.pathname);
+  const categoryPage: CategoryPage | null = home
+    ? 'home'
+    : music
+      ? 'music'
+      : location.pathname === '/thoughts'
+        ? 'thoughts'
+        : null;
+  const [currentCategory, setCurrentCategory] = useState<{ page: CategoryPage; id: string } | null>(null);
+  const activeCategory = currentCategory && currentCategory.page === categoryPage ? currentCategory.id : 'overview';
+  const categoryItem = categoryPage
+    ? (categorySets[categoryPage].find((item) => item.id === activeCategory) ?? {
+        id: 'overview',
+        label: 'Overview',
+        icon: overviewIcons[categoryPage],
+      })
+    : null;
+
+  useEffect(() => {
+    if (!categoryPage) return;
+    const isValid = (id: unknown): id is string =>
+      id === 'overview' || categorySets[categoryPage].some((item) => item.id === id);
+    const frame = requestAnimationFrame(() => {
+      const id = document.querySelector<HTMLElement>(`[data-category-page="${categoryPage}"]`)?.dataset.activeSection;
+      setCurrentCategory((previous) =>
+        previous?.page === categoryPage ? previous : { page: categoryPage, id: isValid(id) ? id : 'overview' },
+      );
+    });
+    const onCategoryChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ page?: unknown; id?: unknown }>).detail;
+      if (detail?.page === categoryPage && isValid(detail.id)) {
+        setCurrentCategory({ page: categoryPage, id: detail.id });
+      }
+    };
+    window.addEventListener('site-category-change', onCategoryChange);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('site-category-change', onCategoryChange);
+    };
+  }, [categoryPage]);
+  const { colorMode } = useColorMode();
+  const { palette } = usePalette();
+  const [commandOpen, setCommandOpen] = useState(false);
+  const commandReturn = useRef<(MobileNavSearchOrigin & { locationKey: string }) | null>(null);
+
+  useEffect(() => {
+    if (commandOpen || !commandReturn.current) return;
+    const origin = commandReturn.current;
+    if (origin.locationKey !== location.key) {
+      commandReturn.current = null;
+      return;
+    }
+    let secondFrame = 0;
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        if (commandReturn.current !== origin) return;
+        commandReturn.current = null;
+        if (origin.trigger.isConnected) origin.trigger.focus({ preventScroll: true });
+        window.scrollTo({ left: origin.scrollX, top: origin.scrollY, behavior: 'instant' });
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [commandOpen, location.key]);
+
+  useEffect(() => {
+    if (!colorMode) return;
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = palettes[palette][colorMode].background;
+    document.head.appendChild(meta);
+    return () => {
+      meta.remove();
+    };
+  }, [colorMode, palette]);
+
+  const header = (
+    <header className="site-header site-global-header">
+      <div className="site-header-identity">
+        {home ? (
+          <Wordmark as="h1" variant="name-registration" className="site-header-mark" />
+        ) : (
+          <NavLink to="/" aria-label="Chris LoPresto, home" className="site-home-link">
+            <Wordmark variant="name-registration" className="site-header-mark" />
           </NavLink>
-          <Nav css={{ display: { base: 'none', md: 'inline-flex' } }} />
-          <Suspense>
-            <MobileNav css={{ display: { base: 'inline-flex', md: 'none' } }} />
-          </Suspense>
+        )}
+        <span className={`site-page-title${music ? ' music-page-title' : ''}`} data-page-id={page.id}>
+          <DotIcon name={page.icon} size={24} />
+          <span>{page.label}</span>
+        </span>
+      </div>
+      <div className="site-global-actions">
+        <CommandPalette
+          open={commandOpen}
+          onOpenChange={setCommandOpen}
+          onNavigate={() => {
+            commandReturn.current = null;
+          }}
+          showTrigger={false}
+        />
+        <MobileNav
+          musicSection={music && isMusicSectionId(activeCategory) ? activeCategory : undefined}
+          currentCategory={categoryPage ? { page: categoryPage, id: activeCategory } : undefined}
+          onSearch={(origin) => {
+            commandReturn.current = { ...origin, locationKey: location.key };
+            setCommandOpen(true);
+          }}
+        />
+      </div>
+    </header>
+  );
+
+  return (
+    <div className={`site-shell ${home ? 'site-shell--home' : 'site-shell--inner'}`}>
+      <a className="site-skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      {categoryPage && categoryItem ? (
+        <div className="site-header-stack">
+          {header}
+          <div
+            className={`site-category-dock ${categoryPage === 'music' ? 'music-section-dock' : `${categoryPage}-category-dock`}`}
+            aria-hidden={activeCategory === 'overview' ? true : undefined}
+          >
+            {music && isMusicSectionId(activeCategory) ? (
+              <MusicSectionIndicator section={activeCategory} />
+            ) : (
+              <CategoryIndicator page={categoryPage} item={categoryItem} />
+            )}
+          </div>
         </div>
-      </section>
-      <section className={css({ px: '2' })}></section>
-      <section className={css({ p: '2', flex: '1', maxWidth: '1000px', mx: 'auto', width: '100%' })}>
+      ) : (
+        header
+      )}
+      <main id="main-content" className="site-main" tabIndex={-1}>
         <Outlet />
-      </section>
-      <section
-        className={css({
-          mt: '8',
-          bg: 'backgroundSecondary',
-          borderTop: '1px solid',
-          borderColor: 'border',
-          width: '100vw',
-          p: '4',
-        })}
-      >
-        <div className={css({ maxWidth: '1000px', mx: 'auto' })}>
-          <Footer />
-        </div>
-      </section>
+      </main>
+      <Footer />
     </div>
   );
 }

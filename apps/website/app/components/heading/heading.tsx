@@ -15,23 +15,20 @@ export const headingCss = cva({
     variant: {
       title: {
         textStyle: 'title',
-        textShadow: { _light: '3px 3px 0px token(colors.teal.200)', _dark: '3px 3px 0px token(colors.teal.600)' },
+        textShadow: '1px 1px 0 var(--site-color-turquoise), 2px 2px 0 var(--site-color-pink)',
       },
       subtitle: {
         textStyle: 'subtitle',
-        textShadow: { _light: '3px 3px 0px token(colors.teal.200)', _dark: '3px 3px 0px token(colors.teal.600)' },
+        textShadow: '1px 1px 0 var(--site-color-turquoise), 2px 2px 0 var(--site-color-pink)',
+      },
+      section: {
+        textStyle: 'section',
       },
       heading: {
         textStyle: 'heading',
-        textDecoration: 'underline',
-        // textDecorationStyle: 'wavy',
-        textDecorationColor: 'teal.200',
       },
       subheading: {
         textStyle: 'subheading',
-        textDecoration: 'underline',
-        textDecorationStyle: 'double',
-        textDecorationColor: 'teal.200',
       },
     },
   },

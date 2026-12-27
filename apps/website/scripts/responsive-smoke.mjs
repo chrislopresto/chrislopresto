@@ -1,0 +1,777 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const base = process.argv[2];
+assert.ok(base, 'Worker URL is required');
+const output = process.env.RESPONSIVE_SCREENSHOT_DIR;
+if (output) await mkdir(output, { recursive: true });
+
+const browser = await chromium.launch({ headless: true });
+
+async function screenshot(page, name) {
+  if (output) await page.screenshot({ path: `${output}/${name}.png`, animations: 'disabled' });
+}
+
+async function assertNoOverflow(page, route, width) {
+  const dimensions = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+  }));
+  assert.ok(
+    dimensions.scroll <= dimensions.width + 1,
+    `${route} at ${width}px overflows: ${JSON.stringify(dimensions)}`,
+  );
+}
+
+async function geometry(page, selector) {
+  return page.locator(selector).evaluate((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+}
+
+function assertStable(before, after, label) {
+  for (const axis of ['x', 'y', 'width', 'height']) {
+    assert.ok(
+      Math.abs(before[axis] - after[axis]) < 0.5,
+      `${label}: ${axis} changed from ${before[axis]} to ${after[axis]}`,
+    );
+  }
+}
+
+async function assertShareMetadata(page, path, imageName) {
+  const result = await page.evaluate(() => {
+    const meta = (name) => document.querySelector(`meta[property="${name}"]`)?.getAttribute('content');
+    return {
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+      ogImage: meta('og:image'),
+      ogWidth: meta('og:image:width'),
+      ogHeight: meta('og:image:height'),
+      touchIcon: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href'),
+    };
+  });
+  assert.equal(result.canonical, `https://chrislopresto.com${path}`);
+  assert.equal(result.ogImage, `${base}/${imageName}`);
+  assert.equal(result.ogWidth, '1200');
+  assert.equal(result.ogHeight, '630');
+  assert.equal(result.touchIcon, '/apple-touch-icon.png');
+  const response = await page.request.get(result.ogImage);
+  assert.ok(response.ok());
+  assert.match(response.headers()['content-type'], /image\/jpeg/);
+}
+
+async function assertHeader(page, label) {
+  const header = page.locator('.site-global-header');
+  await header.locator('.site-page-title').waitFor();
+  assert.equal(await header.locator('.site-page-title').innerText(), label);
+  assert.equal(await header.locator('.site-desktop-nav, .site-command-trigger').count(), 0);
+  await header.getByRole('button', { name: 'Open navigation menu' }).waitFor();
+  const dimensions = await header.evaluate((el) => [el.clientWidth, el.scrollWidth]);
+  assert.ok(dimensions[1] <= dimensions[0] + 1, `Header overflow on ${label}`);
+}
+
+async function assertScrollableCategoryNav(nav, width) {
+  const props = await nav.evaluate((el) => {
+    const styles = getComputedStyle(el);
+    return { wrap: styles.flexWrap, overflow: styles.overflowX, width: el.clientWidth, scroll: el.scrollWidth };
+  });
+  assert.equal(props.wrap, 'nowrap', 'The category index stays one row');
+  assert.ok(['auto', 'scroll'].includes(props.overflow), 'Category index scrolls horizontally');
+  assert.ok(props.width <= width, 'Category index may not widen the page');
+  if (props.scroll > props.width + 1) {
+    const lastLink = nav.getByRole('link').last();
+    await lastLink.focus();
+    await nav.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+    assert.ok(await nav.evaluate((el) => el.scrollLeft > 0), 'Focused offscreen category becomes visible');
+  }
+}
+
+async function checkLoaded(page) {
+  await page.locator('main').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+async function footerAppearance(footer, open) {
+  const toggle = footer.getByRole('button', { name: 'Appearance settings' });
+  const expanded = (await toggle.getAttribute('aria-expanded')) === 'true';
+  if (expanded !== open) await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), String(open));
+  await footer.getByRole('group', { name: 'Color mode' }).waitFor({ state: open ? 'visible' : 'hidden' });
+}
+
+async function choose(page, scope, name) {
+  await scope.getByRole('button', { name, exact: true }).click();
+}
+
+try {
+  for (const width of [320, 375, 390, 430, 1280]) {
+    const context = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 900 } });
+    const page = await context.newPage();
+
+    await page.goto(base + '/');
+    await checkLoaded(page);
+    await assertHeader(page, 'Home');
+    assert.equal(await page.locator('.home-current-section').isVisible(), false, 'Home has no overview dock');
+    const homeHeroDocY = await page
+      .locator('.home-primary-print')
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await page.getByRole('heading', { name: 'Chris LoPresto', exact: true }).waitFor();
+    const headerHeight = await page.locator('.site-global-header').evaluate((el) => el.getBoundingClientRect().height);
+    assert.ok(headerHeight < 110, `Header uses ${headerHeight}px at ${width}px`);
+    await assertNoOverflow(page, '/', width);
+    const footer = page.locator('footer');
+    await footer.getByText('Thanks for swinging by.', { exact: true }).waitFor();
+    const signature = footer.getByRole('img', { name: 'Chris LoPresto', exact: true });
+    await signature.waitFor();
+    const thanks = footer.getByText('Thanks for swinging by.', { exact: true });
+    const signoffBounds = await thanks.boundingBox();
+    const signatureBounds = await signature.boundingBox();
+    assert.ok(signatureBounds.y > signoffBounds.y + signoffBounds.height - 1, 'Signature belongs beneath signoff');
+    assert.equal(await thanks.evaluate((el) => getComputedStyle(el).fontWeight), '400');
+    await footer.getByRole('heading', { name: 'Social', exact: true }).waitFor();
+    await footer.getByRole('heading', { name: 'Appearance', exact: true }).waitFor();
+    if (width === 1280) {
+      await signature.scrollIntoViewIfNeeded();
+      const signatureBefore = await signature.boundingBox();
+      await signature.hover();
+      await page.waitForTimeout(300);
+      assertStable(signatureBefore, await signature.boundingBox(), 'Signature hover');
+      await page.mouse.move(0, 0);
+    }
+
+    assert.equal(
+      await footer.getByRole('button', { name: 'Appearance settings' }).getAttribute('aria-expanded'),
+      'false',
+    );
+    if (width === 390) {
+      await assertShareMetadata(page, '/', 'share-home.jpg');
+      await screenshot(page, 'home-390-light');
+    }
+
+    // The controls are intentionally secondary, but must remain usable in
+    // every palette and mode, including narrow phones and the desktop layout.
+    for (const appearance of [
+      ['Turquoise + Mint palette', 'Light mode', 'turquoise', 'light'],
+      ['Turquoise + Mint palette', 'Dark mode', 'turquoise', 'dark'],
+      ['Black + White palette', 'Dark mode', 'blackwhite', 'dark'],
+    ]) {
+      const [paletteName, modeName, palette, mode] = appearance;
+      await footerAppearance(footer, true);
+      await choose(page, footer, paletteName);
+      const selectedPalette = footer.getByRole('button', { name: paletteName, exact: true });
+      assert.equal(await selectedPalette.getAttribute('aria-pressed'), 'true');
+      assert.notEqual(await selectedPalette.evaluate((el) => getComputedStyle(el).borderTopColor), 'rgba(0, 0, 0, 0)');
+      await choose(page, footer, modeName);
+      await page.waitForFunction(
+        ([p, m]) => document.documentElement.dataset.palette === p && document.documentElement.dataset.colorMode === m,
+        [palette, mode],
+      );
+      await footerAppearance(footer, false);
+      await assertNoOverflow(page, 'footer', width);
+      const footerWidth = await footer.evaluate((el) => [el.clientWidth, el.scrollWidth]);
+      assert.ok(footerWidth[1] <= footerWidth[0] + 1, 'Footer controls overflow at ' + width);
+      if (width === 390 || width === 1280) {
+        await footer.scrollIntoViewIfNeeded();
+        await screenshot(page, `footer-${width}-${palette}-${mode}`);
+        if (width === 390 && mode === 'light') {
+          await footerAppearance(footer, true);
+          await screenshot(page, 'footer-appearance-390-expanded');
+          await footerAppearance(footer, false);
+        }
+      }
+      const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
+      await menuButton.scrollIntoViewIfNeeded();
+      const visibleElements = [
+        '.site-global-header',
+        '.site-global-header .brand-wordmark-art',
+        '.site-global-header .site-menu-icon',
+        '.home-primary-print',
+        '.home-about-intro',
+        '.home-jump-nav',
+      ];
+      const before = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
+      await menuButton.click();
+      const drawer = page.getByRole('dialog');
+      await drawer.getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret' }).waitFor();
+      await drawer.getByRole('link', { name: 'Storybook', exact: true }).waitFor();
+      await drawer.getByRole('link', { name: 'Bluesky', exact: true }).waitFor();
+      const during = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
+      before.forEach((box, i) => assertStable(box, during[i], `Open drawer ${width}px ${visibleElements[i]}`));
+      if (width < 768) {
+        const drawerHeader = await geometry(page, '.site-menu-header');
+        const drawerMark = await geometry(page, '.site-menu-header .brand-wordmark-art');
+        const drawerClose = await geometry(page, '.site-menu-header .site-menu-icon');
+        assertStable(before[0], drawerHeader, `Drawer header ${width}px`);
+        assertStable(before[1], drawerMark, `Drawer wordmark ${width}px`);
+        assertStable(before[2], drawerClose, `Drawer close button ${width}px`);
+      }
+      const drawerWidth = await drawer.evaluate((el) => [el.clientWidth, el.scrollWidth]);
+      assert.ok(drawerWidth[1] <= drawerWidth[0] + 1, 'Drawer controls overflow at ' + width);
+      assert.equal(
+        await drawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
+        'true',
+      );
+      assert.equal(
+        await drawer.getByRole('button', { name: paletteName, exact: true }).getAttribute('aria-pressed'),
+        'true',
+      );
+      if (width === 390) {
+        await screenshot(page, `menu-${width}-${palette}-${mode}`);
+      }
+      await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
+      await drawer.waitFor({ state: 'hidden' });
+
+      const after = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
+      before.forEach((box, i) => assertStable(box, after[i], `Close drawer ${width}px ${visibleElements[i]}`));
+      console.log(`Stable navigation geometry at ${width}px (${palette} ${mode}).`);
+
+      // Home has four primary sections. The original three biographies are
+      // visible as subsections of Bio and do not compete with Music's page preview.
+      const homeNav = page.getByRole('navigation', { name: 'Home sections' });
+      await homeNav.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(180);
+      await page.locator('.home-current-section').waitFor({ state: 'hidden' });
+      assert.equal(await homeNav.getByRole('link').count(), 4);
+      await assertScrollableCategoryNav(homeNav, width);
+      assert.equal(await page.getByRole('tab').count(), 0);
+      for (const [label, id] of [
+        ['Bio', 'bio'],
+        ['Music', 'music'],
+        ['Good Things', 'good-things'],
+        ['Thoughts', 'thoughts'],
+      ]) {
+        const jump = homeNav.getByRole('link', { name: label, exact: true });
+        await jump.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForURL(`**/#${id}`);
+        await page.waitForFunction(
+          (id) => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === id,
+          id,
+        );
+        await assertHeader(page, 'Home');
+        await page.waitForFunction((id) => {
+          const dock = document.querySelector('.home-category-dock');
+          const section = document.getElementById(id);
+          if (!dock || !section) return false;
+          const top = section.getBoundingClientRect().top;
+          return top >= dock.getBoundingClientRect().bottom - 2 && top < window.innerHeight;
+        }, id);
+        const heroDocY = await page
+          .locator('.home-primary-print')
+          .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+        assert.ok(Math.abs(heroDocY - homeHeroDocY) < 1, 'Home dock must not shift document geometry');
+        await assertNoOverflow(page, `home #${id}`, width);
+        if ((width === 390 || width === 1280) && palette === 'turquoise' && mode === 'light') {
+          await screenshot(page, `home-${id}-${width}`);
+        }
+      }
+      for (const [id, graphic] of [
+        ['software', 'Dot-matrix computer terminal'],
+        ['bio-music', 'Dot-matrix piano keyboard with musical notes'],
+        ['misc', 'Dot-matrix playing card'],
+      ]) {
+        const panel = page.locator(`#bio #${id}`);
+        await panel.waitFor();
+        assert.doesNotMatch(await panel.innerText(), /\bA (software bio|music bio|miscellaneous blurb)\b/i);
+        const art = panel.getByRole('img', { name: graphic, exact: true });
+        await art.waitFor();
+        const markWidth = await art.evaluate((el) => el.getBoundingClientRect().width);
+        assert.ok(markWidth >= 70 && markWidth <= 109, `Unexpected bio graphic size: ${markWidth}px`);
+      }
+      assert.equal(await page.locator('main #design-system').count(), 0);
+      await page.locator('#good-things a[href="/good-things"]').waitFor();
+      await page.locator('#music a[href="/music"]').waitFor();
+      await page.locator('#thoughts a[href="/thoughts"]').waitFor();
+    }
+
+    if (width === 390) {
+      const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
+      await menuButton.click();
+      const drawer = page.getByRole('dialog');
+      await drawer.getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret' }).waitFor();
+      await drawer.getByRole('link', { name: 'Storybook', exact: true }).waitFor();
+      await drawer.getByRole('link', { name: 'Bluesky', exact: true }).waitFor();
+      await choose(page, drawer, 'Dark mode');
+      await choose(page, drawer, 'Sage + Gold palette');
+      await page.waitForFunction(
+        () =>
+          document.documentElement.dataset.colorMode === 'dark' && document.documentElement.dataset.palette === 'sage',
+      );
+      await screenshot(page, 'menu-390-sage-dark');
+      await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
+      await drawer.waitFor({ state: 'hidden' });
+      await footerAppearance(footer, true);
+      await choose(page, footer, 'Turquoise + Mint palette');
+      await choose(page, footer, 'Light mode');
+      await footerAppearance(footer, false);
+      await page.waitForFunction(
+        () =>
+          document.documentElement.dataset.palette === 'turquoise' &&
+          document.documentElement.dataset.colorMode === 'light',
+      );
+
+      // Start with the sticky hamburger on a scrolled page. Closing cmdk
+      // must restore scroll and a visible focus target, not a removed drawer button.
+      await footer.scrollIntoViewIfNeeded();
+      const scrollY = await page.evaluate(() => window.scrollY);
+      assert.ok(scrollY > 100, 'Expected a scrolled page before drawer command search');
+      await menuButton.click();
+      await drawer.getByRole('button', { name: 'Search or run a command' }).click();
+      const commandInput = page.getByPlaceholder('Type a command or search...');
+      await commandInput.waitFor();
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute('placeholder') === 'Type a command or search...',
+      );
+      await commandInput.fill('Good Things');
+      await page.getByRole('option', { name: 'Good Things', exact: true }).waitFor();
+      await page.keyboard.press('Escape');
+      await commandInput.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Open navigation menu');
+      assert.ok(
+        Math.abs((await page.evaluate(() => window.scrollY)) - scrollY) < 1,
+        'Drawer command search changed page scroll',
+      );
+      console.log('Scrolled mobile drawer search restored focus and scroll after Escape.');
+
+      await page.keyboard.press('Control+k');
+      const search = page.getByPlaceholder('Type a command or search...');
+      await search.fill('Teal + Pink');
+      await page.getByRole('option', { name: 'Teal + Pink', exact: true }).click();
+      await page.waitForFunction(() => document.documentElement.dataset.palette === 'teal');
+      await page.reload();
+      await page.waitForFunction(() => document.documentElement.dataset.palette === 'teal');
+      await footerAppearance(footer, true);
+      await choose(page, footer, 'Turquoise + Mint palette');
+      await footerAppearance(footer, false);
+
+      await page.goto(base + '/?bio=misc');
+      await page.waitForURL('**/#misc');
+      await page.locator('#bio #misc').getByRole('img', { name: 'Dot-matrix playing card' }).waitFor();
+      await page.waitForFunction(
+        () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
+      );
+      await page.goto(base + '/?bio=music');
+      await page.waitForURL('**/#bio-music');
+      await page
+        .locator('#bio #bio-music')
+        .getByRole('img', { name: 'Dot-matrix piano keyboard with musical notes' })
+        .waitFor();
+      await page.waitForFunction(
+        () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
+      );
+      await page.waitForTimeout(180);
+      await page.locator('#music').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await page.waitForURL('**/#music');
+      await page.waitForFunction(
+        () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'music',
+      );
+      await page
+        .getByRole('navigation', { name: 'Home sections' })
+        .getByRole('link', { name: 'Bio', exact: true })
+        .click();
+      await page.waitForURL('**/#bio');
+      await page.goBack();
+      await page.waitForURL('**/#music');
+      await page.goForward();
+      await page.waitForURL('**/#bio');
+      await page.waitForTimeout(180);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForFunction(
+        () => document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
+      );
+      await page.waitForURL('**/');
+    }
+    console.log(`Appearance and bio graphics passed at ${width}px in turquoise light/dark and black-white dark.`);
+
+    await page.goto(base + '/good-things');
+    await checkLoaded(page);
+    await assertHeader(page, 'Good Things');
+    await page.getByRole('heading', { name: 'Good Things', exact: true }).waitFor();
+    await assertNoOverflow(page, '/good-things', width);
+    const galleryTop = await page.locator('.things-gallery').evaluate((el) => el.getBoundingClientRect().top);
+    if (width < 500) assert.ok(galleryTop < 510, `Gallery begins ${galleryTop}px down at ${width}px`);
+    assert.equal((await page.locator('.things-gallery-item').count()) > 5, true);
+    if (width === 390 || width === 1280) await screenshot(page, `good-things-${width}`);
+    if (width === 390) {
+      await page.getByRole('button', { name: 'watches', exact: true }).click();
+      await page.waitForURL(/tags=watches/);
+      await page.waitForFunction(() => document.querySelectorAll('.things-gallery-item').length === 5);
+      await assertNoOverflow(page, '/good-things?tags=watches', width);
+    }
+
+    // Verify the Music experience uses the shared shell and preserves all
+    // external player endpoints, without playing or retrieving media.
+    await context.route(
+      /^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com|open\.spotify\.com|embed\.music\.apple\.com|w\.soundcloud\.com)\//,
+      (route) => {
+        if (new URL(route.request().url()).hostname === 'open.spotify.com') {
+          // Deliberately contrasting mock verifies the embed's rounded clipping
+          // without loading any third-party music or player content.
+          return route.fulfill({
+            contentType: 'text/html',
+            body: '<!doctype html><style>html,body{margin:0;height:100%;background:white}main{height:100%;border-radius:12px;background:#253b2d;color:white;display:grid;place-items:center;font:14px system-ui}</style><main>Spotify player · test mock</main>',
+          });
+        }
+        return route.abort();
+      },
+    );
+    await page.goto(base + '/music');
+    await checkLoaded(page);
+    await assertHeader(page, 'Music');
+    await page.getByRole('heading', { name: 'Music', exact: true }).waitFor();
+    if (width === 390) await assertShareMetadata(page, '/music', 'share-music.jpg');
+    await page.locator('.site-global-header .brand-wordmark').waitFor();
+    await page.locator('main .music-dot-art').first().waitFor();
+    assert.equal(await page.locator('main').count(), 1, 'Music should use the shared main landmark');
+    for (const section of ['Performances', 'Recordings', 'Gear', 'Photos', 'Contact']) {
+      await page.getByRole('heading', { name: section, exact: true }).waitFor();
+    }
+    const sectionNav = page.getByRole('navigation', { name: 'Music sections' });
+    const currentSection = page.locator('.site-header-stack .music-current-section');
+    assert.equal(await currentSection.isVisible(), false, 'Music has no overview dock');
+    assert.equal(await page.locator('.site-global-header .site-desktop-nav').count(), 0);
+    assert.equal(await page.locator('.site-global-header .music-page-title').innerText(), 'Music');
+    const headerWidth = await page.locator('.site-global-header').evaluate((el) => [el.clientWidth, el.scrollWidth]);
+    assert.ok(headerWidth[1] <= headerWidth[0] + 1, `Music header clips at ${width}px`);
+    const sections = [
+      ['Performances', 'performances'],
+      ['Recordings', 'recordings'],
+      ['Gear', 'gear'],
+      ['Photos', 'photos'],
+      ['Contact', 'contact'],
+    ];
+    assert.equal(await sectionNav.getByRole('link').count(), sections.length);
+    await sectionNav.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(180);
+    await currentSection.waitFor({ state: 'hidden' });
+    for (const [label] of sections) {
+      const mark = sectionNav.getByRole('link', { name: label, exact: true }).locator('.music-dot-art');
+      await mark.waitFor();
+      const markBounds = await mark.boundingBox();
+      assert.ok(Math.abs(markBounds.width - 24.8) < 1, 'Category nav marks use compact dock size');
+    }
+    const musicHeading = page.getByRole('heading', { name: 'Recordings', exact: true });
+    await page.evaluate(() => document.fonts.ready);
+    assert.match(await musicHeading.evaluate((el) => getComputedStyle(el).fontFamily), /Space Grotesk/);
+    assert.equal(await page.evaluate(() => document.fonts.check('700 28px "Space Grotesk"')), true);
+    await assertScrollableCategoryNav(sectionNav, width);
+    for (const [, id] of sections) {
+      assert.equal(
+        await page.locator(`#${id} .music-dot-art`).count(),
+        1,
+        `${id} must have one dot-matrix illustration`,
+      );
+    }
+    assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 6);
+    const videoWidths = await page
+      .locator('#performances button[aria-label^="Play:"]')
+      .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
+    assert.ok(
+      videoWidths.every((w) => w <= 481 && Math.abs(w - videoWidths[0]) < 1),
+      `Video facades must share a 480px maximum width: ${videoWidths}`,
+    );
+    assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 0);
+    assert.equal(await page.locator('#recordings iframe').count(), 6);
+    assert.equal(await page.locator('#recordings .music-record-disc').count(), 6);
+    assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
+    assert.equal(await page.locator('#performances .music-timeline-event').count(), 8);
+    assert.equal(await page.locator('#performance-mtv-asia time').getAttribute('datetime'), '2010-09-04');
+    assert.equal(await page.locator('#performance-mekong time').getAttribute('datetime'), '2010');
+    assert.equal(await page.locator('#performance-stephanie-white time').getAttribute('datetime'), '2010-08');
+    assert.equal(
+      await page.locator('.music-hero-credential span').evaluate((el) => getComputedStyle(el).whiteSpace),
+      'nowrap',
+    );
+    for (const id of ['cbs-morning', 'x-factor', 'mtv-asia']) {
+      const still = page.locator(`#performance-${id} .music-performance-stills img`).first();
+      await still.scrollIntoViewIfNeeded();
+      await page.waitForFunction(
+        (id) => document.querySelector(`#performance-${id} .music-performance-stills img`)?.naturalWidth > 0,
+        id,
+      );
+    }
+    await page.locator('#performance-cbs-morning .music-performance-logo img').waitFor();
+
+    assert.ok((await page.locator('#photos img').count()) >= 9, 'Original photo gallery preserved');
+    assert.doesNotMatch(
+      await page.locator('.music-page').innerText(),
+      /CLP-0732|Side [AB]\b|On tape|On air|On record|Date unconfirmed|Also play|Genres/i,
+    );
+    const gearSection = page.locator('#gear');
+    for (const instrument of ['Yamaha YC88', 'Arturia MiniFreak 49']) {
+      await gearSection.getByRole('link', { name: instrument, exact: true }).waitFor();
+    }
+    for (const instrument of ['Roland A-90EX', 'Korg D1', 'Akai Advance 61']) {
+      await gearSection.getByRole('link', { name: new RegExp(instrument, 'i') }).waitFor();
+    }
+    assert.equal(await gearSection.getByText('Assorted iPad synths', { exact: true }).count(), 0);
+    for (const [label, id] of sections) {
+      const jump = sectionNav.getByRole('link', { name: label, exact: true });
+      assert.equal(await jump.getAttribute('href'), `#${id}`);
+      await jump.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(`**/music#${id}`);
+      await page.waitForFunction((sectionId) => {
+        const header = document.querySelector('.site-header-stack');
+        const section = document.getElementById(sectionId);
+        if (!header || !section) return false;
+        const headerBox = header.getBoundingClientRect();
+        const sectionBox = section.getBoundingClientRect();
+        return sectionBox.top >= headerBox.bottom - 2 && sectionBox.top < window.innerHeight;
+      }, id);
+      await page.waitForFunction(
+        (sectionId) =>
+          document.querySelector('.site-header-stack .music-current-section')?.getAttribute('data-music-section') ===
+          sectionId,
+        id,
+      );
+      assert.equal(await currentSection.locator('.music-current-section-label').innerText(), label);
+      const primary = await page.locator('.site-global-header').boundingBox();
+      const dock = await page.locator('.music-section-dock').boundingBox();
+      assert.ok(primary && dock && dock.y >= primary.y + primary.height - 1, 'Category dock sits below Music header');
+      const dockMark = await currentSection.locator('.music-dot-art').boundingBox();
+      const mark = await jump.locator('.music-dot-art').boundingBox();
+      assert.ok(Math.abs(mark.width - dockMark.width) < 1, 'Category nav and dock artwork sizes agree');
+      assert.equal(await page.locator('.site-global-header .music-page-title').innerText(), 'Music');
+      await assertNoOverflow(page, `/music#${id}`, width);
+      if (id === 'performances') {
+        const timeline = page.locator('.music-timeline-event');
+        assert.ok((await page.locator('.music-timeline-event time').count()) >= 3);
+        assert.ok((await timeline.count()) >= 8);
+        const a = await timeline.nth(0).boundingBox();
+        const b = await timeline.nth(1).boundingBox();
+        assert.ok(a && b && b.y > a.y + a.height - 1, 'Timeline entries must stack rather than tile');
+        await page.waitForTimeout(180);
+        await timeline.nth(1).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await page.waitForFunction(
+          () => document.querySelectorAll('.music-timeline-event')[1]?.getAttribute('data-active') === 'true',
+        );
+      }
+    }
+    console.log(`Music section nav and five keyboard-accessible anchors passed at ${width}px.`);
+    const musicFooter = page.locator('.site-bottom');
+    await musicFooter.getByText('Thanks for swinging by.', { exact: true }).waitFor();
+    await page.locator('#contact a[href^="mailto:"]').waitFor();
+    await page.locator('#contact a[href^="tel:"]').waitFor();
+    const triangle = page.getByRole('img', { name: /Dot-matrix gig triangle/ });
+    await triangle.waitFor();
+    await page.getByText('Humans only. Please no bots.', { exact: true }).waitFor();
+    await triangle.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('[data-eq-visible="true"] .gig-eq-active') !== null);
+    const eq = triangle.locator('.gig-eq-active').first();
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationName), 'gig-eq-level');
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationIterationCount), 'infinite');
+    const pause = page.getByRole('button', { name: 'Pause animation' });
+    assert.equal(await pause.innerText(), '', 'EQ control is icon-only');
+    const pauseBounds = await pause.boundingBox();
+    assert.ok(pauseBounds.width >= 43 && pauseBounds.height >= 43, 'EQ control retains touch target');
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationDuration), '2.25s');
+    await pause.click();
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationPlayState), 'paused');
+    await page.getByRole('button', { name: 'Resume animation' }).click();
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationPlayState), 'running');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationName), 'none');
+    await pause.waitFor({ state: 'hidden' });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const musicMenu = page.getByRole('button', { name: 'Open navigation menu' });
+    for (const [paletteName, modeName, palette, mode] of [
+      ['Turquoise + Mint palette', 'Light mode', 'turquoise', 'light'],
+      ['Turquoise + Mint palette', 'Dark mode', 'turquoise', 'dark'],
+      ['Black + White palette', 'Dark mode', 'blackwhite', 'dark'],
+    ]) {
+      await footerAppearance(musicFooter, true);
+      await choose(page, musicFooter, paletteName);
+      await choose(page, musicFooter, modeName);
+      await footerAppearance(musicFooter, false);
+      await page.waitForFunction(
+        ([p, m]) => document.documentElement.dataset.palette === p && document.documentElement.dataset.colorMode === m,
+        [palette, mode],
+      );
+      await assertNoOverflow(page, '/music', width);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForFunction(
+        () => document.querySelector('.music-section-dock')?.getAttribute('aria-hidden') === 'true',
+      );
+      if (width === 390 || width === 1280) await screenshot(page, `music-${width}-${palette}-${mode}`);
+      const beforeMusic = await geometry(page, '.site-global-header .brand-wordmark-art');
+      await musicMenu.click();
+      const musicDrawer = page.getByRole('dialog');
+      await musicDrawer.locator('a[href="/music"]').waitFor();
+      assert.equal(
+        await musicDrawer
+          .locator('.site-menu-header .music-current-section, .site-menu-header .music-page-title')
+          .count(),
+        0,
+      );
+      for (const [, id] of sections) await musicDrawer.locator(`a[href="/music#${id}"]`).waitFor();
+      assert.equal(await musicDrawer.locator('a[href="/music"]').getAttribute('aria-current'), 'page');
+      assert.equal(
+        await musicDrawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
+        'true',
+      );
+      assert.equal(
+        await musicDrawer.getByRole('button', { name: paletteName, exact: true }).getAttribute('aria-pressed'),
+        'true',
+      );
+      assertStable(
+        beforeMusic,
+        await geometry(page, '.site-global-header .brand-wordmark-art'),
+        `Music drawer ${width}px`,
+      );
+      if (width < 768) {
+        assertStable(
+          beforeMusic,
+          await geometry(page, '.site-menu-header .brand-wordmark-art'),
+          `Music drawer wordmark ${width}px`,
+        );
+      }
+      await musicDrawer.getByRole('button', { name: 'Close navigation menu' }).click();
+      await musicDrawer.waitFor({ state: 'hidden' });
+      assertStable(
+        beforeMusic,
+        await geometry(page, '.site-global-header .brand-wordmark-art'),
+        `Music drawer closed ${width}px`,
+      );
+    }
+    if (width === 390 || width === 1280) {
+      for (const [, id] of sections) {
+        await page.waitForTimeout(180);
+        await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await page.waitForURL(`**/music#${id}`);
+        await page.waitForFunction(
+          (id) => document.querySelector('.music-current-section')?.getAttribute('data-music-section') === id,
+          id,
+        );
+        await screenshot(page, `music-${id}-${width}`);
+      }
+    }
+    const service = page.getByRole('switch', { name: 'Streaming service: Spotify or Apple Music' });
+    await service.waitFor();
+    assert.equal(await service.getAttribute('aria-checked'), 'false');
+    const recordingTitle = 'Lena Hall — Somebody';
+    let player = page.locator(`iframe[title="${recordingTitle}"]`);
+    assert.match(await player.getAttribute('src'), /^https:\/\/open\.spotify\.com\/embed\//);
+    assert.equal(await player.getAttribute('height'), '152');
+    const spotifyFrame = await player.evaluate((el) => ({
+      width: el.getBoundingClientRect().width,
+      border: getComputedStyle(el).borderWidth,
+      radius: getComputedStyle(el).borderRadius,
+      overflow: getComputedStyle(el).overflow,
+    }));
+    assert.ok(spotifyFrame.width > 200);
+    assert.equal(spotifyFrame.border, '0px');
+    assert.equal(spotifyFrame.radius, '12px');
+    assert.ok(['hidden', 'clip'].includes(spotifyFrame.overflow), 'Spotify frame must clip to its radius');
+    await service.click();
+    assert.equal(await service.getAttribute('aria-checked'), 'true');
+    player = page.locator(`iframe[title="${recordingTitle}"]`);
+    assert.match(await player.getAttribute('src'), /^https:\/\/embed\.music\.apple\.com\//);
+    assert.equal(await player.getAttribute('height'), '175');
+    const soundcloudTitle = 'Immediately';
+    const soundcloudUrl = await page.locator(`iframe[title="${soundcloudTitle}"]`).getAttribute('src');
+    assert.match(soundcloudUrl, /^https:\/\/w\.soundcloud\.com\//);
+    assert.match(soundcloudUrl, /auto_play=false/);
+    const videoTitle = 'Hugo — Bread and Butter · Live on Letterman';
+    await page.getByRole('button', { name: `Play: ${videoTitle}`, exact: true }).click();
+    assert.match(
+      await page.locator(`iframe[title="${videoTitle}"]`).getAttribute('src'),
+      /^https:\/\/www\.youtube-nocookie\.com\/embed\//,
+    );
+    await assertNoOverflow(page, '/music player facades', width);
+    console.log(`Music route, shared shell, three appearances and media-facade URLs passed at ${width}px.`);
+
+    await page.goto(base + '/thoughts');
+    await checkLoaded(page);
+    await page.getByRole('heading', { name: 'Thoughts', exact: true }).waitFor();
+    await assertHeader(page, 'Thoughts');
+    assert.equal(await page.locator('.thoughts-current-section').isVisible(), false, 'Thoughts has no overview dock');
+    const thoughtsNav = page.getByRole('navigation', { name: 'Thoughts sections' });
+    await assertScrollableCategoryNav(thoughtsNav, width);
+    await thoughtsNav.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(180);
+    await page.locator('.thoughts-current-section').waitFor({ state: 'hidden' });
+    for (const [label, id] of [
+      ['Talks', 'talks'],
+      ['Articles', 'articles'],
+    ]) {
+      const jump = thoughtsNav.getByRole('link', { name: label, exact: true });
+      await jump.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(`**/thoughts#${id}`);
+      await page.waitForFunction(
+        (id) => document.querySelector('.thoughts-current-section')?.getAttribute('data-thoughts-section') === id,
+        id,
+      );
+      await assertHeader(page, 'Thoughts');
+    }
+    await page.locator('#articles').getByText('Coming soon.', { exact: true }).waitFor();
+    await page.waitForTimeout(180);
+    await page.locator('#talks').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.waitForURL('**/thoughts#talks');
+    await assertNoOverflow(page, '/thoughts', width);
+    if (width === 390) await screenshot(page, 'thoughts-390');
+    await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret');
+    await page.getByRole('heading', { name: 'Hot Swapping Our Rails Front End in Secret', exact: true }).waitFor();
+    await assertHeader(page, 'Thoughts');
+    await assertNoOverflow(page, '/thoughts/...', width);
+    console.log(
+      `Responsive Worker routes passed at ${width}px (header ${Math.round(headerHeight)}px; gallery y=${Math.round(galleryTop)}px).`,
+    );
+    await page.goto(base + '/contact');
+    await checkLoaded(page);
+    await assertHeader(page, 'Contact');
+    await page.getByRole('heading', { name: 'Contact', exact: true }).waitFor();
+    await page.locator('main a[href^="mailto:"]').waitFor();
+    await page.locator('main a[href^="tel:"]').waitFor();
+    const contactHtml = await (await page.request.get(base + '/contact')).text();
+    assert.doesNotMatch(contactHtml, /href="(?:mailto:|tel:)/i, 'Contact links are assembled only after hydration');
+    assert.equal(await page.locator('.contact-no-bots-icon').count(), 1);
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://chrislopresto.com/contact');
+    await assertNoOverflow(page, '/contact', width);
+    if (width === 390 || width === 1280) {
+      await screenshot(page, `contact-${width}`);
+      await page.getByRole('button', { name: 'Open navigation menu' }).click();
+      const contactDrawer = page.getByRole('dialog');
+      await contactDrawer.locator('a[href="/contact"]').waitFor();
+      const drawerHome = contactDrawer.locator('.site-menu-header a[href="/"]');
+      await drawerHome.click();
+      await page.waitForURL('**/');
+      await contactDrawer.waitFor({ state: 'hidden' });
+      await assertHeader(page, 'Home');
+      await page.keyboard.press('Control+k');
+      const contactSearch = page.getByPlaceholder('Type a command or search...');
+      await contactSearch.fill('Contact');
+      await page.getByRole('option', { name: 'Contact', exact: true }).click();
+      await page.waitForURL('**/contact');
+      await assertHeader(page, 'Contact');
+      await page.goto(base + '/design-system');
+      await checkLoaded(page);
+      await assertHeader(page, 'Design system');
+      await page.getByRole('heading', { name: 'Typography roles', exact: true }).waitFor();
+      await page.locator('.system-role-samples').scrollIntoViewIfNeeded();
+      assert.match(
+        await page.locator('.system-brand-example').evaluate((el) => getComputedStyle(el).fontFamily),
+        /Marvin Visions Big/,
+      );
+      assert.match(
+        await page.locator('.system-role-samples .section-type').evaluate((el) => getComputedStyle(el).fontFamily),
+        /Space Grotesk/,
+      );
+      await assertNoOverflow(page, '/design-system', width);
+      await screenshot(page, `system-type-${width}`);
+      await page.goto(base + '/storybook/iframe.html?id=foundations-system-scales--docs&viewMode=docs');
+      await page.getByRole('heading', { name: 'Typography roles', exact: true }).waitFor();
+      await page.locator('.system-role-samples').scrollIntoViewIfNeeded();
+      assert.match(
+        await page.locator('.system-role-samples .section-type').evaluate((el) => getComputedStyle(el).fontFamily),
+        /Space Grotesk/,
+      );
+      await screenshot(page, `storybook-type-${width}`);
+    }
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}

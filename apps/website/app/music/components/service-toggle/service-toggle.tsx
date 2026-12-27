@@ -13,16 +13,18 @@ export type ServiceToggleProps = {
 const toggleCss = css.raw({
   display: 'inline-flex',
   alignItems: 'center',
-  gap: '.55rem',
-  border: '2px solid var(--music-ink)',
-  borderRadius: '3px',
+  gap: '.35rem',
+  border: '1px solid var(--music-ink)',
+  borderRadius: 'var(--site-radius-control, .5rem)',
+  minHeight: '44px',
+  maxWidth: '100%',
+  flexWrap: 'wrap',
   background: 'var(--music-paper-deep)',
   color: 'var(--music-ink)',
   fontFamily: 'inherit',
-  fontSize: '.68rem',
-  letterSpacing: '.12em',
-  textTransform: 'uppercase',
-  padding: '.35rem .7rem',
+  fontSize: 'var(--site-type-small)',
+  letterSpacing: 'normal',
+  padding: '.5rem .65rem',
   cursor: 'pointer',
 });
 
@@ -54,7 +56,7 @@ const dotCss = cva({
     width: '.82rem',
     height: '.82rem',
     borderRadius: '50%',
-    background: 'var(--music-red)',
+    background: 'var(--music-accent)',
     transform: 'translateY(-50%)',
     _motionSafe: {
       transition: 'transform .2s ease',
@@ -66,14 +68,6 @@ const dotCss = cva({
       right: { transform: 'translateY(-50%) translateX(1.3rem)' },
     },
   },
-});
-
-const finePrintCss = css({
-  fontSize: '.6rem',
-  fontWeight: 400,
-  letterSpacing: 'normal',
-  textTransform: 'none',
-  color: 'var(--music-olive)',
 });
 
 export function ServiceToggle({ value, onChange, css: cssProp = {} }: ServiceToggleProps): ReactElement {
@@ -93,7 +87,6 @@ export function ServiceToggle({ value, onChange, css: cssProp = {} }: ServiceTog
         <span className={dotCss({ position: checked ? 'right' : 'left' })} />
       </span>
       <span className={labelCss({ active: checked })}>Apple Music</span>
-      <span className={finePrintCss}>· your choice</span>
     </button>
   );
 }

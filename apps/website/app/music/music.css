@@ -1,61 +1,553 @@
-/*
- * Self-hosted fonts for the /music "Liner Notes" aesthetic only.
- * Loaded via the route's `links` export — deliberately not in app.css.
- * Latin subsets from Google Fonts (OFL): Fraunces (variable, opsz+wght+SOFT),
- * Courier Prime 400/700 + 400 italic, Caveat (variable wght).
- */
-
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 400 900;
-  font-display: swap;
-  src: url('./fonts/fraunces-variable.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+/* Music uses the site's type, semantic palette and print offsets. */
+.music-page {
+  --music-header-offset: 104px;
+  min-width: 0;
 }
-
-@font-face {
-  font-family: 'Courier Prime';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('./fonts/courier-prime-400.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+.music-hero {
+  display: grid;
+  gap: var(--site-spacing-lg);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  padding-block: var(--site-spacing-sm) var(--site-spacing-xl);
 }
-
-@font-face {
-  font-family: 'Courier Prime';
-  font-style: normal;
+.music-hero-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--site-spacing-xs);
+  margin-bottom: var(--site-spacing-sm);
+}
+.music-hero-heading > div {
+  min-width: 0;
+}
+.music-hero-heading h1 {
+  font-family: var(--site-font-brand);
+  font-size: clamp(2rem, 5vw, 3.5rem);
   font-weight: 700;
-  font-display: swap;
-  src: url('./fonts/courier-prime-700.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  line-height: 1.02;
+  color: var(--site-ink);
+  text-shadow:
+    1px 1px 0 var(--site-color-turquoise),
+    2px 2px 0 var(--site-color-pink),
+    3px 3px 0 var(--site-color-gold);
+  margin: 0;
+}
+.music-hero-credential {
+  font-size: var(--site-type-lead);
+  color: var(--site-ink);
+  font-weight: 650;
+  margin-top: var(--site-spacing-xs);
+  line-height: 1.3;
+}
+.music-hero-credential span {
+  white-space: nowrap;
+}
+.music-secondary-info {
+  font-size: var(--site-type-small);
+  color: var(--site-muted);
+  display: grid;
+  gap: var(--site-spacing-xxs);
+}
+.music-secondary-info p {
+  margin: 0;
+}
+.music-degrees {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.music-dot-art {
+  display: block;
+  flex: 0 0 auto;
+  width: 3.5rem;
+  height: auto;
+  color: var(--site-ink);
+}
+.music-dot-art--keyboard {
+  width: clamp(5.5rem, 30vw, 13rem);
+  max-width: 40%;
 }
 
-@font-face {
-  font-family: 'Courier Prime';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('./fonts/courier-prime-400-italic.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+.music-page section[id],
+.music-anchor-alias,
+.music-timeline-event {
+  scroll-margin-top: calc(var(--music-header-offset) + var(--site-spacing-md));
+}
+.music-anchor-alias {
+  display: block;
+  height: 0;
+  overflow: hidden;
+}
+.music-page section[id] {
+  min-width: 0;
+}
+/* The first section starts directly after the full index. Its anchor
+   lands flush below the dock so the index cannot peek out underneath. */
+.music-page #performances {
+  scroll-margin-top: var(--music-header-offset);
 }
 
-@font-face {
-  font-family: 'Caveat';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('./fonts/caveat-variable.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+.music-subheading {
+  font-size: var(--site-type-small);
+  color: var(--site-muted);
+  font-weight: 650;
+  margin: 0 0 var(--site-spacing-md);
+}
+/* Each performance stays a single chronological reading column. The
+   secondary overview only appears once the viewport has room for it. */
+.music-performance-timeline {
+  min-width: 0;
+  margin-top: var(--site-spacing-lg);
+}
+.music-timeline-index {
+  display: none;
+}
+.music-timeline-events {
+  position: relative;
+  min-width: 0;
+}
+.music-timeline-events::before {
+  content: '';
+  position: absolute;
+  left: 0.35rem;
+  top: 0.8rem;
+  bottom: var(--site-spacing-md);
+  border-left: 1px solid var(--site-rule);
+}
+.music-timeline-event {
+  position: relative;
+  min-width: 0;
+  margin: 0 0 var(--site-spacing-2xl);
+  padding-left: 1.6rem;
+}
+.music-timeline-event:last-child {
+  margin-bottom: var(--site-spacing-lg);
+}
+.music-timeline-event::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0.4rem;
+  width: 0.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--site-rule);
+  background: var(--site-background);
+  box-sizing: border-box;
+}
+.music-timeline-event[data-active='true']::before {
+  background: var(--site-accent);
+  border-color: var(--site-ink);
+  box-shadow:
+    0 0 0 3px var(--site-background),
+    0 0 0 4px var(--site-ink);
+}
+.music-timeline-date {
+  font-size: var(--site-type-small);
+  font-weight: 650;
+  color: var(--site-muted);
+  margin-bottom: var(--site-spacing-xs);
+}
+.music-timeline-event[data-active='true'] .music-timeline-date {
+  color: var(--site-link);
+}
+.music-performance-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--site-spacing-xs);
+  margin: 0 0 var(--site-spacing-sm);
+}
+.music-performance h3,
+.music-track-heading h3,
+.music-track-heading h4,
+.music-gear-grid h3 {
+  font-size: var(--site-type-body);
+  font-weight: 720;
+  line-height: 1.25;
+  margin: 0;
+}
+.music-performance time {
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+}
+.music-video-grid {
+  display: grid;
+  /* The existing YouTube hqdefault posters are 480px wide. Keep every
+     video and its activated iframe at that common maximum. */
+  width: 100%;
+  max-width: 480px;
+  gap: var(--site-spacing-md);
+  margin-top: var(--site-spacing-xs);
+  grid-template-columns: minmax(0, 1fr);
+}
+.music-video {
+  min-width: 0;
+}
+.music-video h4 {
+  font-size: var(--site-type-small);
+  font-weight: 700;
+  margin: var(--site-spacing-sm) 0 var(--site-spacing-xxs);
+}
+.music-media-note {
+  font-size: var(--site-type-small);
+  color: var(--site-muted);
+  line-height: 1.5;
+  margin: var(--site-spacing-xs) 0 0;
+}
+.music-track-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 48rem;
+}
+.music-track-list > li {
+  padding-block: var(--site-spacing-md);
+}
+.music-track-list > li + li {
+  margin-top: var(--site-spacing-md);
+}
+.music-track-list iframe {
+  display: block;
+  margin-top: var(--site-spacing-md);
+  width: 100%;
+  max-width: 100%;
+  border: none;
+}
+.music-track-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--site-spacing-sm);
+}
+.music-record-disc {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, #151716 0 2px, #313432 2.5px 3px, #151716 3.5px 4.5px);
+  border: 1px solid var(--site-rule);
+  box-shadow:
+    1px 1px 0 var(--site-color-turquoise),
+    2px 2px 0 var(--site-color-pink),
+    3px 3px 0 var(--site-color-gold);
+}
+.music-record-disc > span {
+  display: grid;
+  place-items: center;
+  width: 69%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--site-accent-ink);
+  background: var(--site-accent);
+  font-family: var(--site-font-sans);
+  font-size: 0.83rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.music-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  justify-content: space-between;
+  min-width: 0;
+}
+.music-track-heading p {
+  margin: 0;
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+}
+.music-subtracks {
+  padding-left: var(--site-spacing-lg);
+  margin-block: var(--site-spacing-xs);
+  font-size: var(--site-type-small);
+}
+.music-subheading {
+  margin-top: var(--site-spacing-lg);
+  color: var(--site-ink);
+}
+.music-inline-link {
+  color: var(--site-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.music-gear-grid {
+  display: grid;
+  gap: var(--site-spacing-lg);
+  grid-template-columns: minmax(0, 1fr);
+}
+.music-gear-grid h3 {
+  margin-bottom: var(--site-spacing-sm);
+}
+.music-gear-list {
+  margin: 0;
+}
+.music-gear-list > div {
+  padding-block: var(--site-spacing-sm);
+  border-top: 1px solid var(--site-rule);
+}
+.music-gear-list dt {
+  font-size: var(--site-type-small);
+  color: var(--site-muted);
+  font-weight: 650;
+  margin-bottom: var(--site-spacing-xxs);
+}
+.music-gear-list dd {
+  margin: 0;
+}
+.music-gear-list ul,
+.music-tech-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.music-gear-list li,
+.music-tech-list li {
+  font-size: var(--site-type-body);
+  margin-bottom: var(--site-spacing-xs);
+}
+.music-tech-list li {
+  padding-block: var(--site-spacing-sm);
+  border-top: 1px solid var(--site-rule);
+}
+.music-photo-gallery {
+  columns: 1;
+  column-gap: var(--site-spacing-lg);
+}
+.music-photo-gallery > div {
+  break-inside: avoid;
+  margin-bottom: var(--site-spacing-lg);
+}
+.music-photo-print {
+  margin: 0;
+  min-width: 0;
+}
+.music-photo-image {
+  box-shadow:
+    2px 2px 0 var(--site-color-turquoise),
+    4px 4px 0 var(--site-color-pink),
+    6px 6px 0 var(--site-color-gold);
+  margin-right: 6px;
+  border: 1px solid var(--site-ink);
+}
+.music-photo-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.music-photo-print figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem var(--site-spacing-xs);
+  color: var(--site-ink);
+  font-size: var(--site-type-small);
+  padding: var(--site-spacing-sm) 0 0;
+}
+.music-photo-print figcaption > span:first-child {
+  font-weight: 650;
+}
+.music-photo-annotation {
+  color: var(--site-muted);
+  font-size: var(--site-type-micro);
+  font-family: var(--music-font-mono);
+}
+.music-photo-gallery figcaption strong {
+  color: var(--site-ink);
+}
+.music-contact-grid {
+  display: grid;
+  gap: var(--site-spacing-xl);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.music-contact-grid figure {
+  margin: 0;
+}
+.music-contact-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem var(--site-spacing-md);
+  margin-top: var(--site-spacing-md);
+}
+.music-contact-note > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.music-contact-note svg {
+  flex: 0 0 auto;
+}
+.music-no-bots-icon {
+  position: relative;
+  display: inline-flex;
+}
+.music-no-bots-icon::after {
+  content: '';
+  position: absolute;
+  inset: 50% -1px auto;
+  height: 2px;
+  background: var(--site-accent);
+  transform: rotate(-45deg);
+  box-shadow: 0 0 0 1px var(--site-background);
+}
+@media (min-width: 560px) {
+  .music-photo-gallery {
+    columns: 2;
+  }
+}
+@media (min-width: 768px) {
+  .music-page {
+    --music-header-offset: 112px;
+  }
+  .music-hero {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--site-spacing-2xl);
+    align-items: center;
+  }
+  .music-dot-art {
+    width: 4.5rem;
+  }
+  .music-dot-art--keyboard {
+    width: clamp(7rem, 18vw, 14rem);
+  }
+  .music-gear-grid,
+  .music-contact-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+@media (min-width: 900px) {
+  .music-performance-timeline {
+    display: grid;
+    grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+    gap: var(--site-spacing-2xl);
+    align-items: start;
+  }
+  .music-timeline-index {
+    display: block;
+    position: sticky;
+    top: calc(var(--music-header-offset) + var(--site-spacing-md));
+    align-self: start;
+    max-height: calc(100dvh - var(--music-header-offset) - 2 * var(--site-spacing-md));
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .music-timeline-index ol {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--site-spacing-xs) 0 0;
+  }
+  .music-timeline-index li {
+    border-left: 1px solid var(--site-rule);
+    margin-left: 0.25rem;
+  }
+  .music-timeline-index a {
+    position: relative;
+    display: grid;
+    gap: 0.15rem;
+    padding: var(--site-spacing-xs) 0 var(--site-spacing-xs) var(--site-spacing-md);
+    color: var(--site-ink);
+    font-size: var(--site-type-small);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .music-timeline-index a::before {
+    content: '';
+    position: absolute;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--site-rule);
+    background: var(--site-background);
+    top: 1rem;
+    left: -0.3rem;
+  }
+  .music-timeline-index a > :first-child {
+    color: var(--site-muted);
+    font-size: var(--site-type-micro);
+    line-height: 1.25;
+    font-weight: 500;
+  }
+  .music-timeline-index a[aria-current='location'] {
+    color: var(--site-link);
+  }
+  .music-timeline-index a[aria-current='location']::before {
+    background: var(--site-accent);
+    border-color: var(--site-ink);
+  }
+  .music-timeline-index a:hover {
+    text-decoration: underline;
+  }
+  .music-timeline-events::before,
+  .music-timeline-event::before {
+    display: none;
+  }
+  .music-timeline-event {
+    padding-left: 0;
+  }
+  .music-photo-gallery {
+    columns: 3;
+  }
+}
+
+/* Stills for appearances without playable video. The artist portrait is
+   visually distinct from the period broadcast logo. */
+.music-performance-venue {
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+  margin: 0;
+}
+.music-performance-stills {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--site-spacing-md);
+  margin-top: var(--site-spacing-md);
+  max-width: 34rem;
+}
+.music-performance-stills--paired {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+}
+.music-performance-stills figure {
+  margin: 0;
+  min-width: 0;
+}
+.music-performance-still img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--site-ink);
+  box-shadow:
+    2px 2px 0 var(--site-color-turquoise),
+    4px 4px 0 var(--site-color-pink);
+}
+.music-performance-still figcaption {
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+  margin-top: var(--site-spacing-xs);
+}
+.music-performance-logo {
+  padding: var(--site-spacing-sm);
+  background: #fff;
+  border: 1px solid var(--site-rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.music-performance-logo img {
+  width: 100%;
+  height: auto;
+  max-width: 12rem;
+}
+/* Section-heading marks use precisely the same optical size as the dock. */
+.music-page .section-type .music-compact-art {
+  width: 1.55rem;
+  height: 1.55rem;
+  max-width: none;
 }

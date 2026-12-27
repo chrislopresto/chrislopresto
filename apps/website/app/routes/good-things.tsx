@@ -1,9 +1,10 @@
 import type { MetaFunction } from 'react-router';
 import { useSearchParams } from 'react-router';
-import { Heading } from '../components/heading/heading';
-import { css } from '../../styled-system/css';
+import { Page } from '../components/page/page';
+import { FilterList } from '../components/filter-list/filter-list';
 import { things } from '../good-things/good-things';
 import { externalLinkProps } from '../utilities/link';
+import '../styles/good-things.css';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Chris LoPresto | Good Things' }, { name: 'description', content: 'Chris LoPresto | Good Things' }];
@@ -45,99 +46,58 @@ export default function Things() {
   }
 
   return (
-    <div>
-      <Heading variant="heading" as="h1" css={{ mb: '1' }}>
-        Good Things
-      </Heading>
-      <p className={css({ textStyle: 'body', vr: true })}>A few good things I appreciate in life.</p>
-      <div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2', mb: '4' })}>
-        <button
-          onClick={clearTags}
-          className={css({
-            textStyle: 'subheading',
-            px: '2',
-            py: '1',
-            borderRadius: 'md',
-            border: '1px solid',
-            borderColor: activeTags.length === 0 ? { _light: 'teal.600', _dark: 'teal.400' } : 'border',
-            backgroundColor: activeTags.length === 0 ? { _light: 'teal.600', _dark: 'teal.700' } : 'transparent',
-            color: activeTags.length === 0 ? 'white' : 'default',
-            cursor: 'pointer',
-            textTransform: 'lowercase',
-          })}
-        >
+    <Page className="good-things-page">
+      <Page.Header title="Good Things">
+        <p>A few good things I appreciate in life.</p>
+      </Page.Header>
+      <FilterList className="things-filters" aria-label="Filter good things">
+        <FilterList.Item data-tag="all" pressed={activeTags.length === 0} onClick={clearTags}>
           all
-        </button>
-        {allTags.map((tag) => {
-          const isActive = activeTags.includes(tag);
-          return (
-            <button
-              key={tag}
-              onClick={() => toggleTag(tag)}
-              className={css({
-                textStyle: 'subheading',
-                px: '2',
-                py: '1',
-                borderRadius: 'md',
-                border: '1px solid',
-                borderColor: isActive ? { _light: 'teal.600', _dark: 'teal.400' } : 'border',
-                backgroundColor: isActive ? { _light: 'teal.600', _dark: 'teal.700' } : 'transparent',
-                color: isActive ? 'white' : 'default',
-                cursor: 'pointer',
-                textTransform: 'lowercase',
-              })}
-            >
-              {tag}
-            </button>
-          );
-        })}
-      </div>
-      <ul className={css({ listStyle: 'none', padding: 0, margin: 0 })}>
-        {filteredThings.map((thing) => (
-          <li key={thing.name} className={css({ vr: true })}>
-            <div
-              className={css({
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '4',
-              })}
-            >
-              <img
-                src={thing.image}
-                alt={thing.name}
-                className={css({
-                  width: '80px',
-                  height: '80px',
-                  borderRadius: 'md',
-                  objectFit: 'cover',
-                  flexShrink: 0,
-                })}
-              />
-              <div>
-                <Heading variant="subheading" as="h2" css={{ mb: '0.5' }}>
-                  {thing.name}
-                </Heading>
-                <p className={css({ textStyle: 'body' })}>
+        </FilterList.Item>
+        {allTags.map((tag) => (
+          <FilterList.Item key={tag} data-tag={tag} pressed={activeTags.includes(tag)} onClick={() => toggleTag(tag)}>
+            {tag}
+          </FilterList.Item>
+        ))}
+      </FilterList>
+      <p className="things-status" role="status">
+        {filteredThings.length} {filteredThings.length === 1 ? 'thing' : 'things'}
+      </p>
+      {filteredThings.length === 0 ? (
+        <div className="things-empty">
+          <p>No matching things.</p>
+          <button type="button" onClick={clearTags}>
+            Show all
+          </button>
+        </div>
+      ) : (
+        <ul className="things-gallery">
+          {filteredThings.map((thing) => (
+            <li key={thing.name} className="things-gallery-item" data-tag={thing.tags[0]}>
+              <div className="thing-print">
+                <img src={thing.image} alt={thing.name} loading="lazy" decoding="async" />
+              </div>
+              <div className="thing-caption">
+                <p className="thing-category">{thing.tags.join(' · ')}</p>
+                <h2 className="thing-title">{thing.name}</h2>
+                <p className="thing-description">
                   {typeof thing.description === 'function' ? thing.description() : thing.description}
                 </p>
                 {thing.link && (
                   <a
                     href={thing.link}
                     {...externalLinkProps}
-                    className={css({
-                      textStyle: 'body',
-                      color: 'link',
-                      _hover: { textDecoration: 'underline' },
-                    })}
+                    className="thing-link"
+                    aria-label={`Learn more about ${thing.name}`}
                   >
-                    Learn more
+                    Learn more <span aria-hidden="true">↗</span>
                   </a>
                 )}
               </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Page>
   );
 }

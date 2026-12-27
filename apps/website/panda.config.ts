@@ -2,6 +2,7 @@ import { defineConfig } from '@pandacss/dev';
 import { cssReset } from './theme/css-reset';
 import pandaPreset from '@pandacss/preset-panda';
 import { textStyles } from './theme/text-styles';
+import { systemTokens } from './theme/system-scales';
 
 export default defineConfig({
   outExtension: 'js',
@@ -25,23 +26,30 @@ export default defineConfig({
     extend: {
       textStyles,
       tokens: {
+        ...systemTokens,
         fonts: {
+          ...systemTokens.fonts,
           marvinVisionsBig: { value: 'Marvin Visions Big, sans-serif' },
         },
       },
       semanticTokens: {
         colors: {
-          default: { value: { base: '{colors.gray.800}', _light: '{colors.gray.800}', _dark: '{colors.gray.100}' } },
-          background: { value: { base: '{colors.gray.100}', _light: '{colors.gray.100}', _dark: '{colors.gray.800}' } },
+          ink: { value: 'var(--site-ink)' },
+          surface: { value: 'var(--site-surface)' },
+          muted: { value: 'var(--site-muted)' },
+          rule: { value: 'var(--site-rule)' },
+          highlight: { value: 'var(--site-highlight)' },
+          highlightInk: { value: 'var(--site-highlight-ink)' },
+          accentInk: { value: 'var(--site-accent-ink)' },
+          default: { value: { base: 'var(--site-ink, #173C37)', _dark: 'var(--site-ink, #FFF8FC)' } },
+          background: { value: { base: 'var(--site-background, #FCF0F4)', _dark: 'var(--site-background, #103B39)' } },
           backgroundSecondary: {
-            value: { base: '{colors.gray.200}', _light: '{colors.gray.200}', _dark: '{colors.gray.700}' },
+            value: { base: 'var(--site-surface, #F6DCE7)', _dark: 'var(--site-surface, #1B4F4B)' },
           },
-          border: { value: { base: '{colors.gray.300}', _light: '{colors.gray.300}', _dark: '{colors.gray.600}' } },
-          accent: { value: { base: '#ff00ff', _light: '#ff00ff', _dark: '#ff00ff' } },
-          accentSecondary: {
-            value: { base: '{colors.teal.200}', _light: '{colors.teal.200}', _dark: '{colors.teal.800}' },
-          },
-          link: { value: { base: '{colors.teal.600}', _light: '{colors.teal.600}', _dark: '{colors.teal.300}' } },
+          border: { value: { base: 'var(--site-rule, #D7B9C8)', _dark: 'var(--site-rule, #587A77)' } },
+          accent: { value: 'var(--site-accent, #FB7628)' },
+          accentSecondary: { value: { base: 'var(--site-surface, #F6DCE7)', _dark: 'var(--site-surface, #1B4F4B)' } },
+          link: { value: { base: 'var(--site-link, #006663)', _dark: 'var(--site-link, #EE8BB6)' } },
         },
       },
     },

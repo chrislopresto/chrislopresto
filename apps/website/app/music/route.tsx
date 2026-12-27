@@ -1,30 +1,36 @@
-import type { MetaFunction } from 'react-router';
 import type { Route } from './+types/route';
 import musicStylesheet from './music.css?url';
-import studioSolo from './images/chris-lopresto-studio-solo.jpg';
 import { MusicPage } from './music-page';
-import { CommandPalette } from '../components/command-palette/command-palette';
 
 const ORIGIN = 'https://chrislopresto.com';
-const PAPER = '#E9DDBC';
 
-export const meta: MetaFunction = () => [
-  { title: 'Chris LoPresto | Music' },
-  {
-    name: 'description',
-    content:
-      'Chris LoPresto — session musician, songwriter, recording artist, music director, band leader. Piano, keyboards, vocals, synths, guitars, bass, flute.',
-  },
-  { name: 'theme-color', content: PAPER },
-  { property: 'og:title', content: 'Chris LoPresto | Music' },
-  {
-    property: 'og:description',
-    content: 'Session musician. Songwriter. Recording artist. Music director. Band leader.',
-  },
-  { property: 'og:type', content: 'profile' },
-  { property: 'og:image', content: `${ORIGIN}${studioSolo}` },
-  { name: 'twitter:card', content: 'summary_large_image' },
-];
+export function loader({ request }: Route.LoaderArgs) {
+  return { shareOrigin: new URL(request.url).origin };
+}
+
+export function meta({ data }: Route.MetaArgs) {
+  const origin = data?.shareOrigin ?? ORIGIN;
+  const title = 'Chris LoPresto | Music';
+  const description = 'Session musician · keyboards / vocals';
+  const image = `${origin}/share-music.jpg`;
+  return [
+    { title },
+    { name: 'description', content: description },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
+    { property: 'og:type', content: 'profile' },
+    { property: 'og:url', content: `${ORIGIN}/music` },
+    { property: 'og:image', content: image },
+    { property: 'og:image:type', content: 'image/jpeg' },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
+    { property: 'og:image:alt', content: 'Chris LoPresto wordmark, Music, and a photograph of Chris at a grand piano' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: title },
+    { name: 'twitter:description', content: description },
+    { name: 'twitter:image', content: image },
+  ];
+}
 
 export const links: Route.LinksFunction = () => [{ rel: 'stylesheet', href: musicStylesheet }];
 
@@ -45,12 +51,8 @@ const personJsonLd = {
 export default function Music() {
   return (
     <>
-      {/* Neutralize the site-shell body background (root.tsx) for the length
-          of this route, including overscroll; unmounts on client-nav away. */}
-      <style>{`html, body { background: ${PAPER}; }`}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       <MusicPage />
-      <CommandPalette />
     </>
   );
 }

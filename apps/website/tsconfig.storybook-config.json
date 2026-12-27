@@ -1,11 +1,18 @@
 {
   "extends": "./tsconfig.json",
-  "include": [".storybook/*", "app/fonts/index.ts", ".storybook/main.ts", ".storybook/modes.ts"],
+  "include": [
+    ".storybook/*",
+    "app/fonts/index.ts",
+    "app/styles/palette.ts",
+    "theme/system-scales.ts",
+    ".storybook/main.ts",
+    ".storybook/modes.ts"
+  ],
   "compilerOptions": {
     "composite": true,
     "strict": true,
     "types": ["node", "vite/client"],
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "target": "ES2022",
     "module": "ES2022",
     "moduleResolution": "bundler"

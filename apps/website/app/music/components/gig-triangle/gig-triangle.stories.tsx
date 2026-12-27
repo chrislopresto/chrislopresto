@@ -6,8 +6,6 @@ import { GigTriangle } from './gig-triangle';
 
 const meta: Meta<typeof GigTriangle> = {
   title: 'Music/GigTriangle',
-  // All colors come from the --music-* vars set by musicRootCss (with the
-  // mockup hexes as fallbacks), so the sketch is identical in light and dark.
   decorators: [
     (Story) => (
       <div className={css(musicRootCss, { padding: '2.5rem', maxWidth: '30rem' })}>
@@ -20,7 +18,7 @@ export default meta;
 
 type Story = StoryObj<typeof GigTriangle>;
 
-export const PencilSketch: Story = {
+export const DotMatrix: Story = {
   render: () => <GigTriangle />,
 };
 
@@ -39,7 +37,7 @@ export const WithCaption: Story = {
             marginTop: '.25rem',
           })}
         >
-          Sketched on the sleeve since day one. Two out of three ain’t bad; three is a keeper.
+          Two out of three ain’t bad; three is a keeper.
         </span>
       </figcaption>
     </figure>

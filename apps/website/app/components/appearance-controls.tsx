@@ -1,0 +1,143 @@
+import '../styles/site-navigation.css';
+import { useId, useSyncExternalStore } from 'react';
+import { Collapsible } from '@base-ui/react/collapsible';
+import { RiArrowDownSLine, RiCheckLine } from '@remixicon/react';
+import { DotIcon } from './dot-icon/dot-icon';
+import { useColorMode } from '../styles/color-mode';
+import { DEFAULT_PALETTE, paletteIds, palettes, primitiveColors, usePalette } from '../styles/palette';
+
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
+const palettePairs = {
+  teal: [primitiveColors.teal, primitiveColors.pink],
+  turquoise: [primitiveColors.turquoise, primitiveColors.mint],
+  sage: [primitiveColors.sage, primitiveColors.gold],
+  blackwhite: [primitiveColors.black, primitiveColors.white],
+} as const;
+
+const modeLabels = { light: 'Light', dark: 'Dark', system: 'System' } as const;
+const modeIcons = { light: 'sun', dark: 'moon', system: 'system' } as const;
+
+function useAppearanceState() {
+  const colorMode = useColorMode();
+  const paletteState = usePalette();
+  // Keep server and first hydration markup consistent; the root script applies
+  // the saved colors before paint. Then update the control indicators.
+  const hydrated = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+  const activeMode = hydrated ? colorMode.preference : 'system';
+  const activePalette = hydrated ? paletteState.palette : DEFAULT_PALETTE;
+  return { ...colorMode, ...paletteState, activeMode, activePalette };
+}
+
+type AppearanceControlsProps = { presentation?: 'compact' | 'labeled' };
+
+export function AppearanceControls({ presentation = 'compact' }: AppearanceControlsProps) {
+  const { setLight, setDark, matchSystem, setPalette, activeMode, activePalette } = useAppearanceState();
+
+  return (
+    <div className={`appearance-controls appearance-controls--${presentation}`}>
+      <div className="appearance-group">
+        {presentation === 'labeled' && <h2>Color Mode</h2>}
+        <div role="group" aria-label="Color mode" className="mode-options">
+          <button
+            type="button"
+            aria-label="Light mode"
+            title="Light"
+            aria-pressed={activeMode === 'light'}
+            onClick={setLight}
+          >
+            <DotIcon name="sun" size={19} />
+            {presentation === 'labeled' && <span>Light</span>}
+          </button>
+          <button
+            type="button"
+            aria-label="Dark mode"
+            title="Dark"
+            aria-pressed={activeMode === 'dark'}
+            onClick={setDark}
+          >
+            <DotIcon name="moon" size={19} />
+            {presentation === 'labeled' && <span>Dark</span>}
+          </button>
+          <button
+            type="button"
+            aria-label="Match system color mode"
+            title="System"
+            aria-pressed={activeMode === 'system'}
+            onClick={matchSystem}
+          >
+            <DotIcon name="system" size={18} />
+            {presentation === 'labeled' && <span>System</span>}
+          </button>
+        </div>
+      </div>
+      <div className="appearance-group">
+        {presentation === 'labeled' && <h2>Color Palette</h2>}
+        <div role="group" aria-label="Color palette" className="palette-options">
+          {paletteIds.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-label={`${palettes[id].label} palette`}
+              title={palettes[id].label}
+              aria-pressed={id === activePalette}
+              onClick={() => setPalette(id)}
+            >
+              <span className="appearance-swatch-pair" aria-hidden="true">
+                {palettePairs[id].map((color) => (
+                  <span key={color} className="appearance-swatch" style={{ background: color }} />
+                ))}
+              </span>
+              {presentation === 'labeled' && (
+                <>
+                  <span className="appearance-option-label">{palettes[id].label}</span>
+                  <RiCheckLine className="appearance-selection-check" aria-hidden="true" size={15} />
+                </>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Compact footer entry point. The opened panel uses the same controls and
+ * shared preferences as the navigation drawer. */
+export function AppearanceDisclosure() {
+  const { activeMode, activePalette } = useAppearanceState();
+  const modeIcon = modeIcons[activeMode];
+  const statusId = useId();
+
+  return (
+    <Collapsible.Root className="footer-appearance">
+      <h2>Appearance</h2>
+      <Collapsible.Trigger
+        className="footer-appearance-trigger"
+        aria-label="Appearance settings"
+        aria-describedby={statusId}
+      >
+        <span className="footer-appearance-status" id={statusId}>
+          <span className="footer-appearance-current">
+            <DotIcon name={modeIcon} size={18} />
+            <span>{modeLabels[activeMode]}</span>
+          </span>
+          <span className="footer-appearance-current">
+            <span className="appearance-swatch-pair" aria-hidden="true">
+              {palettePairs[activePalette].map((color) => (
+                <span key={color} className="appearance-swatch" style={{ background: color }} />
+              ))}
+            </span>
+            <span>{palettes[activePalette].label}</span>
+          </span>
+        </span>
+        <RiArrowDownSLine className="footer-appearance-chevron" aria-hidden="true" size={20} />
+      </Collapsible.Trigger>
+      <Collapsible.Panel className="footer-appearance-panel">
+        <AppearanceControls presentation="labeled" />
+      </Collapsible.Panel>
+    </Collapsible.Root>
+  );
+}

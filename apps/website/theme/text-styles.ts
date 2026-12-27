@@ -1,56 +1,73 @@
 import { defineTextStyles } from '@pandacss/dev';
 
+const sans = 'site.sans';
+const display = 'site.brand';
+const heading = 'site.heading';
+
 export const textStyles = defineTextStyles({
   title: {
-    description: 'Zazzy title used for sci-fi-like effect',
+    description: 'Display title',
     value: {
-      fontFamily: 'marvinVisionsBig',
+      fontFamily: display,
       fontWeight: 'bold',
-      fontSize: { base: '6xl', md: '8xl' },
-      lineHeight: 0.85,
+      fontSize: 'site.display',
+      lineHeight: 1.05,
+      letterSpacing: '-0.02em',
     },
   },
   subtitle: {
-    description: 'Zazzy subtitle used for sci-fi-like effect',
+    description: 'Display subtitle',
     value: {
-      fontFamily: 'marvinVisionsBig',
+      fontFamily: display,
       fontWeight: 'bold',
-      fontSize: { base: '2xl', md: '4xl' },
-      lineHeight: 0.85,
+      fontSize: 'site.section',
+      lineHeight: 1.1,
+      letterSpacing: '-0.02em',
+    },
+  },
+  section: {
+    description: 'Expressive section heading',
+    value: {
+      fontFamily: heading,
+      fontWeight: 'site.section',
+      fontSize: 'site.section',
+      lineHeight: 'site.section',
+      letterSpacing: 'site.section',
     },
   },
   heading: {
-    description: 'Heading used for non-sci-fi-like delineation',
+    description: 'Content heading',
     value: {
-      fontFamily: 'Helvetica, sans-serif',
-      fontWeight: 'bold',
-      fontSize: 'lg',
-      lineHeight: 'snug',
+      fontFamily: heading,
+      fontWeight: 'site.heading',
+      fontSize: 'site.heading',
+      lineHeight: 'site.heading',
+      letterSpacing: 'site.heading',
     },
   },
   subheading: {
-    description: 'Subheading used for further non-sci-fi-like delineation',
+    description: 'Small heading',
     value: {
-      fontFamily: 'Helvetica, sans-serif',
-      fontWeight: 'bold',
-      fontSize: 'xs',
-      lineHeight: 1.3,
+      fontFamily: sans,
+      fontWeight: 'semibold',
+      fontSize: 'site.small',
+      lineHeight: 1.4,
     },
   },
   body: {
     description: 'Body copy',
     value: {
-      fontFamily: 'Helvetica, sans-serif',
-      fontSize: 'sm',
-      lineHeight: 1.3,
+      fontFamily: sans,
+      fontSize: 'site.body',
+      lineHeight: 1.65,
     },
   },
   deemphasized: {
     description: 'Footnotes and legalese',
     value: {
-      fontFamily: 'Helvetica, sans-serif',
-      fontSize: '2xs',
-      lineHeight: 1.3,
+      fontFamily: sans,
+      fontSize: 'site.small',
+      lineHeight: 1.5,
     },
   },
 });

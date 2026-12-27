@@ -1,0 +1,186 @@
+import { useAtom } from 'jotai';
+import { atomWithStorage } from 'jotai/utils';
+import { useEffect } from 'react';
+
+export const PALETTE_KEY = '@chrislopresto/website/palette';
+
+export const primitiveColors = {
+  orange: '#FB7628',
+  turquoise: '#30C6C4',
+  teal: '#087D78',
+  mint: '#BFECD7',
+  sage: '#A1B28C',
+  gold: '#E6B341',
+  pink: '#EE8BB6',
+  black: '#121413',
+  white: '#FFFDF8',
+} as const;
+
+export const primitiveLabels = {
+  orange: 'Orange',
+  turquoise: 'Turquoise',
+  teal: 'Teal',
+  mint: 'Mint',
+  sage: 'Sage',
+  gold: 'Gold',
+  pink: 'Pepto pink',
+  black: 'Black',
+  white: 'Warm white',
+} as const;
+
+export const palettes = {
+  teal: {
+    label: 'Teal + Pink',
+    swatch: primitiveColors.teal,
+    light: {
+      background: '#FCF0F4',
+      surface: '#F6DCE7',
+      ink: '#173C37',
+      muted: '#4C615F',
+      rule: '#D7B9C8',
+      accent: primitiveColors.orange,
+      accentInk: '#23140B',
+      highlight: primitiveColors.pink,
+      highlightInk: primitiveColors.black,
+      link: '#006663',
+    },
+    dark: {
+      background: '#103B39',
+      surface: '#1B4F4B',
+      ink: '#FFF8FC',
+      muted: '#C6DEDB',
+      rule: '#587A77',
+      accent: primitiveColors.orange,
+      accentInk: '#23140B',
+      highlight: primitiveColors.pink,
+      highlightInk: primitiveColors.black,
+      link: '#F8ADD0',
+    },
+  },
+  turquoise: {
+    label: 'Turquoise + Mint',
+    swatch: primitiveColors.turquoise,
+    light: {
+      background: '#E5F8F0',
+      surface: primitiveColors.mint,
+      ink: '#153933',
+      muted: '#385B53',
+      rule: '#96C9BB',
+      accent: primitiveColors.orange,
+      accentInk: '#23140B',
+      highlight: primitiveColors.turquoise,
+      highlightInk: primitiveColors.black,
+      link: '#005D58',
+    },
+    dark: {
+      background: '#0C3036',
+      surface: '#19494D',
+      ink: '#F5FFFB',
+      muted: '#B5DED5',
+      rule: '#487371',
+      accent: primitiveColors.orange,
+      accentInk: '#23140B',
+      highlight: primitiveColors.turquoise,
+      highlightInk: primitiveColors.black,
+      link: primitiveColors.mint,
+    },
+  },
+  sage: {
+    label: 'Sage + Gold',
+    swatch: primitiveColors.sage,
+    light: {
+      background: '#F0F3EA',
+      surface: '#D8E2CD',
+      ink: '#263629',
+      muted: '#4E5D4A',
+      rule: '#AEBDA3',
+      accent: primitiveColors.orange,
+      accentInk: '#23140B',
+      highlight: primitiveColors.gold,
+      highlightInk: primitiveColors.black,
+      link: '#6A4D02',
+    },
+    dark: {
+      background: '#202D23',
+      surface: '#364538',
+      ink: '#FFFDF0',
+      muted: '#CCD8C1',
+      rule: '#627457',
+      accent: primitiveColors.orange,
+      accentInk: '#23140B',
+      highlight: primitiveColors.gold,
+      highlightInk: primitiveColors.black,
+      link: primitiveColors.gold,
+    },
+  },
+  blackwhite: {
+    label: 'Black + White',
+    swatch: primitiveColors.black,
+    light: {
+      background: primitiveColors.white,
+      surface: '#F0EEE7',
+      ink: primitiveColors.black,
+      muted: '#545652',
+      rule: '#C8C5BB',
+      accent: primitiveColors.orange,
+      accentInk: '#23140B',
+      highlight: primitiveColors.black,
+      highlightInk: primitiveColors.white,
+      link: '#883607',
+    },
+    dark: {
+      background: primitiveColors.black,
+      surface: '#262827',
+      ink: primitiveColors.white,
+      muted: '#C9CBC5',
+      rule: '#555853',
+      accent: primitiveColors.orange,
+      accentInk: '#23140B',
+      highlight: primitiveColors.white,
+      highlightInk: primitiveColors.black,
+      link: '#FFAA73',
+    },
+  },
+} as const;
+
+export type Palette = keyof typeof palettes;
+export type PaletteMode = 'light' | 'dark';
+
+export const paletteIds = Object.keys(palettes) as Palette[];
+export const DEFAULT_PALETTE = 'turquoise';
+
+export function paletteDeclaration(palette: Palette, mode: PaletteMode) {
+  return Object.entries(palettes[palette][mode])
+    .map(([key, hex]) => {
+      const name = key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
+      return `--site-${name}: ${hex};`;
+    })
+    .join('');
+}
+
+export const paletteStylesheet = [
+  `:root { ${Object.entries(primitiveColors)
+    .map(([name, hex]) => `--site-color-${name}: ${hex};`)
+    .join(' ')} }`,
+  `:root, [data-color-mode="light"] { ${paletteDeclaration(DEFAULT_PALETTE, 'light')} color-scheme: light; }`,
+  `[data-color-mode="dark"] { ${paletteDeclaration(DEFAULT_PALETTE, 'dark')} color-scheme: dark; }`,
+  `@media (prefers-color-scheme: dark) { :root:not([data-color-mode]) { ${paletteDeclaration(DEFAULT_PALETTE, 'dark')} color-scheme: dark; } }`,
+  ...paletteIds.flatMap((palette) =>
+    (['light', 'dark'] as const).map(
+      (mode) => `[data-palette="${palette}"][data-color-mode="${mode}"] { ${paletteDeclaration(palette, mode)} }`,
+    ),
+  ),
+].join('\n');
+
+const paletteAtom = atomWithStorage<Palette>(PALETTE_KEY, DEFAULT_PALETTE, undefined, { getOnInit: true });
+
+export function usePalette() {
+  const [stored, setPalette] = useAtom(paletteAtom);
+  const palette = paletteIds.includes(stored) ? stored : DEFAULT_PALETTE;
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-palette', palette);
+  }, [palette]);
+
+  return { palette, setPalette };
+}

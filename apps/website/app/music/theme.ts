@@ -2,61 +2,60 @@ import { css } from '../../styled-system/css';
 import type { SystemStyleObject } from '../../styled-system/types';
 
 /**
- * "Liner Notes" design system — the /music page's standalone aesthetic.
- * A single committed look (no light/dark participation): the page reads as
- * the gatefold liner notes of a well-loved 1970s record. Palette derived
- * from the Kodachrome scans in ./images (early-gig, studio-solo).
- *
- * Everything on the page styles itself with var(--music-*) so the whole
- * theme stays decoupled from the site's Panda semantic tokens and could be
- * lifted to a subdomain wholesale.
+ * Musical liner-note components inherit the site palette, type and spacing.
+ * Aliases keep isolated stories usable and allow themed panels without
+ * replacing the shared site chrome or persisted appearance settings.
  */
 export const musicVars: SystemStyleObject = {
-  '--music-paper': '#E9DDBC', // aged sheet music — page stock
-  '--music-paper-deep': '#DBC89C', // sun-faded sleeve — card stock / alt panels
-  '--music-paper-lift': '#F4ECD4', // photo mounts, contact card
-  '--music-ink': '#26190D', // brown-black ink (never pure black)
-  '--music-ink-soft': '#4A3722', // secondary ink
-  '--music-mahogany': '#5C3A22', // rules, frames, borders
-  '--music-mustard': '#C08A2B', // primary accent ("onesie mustard '76")
-  '--music-red': '#A6472E', // Kodachrome red — stamps + sparse emphasis only
-  '--music-olive': '#6F6836', // secondary labels
-  '--music-inner': '#1F150C', // inner sleeve — dark gatefold section
-  '--music-cream-dk': '#D9C89E', // text on the dark section
-  '--music-cream-dim': '#A6916A', // dim text on the dark section
-  '--music-font-display': "'Fraunces', 'Iowan Old Style', Georgia, serif",
-  '--music-font-mono': "'Courier Prime', 'Courier New', monospace",
-  '--music-font-pencil': "'Caveat', cursive",
+  '--music-paper': 'var(--site-background, #E5F8F0)',
+  '--music-paper-deep': 'var(--site-surface, #BFECD7)',
+  '--music-paper-lift': 'var(--site-background, #E5F8F0)',
+  '--music-ink': 'var(--site-ink, #153933)',
+  '--music-ink-soft': 'var(--site-muted, #385B53)',
+  '--music-mahogany': 'var(--site-link, #005D58)',
+  '--music-rule': 'var(--site-rule, #96C9BB)',
+  '--music-mustard': 'var(--site-link, #005D58)',
+  '--music-red': 'var(--site-link, #005D58)',
+  '--music-olive': 'var(--site-muted, #385B53)',
+  '--music-inner': 'var(--site-surface, #BFECD7)',
+  '--music-cream-dk': 'var(--site-ink, #153933)',
+  '--music-cream-dim': 'var(--site-muted, #385B53)',
+  '--music-accent': 'var(--site-accent, #FB7628)',
+  '--music-accent-ink': 'var(--site-accent-ink, #23140B)',
+  '--music-highlight': 'var(--site-highlight, #30C6C4)',
+  '--music-highlight-ink': 'var(--site-highlight-ink, #121413)',
+  '--music-font-display': 'var(--site-font-brand, Marvin Visions Big, sans-serif)',
+  '--music-font-body': 'var(--site-font-sans, system-ui, sans-serif)',
+  '--music-font-mono': 'ui-monospace, SFMono-Regular, Consolas, monospace',
+  '--music-font-pencil': 'var(--site-font-sans, system-ui, sans-serif)',
 };
 
-/** Display face settings — Fraunces at full optical size with the SOFT axis engaged. */
 export const displayType: SystemStyleObject = {
   fontFamily: 'var(--music-font-display)',
-  fontWeight: 900,
-  fontVariationSettings: "'opsz' 144, 'SOFT' 100",
+  fontWeight: 700,
+  letterSpacing: '-.025em',
 };
 
-/** Root style for the page: paper stock, typewriter voice, focus ring. */
+/** Root style shared by the route and standalone component stories. */
 export const musicRootCss: SystemStyleObject = {
   ...musicVars,
   background: 'var(--music-paper)',
   color: 'var(--music-ink)',
-  fontFamily: 'var(--music-font-mono)',
-  fontSize: '1rem',
+  fontFamily: 'var(--music-font-body)',
+  fontSize: 'var(--site-type-body, 1rem)',
   lineHeight: 1.55,
-  overflowX: 'clip',
-  fontSmoothing: 'antialiased',
+  minWidth: 0,
   '& :focus-visible': {
-    outline: '3px solid var(--music-mustard)',
+    outline: '2px solid var(--music-mahogany)',
     outlineOffset: '3px',
   },
 };
 
-/** Content column shared by every section. */
+/** Common content width; mobile gutters are already supplied by site-main. */
 export const wrapCss: SystemStyleObject = {
   maxWidth: '68rem',
   marginInline: 'auto',
-  paddingInline: 'clamp(1.5rem, 4vw, 3rem)',
+  minWidth: 0,
 };
 
 export const musicRootClassName = () => css(musicRootCss);
