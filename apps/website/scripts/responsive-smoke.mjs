@@ -276,13 +276,66 @@ try {
     await page.locator('.site-global-header .brand-wordmark').waitFor();
     await page.locator('.music-dot-art').first().waitFor();
     assert.equal(await page.locator('main').count(), 1, 'Music should use the shared main landmark');
-    for (const section of ['On tape', 'On record', 'On air', 'Selected photos', 'Please reach out']) {
+    for (const section of ['Performances', 'Recordings', 'Gear', 'Photos', 'Contact']) {
       await page.getByRole('heading', { name: section, exact: true }).waitFor();
     }
+    const sectionNav = page.getByRole('navigation', { name: 'Music sections' });
+    const sections = [
+      ['Performances', 'performances'],
+      ['Recordings', 'recordings'],
+      ['Gear', 'gear'],
+      ['Photos', 'photos'],
+      ['Contact', 'contact'],
+    ];
+    assert.equal(await sectionNav.getByRole('link').count(), sections.length);
+    for (const [, id] of sections) {
+      assert.equal(
+        await page.locator(`#${id} .music-dot-art`).count(),
+        1,
+        `${id} must have one dot-matrix illustration`,
+      );
+    }
+    assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 6);
+    assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 6);
+    assert.ok((await page.locator('#photos img').count()) >= 9, 'Original photo gallery preserved');
+    assert.doesNotMatch(
+      await page.locator('.music-page').innerText(),
+      /CLP-0732|Side [AB]\b|On tape|On air|On record/i,
+    );
+    const gearSection = page.locator('#gear');
+    for (const instrument of ['Yamaha YC88', 'Arturia MiniFreak 49']) {
+      await gearSection.getByRole('link', { name: instrument, exact: true }).waitFor();
+    }
+    assert.equal(await gearSection.getByText('Akai Advance 61', { exact: true }).count(), 0);
+    assert.equal(await gearSection.getByText('Korg D1', { exact: true }).count(), 0);
+    for (const [label, id] of sections) {
+      const jump = sectionNav.getByRole('link', { name: label, exact: true });
+      assert.equal(await jump.getAttribute('href'), `#${id}`);
+      await jump.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(`**/music#${id}`);
+      await page.waitForFunction((sectionId) => {
+        const nav = document.querySelector('nav[aria-label="Music sections"]');
+        const header = document.querySelector('.site-global-header');
+        const section = document.getElementById(sectionId);
+        if (!nav || !header || !section) return false;
+        const navBox = nav.getBoundingClientRect();
+        const headerBox = header.getBoundingClientRect();
+        const sectionBox = section.getBoundingClientRect();
+        return (
+          navBox.top >= headerBox.bottom - 1 &&
+          navBox.top <= headerBox.bottom + 2 &&
+          sectionBox.top >= navBox.bottom - 2 &&
+          sectionBox.top < window.innerHeight
+        );
+      }, id);
+      await assertNoOverflow(page, `/music#${id}`, width);
+    }
+    console.log(`Sticky Music section nav and five keyboard-accessible anchors passed at ${width}px.`);
     const musicFooter = page.locator('.site-bottom');
     await musicFooter.getByText('Thanks for swinging by.', { exact: true }).waitFor();
-    await page.locator('#booking a[href^="mailto:"]').waitFor();
-    await page.locator('#booking a[href^="tel:"]').waitFor();
+    await page.locator('#contact a[href^="mailto:"]').waitFor();
+    await page.locator('#contact a[href^="tel:"]').waitFor();
     const musicMenu = page.getByRole('button', { name: 'Open navigation menu' });
     for (const [paletteName, modeName, palette, mode] of [
       ['Turquoise + Mint palette', 'Light mode', 'turquoise', 'light'],
@@ -337,13 +390,15 @@ try {
       );
     }
     if (width === 390 || width === 1280) {
-      await page.locator('#videos').scrollIntoViewIfNeeded();
+      await page.getByRole('heading', { name: 'Performances', exact: true }).scrollIntoViewIfNeeded();
       await screenshot(page, `music-videos-${width}`);
-      await page.locator('#recordings').scrollIntoViewIfNeeded();
+      await page.getByRole('heading', { name: 'Recordings', exact: true }).scrollIntoViewIfNeeded();
       await screenshot(page, `music-recordings-${width}`);
-      await page.locator('#photos').scrollIntoViewIfNeeded();
+      await page.getByRole('heading', { name: 'Gear', exact: true }).scrollIntoViewIfNeeded();
+      await screenshot(page, `music-gear-${width}`);
+      await page.getByRole('heading', { name: 'Photos', exact: true }).scrollIntoViewIfNeeded();
       await screenshot(page, `music-photos-${width}`);
-      await page.locator('#booking').scrollIntoViewIfNeeded();
+      await page.getByRole('heading', { name: 'Contact', exact: true }).scrollIntoViewIfNeeded();
       await screenshot(page, `music-booking-${width}`);
     }
     const service = page.getByRole('switch', { name: 'Streaming service: Spotify or Apple Music' });

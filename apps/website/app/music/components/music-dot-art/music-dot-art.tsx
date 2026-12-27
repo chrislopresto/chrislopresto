@@ -1,4 +1,4 @@
-export type MusicMarkKind = 'keyboard' | 'cassette' | 'record' | 'broadcast' | 'camera';
+export type MusicMarkKind = 'keyboard' | 'cassette' | 'record' | 'broadcast' | 'camera' | 'gear' | 'contact';
 
 type Ink = 'ink' | 'accent' | 'highlight';
 
@@ -98,16 +98,66 @@ const symbols: Record<Exclude<MusicMarkKind, 'keyboard'>, string[]> = {
     '.......#######.......',
   ],
   broadcast: [
-    '.......#.....#.......',
-    '........#...#........',
-    '.........#.#.........',
+    '........#.........#........',
+    '.........#.......#.........',
+    '..........#.....#..........',
+    '...........#...#...........',
+    '............#.#............',
+    '.............#.............',
+    '...#####################...',
+    '..#.....................#..',
+    '..#..#############......#..',
+    '..#..#...........#..++..#..',
+    '..#..#...........#.+..+.#..',
+    '..#..#..##.......#.+..+.#..',
+    '..#..#.#..#......#..++..#..',
+    '..#..##....##....#......#..',
+    '..#..#.......#...#..##..#..',
+    '..#..#...........#..##..#..',
+    '..#..#...........#......#..',
+    '..#..#############..###.#..',
+    '..#.....................#..',
+    '...#####################...',
+    '.....##.............##.....',
+    '.....##.............##.....',
+  ],
+  gear: [
+    '........#####........',
+    '...################..',
+    '..#...............#..',
+    '..#.+++..###..+++.#..',
+    '..#.+.+..#.#..+.+.#..',
+    '..#.+++..###..+++.#..',
+    '..#...............#..',
+    '..#...#########...#..',
+    '..#...#.......#...#..',
+    '..#...#########...#..',
+    '..#...............#..',
+    '..#......+++......#..',
+    '..#.......+.......#..',
+    '..#.....#####.....#..',
+    '..#....#.....#....#..',
+    '..#....#.....#....#..',
+    '..#.....#####.....#..',
+    '..#...............#..',
+    '...###############...',
+    '.....................',
+  ],
+  contact: [
+    '.....................',
     '..#################..',
     '.#.................#.',
-    '.#..##########..+..#.',
-    '.#..#..##....#.....#.',
-    '.#..###..#####..#..#.',
-    '.#..#........#.....#.',
-    '.#..##########.....#.',
+    '.##...............##.',
+    '.#.#.............#.#.',
+    '.#..#...........#..#.',
+    '.#...#.........#...#.',
+    '.#....#.......#....#.',
+    '.#.....#..+..#.....#.',
+    '.#......#+++#......#.',
+    '.#.......+++.......#.',
+    '.#......#...#......#.',
+    '.#.....#.....#.....#.',
+    '.#....#.......#....#.',
     '..#################..',
   ],
   camera: [
@@ -136,7 +186,9 @@ const labels: Record<MusicMarkKind, string> = {
   keyboard: 'Dot-matrix synthesizer keyboard with oscillators, display and sliders',
   cassette: 'Dot-matrix cassette tape',
   record: 'Dot-matrix vinyl record',
-  broadcast: 'Dot-matrix television',
+  broadcast: 'Dot-matrix retro cathode-ray television with antenna and controls',
+  gear: 'Dot-matrix effects pedal',
+  contact: 'Dot-matrix envelope',
   camera: 'Dot-matrix camera',
 };
 
@@ -145,13 +197,13 @@ const keyboard = keyboardPixels();
 export function MusicDotArt({ kind, decorative = false }: { kind: MusicMarkKind; decorative?: boolean }) {
   const isKeyboard = kind === 'keyboard';
   const pixels = isKeyboard ? keyboard : symbolPixels(kind);
-  const width = isKeyboard ? 70 : 21;
+  const width = isKeyboard ? 70 : symbols[kind][0].length;
   const height = isKeyboard ? 31 : symbols[kind].length;
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       width={isKeyboard ? 240 : 54}
-      height={isKeyboard ? 106 : 30}
+      height={isKeyboard ? 106 : Math.round((54 * height) / width)}
       className={`music-dot-art music-dot-art--${kind}`}
       role={decorative ? undefined : 'img'}
       aria-hidden={decorative ? true : undefined}

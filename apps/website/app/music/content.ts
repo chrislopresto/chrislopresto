@@ -314,14 +314,38 @@ export const techHighlights = [
   'Extensive software background.',
 ];
 
-export const gear = [
-  { kind: 'Piano', items: 'Shigeru Kawai SK-3' },
-  { kind: 'Keyboards', items: 'Nord Electro 4 · Akai Advance 61 · Korg D1 · assorted iPad synths' },
-  { kind: 'Bass', items: 'Lakland DJ-4' },
-  { kind: 'Acoustic guitar', items: 'Taylor 614ce' },
+type GearItem = { name: string; url?: string };
+type GearGroup = { kind: string; items: GearItem[]; aside?: string };
+
+export const gear: GearGroup[] = [
+  { kind: 'Piano', items: [{ name: 'Shigeru Kawai SK-3', url: 'https://kawaius.com/shigeru/models/sk-3' }] },
+  {
+    kind: 'Keyboards',
+    items: [
+      { name: 'Yamaha YC88', url: 'https://usa.yamaha.com/musical-instruments/keyboards/products/stagekeyboards/yc/' },
+      { name: 'Arturia MiniFreak 49', url: 'https://www.arturia.com/products/hardware-synths/minifreak-49/overview' },
+      { name: 'Nord Electro 4', url: 'https://www.nordkeyboards.com/legacy-products/nord-electro-4/' },
+      { name: 'Assorted iPad synths' },
+    ],
+  },
+  {
+    kind: 'Bass',
+    items: [{ name: 'Lakland DJ-4', url: 'https://www.lakland.com/product-category/basses/4-string-basses/' }],
+  },
+  {
+    kind: 'Acoustic guitar',
+    items: [{ name: 'Taylor 614ce', url: 'https://www.taylorguitars.com/guitars/acoustic/614ce' }],
+  },
   {
     kind: 'Past keyboards',
-    items: 'Nord Lead 4 · Axiom Pro 61 · Yamaha Motif XS8',
+    items: [
+      { name: 'Nord Lead 4', url: 'https://www.nordkeyboards.com/legacy-products/nord-lead-4/' },
+      { name: 'M-Audio Axiom Pro 61', url: 'https://www.m-audio.com/legacy/axiom-pro-61.html' },
+      {
+        name: 'Yamaha MOTIF XS8',
+        url: 'https://usa.yamaha.com/musical-instruments/keyboards/explore/synth-chronology/',
+      },
+    ],
     aside: '(no keytars, sadly)',
   },
 ];
