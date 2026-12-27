@@ -3,9 +3,7 @@ import type { MetaFunction } from 'react-router';
 import { useSearchParams } from 'react-router';
 import { Tabs } from '@base-ui/react/tabs';
 import chrisLouiseSpin from '../images/chris-louise-spin.jpg';
-import railsConf2018 from '../images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
-import paintedPiano from '../music/images/chris-lopresto-la-vibes.jpg';
-import headshot from '../music/images/chris-lopresto-headshot.jpg';
+import { BioMark } from '../components/bio-mark/bio-mark';
 import '../styles/homepage.css';
 
 export const meta: MetaFunction = () => {
@@ -64,18 +62,22 @@ export default function Index({ loaderData }: Route.ComponentProps) {
         <Tabs.Root value={currentTab} onValueChange={handleTabChange}>
           <Tabs.List className="home-bio-tabs">
             <Tabs.Tab value="software" className="home-bio-trigger">
+              <BioMark kind="software" small />
               Software
             </Tabs.Tab>
             <Tabs.Tab value="music" className="home-bio-trigger">
+              <BioMark kind="music" small />
               Music
             </Tabs.Tab>
             <Tabs.Tab value="misc" className="home-bio-trigger">
+              <BioMark kind="misc" small />
               Misc
             </Tabs.Tab>
           </Tabs.List>
 
           <Tabs.Panel value="software" className="home-bio-panel">
             <section className="home-bio-content">
+              <BioMark kind="software" />
               <h3>A software bio...</h3>
               <p>
                 Chris is an engineering leader with experience building teams and inspiring change. He has a track
@@ -84,14 +86,11 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                 venture-funded startup, given conference talks, and accrued several stories.
               </p>
             </section>
-            <figure className="home-bio-print home-bio-print--software">
-              <img src={railsConf2018} alt="Chris LoPresto speaking at RailsConf 2018" />
-              <figcaption>RailsConf 2018</figcaption>
-            </figure>
           </Tabs.Panel>
 
           <Tabs.Panel value="music" className="home-bio-panel">
             <section className="home-bio-content">
+              <BioMark kind="music" />
               <h3>A music bio...</h3>
               <p>
                 Chris has performed at iconic venues<sup>1</sup> and dive bars
@@ -111,20 +110,11 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                 </p>
               </div>
             </section>
-            <figure className="home-bio-print home-bio-print--music">
-              <img
-                src={paintedPiano}
-                alt="Chris LoPresto in sunglasses playing a hand-painted upright piano covered in op-art eyes and swirls"
-                width="1440"
-                height="1440"
-                loading="lazy"
-              />
-              <figcaption>Los Angeles, CA</figcaption>
-            </figure>
           </Tabs.Panel>
 
           <Tabs.Panel value="misc" className="home-bio-panel">
             <section className="home-bio-content">
+              <BioMark kind="misc" />
               <h3>A miscellaneous blurb...</h3>
               <p>
                 Chris is an Eagle Scout who has visited 47 of the 50 states and ridden a private elevator with a pope
@@ -140,15 +130,6 @@ export default function Index({ loaderData }: Route.ComponentProps) {
                 </p>
               </div>
             </section>
-            <figure className="home-bio-print home-bio-print--misc">
-              <img
-                src={headshot}
-                alt="Black-and-white self-portrait of Chris LoPresto in aviator sunglasses and a henley"
-                width="744"
-                height="841"
-                loading="lazy"
-              />
-            </figure>
           </Tabs.Panel>
         </Tabs.Root>
       </section>

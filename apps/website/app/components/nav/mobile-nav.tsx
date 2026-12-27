@@ -66,7 +66,7 @@ export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch }: 
                   Search or run a command
                 </button>
               )}
-              <section className="site-menu-group" aria-labelledby="menu-pages">
+              <section className="site-menu-group site-menu-group--pages" aria-labelledby="menu-pages">
                 <h2 id="menu-pages">Pages</h2>
                 <ul>
                   {topLevelPages.map((page) => {
@@ -111,7 +111,7 @@ export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch }: 
                 </ul>
               </section>
               <AppearanceControls presentation="labeled" />
-              <section className="site-menu-group" aria-labelledby="menu-social">
+              <section className="site-menu-group site-menu-group--social" aria-labelledby="menu-social">
                 <h2 id="menu-social">Social</h2>
                 <ul>
                   {socials.map((social) => (

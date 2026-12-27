@@ -32,9 +32,9 @@ function Footer() {
         <nav aria-label="Social profiles" className="footer-socials">
           <h2>Social</h2>
           {socials.map(({ icon: Icon, label, url }, index) => (
-            <a key={url} href={url} aria-label={label}>
+            <a key={url} href={url} aria-label={label} title={`${label}: ${socialHandles[index]}`}>
               <Icon size={18} aria-hidden="true" />
-              <span>{socialHandles[index]}</span>
+              <span>{label}</span>
             </a>
           ))}
         </nav>

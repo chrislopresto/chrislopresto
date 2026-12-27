@@ -48,8 +48,75 @@ try {
     await footer.getByText('Thanks for swinging by.', { exact: true }).waitFor();
     await footer.getByRole('img', { name: 'Chris LoPresto', exact: true }).waitFor();
 
+    if (width === 390) await screenshot(page, 'home-390-light');
+
+    // The controls are intentionally secondary, but must remain usable in
+    // every palette and mode, including narrow phones and the desktop layout.
+    for (const appearance of [
+      ['Turquoise + Mint palette', 'Light mode', 'turquoise', 'light'],
+      ['Turquoise + Mint palette', 'Dark mode', 'turquoise', 'dark'],
+      ['Black + White palette', 'Dark mode', 'blackwhite', 'dark'],
+    ]) {
+      const [paletteName, modeName, palette, mode] = appearance;
+      await choose(page, footer, paletteName);
+      await choose(page, footer, modeName);
+      await page.waitForFunction(
+        ([p, m]) => document.documentElement.dataset.palette === p && document.documentElement.dataset.colorMode === m,
+        [palette, mode],
+      );
+      await assertNoOverflow(page, 'footer', width);
+      const footerWidth = await footer.evaluate((el) => [el.clientWidth, el.scrollWidth]);
+      assert.ok(footerWidth[1] <= footerWidth[0] + 1, 'Footer controls overflow at ' + width);
+      if (width === 390 || width === 1280) {
+        await footer.scrollIntoViewIfNeeded();
+        await screenshot(page, `footer-${width}-${palette}-${mode}`);
+      }
+      const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
+      await menuButton.click();
+      const drawer = page.getByRole('dialog');
+      await drawer.getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret' }).waitFor();
+      await drawer.getByRole('link', { name: 'Storybook', exact: true }).waitFor();
+      await drawer.getByRole('link', { name: 'Bluesky', exact: true }).waitFor();
+      const drawerWidth = await drawer.evaluate((el) => [el.clientWidth, el.scrollWidth]);
+      assert.ok(drawerWidth[1] <= drawerWidth[0] + 1, 'Drawer controls overflow at ' + width);
+      assert.equal(
+        await drawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
+        'true',
+      );
+      assert.equal(
+        await drawer.getByRole('button', { name: paletteName, exact: true }).getAttribute('aria-pressed'),
+        'true',
+      );
+      if (width === 390) {
+        await screenshot(page, `menu-${width}-${palette}-${mode}`);
+      }
+      await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
+      await drawer.waitFor({ state: 'hidden' });
+
+      // Each bio uses a compact, distinct original SVG ornament, not
+      // a large secondary photo. Exercise wrapping and actual render at all widths.
+      for (const [bio, graphic] of [
+        ['Software', 'Dot-matrix computer terminal'],
+        ['Music', 'Dot-matrix piano keyboard with musical notes'],
+        ['Misc', 'Dot-matrix compass rose'],
+      ]) {
+        await page.getByRole('tab', { name: bio, exact: true }).click();
+        const panel = page.getByRole('tabpanel', { name: bio });
+        const graphicElement = panel.getByRole('img', { name: graphic, exact: true });
+        await graphicElement.waitFor();
+        const graphicWidth = await graphicElement.evaluate((el) => el.getBoundingClientRect().width);
+        assert.ok(graphicWidth >= 70 && graphicWidth <= 109, `Unexpected bio graphic size: ${graphicWidth}px`);
+        await assertNoOverflow(page, `bio ${bio}`, width);
+        if (width === 390 && (palette === 'blackwhite' || mode === 'light')) {
+          await panel.scrollIntoViewIfNeeded();
+          await screenshot(page, `bio-${bio.toLowerCase()}-${width}-${palette}-${mode}`);
+        }
+      }
+      await page.getByRole('tab', { name: 'Software', exact: true }).click();
+      await page.getByRole('tabpanel', { name: 'Software' }).waitFor();
+    }
+
     if (width === 390) {
-      await screenshot(page, 'home-390-light');
       const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
       await menuButton.click();
       const drawer = page.getByRole('dialog');
@@ -62,7 +129,7 @@ try {
         () =>
           document.documentElement.dataset.colorMode === 'dark' && document.documentElement.dataset.palette === 'sage',
       );
-      await screenshot(page, 'menu-390-dark');
+      await screenshot(page, 'menu-390-sage-dark');
       await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
       await drawer.waitFor({ state: 'hidden' });
       await choose(page, footer, 'Turquoise + Mint palette');
@@ -83,18 +150,18 @@ try {
       await choose(page, footer, 'Turquoise + Mint palette');
 
       await page.getByRole('tab', { name: 'Music', exact: true }).click();
-      const musicImage = page.getByRole('tabpanel', { name: 'Music' }).getByRole('img');
-      await musicImage.scrollIntoViewIfNeeded();
-      await page.waitForFunction(() =>
-        [...document.images].some(
-          (i) => i.alt.includes('hand-painted upright piano') && i.complete && i.naturalWidth > 0,
-        ),
-      );
-      await screenshot(page, 'bio-music-390');
+      await page
+        .getByRole('tabpanel', { name: 'Music' })
+        .getByRole('img', { name: 'Dot-matrix piano keyboard with musical notes' })
+        .waitFor();
       await page.getByRole('tab', { name: 'Misc', exact: true }).click();
-      await page.getByRole('tabpanel', { name: 'Misc' }).getByRole('img').waitFor();
+      await page
+        .getByRole('tabpanel', { name: 'Misc' })
+        .getByRole('img', { name: 'Dot-matrix compass rose' })
+        .waitFor();
       assert.ok(page.url().includes('bio=misc'));
     }
+    console.log(`Appearance and bio graphics passed at ${width}px in turquoise light/dark and black-white dark.`);
 
     await page.goto(base + '/good-things');
     await checkLoaded(page);

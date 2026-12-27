@@ -1,12 +1,19 @@
 import '../styles/site-navigation.css';
 import { useSyncExternalStore } from 'react';
-import { RiComputerLine, RiMoonLine, RiSunLine } from '@remixicon/react';
+import { RiCheckLine, RiComputerLine, RiMoonLine, RiSunLine } from '@remixicon/react';
 import { useColorMode } from '../styles/color-mode';
-import { DEFAULT_PALETTE, paletteIds, palettes, usePalette } from '../styles/palette';
+import { DEFAULT_PALETTE, paletteIds, palettes, primitiveColors, usePalette } from '../styles/palette';
 
 const subscribe = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
+
+const palettePairs = {
+  teal: [primitiveColors.teal, primitiveColors.pink],
+  turquoise: [primitiveColors.turquoise, primitiveColors.mint],
+  sage: [primitiveColors.sage, primitiveColors.gold],
+  blackwhite: [primitiveColors.black, primitiveColors.white],
+} as const;
 
 type AppearanceControlsProps = { presentation?: 'compact' | 'labeled' };
 
@@ -68,8 +75,17 @@ export function AppearanceControls({ presentation = 'compact' }: AppearanceContr
               aria-pressed={id === activePalette}
               onClick={() => setPalette(id)}
             >
-              <span className="appearance-swatch" style={{ background: palettes[id].swatch }} aria-hidden="true" />
-              {presentation === 'labeled' && <span className="appearance-option-label">{palettes[id].label}</span>}
+              <span className="appearance-swatch-pair" aria-hidden="true">
+                {palettePairs[id].map((color) => (
+                  <span key={color} className="appearance-swatch" style={{ background: color }} />
+                ))}
+              </span>
+              {presentation === 'labeled' && (
+                <>
+                  <span className="appearance-option-label">{palettes[id].label}</span>
+                  <RiCheckLine className="appearance-selection-check" aria-hidden="true" size={15} />
+                </>
+              )}
             </button>
           ))}
         </div>
