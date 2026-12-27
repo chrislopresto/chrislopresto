@@ -748,3 +748,15 @@
   visibility: visible;
   color: var(--site-ink);
 }
+
+/* Category pages do not render a second header row until the first section is in view.
+   Keep its measured height available for anchors and reading-edge tracking,
+   but outside flow so crossing that edge cannot shift the content. */
+.site-header-stack .site-category-dock {
+  position: absolute;
+  inset: 100% 0 auto;
+}
+.site-header-stack .site-category-dock[aria-hidden='true'] {
+  visibility: hidden;
+  pointer-events: none;
+}

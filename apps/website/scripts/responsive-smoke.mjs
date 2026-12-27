@@ -96,6 +96,10 @@ try {
     await page.goto(base + '/');
     await checkLoaded(page);
     await assertHeader(page, 'Home');
+    assert.equal(await page.locator('.home-current-section').isVisible(), false, 'Home has no overview dock');
+    const homeHeroDocY = await page
+      .locator('.home-primary-print')
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     await page.getByRole('heading', { name: 'Chris LoPresto', exact: true }).waitFor();
     const headerHeight = await page.locator('.site-global-header').evaluate((el) => el.getBoundingClientRect().height);
     assert.ok(headerHeight < 110, `Header uses ${headerHeight}px at ${width}px`);
@@ -206,51 +210,21 @@ try {
       before.forEach((box, i) => assertStable(box, after[i], `Close drawer ${width}px ${visibleElements[i]}`));
       console.log(`Stable navigation geometry at ${width}px (${palette} ${mode}).`);
 
-      // Each bio uses a compact, distinct original SVG ornament, not
-      // a large secondary photo. Exercise wrapping and actual render at all widths.
-      for (const [bio, graphic] of [
-        ['Software', 'Dot-matrix computer terminal'],
-        ['Music', 'Dot-matrix piano keyboard with musical notes'],
-        ['Misc', 'Dot-matrix playing card'],
-      ]) {
-        const id = bio.toLowerCase();
-        const nav = page.getByRole('navigation', { name: 'Home sections' });
-        const jump = nav.getByRole('link', { name: bio, exact: true });
-        await jump.focus();
-        await page.keyboard.press('Enter');
-        await page.waitForURL(`**/#${id}`);
-        await page.waitForFunction(
-          (id) => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === id,
-          id,
-        );
-        const panel = page.locator(`#${id}`);
-        assert.doesNotMatch(await panel.innerText(), /\bA (software bio|music bio|miscellaneous blurb)\b/i);
-        const graphicElement = panel.getByRole('img', { name: graphic, exact: true });
-        await graphicElement.waitFor();
-        const graphicWidth = await graphicElement.evaluate((el) => el.getBoundingClientRect().width);
-        assert.ok(graphicWidth >= 70 && graphicWidth <= 109, `Unexpected bio graphic size: ${graphicWidth}px`);
-        await assertNoOverflow(page, `bio ${bio}`, width);
-        if (width === 390 && (palette === 'blackwhite' || mode === 'light')) {
-          await panel.scrollIntoViewIfNeeded();
-          await screenshot(page, `bio-${bio.toLowerCase()}-${width}-${palette}-${mode}`);
-        }
-      }
-      await page
-        .getByRole('navigation', { name: 'Home sections' })
-        .getByRole('link', { name: 'Software', exact: true })
-        .click();
-      await page.waitForURL('**/#software');
-      assert.equal(await page.getByRole('tab').count(), 0, 'Home bios are stacked, not tab panels');
-      for (const id of ['software', 'music', 'misc', 'good-things', 'thoughts', 'design-system'])
-        await page.locator(`#${id}`).waitFor();
+      // Home has four primary sections. The original three biographies are
+      // visible as subsections of Bio and do not compete with Music's page preview.
+      const homeNav = page.getByRole('navigation', { name: 'Home sections' });
+      await homeNav.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(180);
+      await page.locator('.home-current-section').waitFor({ state: 'hidden' });
+      assert.equal(await homeNav.getByRole('link').count(), 4);
+      assert.equal(await page.getByRole('tab').count(), 0);
       for (const [label, id] of [
+        ['Bio', 'bio'],
+        ['Music', 'music'],
         ['Good Things', 'good-things'],
         ['Thoughts', 'thoughts'],
-        ['Design System', 'design-system'],
       ]) {
-        const jump = page
-          .getByRole('navigation', { name: 'Home sections' })
-          .getByRole('link', { name: label, exact: true });
+        const jump = homeNav.getByRole('link', { name: label, exact: true });
         await jump.focus();
         await page.keyboard.press('Enter');
         await page.waitForURL(`**/#${id}`);
@@ -258,11 +232,40 @@ try {
           (id) => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === id,
           id,
         );
+        await assertHeader(page, 'Home');
+        await page.waitForFunction((id) => {
+          const dock = document.querySelector('.home-category-dock');
+          const section = document.getElementById(id);
+          if (!dock || !section) return false;
+          const top = section.getBoundingClientRect().top;
+          return top >= dock.getBoundingClientRect().bottom - 2 && top < window.innerHeight;
+        }, id);
+        const heroDocY = await page
+          .locator('.home-primary-print')
+          .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+        assert.ok(Math.abs(heroDocY - homeHeroDocY) < 1, 'Home dock must not shift document geometry');
+        await assertNoOverflow(page, `home #${id}`, width);
+        if ((width === 390 || width === 1280) && palette === 'turquoise' && mode === 'light') {
+          await screenshot(page, `home-${id}-${width}`);
+        }
       }
+      for (const [id, graphic] of [
+        ['software', 'Dot-matrix computer terminal'],
+        ['bio-music', 'Dot-matrix piano keyboard with musical notes'],
+        ['misc', 'Dot-matrix playing card'],
+      ]) {
+        const panel = page.locator(`#bio #${id}`);
+        await panel.waitFor();
+        assert.doesNotMatch(await panel.innerText(), /\bA (software bio|music bio|miscellaneous blurb)\b/i);
+        const art = panel.getByRole('img', { name: graphic, exact: true });
+        await art.waitFor();
+        const markWidth = await art.evaluate((el) => el.getBoundingClientRect().width);
+        assert.ok(markWidth >= 70 && markWidth <= 109, `Unexpected bio graphic size: ${markWidth}px`);
+      }
+      assert.equal(await page.locator('main #design-system').count(), 0);
       await page.locator('#good-things a[href="/good-things"]').waitFor();
       await page.locator('#music a[href="/music"]').waitFor();
       await page.locator('#thoughts a[href="/thoughts"]').waitFor();
-      await page.locator('#design-system a[href^="/storybook"]').waitFor();
     }
 
     if (width === 390) {
@@ -327,9 +330,18 @@ try {
 
       await page.goto(base + '/?bio=misc');
       await page.waitForURL('**/#misc');
-      await page.locator('#misc').getByRole('img', { name: 'Dot-matrix playing card' }).waitFor();
+      await page.locator('#bio #misc').getByRole('img', { name: 'Dot-matrix playing card' }).waitFor();
       await page.waitForFunction(
-        () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'misc',
+        () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
+      );
+      await page.goto(base + '/?bio=music');
+      await page.waitForURL('**/#bio-music');
+      await page
+        .locator('#bio #bio-music')
+        .getByRole('img', { name: 'Dot-matrix piano keyboard with musical notes' })
+        .waitFor();
+      await page.waitForFunction(
+        () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
       );
       await page.waitForTimeout(180);
       await page.locator('#music').evaluate((el) => el.scrollIntoView({ block: 'start' }));
@@ -337,16 +349,21 @@ try {
       await page.waitForFunction(
         () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'music',
       );
-      await page.locator('#music').getByRole('img', { name: 'Dot-matrix piano keyboard with musical notes' }).waitFor();
       await page
         .getByRole('navigation', { name: 'Home sections' })
-        .getByRole('link', { name: 'Software', exact: true })
+        .getByRole('link', { name: 'Bio', exact: true })
         .click();
-      await page.waitForURL('**/#software');
+      await page.waitForURL('**/#bio');
       await page.goBack();
       await page.waitForURL('**/#music');
       await page.goForward();
-      await page.waitForURL('**/#software');
+      await page.waitForURL('**/#bio');
+      await page.waitForTimeout(180);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForFunction(
+        () => document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
+      );
+      await page.waitForURL('**/');
     }
     console.log(`Appearance and bio graphics passed at ${width}px in turquoise light/dark and black-white dark.`);
 
@@ -395,16 +412,9 @@ try {
     }
     const sectionNav = page.getByRole('navigation', { name: 'Music sections' });
     const currentSection = page.locator('.site-header-stack .music-current-section');
-    await currentSection.waitFor();
+    assert.equal(await currentSection.isVisible(), false, 'Music has no overview dock');
     assert.equal(await page.locator('.site-global-header .site-desktop-nav').count(), 0);
     assert.equal(await page.locator('.site-global-header .music-page-title').innerText(), 'Music');
-    assert.ok(await currentSection.locator('.music-dot-art').count());
-    const primary = await page.locator('.site-global-header').boundingBox();
-    const dock = await page.locator('.music-section-dock').boundingBox();
-    assert.ok(
-      primary && dock && dock.y >= primary.y + primary.height - 1,
-      'Category dock must sit below primary Music header',
-    );
     const headerWidth = await page.locator('.site-global-header').evaluate((el) => [el.clientWidth, el.scrollWidth]);
     assert.ok(headerWidth[1] <= headerWidth[0] + 1, `Music header clips at ${width}px`);
     const sections = [
@@ -415,12 +425,14 @@ try {
       ['Contact', 'contact'],
     ];
     assert.equal(await sectionNav.getByRole('link').count(), sections.length);
+    await sectionNav.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(180);
+    await currentSection.waitFor({ state: 'hidden' });
     for (const [label] of sections) {
       const mark = sectionNav.getByRole('link', { name: label, exact: true }).locator('.music-dot-art');
       await mark.waitFor();
       const markBounds = await mark.boundingBox();
-      const dockMark = await currentSection.locator('.music-dot-art').boundingBox();
-      assert.ok(Math.abs(markBounds.width - dockMark.width) < 1, 'Category nav and dock artwork sizes must agree');
+      assert.ok(Math.abs(markBounds.width - 24.8) < 1, 'Category nav marks use compact dock size');
     }
     const musicHeading = page.getByRole('heading', { name: 'Recordings', exact: true });
     await page.evaluate(() => document.fonts.ready);
@@ -499,6 +511,12 @@ try {
         id,
       );
       assert.equal(await currentSection.locator('.music-current-section-label').innerText(), label);
+      const primary = await page.locator('.site-global-header').boundingBox();
+      const dock = await page.locator('.music-section-dock').boundingBox();
+      assert.ok(primary && dock && dock.y >= primary.y + primary.height - 1, 'Category dock sits below Music header');
+      const dockMark = await currentSection.locator('.music-dot-art').boundingBox();
+      const mark = await jump.locator('.music-dot-art').boundingBox();
+      assert.ok(Math.abs(mark.width - dockMark.width) < 1, 'Category nav and dock artwork sizes agree');
       assert.equal(await page.locator('.site-global-header .music-page-title').innerText(), 'Music');
       await assertNoOverflow(page, `/music#${id}`, width);
       if (id === 'performances') {
@@ -554,9 +572,7 @@ try {
       await assertNoOverflow(page, '/music', width);
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForFunction(
-        () =>
-          document.querySelector('.site-header-stack .music-current-section')?.getAttribute('data-music-section') ===
-          'overview',
+        () => document.querySelector('.music-section-dock')?.getAttribute('aria-hidden') === 'true',
       );
       if (width === 390 || width === 1280) await screenshot(page, `music-${width}-${palette}-${mode}`);
       const beforeMusic = await geometry(page, '.site-global-header .brand-wordmark-art');
@@ -650,7 +666,11 @@ try {
     await checkLoaded(page);
     await page.getByRole('heading', { name: 'Thoughts', exact: true }).waitFor();
     await assertHeader(page, 'Thoughts');
+    assert.equal(await page.locator('.thoughts-current-section').isVisible(), false, 'Thoughts has no overview dock');
     const thoughtsNav = page.getByRole('navigation', { name: 'Thoughts sections' });
+    await thoughtsNav.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(180);
+    await page.locator('.thoughts-current-section').waitFor({ state: 'hidden' });
     for (const [label, id] of [
       ['Talks', 'talks'],
       ['Articles', 'articles'],

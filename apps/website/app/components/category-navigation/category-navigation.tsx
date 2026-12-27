@@ -5,12 +5,10 @@ import { DotIcon, type DotIconName } from '../dot-icon/dot-icon';
 export type CategoryPage = 'home' | 'music' | 'thoughts';
 export type CategoryItem = { id: string; label: string; icon: DotIconName; artClassName?: string };
 export const homeCategories = [
-  { id: 'software', label: 'Software', icon: 'system' },
+  { id: 'bio', label: 'Bio', icon: 'human' },
   { id: 'music', label: 'Music', icon: 'keyboard' },
-  { id: 'misc', label: 'Misc', icon: 'playingCard' },
   { id: 'good-things', label: 'Good Things', icon: 'heart' },
   { id: 'thoughts', label: 'Thoughts', icon: 'thoughts' },
-  { id: 'design-system', label: 'Design System', icon: 'book' },
 ] as const satisfies readonly CategoryItem[];
 export const thoughtsCategories = [
   { id: 'talks', label: 'Talks', icon: 'presentation' },
@@ -101,6 +99,10 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       document.querySelector<HTMLElement>('.site-header-stack') ??
       document.querySelector<HTMLElement>('.site-global-header');
     const validIds = new Set(categories.map(({ id }) => id));
+    const dock = header?.querySelector<HTMLElement>('.site-category-dock');
+    const index = content.querySelector<HTMLElement>('.site-category-nav');
+    const headerOffset = () =>
+      (header?.getBoundingClientRect().height ?? 0) + (dock?.getBoundingClientRect().height ?? 0);
     let active = '';
     let frame = 0;
     let settleTimer = 0;
@@ -109,7 +111,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
 
     const isModalOpen = () => !!document.querySelector('.site-menu-popup, [cmdk-dialog]');
     const measure = () => {
-      const height = header?.getBoundingClientRect().height;
+      const height = headerOffset();
       if (!height) return;
       content.style.setProperty('--category-header-offset', `${height}px`);
       if (page === 'music') content.style.setProperty('--music-header-offset', `${height}px`);
@@ -139,6 +141,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     const categoryForHash = (hash: string) => {
       const raw = hash.replace(/^#/, '');
       if (validIds.has(raw)) return raw;
+      if (page === 'home' && ['software', 'bio-music', 'misc'].includes(raw)) return 'bio';
       const resolved = resolveHash?.(hash);
       return resolved && validIds.has(resolved) ? resolved : undefined;
     };
@@ -165,7 +168,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
           return;
         }
       }
-      const edge = (header?.getBoundingClientRect().bottom ?? 0) + 24;
+      const edge = (header?.getBoundingClientRect().bottom ?? 0) + (dock?.getBoundingClientRect().height ?? 0) + 24;
       let current = 'overview';
       for (const { id } of categories) {
         const section = document.getElementById(id);
@@ -176,6 +179,11 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
         current = categories.at(-1)?.id ?? current;
       }
+      // The full index owns navigation until it has passed behind the dock.
+      // A direct jump may still hold its explicit category independently.
+      const indexBottom = index?.getBoundingClientRect().bottom;
+      const dockBottom = (header?.getBoundingClientRect().bottom ?? 0) + (dock?.getBoundingClientRect().height ?? 0);
+      if (indexBottom !== undefined && indexBottom > dockBottom) current = 'overview';
       publish(current);
       if (fromScroll) syncUrl(current);
     };
@@ -197,14 +205,16 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
         return;
       }
       const legacy = legacyQueryKey && url.searchParams.get(legacyQueryKey);
-      if (!url.hash && legacyQueryKey && legacy && validIds.has(legacy)) {
+      const legacyTarget = page === 'home' && legacy === 'music' ? 'bio-music' : legacy;
+      const legacyCategory = legacyTarget ? categoryForHash(`#${legacyTarget}`) : undefined;
+      if (!url.hash && legacyQueryKey && legacyTarget && legacyCategory) {
         url.searchParams.delete(legacyQueryKey);
-        url.hash = legacy;
+        url.hash = legacyTarget;
         window.history.replaceState(window.history.state, '', url);
-        lockTo(legacy);
+        lockTo(legacyCategory);
         window.requestAnimationFrame(() => {
           measure();
-          document.getElementById(legacy)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+          document.getElementById(legacyTarget)?.scrollIntoView({ block: 'start', behavior: 'instant' });
           settleLock();
         });
         return;
@@ -234,6 +244,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     const observer = new ResizeObserver(onResize);
     observer.observe(content);
     if (header) observer.observe(header);
+    if (dock) observer.observe(dock);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('hashchange', readLocation);

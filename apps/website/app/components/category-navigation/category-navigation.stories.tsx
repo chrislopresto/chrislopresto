@@ -7,7 +7,7 @@ const meta = {
   title: 'Components/Category Navigation',
   component: CategoryNavigation,
   tags: ['autodocs'],
-  args: { items: homeCategories, activeSection: 'software', label: 'Home sections' },
+  args: { items: homeCategories, activeSection: 'bio', label: 'Home sections' },
 } satisfies Meta<typeof CategoryNavigation>;
 export default meta;
 type Story = StoryObj<typeof meta>;

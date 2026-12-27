@@ -82,42 +82,78 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           className="home-jump-nav"
         />
 
-        <section className="home-bio-content" id="software" aria-labelledby="home-software-heading">
-          <h2 id="home-software-heading">
-            <DotIcon name={homeCategories[0].icon} size={26} />
-            Software
+        <section className="home-primary-section" id="bio" aria-labelledby="home-bio-heading">
+          <h2 id="home-bio-heading">
+            <DotIcon name={homeCategories[0].icon} size={30} />
+            Bio
           </h2>
-          <BioMark kind="software" />
-          <p>
-            Chris is an engineering leader with experience building teams and inspiring change. He has a track record of
-            accelerating product development while leveling up engineering and design orgs. Over the course of his
-            career, Chris has played with Patriot Missile System schematics, been CTO of a venture-funded startup, given
-            conference talks, and accrued several stories.
-          </p>
+          <div className="home-bio-group">
+            <section className="home-bio-content" id="software" aria-labelledby="home-software-heading">
+              <h3 id="home-software-heading">
+                <DotIcon name="system" size={21} />
+                Software
+              </h3>
+              <BioMark kind="software" />
+              <p>
+                Chris is an engineering leader with experience building teams and inspiring change. He has a track
+                record of accelerating product development while leveling up engineering and design orgs. Over the
+                course of his career, Chris has played with Patriot Missile System schematics, been CTO of a
+                venture-funded startup, given conference talks, and accrued several stories.
+              </p>
+            </section>
+
+            <section className="home-bio-content" id="bio-music" aria-labelledby="home-bio-music-heading">
+              <h3 id="home-bio-music-heading">
+                <DotIcon name="keyboard" size={21} />
+                Music
+              </h3>
+              <BioMark kind="music" />
+              <p>
+                Chris has performed at iconic venues<sup>1</sup> and dive bars
+                <sup>2</sup> around the world
+                <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo. Chris has performed on
+                Late Show with David Letterman, Jimmy Kimmel Live!, X Factor, and morning shows that film far too early.
+              </p>
+              <div className="home-bio-footnotes">
+                <hr />
+                <p>
+                  <sup>1</sup>&nbsp;Carnegie Hall
+                  <br />
+                  <sup>2</sup>&nbsp;The Ground Floor
+                  <br />
+                  <sup>3</sup>&nbsp;Olympic arena in Beijing
+                </p>
+              </div>
+            </section>
+
+            <section className="home-bio-content" id="misc" aria-labelledby="home-misc-heading">
+              <h3 id="home-misc-heading">
+                <DotIcon name="playingCard" size={21} />
+                Misc
+              </h3>
+              <BioMark kind="misc" />
+              <p>
+                Chris is an Eagle Scout who has visited 47 of the 50 states and ridden a private elevator with a pope
+                <sup>4</sup>. He is always game to debate which is better, cake or pie
+                <sup>5</sup>.
+              </p>
+              <div className="home-bio-footnotes">
+                <hr />
+                <p>
+                  <sup>4</sup>&nbsp;Neither of us was pope at the time
+                  <br />
+                  <sup>5</sup>&nbsp;Cake
+                </p>
+              </div>
+            </section>
+          </div>
         </section>
 
-        <section className="home-bio-content" id="music" aria-labelledby="home-music-heading">
+        <section className="home-primary-section" id="music" aria-labelledby="home-music-heading">
           <h2 id="home-music-heading">
-            <DotIcon name={homeCategories[1].icon} size={26} />
+            <DotIcon name={homeCategories[1].icon} size={30} />
             Music
           </h2>
-          <BioMark kind="music" />
-          <p>
-            Chris has performed at iconic venues<sup>1</sup> and dive bars
-            <sup>2</sup> around the world
-            <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo. Chris has performed on Late
-            Show with David Letterman, Jimmy Kimmel Live!, X Factor, and morning shows that film far too early.
-          </p>
-          <div className="home-bio-footnotes">
-            <hr />
-            <p>
-              <sup>1</sup>&nbsp;Carnegie Hall
-              <br />
-              <sup>2</sup>&nbsp;The Ground Floor
-              <br />
-              <sup>3</sup>&nbsp;Olympic arena in Beijing
-            </p>
-          </div>
           <div className="home-music-preview">
             <img
               src={musicPhoto}
@@ -143,30 +179,9 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           </Link>
         </section>
 
-        <section className="home-bio-content" id="misc" aria-labelledby="home-misc-heading">
-          <h2 id="home-misc-heading">
-            <DotIcon name={homeCategories[2].icon} size={26} />
-            Misc
-          </h2>
-          <BioMark kind="misc" />
-          <p>
-            Chris is an Eagle Scout who has visited 47 of the 50 states and ridden a private elevator with a pope
-            <sup>4</sup>. He is always game to debate which is better, cake or pie
-            <sup>5</sup>.
-          </p>
-          <div className="home-bio-footnotes">
-            <hr />
-            <p>
-              <sup>4</sup>&nbsp;Neither of us was pope at the time
-              <br />
-              <sup>5</sup>&nbsp;Cake
-            </p>
-          </div>
-        </section>
-
-        <section className="home-bio-content" id="good-things" aria-labelledby="home-good-things-heading">
+        <section className="home-primary-section" id="good-things" aria-labelledby="home-good-things-heading">
           <h2 id="home-good-things-heading">
-            <DotIcon name={homeCategories[3].icon} size={26} />
+            <DotIcon name={homeCategories[2].icon} size={30} />
             Good Things
           </h2>
           <p>A few good things I appreciate in life.</p>
@@ -189,9 +204,9 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           </Link>
         </section>
 
-        <section className="home-bio-content" id="thoughts" aria-labelledby="home-thoughts-heading">
+        <section className="home-primary-section" id="thoughts" aria-labelledby="home-thoughts-heading">
           <h2 id="home-thoughts-heading">
-            <DotIcon name={homeCategories[4].icon} size={26} />
+            <DotIcon name={homeCategories[3].icon} size={30} />
             Thoughts
           </h2>
           <div className="home-talks-preview">
@@ -211,21 +226,6 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           <Link to="/thoughts" className="home-section-link">
             All Thoughts <span aria-hidden="true">→</span>
           </Link>
-        </section>
-
-        <section className="home-bio-content" id="design-system" aria-labelledby="home-design-system-heading">
-          <h2 id="home-design-system-heading">
-            <DotIcon name={homeCategories[5].icon} size={26} />
-            Design System
-          </h2>
-          <div className="home-system-links">
-            <Link to="/design-system">
-              Color, typography, spacing <span aria-hidden="true">→</span>
-            </Link>
-            <a href="/storybook/">
-              Storybook components <span aria-hidden="true">→</span>
-            </a>
-          </div>
         </section>
       </div>
     </div>

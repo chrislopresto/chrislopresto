@@ -195,6 +195,7 @@ export function Main() {
           {header}
           <div
             className={`site-category-dock ${categoryPage === 'music' ? 'music-section-dock' : `${categoryPage}-category-dock`}`}
+            aria-hidden={activeCategory === 'overview' ? true : undefined}
           >
             {music && isMusicSectionId(activeCategory) ? (
               <MusicSectionIndicator section={activeCategory} />
