@@ -117,6 +117,11 @@
 .music-anchor-alias {
   scroll-margin-top: calc(var(--music-header-offset) + var(--music-nav-height) + var(--site-spacing-sm));
 }
+/* The first section immediately follows the dock; no additional gap here,
+   so following its link pins the nav against the global header as well. */
+.music-page #performances {
+  scroll-margin-top: calc(var(--music-header-offset) + var(--music-nav-height));
+}
 .music-anchor-alias {
   display: block;
   height: 0;
