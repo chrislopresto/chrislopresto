@@ -3,3 +3,51 @@
   background-color: var(--site-background);
   color: var(--site-ink);
 }
+
+/* Storybook Docs applies a separate typographic reset. Keep the actual site
+   specimens and the shared scales component on their own design tokens. */
+.sbdocs .system-scales {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--site-spacing-md);
+  font-family: var(--site-font-sans);
+  color: var(--site-ink);
+}
+
+.sbdocs .system-scales .display-type {
+  font-family: var(--site-font-editorial);
+  font-size: var(--site-type-display);
+  color: var(--site-ink);
+}
+
+.sbdocs .system-scales .brand-wordmark,
+.sbdocs .brand-wordmark {
+  font-family: var(--site-font-brand);
+  font-weight: 700;
+}
+
+.sbdocs .system-scales :is(h2, h3, h4) {
+  font-family: var(--site-font-sans);
+  color: var(--site-ink);
+}
+
+.sbdocs .system-scales dt {
+  font-style: normal;
+}
+
+.sbdocs .system-scales dd {
+  margin-block: 0;
+}
+
+.sbdocs .system-scales code {
+  font-family: monospace;
+}
+
+.sbdocs .system-scales .system-font-sample {
+  line-height: 1.1;
+}
+
+.sbdocs .system-scales .system-type-scale dd {
+  line-height: 1.1;
+}
