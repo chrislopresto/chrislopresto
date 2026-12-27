@@ -70,14 +70,6 @@ const dotCss = cva({
   },
 });
 
-const finePrintCss = css({
-  fontSize: '.6rem',
-  fontWeight: 400,
-  letterSpacing: 'normal',
-  textTransform: 'none',
-  color: 'var(--music-olive)',
-});
-
 export function ServiceToggle({ value, onChange, css: cssProp = {} }: ServiceToggleProps): ReactElement {
   const checked = value === 'apple-music';
 
@@ -95,7 +87,6 @@ export function ServiceToggle({ value, onChange, css: cssProp = {} }: ServiceTog
         <span className={dotCss({ position: checked ? 'right' : 'left' })} />
       </span>
       <span className={labelCss({ active: checked })}>Apple Music</span>
-      <span className={finePrintCss}>· your choice</span>
     </button>
   );
 }

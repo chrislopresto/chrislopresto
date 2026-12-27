@@ -98,7 +98,9 @@ function PerformanceCard({ performance }: { performance: Performance }) {
           {performance.videos.map((video) => (
             <div className="music-video" key={video.id}>
               <VideoFacade video={video} variant="card" />
-              {video.title !== performance.name && <h4>{video.title}</h4>}
+              {video.title !== performance.name && (
+                <h4>{video.title.replace(/ · Live on Letterman$| — Jimmy Kimmel Live!$/, '')}</h4>
+              )}
               {/* The two Kimmel clips describe the same appearance. Its
                  artist credit is displayed once in the performance header. */}
               {!performance.detail && <p className="music-media-note">{video.caption}</p>}

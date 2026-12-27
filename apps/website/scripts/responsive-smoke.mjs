@@ -288,6 +288,8 @@ try {
       ['Contact', 'contact'],
     ];
     assert.equal(await sectionNav.getByRole('link').count(), sections.length);
+    const navWidths = await sectionNav.evaluate((el) => [el.clientWidth, el.scrollWidth]);
+    if (width >= 375) assert.ok(navWidths[1] <= navWidths[0] + 1, `Music category nav clips labels at ${width}px`);
     for (const [, id] of sections) {
       assert.equal(
         await page.locator(`#${id} .music-dot-art`).count(),

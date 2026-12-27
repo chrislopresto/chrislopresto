@@ -287,6 +287,20 @@
 .music-contact-note {
   margin-top: var(--site-spacing-md);
 }
+@media (max-width: 559px) {
+  .music-jump-nav {
+    width: calc(100% + 2 * var(--site-layout-gutter));
+    max-width: none;
+    margin-inline: calc(-1 * var(--site-layout-gutter));
+    padding-inline: 0.25rem;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .music-jump-nav a {
+    font-size: 0.75rem;
+    padding-inline: 0.2rem;
+  }
+}
 @media (min-width: 560px) {
   .music-rider > div {
     grid-template-columns: 6rem minmax(0, 1fr);
