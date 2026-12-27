@@ -80,7 +80,7 @@ export function SystemScales() {
                   {font === 'brand' ? 'Marvin Visions Big' : font === 'editorial' ? 'Fraunces' : 'System sans'}
                 </strong>
               </div>
-              <code>font.site.{font}</code>
+              <code>fonts.site.{font}</code>
             </div>
           ))}
         </div>
@@ -90,7 +90,7 @@ export function SystemScales() {
             .map(([name, value]) => (
               <div key={name}>
                 <dt>
-                  <code>fontSize.site.{name}</code>
+                  <code>fontSizes.site.{name}</code>
                   <span>{value}</span>
                 </dt>
                 <dd style={{ fontSize: `var(--site-type-${name})` }}>Aa Bb 0123</dd>
@@ -134,7 +134,7 @@ export function SystemScales() {
           <div>
             <div className="system-shape system-print-sample" />
             <code>print registration</code>
-            <span>{printScale.offset} steps</span>
+            <span>{printScale.offset} per step</span>
           </div>
         </div>
       </section>
