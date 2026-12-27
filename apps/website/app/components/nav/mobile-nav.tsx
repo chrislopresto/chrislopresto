@@ -46,7 +46,7 @@ export function MobileNav({ css: cssProp = {}, defaultOpen = false, onSearch }: 
           <Drawer.Popup className="site-menu-popup">
             <div className="site-menu-header">
               <Drawer.Title className="site-menu-title">
-                <Wordmark variant="name-registration" />
+                <Wordmark variant="name-registration" className="site-header-mark" />
               </Drawer.Title>
               <Drawer.Close className="site-menu-icon" aria-label="Close navigation menu">
                 <RiCloseLine size={24} aria-hidden="true" />

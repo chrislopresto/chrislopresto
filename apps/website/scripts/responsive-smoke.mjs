@@ -24,6 +24,22 @@ async function assertNoOverflow(page, route, width) {
   );
 }
 
+async function geometry(page, selector) {
+  return page.locator(selector).evaluate((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+}
+
+function assertStable(before, after, label) {
+  for (const axis of ['x', 'y', 'width', 'height']) {
+    assert.ok(
+      Math.abs(before[axis] - after[axis]) < 0.5,
+      `${label}: ${axis} changed from ${before[axis]} to ${after[axis]}`,
+    );
+  }
+}
+
 async function checkLoaded(page) {
   await page.locator('main').waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -72,11 +88,31 @@ try {
         await screenshot(page, `footer-${width}-${palette}-${mode}`);
       }
       const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
+      await menuButton.scrollIntoViewIfNeeded();
+      const visibleElements = [
+        '.site-global-header',
+        '.site-global-header .brand-wordmark-art',
+        '.site-global-header .site-menu-icon',
+        '.home-primary-print',
+        '.home-about-intro',
+        '.home-bio-tabs',
+      ];
+      const before = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
       await menuButton.click();
       const drawer = page.getByRole('dialog');
       await drawer.getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret' }).waitFor();
       await drawer.getByRole('link', { name: 'Storybook', exact: true }).waitFor();
       await drawer.getByRole('link', { name: 'Bluesky', exact: true }).waitFor();
+      const during = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
+      before.forEach((box, i) => assertStable(box, during[i], `Open drawer ${width}px ${visibleElements[i]}`));
+      if (width < 768) {
+        const drawerHeader = await geometry(page, '.site-menu-header');
+        const drawerMark = await geometry(page, '.site-menu-header .brand-wordmark-art');
+        const drawerClose = await geometry(page, '.site-menu-header .site-menu-icon');
+        assertStable(before[0], drawerHeader, `Drawer header ${width}px`);
+        assertStable(before[1], drawerMark, `Drawer wordmark ${width}px`);
+        assertStable(before[2], drawerClose, `Drawer close button ${width}px`);
+      }
       const drawerWidth = await drawer.evaluate((el) => [el.clientWidth, el.scrollWidth]);
       assert.ok(drawerWidth[1] <= drawerWidth[0] + 1, 'Drawer controls overflow at ' + width);
       assert.equal(
@@ -93,12 +129,16 @@ try {
       await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
       await drawer.waitFor({ state: 'hidden' });
 
+      const after = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
+      before.forEach((box, i) => assertStable(box, after[i], `Close drawer ${width}px ${visibleElements[i]}`));
+      console.log(`Stable navigation geometry at ${width}px (${palette} ${mode}).`);
+
       // Each bio uses a compact, distinct original SVG ornament, not
       // a large secondary photo. Exercise wrapping and actual render at all widths.
       for (const [bio, graphic] of [
         ['Software', 'Dot-matrix computer terminal'],
         ['Music', 'Dot-matrix piano keyboard with musical notes'],
-        ['Misc', 'Dot-matrix compass rose'],
+        ['Misc', 'Dot-matrix terminal with musical notes'],
       ]) {
         await page.getByRole('tab', { name: bio, exact: true }).click();
         const panel = page.getByRole('tabpanel', { name: bio });
@@ -157,7 +197,7 @@ try {
       await page.getByRole('tab', { name: 'Misc', exact: true }).click();
       await page
         .getByRole('tabpanel', { name: 'Misc' })
-        .getByRole('img', { name: 'Dot-matrix compass rose' })
+        .getByRole('img', { name: 'Dot-matrix terminal with musical notes' })
         .waitFor();
       assert.ok(page.url().includes('bio=misc'));
     }
