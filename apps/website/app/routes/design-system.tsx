@@ -211,6 +211,98 @@ function WordmarkSizes() {
   );
 }
 
+function WordmarkKerning() {
+  const [mode, setMode] = useState<PaletteMode>('dark');
+  const [color, setColor] = useState<keyof typeof primitiveColors>('orange');
+  const sampleStyles = {
+    '--wordmark-cyan': primitiveColors.turquoise,
+    '--wordmark-pink': primitiveColors.pink,
+    '--wordmark-gold': primitiveColors.gold,
+    '--wordmark-o-color': primitiveColors[color],
+  } as CSSProperties;
+
+  return (
+    <section className="reference-type wordmark-reference" id="wordmark-kerning">
+      <div className="wordmark-reference-heading">
+        <h2>Wordmark kerning</h2>
+        <span>Marvin Visions Big · 80% first o</span>
+        <div className="wordmark-mode" role="group" aria-label="Kerning preview color mode">
+          {(['light', 'dark'] as const).map((value) => (
+            <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>
+              {value === 'light' ? 'Light' : 'Dark'}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="wordmark-studies" data-palette="turquoise" data-color-mode={mode} style={sampleStyles}>
+        <div className="wordmark-flat-heading">
+          <h3>First-o color</h3>
+          <div className="wordmark-flat-colors" role="group" aria-label="First-o color">
+            {(Object.keys(primitiveColors) as (keyof typeof primitiveColors)[]).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={primitiveLabels[value]}
+                title={primitiveLabels[value]}
+                aria-pressed={color === value}
+                style={{ '--flat-swatch': primitiveColors[value] } as CSSProperties}
+                onClick={() => setColor(value)}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="wordmark-study">
+          <h3>Reference</h3>
+          <div className="reference-specimen-grid">
+            <div className="wordmark-specimen">
+              <p>Original 80% disk spacing</p>
+              <Wordmark position="first" treatment="ball-register" font="marvin" diskScale={0.8} />
+            </div>
+            <div className="wordmark-specimen">
+              <p>Unmodified lettering</p>
+              <div className="wordmark wordmark--marvin" role="img" aria-label="Chris LoPresto">
+                <span aria-hidden="true">Chris LoPresto</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        {([['disk', 'Solid disk'], ['glyph', 'Marvin letter o']] as const).map(([shape, label]) => (
+          <div className="wordmark-study" key={shape}>
+            <h3>{label} · tight spacing</h3>
+            <div className="reference-specimen-grid">
+              {([['plain', 'Flat'], ['ball-register', 'Layered o']] as const).map(([treatment, title]) => (
+                <div className="wordmark-specimen" key={treatment}>
+                  <p>{title}</p>
+                  <div
+                    className={`wordmark wordmark--marvin wordmark--${treatment} wordmark--tight`}
+                    role="img"
+                    aria-label="Chris LoPresto"
+                  >
+                    <span aria-hidden="true">
+                      Chris{' '}
+                      <span className="wordmark-surname">
+                        L
+                        {shape === 'disk' ? (
+                          <span className="wordmark-disk-slot" style={{ '--disk-scale': 0.8 } as CSSProperties}>
+                            <span className="wordmark-disk" />
+                          </span>
+                        ) : (
+                          <span className="wordmark-glyph-o">o</span>
+                        )}
+                        Presto
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function DesignSystem() {
   return (
     <article className="site-reference">
@@ -238,6 +330,7 @@ export default function DesignSystem() {
           </div>
         </section>
       ))}
+      <WordmarkKerning />
       <WordmarkSizes />
       <WordmarkStudies />
       <section className="reference-type" id="typography">

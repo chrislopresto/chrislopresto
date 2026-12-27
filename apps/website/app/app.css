@@ -906,3 +906,25 @@
   outline: 2px solid var(--site-ink);
   outline-offset: 2px;
 }
+
+/* Tight inline letter replacements preserve the visual continuity of LoPresto. */
+.wordmark--tight .wordmark-disk-slot {
+  width: calc(var(--disk-size) * var(--disk-scale));
+  margin-inline: -0.025em -0.015em;
+}
+.wordmark--tight .wordmark-disk-slot .wordmark-disk {
+  background: var(--wordmark-o-color);
+}
+.wordmark-glyph-o {
+  display: inline-block;
+  color: var(--wordmark-o-color);
+  font-size: 0.8em;
+  transform: translateY(-0.085em);
+  margin-inline: -0.03em -0.03em;
+}
+.wordmark--ball-register .wordmark-glyph-o {
+  text-shadow:
+    0.026em 0.035em 0 var(--wordmark-cyan),
+    0.052em 0.07em 0 var(--wordmark-pink),
+    0.078em 0.105em 0 var(--wordmark-gold);
+}
