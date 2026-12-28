@@ -17,7 +17,7 @@ const overlayStyle = css({
   position: 'fixed',
   inset: 0,
   bg: 'rgba(0, 0, 0, 0.5)',
-  zIndex: 100,
+  zIndex: 'var(--site-layer-overlay)',
 });
 
 const contentStyle = css({
@@ -32,7 +32,7 @@ const contentStyle = css({
   borderColor: 'border',
   borderRadius: 'lg',
   overflow: 'hidden',
-  zIndex: 101,
+  zIndex: 'var(--site-layer-panel)',
 });
 
 const inputStyle = css({

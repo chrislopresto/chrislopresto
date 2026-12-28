@@ -1,5 +1,6 @@
 import type { Preview, Decorator } from '@storybook/react-vite';
 import { createElement } from 'react';
+import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 import './storybook-preview.css';
 import '../app/app.css';
 import '../app/styles/motion-preference.css';
@@ -23,6 +24,12 @@ const preview: Preview = {
   parameters: {
     docs: { container: AppearanceDocsContainer },
     actions: { argTypesRegex: '^on[A-Z].*' },
+    viewport: {
+      options: {
+        ...MINIMAL_VIEWPORTS,
+        mobile1: { ...MINIMAL_VIEWPORTS.mobile1, styles: { width: '390px', height: '844px' } },
+      },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,

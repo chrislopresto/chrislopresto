@@ -396,7 +396,7 @@ export const gear: GearGroup[] = [
     ],
   },
   {
-    kind: 'Acoustic guitar',
+    kind: 'Guitar',
     art: 'guitar',
     items: [
       {

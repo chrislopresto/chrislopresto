@@ -1,6 +1,7 @@
 import { atomWithStorage } from 'jotai/utils';
 import { useAtom } from 'jotai';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useContext, useEffect, useSyncExternalStore } from 'react';
+import { AppearancePreviewContext } from './appearance-preview-context';
 
 export const MOTION_PREFERENCE_KEY = '@chrislopresto/website/motionPreference';
 export const PREFERS_REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -23,14 +24,20 @@ function getSystemMotion(): ResolvedMotion {
 }
 
 export function useMotionPreference() {
+  const preview = useContext(AppearancePreviewContext);
   const [storedPreference, setMotionPreference] = useAtom(motionPreferenceAtom);
-  const preference = motionPreferences.includes(storedPreference) ? storedPreference : 'system';
+  const preference =
+    preview?.motionPreference ?? (motionPreferences.includes(storedPreference) ? storedPreference : 'system');
   const systemMotion = useSyncExternalStore<ResolvedMotion | undefined>(subscribe, getSystemMotion, () => undefined);
-  const motion = preference === 'system' ? systemMotion : preference;
+  const motion = preview?.motion ?? (preference === 'system' ? systemMotion : preference);
 
   useEffect(() => {
-    if (motion) document.documentElement.setAttribute('data-motion', motion);
-  }, [motion]);
+    if (!preview && motion) document.documentElement.setAttribute('data-motion', motion);
+  }, [motion, preview]);
 
-  return { motion, motionPreference: preference, setMotionPreference };
+  return {
+    motion,
+    motionPreference: preference,
+    setMotionPreference: preview?.setMotionPreference ?? setMotionPreference,
+  };
 }

@@ -494,41 +494,42 @@ export function MusicPage() {
         <SectionHeading id="gear-title" mark="gear">
           Gear
         </SectionHeading>
-        <div className="music-gear-grid">
-          <div>
-            <h3>Instruments</h3>
-            <GearRoster groups={gear} />
-          </div>
-          <div className="music-gear-context">
-            <div>
-              <h3>Technology</h3>
-              <ul className="music-tech-list">
-                {techHighlights.map((item) => (
-                  <li key={item}>{item.includes('·') ? <strong>{item}</strong> : item}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="music-backstory">
-              <h3>Background</h3>
-              <p className="music-media-note">
-                {identityLines
-                  .slice(1)
-                  .map((line) => line.replace(/\.$/, ''))
-                  .join(' · ')}
-              </p>
-              <p className="music-media-note">Live, studio, touring, technology; pop, folk, Latin.</p>
-              <p className="music-media-note">
-                {education.school}, {education.university}
-              </p>
-              <ul className="music-degrees music-media-note">
-                {education.degrees.map((degree) => (
-                  <li key={degree.kind}>
-                    {degree.kind} — {degree.detail}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+        <GearRoster groups={gear} />
+      </MusicSection>
+
+      <MusicSection id="technology" aria-labelledby="technology-title">
+        <SectionHeading id="technology-title" mark="technology">
+          Technology
+        </SectionHeading>
+        <ul className="music-tech-list">
+          {techHighlights.map((item) => (
+            <li key={item}>{item.includes('·') ? <strong>{item}</strong> : item}</li>
+          ))}
+        </ul>
+      </MusicSection>
+
+      <MusicSection id="background" aria-labelledby="background-title">
+        <SectionHeading id="background-title" mark="background">
+          Background
+        </SectionHeading>
+        <div className="music-backstory">
+          <p className="music-media-note">
+            {identityLines
+              .slice(1)
+              .map((line) => line.replace(/\.$/, ''))
+              .join(' · ')}
+          </p>
+          <p className="music-media-note">Live, studio, touring, technology; pop, folk, Latin.</p>
+          <p className="music-media-note">
+            {education.school}, {education.university}
+          </p>
+          <ul className="music-degrees music-media-note">
+            {education.degrees.map((degree) => (
+              <li key={degree.kind}>
+                {degree.kind} — {degree.detail}
+              </li>
+            ))}
+          </ul>
         </div>
       </MusicSection>
 

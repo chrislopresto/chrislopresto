@@ -711,8 +711,7 @@ try {
       await page.mouse.wheel(0, -Math.ceil(distance));
       await page.waitForFunction(
         () =>
-          window.scrollY <= 1 &&
-          document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
+          window.scrollY <= 1 && document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
       );
       await page.waitForURL('**/');
     }
@@ -758,7 +757,7 @@ try {
     await page.locator('.site-global-header .brand-wordmark').waitFor();
     await page.locator('main .music-dot-art').first().waitFor();
     assert.equal(await page.locator('main').count(), 1, 'Music should use the shared main landmark');
-    for (const section of ['Performances', 'Recordings', 'Gear', 'Photos', 'Contact']) {
+    for (const section of ['Performances', 'Recordings', 'Gear', 'Technology', 'Background', 'Photos', 'Contact']) {
       await page.getByRole('heading', { name: section, exact: true }).waitFor();
     }
     const sectionNav = page.getByRole('navigation', { name: 'Music sections' });
@@ -772,6 +771,8 @@ try {
       ['Performances', 'performances'],
       ['Recordings', 'recordings'],
       ['Gear', 'gear'],
+      ['Technology', 'technology'],
+      ['Background', 'background'],
       ['Photos', 'photos'],
       ['Contact', 'contact'],
     ];
@@ -851,6 +852,13 @@ try {
       /CLP-0732|Side [AB]\b|On tape|On air|On record|Date unconfirmed|Also play|Genres/i,
     );
     const gearSection = page.locator('#gear');
+    await gearSection.getByText('Guitar', { exact: true }).waitFor();
+    assert.equal(await gearSection.getByRole('heading', { name: 'Technology' }).count(), 0);
+    assert.equal(await gearSection.getByRole('heading', { name: 'Background' }).count(), 0);
+    assert.equal(await page.locator('#technology .music-tech-list li').count(), 3);
+    assert.equal(await page.locator('#background .music-degrees li').count(), 2);
+    assert.equal(await page.locator('#technology [data-dot-icon="mixer"]').count(), 1);
+    assert.equal(await page.locator('#background [data-dot-icon="graduation"]').count(), 1);
     const gearRoster = gearSection.locator('.music-gear-roster');
     assert.equal(await gearRoster.locator('.music-gear-group').count(), 5);
     assert.equal(await gearRoster.locator('.music-gear-art').count(), 5);

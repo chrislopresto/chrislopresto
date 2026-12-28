@@ -176,8 +176,7 @@
 }
 .music-performance h3,
 .music-track-heading h3,
-.music-track-heading h4,
-.music-gear-grid h3 {
+.music-track-heading h4 {
   font-size: var(--site-type-body);
   font-weight: 720;
   line-height: 1.25;
@@ -290,22 +289,10 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.music-gear-grid {
-  display: grid;
-  gap: var(--site-spacing-lg);
-  grid-template-columns: minmax(0, 1fr);
-}
-.music-gear-grid h3 {
-  margin-bottom: var(--site-spacing-sm);
-}
 .music-tech-list {
   padding: 0;
   margin: 0;
   list-style: none;
-}
-.music-gear-context {
-  display: grid;
-  gap: var(--site-spacing-lg);
 }
 .music-tech-list li {
   font-size: var(--site-type-body);

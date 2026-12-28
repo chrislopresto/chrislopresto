@@ -2,7 +2,7 @@
    sits on the page, with registration following the actual contour. */
 .music-gear-roster {
   display: grid;
-  gap: var(--site-spacing-lg);
+  gap: var(--site-spacing-xl);
   margin: 0;
   max-width: 42rem;
 }
@@ -15,15 +15,19 @@
   display: flex;
   align-items: center;
   gap: var(--site-spacing-sm);
-  min-height: 2.5rem;
+  min-height: 1.85rem;
+  margin-bottom: var(--site-spacing-md);
   color: var(--site-ink);
   font-size: var(--site-type-body);
   font-weight: 750;
   line-height: 1.15;
+  text-decoration: underline;
+  text-decoration-color: var(--music-accent);
+  text-underline-offset: 0.24em;
 }
 .music-gear-art {
-  width: 3.8rem;
-  height: 2.5rem;
+  width: 2.7rem;
+  height: 1.7rem;
   flex: 0 0 auto;
   color: var(--site-ink);
 }

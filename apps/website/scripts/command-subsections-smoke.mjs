@@ -17,6 +17,8 @@ const labels = [
   'Music / Performances',
   'Music / Recordings',
   'Music / Gear',
+  'Music / Technology',
+  'Music / Background',
   'Music / Photos',
   'Music / Contact',
   'Thoughts / Talks',
@@ -232,6 +234,19 @@ async function run(engine, browser, viewport) {
     path: '/music',
     anchor: 'gear',
     smooth: true,
+  });
+  await chooseSection(page, {
+    query: 'MainStage',
+    label: 'Music / Technology',
+    path: '/music',
+    anchor: 'technology',
+    keyboard: true,
+  });
+  await chooseSection(page, {
+    query: 'Rutgers',
+    label: 'Music / Background',
+    path: '/music',
+    anchor: 'background',
   });
   const beforeEscape = await scrollY(page);
   const idx = await historyIndex(page);
