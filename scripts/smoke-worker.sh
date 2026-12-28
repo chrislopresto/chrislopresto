@@ -31,9 +31,12 @@ curl --silent --show-error --fail "$base$asset" > /dev/null
 status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$base/this-route-does-not-exist")
 [[ "$status" = 404 ]]
 echo 'Worker smoke checks passed.'
-pnpm --filter @chrislopresto/website exec node scripts/home-mosaic-smoke.mjs "$base"
-pnpm --filter @chrislopresto/website exec node scripts/storybook-appearance-smoke.mjs "$base"
-pnpm --filter @chrislopresto/website exec node scripts/good-things-smoke.mjs "$base"
-pnpm --filter @chrislopresto/website exec node scripts/command-subsections-smoke.mjs "$base"
-pnpm --filter @chrislopresto/website exec node scripts/webkit-motion-smoke.mjs "$base"
-pnpm --filter @chrislopresto/website exec node scripts/responsive-smoke.mjs "$base"
+# The default local command stays exhaustive. CI passes a subset to each
+# runner so expensive browser processes never contend on one machine.
+if [[ "$#" -eq 0 ]]; then
+  set -- home-mosaic-smoke.mjs storybook-appearance-smoke.mjs good-things-smoke.mjs command-subsections-smoke.mjs webkit-motion-smoke.mjs responsive-smoke.mjs
+fi
+for suite in "$@"; do
+  [[ "$suite" =~ ^[a-z-]+-smoke\.mjs$ ]] || { echo "Invalid smoke suite: $suite" >&2; exit 1; }
+  pnpm --filter @chrislopresto/website exec node "scripts/$suite" "$base"
+done

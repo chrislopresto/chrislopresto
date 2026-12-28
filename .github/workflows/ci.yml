@@ -2,47 +2,228 @@ name: CI
 on:
   push:
 
+# Obsolete branch pushes shouldn't queue behind their superseded checks.
+# Main deployments retain independent runs for every commit.
+concurrency:
+  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
-  build:
-    # Playwright 1.58 supports Ubuntu 24.04; ubuntu-latest now resolves to 26.04.
+  validate:
+    name: Validate workspace
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Keep the image version in sync with the exact Playwright lockfile version.
+    # The pinned image includes Chromium, WebKit and OS libraries; no apt downloads.
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0
+      options: --ipc=host
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Install mise and repository tools
-        uses: jdx/mise-action@v5
+      - uses: jdx/mise-action@v5
         with:
           version: '2026.12.19'
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(mise exec -- pnpm store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install dependencies
         run: mise run setup
       - name: Display version info
         run: |
           mise exec -- node --version
           mise exec -- pnpm --version
+          mise exec -- pnpm --filter @chrislopresto/website exec playwright --version
           mise exec -- pnpm --filter @chrislopresto/website exec wrangler --version
-      - name: Install Playwright Chromium, WebKit and system dependencies
-        run: mise exec -- pnpm --filter @chrislopresto/website exec playwright install --with-deps chromium webkit
-      - name: Validate and build workspace
-        run: mise run ci
+      - name: Test, lint, typecheck and format
+        run: mise run check
+
+  bundle:
+    name: Build Worker and Storybook
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@v5
+        with:
+          version: '2026.12.19'
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(mise exec -- pnpm store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install dependencies
+        run: mise run setup
+      - name: Build website and Storybook once, with Chromatic dependency stats
+        env:
+          STORYBOOK_STATS: '1'
+        run: mise exec -- pnpm --filter @chrislopresto/website run cloudflare:build
+      - name: Verify Storybook dependency graph
+        run: test -s apps/website/build/client/storybook/preview-stats.json
       - name: Validate Workers build without deploying
         run: mise run cloudflare:check
-      - name: Smoke-test Worker routes and static assets
+      - name: Package exact Worker and Storybook build
+        run: |
+          mkdir -p "$RUNNER_TEMP/worker-output"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          tar -czf "$RUNNER_TEMP/worker-output/worker-build.tar.gz" apps/website/build
+          # Tracked source only, including original modes; never .git, local
+          # untracked files, dependency caches or environment secrets.
+          git archive --format=tar.gz --output="$RUNNER_TEMP/worker-output/source.tar.gz" "$GITHUB_SHA"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/worker-output/commit"
+          cd "$RUNNER_TEMP/worker-output"
+          sha256sum worker-build.tar.gz source.tar.gz > worker-build.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-build-${{ github.sha }}
+          path: ${{ runner.temp }}/worker-output
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+
+  browser:
+    name: Browser · ${{ matrix.shard }}
+    needs: bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      HUSKY: '0' # Source archive intentionally contains no Git metadata.
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0
+      options: --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: Storybook and command palette
+            suites: storybook-appearance-smoke.mjs command-subsections-smoke.mjs
+          - shard: Good Things and Home mosaic
+            suites: good-things-smoke.mjs home-mosaic-smoke.mjs
+          - shard: Native motion WebKit
+            suites: webkit-motion-smoke.mjs
+            motion_engine: webkit
+          - shard: Native motion Chromium
+            suites: webkit-motion-smoke.mjs
+            motion_engine: chromium
+          - shard: Responsive small
+            suites: responsive-smoke.mjs
+            responsive_shard: small
+          - shard: Responsive medium
+            suites: responsive-smoke.mjs
+            responsive_shard: medium
+          - shard: Responsive wide and shared
+            suites: responsive-smoke.mjs
+            responsive_shard: wide
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: worker-build-${{ github.sha }}
+          path: ${{ runner.temp }}/worker-output
+      - name: Restore exact source and Worker build
+        run: |
+          test "$(cat "$RUNNER_TEMP/worker-output/commit")" = "$GITHUB_SHA"
+          (cd "$RUNNER_TEMP/worker-output" && sha256sum -c worker-build.sha256)
+          tar -xzf "$RUNNER_TEMP/worker-output/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/worker-output/worker-build.tar.gz"
+          test ! -e .git
+          test -s .node-version && test -s pnpm-lock.yaml && test -s mise.toml
+          test -s apps/website/wrangler.toml && test -s scripts/smoke-worker.sh
+      - uses: jdx/mise-action@v5
+        with:
+          version: '2026.12.19'
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(mise exec -- pnpm store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install dependencies
+        run: mise run setup
+      - name: Smoke-test Worker routes and selected browser suite
         env:
           RESPONSIVE_SCREENSHOT_DIR: ${{ runner.temp }}/responsive-screenshots
-        run: mise run cloudflare:smoke
+          SMOKE_SUITES: ${{ matrix.suites }}
+          RESPONSIVE_SHARD: ${{ matrix.responsive_shard || 'all' }}
+          MOTION_ENGINE: ${{ matrix.motion_engine || 'all' }}
+        run: |
+          # These suite names are fixed in the matrix above.
+          mise exec -- bash scripts/smoke-worker.sh $SMOKE_SUITES
       - name: Upload responsive screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: responsive-site-screenshots
+          name: responsive-screenshots-${{ strategy.job-index }}
           path: ${{ runner.temp }}/responsive-screenshots
           if-no-files-found: ignore
-      - name: Run Chromatic
+
+  chromatic:
+    name: Publish Chromatic
+    needs: bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@v5
+        with:
+          version: '2026.12.19'
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(mise exec -- pnpm store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install dependencies
+        run: mise run setup
+      - uses: actions/download-artifact@v4
+        with:
+          name: worker-build-${{ github.sha }}
+          path: ${{ runner.temp }}/worker-output
+      - name: Restore exact Storybook build
+        run: |
+          test "$(cat "$RUNNER_TEMP/worker-output/commit")" = "$GITHUB_SHA"
+          (cd "$RUNNER_TEMP/worker-output" && sha256sum -c worker-build.sha256)
+          tar -xzf "$RUNNER_TEMP/worker-output/worker-build.tar.gz"
+      - name: Publish existing Storybook and exit after upload
         uses: chromaui/action@latest
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN_APPS_WEBSITE }}
           workingDir: apps/website
+          storybookBuildDir: build/client/storybook
+          exitOnceUploaded: true
           autoAcceptChanges: 'main'
           skip: 'dependabot/**'
+
+  # Preserve the previous required check name; no failed or skipped dependency
+  # becomes a green aggregate merely because the job was skipped.
+  build:
+    name: build
+    if: always()
+    needs: [validate, bundle, browser, chromatic]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every CI suite and Chromatic upload
+        env:
+          VALIDATE: ${{ needs.validate.result }}
+          BUNDLE: ${{ needs.bundle.result }}
+          BROWSER: ${{ needs.browser.result }}
+          CHROMATIC: ${{ needs.chromatic.result }}
+        run: |
+          printf 'Validation: %s\nBuild: %s\nBrowser shards: %s\nChromatic upload: %s\n' "$VALIDATE" "$BUNDLE" "$BROWSER" "$CHROMATIC"
+          test "$VALIDATE" = success
+          test "$BUNDLE" = success
+          test "$BROWSER" = success
+          test "$CHROMATIC" = success

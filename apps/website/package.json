@@ -16,7 +16,7 @@
     "typegen": "wrangler types --include-runtime=false",
     "typecheck": "react-router typegen && tsc --build --noEmit",
     "storybook": "storybook dev",
-    "storybook:build": "storybook build -o ./public/storybook && touch ./public/storybook/.gitkeep",
+    "storybook:build": "storybook build -o ./public/storybook ${STORYBOOK_STATS:+--stats-json} && touch ./public/storybook/.gitkeep",
     "chromatic:build-storybook": "storybook build --webpack-stats-json",
     "cloudflare:build": "pnpm run build && pnpm run storybook:build && cp -r ./public/storybook ./build/client/"
   },
