@@ -7,6 +7,16 @@ assert.ok(base, 'Worker URL is required');
 const output = process.env.RESPONSIVE_SCREENSHOT_DIR;
 if (output) await mkdir(output, { recursive: true });
 
+// Keep the local default exhaustive; CI partitions independent viewports.
+const shards = {
+  all: { widths: [320, 375, 390, 430, 1280], shared: true },
+  small: { widths: [320, 375], shared: false },
+  medium: { widths: [390, 430], shared: false },
+  wide: { widths: [1280], shared: true },
+};
+const shard = process.env.RESPONSIVE_SHARD ?? 'all';
+assert.ok(Object.hasOwn(shards, shard), `Unknown responsive shard: ${shard}`);
+const { widths, shared } = shards[shard];
 const browser = await chromium.launch({ headless: true });
 
 async function screenshot(page, name) {
@@ -188,7 +198,7 @@ async function choose(page, scope, name) {
 }
 
 try {
-  for (const width of [320, 375, 390, 430, 1280]) {
+  for (const width of widths) {
     const context = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 900 } });
     const page = await context.newPage();
 
@@ -1133,6 +1143,12 @@ try {
     await context.close();
   }
 
+  if (shared) await runSharedChecks();
+} finally {
+  await browser.close();
+}
+
+async function runSharedChecks() {
   // Art direction for the Music hero must remain readable from the narrowest
   // phone to a wide desktop and switch to the panoramic asset only when docked
   // desktop composition has enough room. Save a focused set of review images.
@@ -1650,6 +1666,4 @@ try {
   );
   await legacyBioContext.close();
   console.log('Legacy bio preference migration and independent voice persistence passed.');
-} finally {
-  await browser.close();
 }

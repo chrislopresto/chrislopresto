@@ -526,10 +526,18 @@ async function runWithVisualRetry(engine, browser, viewport, fallback = false, h
   }
 }
 
-for (const [engine, launcher] of [
+const engines = [
   ['WebKit', webkit],
   ['Chromium', chromium],
-]) {
+];
+const engineFilter = process.env.MOTION_ENGINE ?? 'all';
+assert.ok(
+  engineFilter === 'all' || engines.some(([engine]) => engine.toLowerCase() === engineFilter),
+  `Unknown motion engine: ${engineFilter}`,
+);
+for (const [engine, launcher] of engines.filter(
+  ([name]) => engineFilter === 'all' || name.toLowerCase() === engineFilter,
+)) {
   const browser = await launcher.launch({ headless: true });
   try {
     for (const viewport of [
