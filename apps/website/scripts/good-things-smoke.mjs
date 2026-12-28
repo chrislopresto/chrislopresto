@@ -129,9 +129,16 @@ for (const [engine, launcher] of [
       const precedingSearch = page.getByRole('searchbox', { name: 'Search good things' });
       await precedingSearch.click();
       await page.keyboard.press('Tab');
-      await page.waitForFunction(() => document.activeElement.closest('.things-view-toggle') && document.activeElement.textContent.includes('Mosaic'));
+      await page.waitForFunction(
+        () =>
+          document.activeElement.closest('.things-view-toggle') &&
+          document.activeElement.textContent.includes('Mosaic'),
+      );
       await page.keyboard.press('ArrowRight');
-      await page.waitForFunction(() => document.activeElement.closest('.things-view-toggle') && document.activeElement.textContent.includes('List'));
+      await page.waitForFunction(
+        () =>
+          document.activeElement.closest('.things-view-toggle') && document.activeElement.textContent.includes('List'),
+      );
       await page.keyboard.press('Space');
       await page.getByRole('list', { name: 'Good Things list' }).waitFor();
       await page.keyboard.press('ArrowLeft');
@@ -141,11 +148,18 @@ for (const [engine, launcher] of [
       await page.keyboard.press('Tab');
       await page.waitForFunction(() => document.activeElement.matches('.mosaic-tile'));
       await page.keyboard.press('Shift+Tab');
-      await page.waitForFunction(() => document.activeElement.closest('.things-view-toggle') && document.activeElement.textContent.includes('Mosaic'));
+      await page.waitForFunction(
+        () =>
+          document.activeElement.closest('.things-view-toggle') &&
+          document.activeElement.textContent.includes('Mosaic'),
+      );
       await page.keyboard.press('Tab');
       await page.waitForFunction(() => document.activeElement.matches('.mosaic-tile'));
       const tiles = mosaic.getByRole('button');
-      assert.equal(await tiles.evaluateAll((buttons) => buttons.filter((button) => button.dataset.mosaicActive === 'true').length), 1);
+      assert.equal(
+        await tiles.evaluateAll((buttons) => buttons.filter((button) => button.dataset.mosaicActive === 'true').length),
+        1,
+      );
       const centerIndex = await tiles.evaluateAll((buttons) => {
         const outer = buttons[0].closest('.mosaic').getBoundingClientRect();
         const centerX = (outer.left + outer.right) / 2;
@@ -190,7 +204,10 @@ for (const [engine, launcher] of [
         if (key === 'ArrowDown') assert.ok(focused.y >= before.y + before.height - 1);
         assert.equal(focused.active, 'true');
       }
-      assert.equal(await tiles.evaluateAll((buttons) => buttons.filter((button) => button.dataset.mosaicActive === 'true').length), 1);
+      assert.equal(
+        await tiles.evaluateAll((buttons) => buttons.filter((button) => button.dataset.mosaicActive === 'true').length),
+        1,
+      );
       await page.keyboard.press('Tab');
       assert.equal(
         await page.evaluate(() => !!document.activeElement.closest('.mosaic')),

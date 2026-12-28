@@ -109,7 +109,9 @@ function MosaicRoot({ className = '', children, style, onFocus, onBlur, ...props
           // Safari can skip native buttons in its default sequential Tab mode.
           // A single list entry proxy forwards real focus to the remembered picture.
           if (event.target === event.currentTarget) {
-            event.currentTarget.querySelector<HTMLButtonElement>('[data-mosaic-active="true"]')?.focus({ preventScroll: true });
+            event.currentTarget
+              .querySelector<HTMLButtonElement>('[data-mosaic-active="true"]')
+              ?.focus({ preventScroll: true });
           }
         }}
         onBlur={(event) => {

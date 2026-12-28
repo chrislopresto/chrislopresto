@@ -352,8 +352,12 @@ export default function Things() {
     const index = buttons.indexOf(event.currentTarget);
     if (!buttons.length || index < 0) return;
     event.preventDefault();
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 :
-      (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? buttons.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
     buttons[next]?.focus();
   }
 
@@ -422,7 +426,9 @@ export default function Things() {
             onFocus={(event) => {
               setViewFocusWithin(true);
               if (event.target === event.currentTarget) {
-                event.currentTarget.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+                event.currentTarget
+                  .querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+                  ?.focus({ preventScroll: true });
               }
             }}
             onBlur={(event) => {
