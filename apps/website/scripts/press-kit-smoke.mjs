@@ -20,7 +20,7 @@ try {
       await page.getByRole('heading', { name: 'Press Kit', exact: true }).waitFor();
       await page.getByText('This is an unlisted page. Anyone with the URL can access it.').waitFor();
       const assets = page.locator('.press-asset');
-      assert.equal(await assets.count(), 4);
+      assert.equal(await assets.count(), 7);
       for (const asset of await assets.all()) {
         await asset.scrollIntoViewIfNeeded();
         const image = asset.locator('img');
@@ -54,7 +54,7 @@ try {
       await page.keyboard.press('Control+k');
       const command = page.getByRole('dialog');
       await command.waitFor();
-      await command.getByRole('combobox').fill('press kit');
+      await page.getByPlaceholder('Type a command or search...').fill('press kit');
       assert.equal(await command.getByText('Press Kit', { exact: true }).count(), 0);
       await page.keyboard.press('Escape');
       await command.waitFor({ state: 'hidden' });
