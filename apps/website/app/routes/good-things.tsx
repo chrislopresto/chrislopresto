@@ -128,6 +128,8 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
   }
 
   return (
+    // Native dialog backdrop click supplements Escape and the Close button.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={dialog}
       className="thing-detail"

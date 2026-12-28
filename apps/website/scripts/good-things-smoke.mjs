@@ -101,7 +101,12 @@ for (const [engine, launcher] of [
         hitAreas.every(([w, h]) => w >= 24 && h >= 24),
         'All compact pictures meet the 24px minimum pointer target',
       );
-      assert.ok(await mosaic.locator('img').evaluateAll((images) => images.every((image) => getComputedStyle(image).objectFit === 'cover')), 'Poster thumbnails crop tightly');
+      assert.ok(
+        await mosaic
+          .locator('img')
+          .evaluateAll((images) => images.every((image) => getComputedStyle(image).objectFit === 'cover')),
+        'Poster thumbnails crop tightly',
+      );
       const hero = await mosaic.boundingBox();
       assert.ok(hero.height <= 480, 'All things fit in one compact hero');
       if (width === 390 || width === 1440) {
