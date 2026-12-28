@@ -76,7 +76,7 @@ const brand = () =>
 function image(path, attrs = '') {
   return '<img src="' + dataUrl(path) + '" alt="" ' + attrs + '>';
 }
-const homePhoto = 'images/chris-louise-spin.jpg';
+const homePortrait = 'music/images/chris-lopresto-headshot.jpg';
 const musicPhoto = 'music/images/music-stage-panorama.webp';
 const railsPhoto = 'images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
 const emberPhoto = 'images/chris-lopresto-speaking-at-ember-conf-2016.jpg';
@@ -181,10 +181,11 @@ const cards = [
     name: 'home',
     mode: 'light',
     body:
-      '<main class="card"><div class="header">' +
+      '<main class="card home"><div class="header">' +
       brand() +
-      '<p>Engineering leader. Musician.</p></div><div class="hero-print">' +
-      image(homePhoto) +
+      '<p>Engineering leader. Musician.</p></div><div class="portrait">' +
+      image(homePortrait, 'class="portrait-source"') +
+      '<svg class="portrait-dot-matrix" viewBox="0 0 48 52" aria-hidden="true"></svg>' +
       '</div></main>',
   },
   {
@@ -255,6 +256,42 @@ try {
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all([...document.images].map((img) => img.decode()));
+      // The homepage portrait is a real dot matrix sampled from Chris's existing
+      // black-and-white headshot, not a synthetic portrait. Variable-radius ink
+      // dots preserve shadows, aviators, and the highlights at small preview sizes.
+      const source = document.querySelector('.portrait-source');
+      const dots = document.querySelector('.portrait-dot-matrix');
+      if (source && dots) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 48;
+        canvas.height = 52;
+        const ctx = canvas.getContext('2d');
+        const cropWidth = source.naturalWidth * 0.83;
+        const cropHeight = cropWidth * 52 / 48;
+        ctx.drawImage(
+          source,
+          source.naturalWidth * 0.10,
+          source.naturalHeight * 0.015,
+          cropWidth,
+          cropHeight,
+          0, 0, 48, 52,
+        );
+        const { data } = ctx.getImageData(0, 0, 48, 52);
+        for (let y = 0; y < 52; y++) {
+          for (let x = 0; x < 48; x++) {
+            const i = 4 * (y * 48 + x);
+            const luminance = (data[i] * 0.2126 + data[i + 1] * 0.7152 + data[i + 2] * 0.0722) / 255;
+            const ink = Math.max(0, Math.min(1, (0.95 - luminance) * 1.15));
+            const radius = 0.48 * Math.sqrt(ink);
+            if (radius < 0.10) continue;
+            const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            dot.setAttribute('cx', String(x + 0.5));
+            dot.setAttribute('cy', String(y + 0.5));
+            dot.setAttribute('r', radius.toFixed(3));
+            dots.append(dot);
+          }
+        }
+      }
     });
     const geometry = await page.evaluate(() => {
       const brand = document.querySelector('.brand-wordmark').getBoundingClientRect();

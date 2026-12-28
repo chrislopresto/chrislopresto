@@ -32,3 +32,20 @@ body { background: var(--site-background); color: var(--site-ink); font-family: 
 .contact .graphic { position: absolute; top: 230px; left: 0; right: 0; display: grid; place-items: center; }
 .contact .dot-art { filter: drop-shadow(3px 3px 0 var(--site-color-turquoise)) drop-shadow(3px 2px 0 var(--site-color-pink)); }
 .contact .caption { position: absolute; bottom: 85px; left: 0; right: 0; font-weight: 550; font-size: 31px; margin: 0; }
+
+.home .header { top: 68px; gap: 14px; }
+.home .portrait {
+  position: absolute;
+  left: 50%;
+  top: 220px;
+  width: 266px;
+  height: 288px;
+  transform: translateX(-50%);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  border: 2px solid var(--site-ink);
+  box-shadow: 4px 4px 0 var(--site-color-turquoise), 8px 8px 0 var(--site-color-pink), 12px 12px 0 var(--site-color-gold);
+  padding: 6px;
+}
+.portrait-source { display: none; }
+.portrait-dot-matrix { display: block; fill: currentColor; width: 100%; height: 100%; }
