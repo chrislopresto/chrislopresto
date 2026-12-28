@@ -691,14 +691,28 @@ try {
         .click();
       await page.waitForURL('**/#bio');
       await waitForSectionScroll(page);
+      // Back/Forward is a history assertion; test manual scrolling separately
+      // from a fresh deep link instead of racing history scroll restoration.
       await page.goBack();
       await page.waitForURL('**/#music');
       await page.goForward();
       await page.waitForURL('**/#bio');
-      await page.mouse.wheel(0, -1);
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.reload();
+      await checkLoaded(page);
       await page.waitForFunction(
-        () => document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
+        () =>
+          window.scrollY > 100 &&
+          document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio' &&
+          !document.documentElement.dataset.sectionJump,
+      );
+      const viewport = page.viewportSize();
+      await page.mouse.move(8, Math.floor(viewport.height / 2));
+      const distance = await page.evaluate(() => window.scrollY + 100);
+      await page.mouse.wheel(0, -Math.ceil(distance));
+      await page.waitForFunction(
+        () =>
+          window.scrollY <= 1 &&
+          document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
       );
       await page.waitForURL('**/');
     }
