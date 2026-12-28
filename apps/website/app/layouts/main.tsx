@@ -73,6 +73,7 @@ const overviewIcons: Record<CategoryPage, DotIconName> = { home: 'home', music: 
 function detailBreadcrumb(pathname: string): {
   ancestors: BreadcrumbAncestor[];
   label: string;
+  compactLabel?: string;
   icon: DotIconName;
 } | null {
   if (pathname === '/design-system/studies') {
@@ -87,13 +88,19 @@ function detailBreadcrumb(pathname: string): {
       entry.path.startsWith('/thoughts/') && (pathname === entry.path || pathname === `${entry.path}/transcript`),
   );
   if (!talk) return null;
-  const ancestors: BreadcrumbAncestor[] = [
-    { label: 'Thoughts', to: '/thoughts', icon: 'thoughts' },
-    { label: 'Talks', to: '/thoughts#talks', icon: 'presentation' },
-  ];
   const transcript = pathname.endsWith('/transcript');
-  if (transcript) ancestors.push({ label: talk.label, to: talk.path, icon: 'presentation' });
-  return { ancestors, label: transcript ? 'Transcript' : talk.label, icon: transcript ? 'article' : 'presentation' };
+  const compactTalkLabel = talk.path.includes('hot-swapping') ? 'RailsConf ’18' : 'EmberConf ’16';
+  const ancestors: BreadcrumbAncestor[] = [
+    { label: 'Thoughts', to: '/thoughts', icon: 'thoughts', compact: 'icon' },
+    { label: 'Talks', to: '/thoughts#talks', icon: 'presentation', compact: transcript ? 'icon' : undefined },
+  ];
+  if (transcript) ancestors.push({ label: talk.label, to: talk.path, icon: 'presentation', compact: compactTalkLabel });
+  return {
+    ancestors,
+    label: transcript ? 'Transcript' : talk.label,
+    compactLabel: transcript ? undefined : compactTalkLabel,
+    icon: transcript ? 'article' : 'presentation',
+  };
 }
 
 export function Main() {
@@ -238,11 +245,16 @@ export function Main() {
         <div className="site-header-stack">
           {header}
           <div className="site-category-dock site-detail-dock">
-            <BreadcrumbNavigation ancestors={detail.ancestors} current="page">
+            <BreadcrumbNavigation ancestors={detail.ancestors} current="page" currentLabel={detail.label}>
               <span className="site-current-category">
                 <DotIcon name={detail.icon} size={25} className="category-dot-art" />
                 <span className="site-current-category-label" title={detail.label}>
-                  {detail.label}
+                  <span className={detail.compactLabel ? 'site-breadcrumb-full-label' : undefined}>{detail.label}</span>
+                  {detail.compactLabel && (
+                    <span className="site-breadcrumb-compact-label" aria-hidden="true">
+                      {detail.compactLabel}
+                    </span>
+                  )}
                 </span>
               </span>
             </BreadcrumbNavigation>

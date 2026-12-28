@@ -55,10 +55,24 @@ async function assertShareMetadata(page, path, imageName) {
   assert.equal(result.ogImage, `${base}/${imageName}`);
   assert.equal(result.ogWidth, '1200');
   assert.equal(result.ogHeight, '630');
-  assert.equal(result.touchIcon, '/apple-touch-icon.png');
+  assert.equal(result.touchIcon, '/apple-touch-icon.png?v=cl');
   const response = await page.request.get(result.ogImage);
   assert.ok(response.ok());
   assert.match(response.headers()['content-type'], /image\/jpeg/);
+  const svg = await page.request.get(base + '/favicon.svg?v=cl');
+  assert.ok(svg.ok());
+  assert.match(await svg.text(), /<title>Chris LoPresto<\/title>/);
+  assert.match(await (await page.request.get(base + '/favicon.svg?v=cl')).text(), /<path fill="#121413"/);
+  for (const [icon, size] of [
+    ['favicon-32.png?v=cl', 32],
+    ['apple-touch-icon.png?v=cl', 180],
+  ]) {
+    const png = await page.request.get(base + '/' + icon);
+    assert.ok(png.ok());
+    const bytes = await png.body();
+    assert.equal(bytes.readUInt32BE(16), size);
+    assert.equal(bytes.readUInt32BE(20), size);
+  }
 }
 
 async function assertHeader(page, label) {
@@ -74,13 +88,34 @@ async function assertHeader(page, label) {
 async function assertBreadcrumb(page, ancestors, current, kind = 'location') {
   const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb', exact: true });
   await breadcrumb.waitFor();
+  await page.waitForFunction(
+    ({ ancestors, kind, current }) => {
+      const nav = document.querySelector('.site-breadcrumb');
+      if (!nav || nav.closest('[aria-hidden="true"]')) return false;
+      const links = [...nav.querySelectorAll('a')];
+      const item = nav.querySelector(`[aria-current="${kind}"]`);
+      return (
+        links.length === ancestors.length &&
+        links.every((link, i) => link.getAttribute('href') === ancestors[i][1]) &&
+        (item?.getAttribute('aria-label') ?? item?.textContent.trim()) === current
+      );
+    },
+    { ancestors, kind, current },
+  );
   assert.deepEqual(
     await breadcrumb
       .getByRole('link')
-      .evaluateAll((links) => links.map((link) => [link.textContent.trim(), link.getAttribute('href')])),
+      .evaluateAll((links) =>
+        links.map((link) => [link.getAttribute('aria-label') ?? link.textContent.trim(), link.getAttribute('href')]),
+      ),
     ancestors,
   );
-  assert.equal(await breadcrumb.locator(`[aria-current="${kind}"]`).innerText(), current);
+  assert.equal(
+    await breadcrumb
+      .locator(`[aria-current="${kind}"]`)
+      .evaluate((el) => el.getAttribute('aria-label') ?? el.innerText.trim()),
+    current,
+  );
   const bounds = await breadcrumb.boundingBox();
   assert.ok(bounds.height <= 45, 'Breadcrumb stays on one compact row');
   const truncatedShortAncestors = await breadcrumb
@@ -89,8 +124,10 @@ async function assertBreadcrumb(page, ancestors, current, kind = 'location') {
       (links) =>
         links.filter(
           (link) =>
-            link.textContent.trim().length <= 24 &&
-            link.querySelector('span').scrollWidth > link.querySelector('span').clientWidth + 1,
+            (link.getAttribute('aria-label') ?? link.textContent.trim()).length <= 24 &&
+            [...link.querySelectorAll('span')].some(
+              (span) => span.clientWidth > 0 && span.scrollWidth > span.clientWidth + 1,
+            ),
         ).length,
     );
   assert.equal(truncatedShortAncestors, 0, 'Short breadcrumb ancestors remain fully readable');
@@ -771,6 +808,44 @@ try {
     );
     await assertNoOverflow(page, '/thoughts/...', width);
     if (width === 390 || width === 1280) await screenshot(page, `talk-breadcrumb-${width}`);
+    await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret/transcript');
+    const transcriptBreadcrumb = await assertBreadcrumb(
+      page,
+      [
+        ['Thoughts', '/thoughts'],
+        ['Talks', '/thoughts#talks'],
+        ['Hot Swapping Our Rails Front End in Secret', '/thoughts/hot-swapping-our-rails-front-end-in-secret'],
+      ],
+      'Transcript',
+      'page',
+    );
+    await assertNoOverflow(page, '/thoughts/.../transcript', width);
+    if (width < 500) {
+      const visibleLabels = await transcriptBreadcrumb.evaluate((nav) => {
+        const labels = [...nav.querySelectorAll('a span, [aria-current] .site-current-category-label')];
+        return labels
+          .filter((label) => getComputedStyle(label).display !== 'none')
+          .map((label) => label.textContent.trim());
+      });
+      assert.deepEqual(visibleLabels, ['RailsConf ’18', 'Transcript']);
+      const current = await transcriptBreadcrumb.locator('[aria-current]').boundingBox();
+      const nav = await transcriptBreadcrumb.boundingBox();
+      assert.ok(current.x + current.width <= nav.x + nav.width + 1, 'Transcript remains visible');
+    }
+    if (width === 320 || width === 390 || width === 1280) await screenshot(page, `transcript-breadcrumb-${width}`);
+    await transcriptBreadcrumb
+      .getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret', exact: true })
+      .click();
+    await page.waitForURL('**/thoughts/hot-swapping-our-rails-front-end-in-secret');
+    await assertBreadcrumb(
+      page,
+      [
+        ['Thoughts', '/thoughts'],
+        ['Talks', '/thoughts#talks'],
+      ],
+      'Hot Swapping Our Rails Front End in Secret',
+      'page',
+    );
     await talkBreadcrumb.getByRole('link', { name: 'Talks', exact: true }).click();
     await page.waitForURL('**/thoughts#talks');
     await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');

@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="34.2" cy="34.2" r="19.8" fill="#E6B341"/><circle cx="32" cy="32" r="19.8" fill="#EE8BB6"/><circle cx="29.8" cy="29.8" r="19.8" fill="#30C6C4"/><circle cx="27.5" cy="27.5" r="19.8" fill="#FB7628"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Chris LoPresto</title>
+  <circle cx="34.6" cy="34.6" r="24.2" fill="#E6B341"/>
+  <circle cx="32.6" cy="32.6" r="24.2" fill="#EE8BB6"/>
+  <circle cx="30.6" cy="30.6" r="24.2" fill="#30C6C4"/>
+  <circle cx="28.6" cy="28.6" r="24.2" fill="#FB7628"/>
+  <path fill="#121413" d="M28.1 19.7l-3.5 4.3a6.2 6.2 0 0 0-4.1-1.6c-3.5 0-5.8 2.6-5.8 6.2s2.3 6.2 5.8 6.2c1.7 0 3.1-.6 4.3-1.8l3.4 4.3c-2.1 2.1-4.9 3.1-8 3.1-6.9 0-11.7-4.7-11.7-11.8s4.8-11.8 11.7-11.8c3 0 5.8 1 7.9 2.9ZM31 17.3h6.1v17.4h11.5v5.2H31Z"/>
+</svg>
