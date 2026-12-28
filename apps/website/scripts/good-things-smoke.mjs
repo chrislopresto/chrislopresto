@@ -130,7 +130,10 @@ for (const [engine, launcher] of [
         );
         const rasters = compactAssets.filter(({ src }) => !src.includes('.svg') && !src.startsWith('data:image/svg'));
         assert.equal(rasters.length, 67, 'All raster images use compact poster assets');
-        assert.ok(rasters.every(({ edge }) => edge > 0 && edge <= 360), 'Compact poster never decodes full-sized raster art');
+        assert.ok(
+          rasters.every(({ edge }) => edge > 0 && edge <= 360),
+          'Compact poster never decodes full-sized raster art',
+        );
         await screenshot(page, `good-things-${engine}-${width}-mosaic`, true);
       }
 
@@ -231,7 +234,11 @@ for (const [engine, launcher] of [
       const dialog = page.getByRole('dialog', { name: 'Shigeru Kawai SK-3 Grand Piano' });
       await dialog.waitFor();
       assert.equal(await dialog.getByRole('img').count(), 1);
-      assert.notEqual(await dialog.getByRole('img').getAttribute('src'), await tile.locator('img').getAttribute('src'), 'Detail image retains full original');
+      assert.notEqual(
+        await dialog.getByRole('img').getAttribute('src'),
+        await tile.locator('img').getAttribute('src'),
+        'Detail image retains full original',
+      );
       await dialog.getByRole('img').evaluate((image) => image.decode());
       assert.equal(await dialog.getByRole('img').evaluate((image) => getComputedStyle(image).objectFit), 'contain');
       await dialog.getByText('Sounds (and looks) absolutely beautiful.').waitFor();
