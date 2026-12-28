@@ -1313,6 +1313,81 @@ async function runSharedChecks() {
       await assertNoOverflow(page, '/music gear', width);
       if (output)
         await gearSection.screenshot({ path: `${output}/music-gear-${width}x${height}.png`, animations: 'disabled' });
+      if (width === 390 || width === 1440) {
+        // Check actual masks and filters; never test animation timing.
+        const mount = gearSection.locator('.music-gear-thumbnail');
+        const maskFits = (pseudo) =>
+          mount.evaluateAll(
+            (elements, pseudo) =>
+              elements.every((element) => {
+                const image = element.querySelector('img');
+                const style = getComputedStyle(element, pseudo);
+                return (
+                  style.maskImage.includes(image.getAttribute('src')) &&
+                  style.maskSize === 'contain' &&
+                  style.maskRepeat === 'no-repeat' &&
+                  style.pointerEvents === 'none'
+                );
+              }),
+            pseudo,
+          );
+        const palettes = width === 390 ? ['blackwhite', 'turquoise', 'teal', 'sage'] : ['blackwhite'];
+        for (const mode of ['dark', 'light']) {
+          for (const palette of palettes) {
+            await page.evaluate(
+              ({ palette, mode }) => {
+                document.documentElement.dataset.colorMode = mode;
+                document.documentElement.dataset.palette = palette;
+              },
+              { palette, mode },
+            );
+            const basename = `music-gear-${palette}-${mode}-${width}`;
+            const filter = await thumbnails.first().evaluate((image) => getComputedStyle(image).filter);
+            assert.match(filter, /grayscale/);
+            assert.equal(filter.includes('brightness'), mode === 'dark');
+            if (palette === 'blackwhite') {
+              assert.equal(
+                await mount.first().evaluate((element) => getComputedStyle(element, '::before').content),
+                'none',
+              );
+              assert.match(filter, /grayscale\(0\.84\)/);
+            } else {
+              assert.ok(await maskFits('::before'), 'Color plate follows actual instrument contour');
+              assert.equal(
+                await mount.first().evaluate((element) => getComputedStyle(element, '::before').mixBlendMode),
+                'color',
+              );
+            }
+            if (mode === 'dark') {
+              assert.ok(await maskFits('::after'), 'Reverse screen follows actual instrument contour');
+              assert.match(
+                await mount.first().evaluate((element) => getComputedStyle(element, '::after').backgroundImage),
+                /radial-gradient/,
+              );
+            } else {
+              assert.equal(
+                await mount.first().evaluate((element) => getComputedStyle(element, '::after').content),
+                'none',
+              );
+            }
+            if (output) {
+              if (width === 390 && (palette === 'blackwhite' || palette === 'turquoise')) {
+                // Compare with the earlier approved screen (same alpha,
+                // registration and dark dots, before the shared color plate).
+                const baseline = await page.addStyleTag({
+                  content: `
+                  .music-gear-thumbnail { --gear-color-filter: saturate(1) !important; }
+                  .music-gear-thumbnail::before { content: none !important; }
+                `,
+                });
+                await gearSection.screenshot({ path: `${output}/${basename}-before.png`, animations: 'disabled' });
+                await baseline.evaluate((style) => style.remove());
+              }
+              await gearSection.screenshot({ path: `${output}/${basename}.png`, animations: 'disabled' });
+            }
+          }
+        }
+      }
       console.log(`Music gear twelve optimized, linked thumbnails passed at ${width}×${height}.`);
     }
     await context.close();

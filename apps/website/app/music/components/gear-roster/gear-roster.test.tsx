@@ -19,6 +19,7 @@ describe('GearRoster', () => {
       const image = link.querySelector('img')!;
       expect(image.getAttribute('src')).toBe(item.image);
       expect(image.getAttribute('alt')).toBe('');
+      expect(image.parentElement?.style.getPropertyValue('--gear-silhouette')).toContain(item.image);
     }
     const images = Array.from(roster.querySelectorAll('img'));
     // Load actual local assets in the browser without testing frame timings.
