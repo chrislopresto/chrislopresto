@@ -1,7 +1,15 @@
 import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_PALETTE, PALETTE_KEY, paletteDeclaration, paletteIds, palettes, parsePalette, usePalette } from './palette';
+import {
+  DEFAULT_PALETTE,
+  PALETTE_KEY,
+  paletteDeclaration,
+  paletteIds,
+  palettes,
+  parsePalette,
+  usePalette,
+} from './palette';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => <Provider>{children}</Provider>;
 
