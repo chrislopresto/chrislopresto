@@ -112,11 +112,17 @@
 .site-breadcrumb a {
   display: flex;
   align-items: center;
+  gap: 0.35rem;
   min-width: 0;
   min-height: 2.75rem;
   color: var(--site-muted);
   text-decoration: none;
   white-space: nowrap;
+}
+.site-breadcrumb a svg {
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 .site-breadcrumb a span,
 .site-breadcrumb .site-current-category-label {

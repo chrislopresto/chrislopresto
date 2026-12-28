@@ -90,10 +90,12 @@ async function assertBreadcrumb(page, ancestors, current, kind = 'location') {
         links.filter(
           (link) =>
             link.textContent.trim().length <= 24 &&
-            link.firstElementChild.scrollWidth > link.firstElementChild.clientWidth + 1,
+            link.querySelector('span').scrollWidth > link.querySelector('span').clientWidth + 1,
         ).length,
     );
   assert.equal(truncatedShortAncestors, 0, 'Short breadcrumb ancestors remain fully readable');
+  assert.equal(await breadcrumb.locator('a svg[data-dot-icon]').count(), ancestors.length);
+  assert.equal(await breadcrumb.locator('[aria-current] svg[data-dot-icon]').count(), 1);
   return breadcrumb;
 }
 
@@ -557,14 +559,7 @@ try {
         id,
       );
       assert.equal(await currentSection.locator('.music-current-section-label').innerText(), label);
-      await assertBreadcrumb(
-        page,
-        [
-          ['Home', '/'],
-          ['Music', '/music'],
-        ],
-        label,
-      );
+      await assertBreadcrumb(page, [['Music', '/music']], label);
       const primary = await page.locator('.site-global-header').boundingBox();
       const dock = await page.locator('.music-section-dock').boundingBox();
       assert.ok(primary && dock && dock.y >= primary.y + primary.height - 1, 'Category dock sits below Music header');
@@ -720,28 +715,14 @@ try {
     await assertNoOverflow(page, '/music player facades', width);
     console.log(`Music route, shared shell, three appearances and media-facade URLs passed at ${width}px.`);
     await page.goto(base + '/music#gear');
-    const gearBreadcrumb = await assertBreadcrumb(
-      page,
-      [
-        ['Home', '/'],
-        ['Music', '/music'],
-      ],
-      'Gear',
-    );
+    const gearBreadcrumb = await assertBreadcrumb(page, [['Music', '/music']], 'Gear');
     await gearBreadcrumb.getByRole('link', { name: 'Music', exact: true }).click();
     await page.waitForURL(base + '/music');
     await page.waitForFunction(() => window.scrollY === 0);
     await gearBreadcrumb.waitFor({ state: 'hidden' });
     await page.goto(base + '/music#gear');
-    await assertBreadcrumb(
-      page,
-      [
-        ['Home', '/'],
-        ['Music', '/music'],
-      ],
-      'Gear',
-    );
-    await gearBreadcrumb.getByRole('link', { name: 'Home', exact: true }).click();
+    await assertBreadcrumb(page, [['Music', '/music']], 'Gear');
+    await page.getByRole('link', { name: 'Chris LoPresto, home', exact: true }).click();
     await page.waitForURL(base + '/');
     await assertHeader(page, 'Home');
 
@@ -768,14 +749,7 @@ try {
         id,
       );
       await assertHeader(page, 'Thoughts');
-      await assertBreadcrumb(
-        page,
-        [
-          ['Home', '/'],
-          ['Thoughts', '/thoughts'],
-        ],
-        label,
-      );
+      await assertBreadcrumb(page, [['Thoughts', '/thoughts']], label);
     }
     await page.locator('#articles').getByText('Coming soon.', { exact: true }).waitFor();
     await page.waitForTimeout(180);
@@ -789,7 +763,6 @@ try {
     const talkBreadcrumb = await assertBreadcrumb(
       page,
       [
-        ['Home', '/'],
         ['Thoughts', '/thoughts'],
         ['Talks', '/thoughts#talks'],
       ],
@@ -800,14 +773,7 @@ try {
     if (width === 390 || width === 1280) await screenshot(page, `talk-breadcrumb-${width}`);
     await talkBreadcrumb.getByRole('link', { name: 'Talks', exact: true }).click();
     await page.waitForURL('**/thoughts#talks');
-    await assertBreadcrumb(
-      page,
-      [
-        ['Home', '/'],
-        ['Thoughts', '/thoughts'],
-      ],
-      'Talks',
-    );
+    await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');
     console.log(
       `Responsive Worker routes passed at ${width}px (header ${Math.round(headerHeight)}px; gallery y=${Math.round(galleryTop)}px).`,
     );

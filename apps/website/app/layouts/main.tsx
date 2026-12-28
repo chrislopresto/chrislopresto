@@ -77,10 +77,7 @@ function detailBreadcrumb(pathname: string): {
 } | null {
   if (pathname === '/design-system/studies') {
     return {
-      ancestors: [
-        { label: 'Home', to: '/' },
-        { label: 'Design system', to: '/design-system' },
-      ],
+      ancestors: [{ label: 'Design system', to: '/design-system', icon: 'book' }],
       label: 'Studies',
       icon: 'book',
     };
@@ -90,13 +87,12 @@ function detailBreadcrumb(pathname: string): {
       entry.path.startsWith('/thoughts/') && (pathname === entry.path || pathname === `${entry.path}/transcript`),
   );
   if (!talk) return null;
-  const ancestors = [
-    { label: 'Home', to: '/' },
-    { label: 'Thoughts', to: '/thoughts' },
-    { label: 'Talks', to: '/thoughts#talks' },
+  const ancestors: BreadcrumbAncestor[] = [
+    { label: 'Thoughts', to: '/thoughts', icon: 'thoughts' },
+    { label: 'Talks', to: '/thoughts#talks', icon: 'presentation' },
   ];
   const transcript = pathname.endsWith('/transcript');
-  if (transcript) ancestors.push({ label: talk.label, to: talk.path });
+  if (transcript) ancestors.push({ label: talk.label, to: talk.path, icon: 'presentation' });
   return { ancestors, label: transcript ? 'Transcript' : talk.label, icon: transcript ? 'article' : 'presentation' };
 }
 

@@ -60,18 +60,12 @@ export function CategoryNavigation({
   );
 }
 
-export type BreadcrumbAncestor = { label: string; to: string };
+export type BreadcrumbAncestor = { label: string; to: string; icon: DotIconName };
 
 const categoryAncestors: Record<CategoryPage, readonly BreadcrumbAncestor[]> = {
-  home: [{ label: 'Home', to: '/' }],
-  music: [
-    { label: 'Home', to: '/' },
-    { label: 'Music', to: '/music' },
-  ],
-  thoughts: [
-    { label: 'Home', to: '/' },
-    { label: 'Thoughts', to: '/thoughts' },
-  ],
+  home: [{ label: 'Home', to: '/', icon: 'home' }],
+  music: [{ label: 'Music', to: '/music', icon: 'keyboard' }],
+  thoughts: [{ label: 'Thoughts', to: '/thoughts', icon: 'thoughts' }],
 };
 
 /** Keep the current section prominent while providing real, navigable ancestors. */
@@ -95,9 +89,10 @@ export function BreadcrumbNavigation({
   return (
     <nav aria-label="Breadcrumb" className="site-breadcrumb">
       <ol ref={listRef}>
-        {ancestors.map(({ label, to }) => (
+        {ancestors.map(({ label, to, icon }) => (
           <li key={to} className={label.length > 24 ? 'site-breadcrumb-long-ancestor' : undefined}>
             <Link to={to} title={label}>
+              <DotIcon name={icon} size={20} />
               <span>{label}</span>
             </Link>
             <span className="site-breadcrumb-separator" aria-hidden="true" />
