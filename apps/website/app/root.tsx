@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect } from 'react';
 import { MOTION_PREFERENCE_KEY, PREFERS_REDUCED_MOTION_QUERY, useMotionPreference } from './styles/motion-preference';
 import { COLOR_MODE_KEY, useColorMode } from './styles/color-mode';
 import { DEFAULT_PALETTE, PALETTE_KEY, paletteIds, paletteStylesheet, usePalette } from './styles/palette';
@@ -25,14 +26,37 @@ function App() {
   const { palette } = usePalette();
   const { motion } = useMotionPreference();
   const location = useLocation();
+  useLayoutEffect(() => {
+    if (!colorMode) return;
+    const root = document.documentElement;
+    const modeChanged = root.dataset.colorMode !== colorMode;
+    const paletteChanged = root.dataset.palette !== palette;
+    // Set the transition policy before committing both matching colors.
+    // Initial load never animates; the script already applied saved values.
+    if (root.dataset.themeReady && (modeChanged || paletteChanged)) {
+      root.dataset.themeChange = modeChanged ? 'mode' : 'palette';
+    }
+    root.dataset.colorMode = colorMode;
+    root.dataset.palette = palette;
+    const timer = window.setTimeout(() => delete root.dataset.themeChange, 250);
+    return () => window.clearTimeout(timer);
+  }, [colorMode, palette]);
+
+  // Establish the stored theme before permitting any animated changes.
+  useEffect(() => {
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        document.documentElement.dataset.themeReady = 'true';
+      });
+    });
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
+  }, []);
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      data-palette={palette}
-      {...(motion ? { 'data-motion': motion } : {})}
-      {...(colorMode ? { 'data-color-mode': colorMode } : {})}
-    >
+    <html lang="en" suppressHydrationWarning {...(motion ? { 'data-motion': motion } : {})}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

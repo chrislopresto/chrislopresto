@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
+import { SiteLink as Link } from '../../styles/page-transition';
 import { DotIcon, type DotIconName } from '../dot-icon/dot-icon';
+import { motionScale } from '../../../theme/system-scales';
 
 export type CategoryPage = 'home' | 'music' | 'thoughts';
 export type CategoryItem = { id: string; label: string; icon: DotIconName; artClassName?: string };
@@ -17,6 +19,14 @@ export const thoughtsCategories = [
 
 export function CategoryMark({ item, size = 28 }: { item: CategoryItem; size?: number }) {
   return <DotIcon name={item.icon} size={size} className={`category-dot-art ${item.artClassName ?? ''}`} />;
+}
+
+/** Let the mounted category page handle deliberate motion; otherwise keep
+ * ordinary native links (including reduced motion and no-JS navigation). */
+export function requestCategoryJump(id: string, focus = false, nativeOverview = false) {
+  return !window.dispatchEvent(
+    new CustomEvent('site-category-jump', { cancelable: true, detail: { id, focus, nativeOverview } }),
+  );
 }
 
 export function CategoryNavigation({
@@ -49,7 +59,7 @@ export function CategoryNavigation({
           }}
           onClick={(event) => {
             if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            window.dispatchEvent(new CustomEvent('site-category-jump', { detail: { id: item.id } }));
+            if (requestCategoryJump(item.id, event.detail === 0)) event.preventDefault();
           }}
         >
           <CategoryMark item={item} />
@@ -85,6 +95,7 @@ export function BreadcrumbNavigation({
   current?: 'page' | 'location';
   currentLabel?: string;
 }) {
+  const location = useLocation();
   const listRef = useRef<HTMLOListElement>(null);
   const trailKey = ancestors.map(({ to }) => to).join('|');
 
@@ -98,7 +109,18 @@ export function BreadcrumbNavigation({
       <ol ref={listRef}>
         {ancestors.map(({ label, to, icon, compact }) => (
           <li key={to} className={label.length > 24 ? 'site-breadcrumb-long-ancestor' : undefined}>
-            <Link to={to} title={label} aria-label={label} data-compact={compact === 'icon' ? 'icon' : undefined}>
+            <Link
+              to={to}
+              title={label}
+              aria-label={label}
+              data-compact={compact === 'icon' ? 'icon' : undefined}
+              onClick={(event) => {
+                if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                if (current === 'location' && to === location.pathname && window.location.hash) {
+                  if (requestCategoryJump('overview', event.detail === 0)) event.preventDefault();
+                }
+              }}
+            >
               <DotIcon name={icon} size={20} />
               <span className={compact ? 'site-breadcrumb-full-label' : undefined}>{label}</span>
               {compact && compact !== 'icon' && (
@@ -172,6 +194,9 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     let settleTimer = 0;
     let lock: AnchorLock | null = null;
     let pendingScroll = false;
+    let scrollFrame = 0;
+    let nativeOverviewScrolling = false;
+    let finishNativeOverview: (() => void) | null = null;
 
     const isModalOpen = () => !!document.querySelector('.site-menu-popup, [cmdk-dialog]');
     const measure = () => {
@@ -186,13 +211,20 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       setActiveSection(id);
       window.dispatchEvent(new CustomEvent('site-category-change', { detail: { page, id } }));
     };
-    const clearLock = () => {
+    const clearLock = (cancelNative = false) => {
+      if (cancelNative && nativeOverviewScrolling) window.scrollTo({ top: window.scrollY, behavior: 'instant' });
+      nativeOverviewScrolling = false;
+      finishNativeOverview = null;
       lock = null;
       window.clearTimeout(settleTimer);
+      window.cancelAnimationFrame(scrollFrame);
+      scrollFrame = 0;
+      delete document.documentElement.dataset.sectionJump;
     };
     const settleLock = () => {
       window.clearTimeout(settleTimer);
       if (!lock) return;
+      if (scrollFrame) return;
       settleTimer = window.setTimeout(() => {
         if (lock) lock.settledY = window.scrollY;
       }, 100);
@@ -224,6 +256,10 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     const update = (fromScroll: boolean) => {
       if (isModalOpen()) return;
       if (lock) {
+        if (scrollFrame) {
+          publish(lock.id);
+          return;
+        }
         if (fromScroll && lock.settledY !== null && Math.abs(window.scrollY - lock.settledY) > 2) {
           clearLock();
         } else {
@@ -287,13 +323,139 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       schedule();
     };
     const onJump = (event: Event) => {
-      const id = (event as CustomEvent<{ id?: unknown }>).detail?.id;
-      if (typeof id === 'string' && validIds.has(id)) lockTo(id);
+      const { id, focus, nativeOverview } =
+        (event as CustomEvent<{ id?: unknown; focus?: boolean; nativeOverview?: boolean }>).detail ?? {};
+      if (typeof id !== 'string' || (id !== 'overview' && !validIds.has(id))) return;
+      clearLock(true);
+      lockTo(id);
+      const root = document.documentElement;
+      const target = id === 'overview' ? content : document.getElementById(id);
+      if (!target || !event.cancelable) return;
+      event.preventDefault();
+
+      // Maintain a real history entry, including the router's index/key. The
+      // scroll observer already manages category hashes with replaceState.
+      const url = new URL(window.location.href);
+      url.hash = id === 'overview' ? '' : id;
+      if (url.href !== window.location.href) {
+        const state = window.history.state;
+        window.history.pushState(
+          { ...state, idx: (state?.idx ?? 0) + 1, key: Math.random().toString(36).slice(2, 10) },
+          '',
+          url,
+        );
+      }
+
+      // Browser-native smooth anchors have browser-defined timing. A bounded
+      // eased flight makes intentional navigation feel consistent on phones
+      // and desktops, without changing manual scrolling or deep-link landings.
+      const from = window.scrollY;
+      const destination = () => {
+        if (id === 'overview') return 0;
+        const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || headerOffset();
+        return Math.max(
+          0,
+          Math.min(
+            window.scrollY + target.getBoundingClientRect().top - margin,
+            document.documentElement.scrollHeight - window.innerHeight,
+          ),
+        );
+      };
+      if (root.dataset.motion !== 'on') {
+        window.scrollTo({ top: destination(), behavior: 'instant' });
+        if (lock) lock.settledY = window.scrollY;
+        return;
+      }
+      // The home wordmark is different from section/breadcrumb navigation:
+      // leave the scroll to WebKit's own compositor (including its dynamic
+      // browser chrome), rather than driving it with repeated JS scrollTo
+      // writes. Retain our URL/history lock until the native scroll settles.
+      if (id === 'overview' && nativeOverview) {
+        if (from <= 1) {
+          if (lock) lock.settledY = from;
+          return;
+        }
+        root.dataset.sectionJump = 'true';
+        window.clearTimeout(settleTimer);
+        nativeOverviewScrolling = true;
+        const finish = () => {
+          if (!nativeOverviewScrolling) return;
+          nativeOverviewScrolling = false;
+          finishNativeOverview = null;
+          window.cancelAnimationFrame(scrollFrame);
+          scrollFrame = 0;
+          delete root.dataset.sectionJump;
+          if (window.scrollY <= 1) {
+            if (lock) lock.settledY = window.scrollY;
+          } else {
+            clearLock();
+            schedule(true);
+          }
+        };
+        finishNativeOverview = finish;
+        let start: number | undefined;
+        const monitor = (now: number) => {
+          start ??= now;
+          // Native scrollend is preferred; only observe the position on
+          // older browsers. A bounded timeout releases a cancelled flight.
+          if (window.scrollY <= 1 || now - start > 2000) finish();
+          else scrollFrame = window.requestAnimationFrame(monitor);
+        };
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollFrame = window.requestAnimationFrame(monitor);
+        return;
+      }
+      const distance = Math.abs(destination() - from);
+      const minimum = Number.parseFloat(motionScale.sectionMin);
+      const maximum = Number.parseFloat(motionScale.sectionMax);
+      const duration = Math.min(maximum, minimum + distance * 0.065);
+      let start: number | undefined;
+      root.dataset.sectionJump = 'true';
+      window.clearTimeout(settleTimer);
+      const step = (now: number) => {
+        start ??= now;
+        const progress = distance < 2 ? 1 : Math.min(1, (now - start) / duration);
+        const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+        window.scrollTo({ top: from + (destination() - from) * eased, behavior: 'instant' });
+        if (progress < 1) {
+          scrollFrame = window.requestAnimationFrame(step);
+        } else {
+          scrollFrame = 0;
+          delete root.dataset.sectionJump;
+          if (lock) lock.settledY = window.scrollY;
+          if (focus && id !== 'overview') {
+            const hadTabIndex = target.hasAttribute('tabindex');
+            if (!hadTabIndex) target.setAttribute('tabindex', '-1');
+            target.focus({ preventScroll: true });
+            if (!hadTabIndex) target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+          }
+        }
+      };
+      scrollFrame = window.requestAnimationFrame(step);
     };
     const onScroll = () => schedule(true);
+    const onScrollEnd = () => {
+      if (window.scrollY <= 1) finishNativeOverview?.();
+    };
+    const motionObserver = new MutationObserver(() => {
+      const root = document.documentElement;
+      if (root.dataset.motion === 'reduced' && root.dataset.sectionJump) {
+        clearLock(true);
+        schedule(true);
+      }
+    });
+    motionObserver.observe(document.documentElement, { attributeFilter: ['data-motion'] });
     const onResize = () => schedule();
     const onIntent = () => {
-      if (!isModalOpen()) clearLock();
+      if (!isModalOpen()) {
+        const wasAnimating = !!scrollFrame;
+        clearLock(true);
+        if (wasAnimating) schedule(true);
+      }
+    };
+    const onPopState = () => {
+      clearLock();
+      readLocation();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) onIntent();
@@ -310,26 +472,32 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     if (header) observer.observe(header);
     if (dock) observer.observe(dock);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scrollend', onScrollEnd, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('hashchange', readLocation);
-    window.addEventListener('popstate', readLocation);
+    window.addEventListener('popstate', onPopState);
     window.addEventListener('site-category-jump', onJump);
     window.addEventListener('wheel', onIntent, { passive: true });
     window.addEventListener('touchmove', onIntent, { passive: true });
+    window.addEventListener('pointerdown', onIntent, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     return () => {
       explicitLocation.current = null;
       observer.disconnect();
+      motionObserver.disconnect();
+      clearLock();
       window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(initialFrame);
       window.clearTimeout(settleTimer);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scrollend', onScrollEnd);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('hashchange', readLocation);
-      window.removeEventListener('popstate', readLocation);
+      window.removeEventListener('popstate', onPopState);
       window.removeEventListener('site-category-jump', onJump);
       window.removeEventListener('wheel', onIntent);
       window.removeEventListener('touchmove', onIntent);
+      window.removeEventListener('pointerdown', onIntent);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [page, pageRef, categories, legacyQueryKey, resolveHash]);

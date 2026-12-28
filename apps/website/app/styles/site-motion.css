@@ -1,0 +1,217 @@
+/* Base UI retains its popup through the exit transition. Starting and ending
+   styles prevent a one-frame flash, and the solid panel slides over a stable
+   page/header rather than crossfading duplicate wordmarks. */
+:root[data-motion='on'] .site-menu-backdrop {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--site-motion-drawer, 280ms) var(--site-motion-pageEasing, ease-out);
+}
+:root[data-motion='on'] .site-menu-popup {
+  transform: translateX(var(--drawer-swipe-movement-x, 0px));
+  transition: transform var(--site-motion-drawer, 280ms) var(--site-motion-pageEasing, ease-out);
+}
+:root[data-motion='on'] .site-menu-backdrop:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+:root[data-motion='on'] .site-menu-popup:is([data-starting-style], [data-ending-style]) {
+  transform: translateX(100%);
+}
+/* Selection has one quick reveal; X/Escape/outside dismissal keeps the
+   normal drawer motion. The destination is already committed underneath. */
+:root[data-motion='on'] :is(.site-menu-popup, .site-menu-backdrop)[data-navigation-close] {
+  transition-duration: var(--site-motion-routeHandoff, 160ms);
+}
+:root[data-motion='on'] .site-menu-popup[data-swiping],
+:root[data-motion='on'] .site-menu-backdrop[data-swiping] {
+  transition-duration: 0ms;
+}
+
+/* Other overlays use short, paint-only entrance feedback. */
+@keyframes site-overlay-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes site-panel-enter {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.site-command-overlay {
+  animation: site-overlay-enter var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out);
+}
+
+.footer-appearance-panel[data-open],
+.site-command-content {
+  animation: site-panel-enter var(--site-motion-panel, 240ms) var(--site-motion-pageEasing, ease-out);
+}
+
+/* Feedback on actual controls, not on text, every section or scrolling. */
+.site-menu-icon,
+.site-command-trigger,
+.site-menu-search,
+.site-menu-link,
+.site-category-nav a,
+.site-breadcrumb a,
+.footer-socials a,
+.footer-appearance-trigger,
+.appearance-controls .mode-options button,
+.appearance-controls .palette-options button,
+.filter-list .filter-chip,
+.good-things-page .things-filters .filter-chip,
+[cmdk-item] {
+  transition:
+    background-color var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out),
+    border-color var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out),
+    color var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out),
+    box-shadow var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out);
+}
+
+.footer-appearance-chevron {
+  transition: transform var(--site-motion-standard, 160ms) var(--site-motion-easing, ease-out);
+}
+
+/* A small change in the ink offset is the hover/focus accent on linked art.
+   The photographs and surrounding text never change their position or size. */
+.home-talks-preview img,
+.talk-entry .talk-image {
+  transition: box-shadow var(--site-motion-standard, 160ms) var(--site-motion-easing, ease-out);
+}
+
+.home-talks-preview a:focus-visible img {
+  box-shadow:
+    2px 2px 0 var(--site-color-turquoise),
+    4px 4px 0 var(--site-color-pink);
+}
+
+.talk-entry > a:focus-visible .talk-image {
+  box-shadow:
+    3px 3px 0 var(--site-color-turquoise),
+    5px 5px 0 var(--site-color-pink);
+}
+
+@media (hover: hover) {
+  .home-talks-preview a:hover img {
+    box-shadow:
+      2px 2px 0 var(--site-color-turquoise),
+      4px 4px 0 var(--site-color-pink);
+  }
+
+  .talk-entry > a:hover .talk-image {
+    box-shadow:
+      3px 3px 0 var(--site-color-turquoise),
+      5px 5px 0 var(--site-color-pink);
+  }
+}
+
+/* Keep the matched foreground/background pair instant at a polarity swap.
+   The registered disc and rules still animate. Prevent local hover colors
+   from lagging the page ink/paper; drawer geometry and exit remain intact. */
+:root[data-theme-change]
+  :is(
+    .site-menu-icon,
+    .site-command-trigger,
+    .site-menu-search,
+    .site-menu-link,
+    .site-category-nav a,
+    .site-breadcrumb a,
+    .footer-socials a,
+    .footer-appearance-trigger,
+    .appearance-controls .mode-options button,
+    .appearance-controls .palette-options button,
+    .filter-list .filter-chip,
+    [cmdk-item]
+  ) {
+  transition-property: transform, opacity;
+}
+
+/* Route links use React Router's browser-native view transition. The old
+   opaque viewport remains below the new one until the destination has
+   committed (including restored scroll), so no live DOM opacity race.
+   Safari can safely skip if the viewport changes during capture. */
+:root[data-motion='on']::view-transition-group(root) {
+  animation-duration: var(--site-motion-page, 280ms);
+}
+:root[data-motion='on']::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-motion='on']::view-transition-new(root) {
+  animation: site-route-reveal var(--site-motion-page, 280ms) ease-out both;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+@keyframes site-route-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Separate the complete old/new theme images into two compositor groups.
+   A moving rectangular viewport clips the new image while its inverse
+   transform holds text and the page chrome in their original positions.
+   Unlike a complex animated clip-path, both movements are transforms. */
+:root[data-theme-view-transition] {
+  transition: none !important;
+}
+:root[data-theme-view-transition='old'] {
+  view-transition-name: site-theme-before;
+}
+:root[data-theme-view-transition='new'] {
+  view-transition-name: site-theme-after;
+}
+:root[data-motion='on']::view-transition-group(site-theme-before),
+:root[data-motion='on']::view-transition-old(site-theme-before) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-motion='on']::view-transition-group(site-theme-before) {
+  z-index: 0;
+}
+:root[data-motion='on']::view-transition-group(site-theme-after) {
+  z-index: 1;
+  overflow: hidden;
+  animation: site-theme-window var(--site-motion-themeReveal, 240ms) ease-in-out both;
+  will-change: transform;
+}
+:root[data-motion='on']::view-transition-new(site-theme-after) {
+  animation: site-theme-reveal var(--site-motion-themeReveal, 240ms) ease-in-out both;
+  mix-blend-mode: normal;
+  will-change: transform;
+}
+@keyframes site-theme-window {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes site-theme-reveal {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+:root[data-motion='reduced']::view-transition-group(root),
+:root[data-motion='reduced']::view-transition-new(root),
+:root[data-motion='reduced']::view-transition-group(site-theme-after),
+:root[data-motion='reduced']::view-transition-new(site-theme-after) {
+  animation: none !important;
+}
+:root[data-motion='reduced']::view-transition-old(root),
+:root[data-motion='reduced']::view-transition-old(site-theme-before) {
+  display: none;
+}

@@ -8,7 +8,7 @@ import {
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import { Page } from '../components/page/page';
 import { Heading } from '../components/heading/heading';
-import { Link } from 'react-router';
+import { SiteLink as Link } from '../styles/page-transition';
 
 import { css } from '../../styled-system/css';
 

@@ -141,7 +141,7 @@ export function CommandPalette({
       )}
       <Command.Dialog open={open} onOpenChange={setOpen} label="Command palette">
         <div
-          className={overlayStyle}
+          className={`${overlayStyle} site-command-overlay`}
           cmdk-overlay=""
           role="button"
           tabIndex={-1}
@@ -153,7 +153,7 @@ export function CommandPalette({
             }
           }}
         />
-        <div className={contentStyle}>
+        <div className={`${contentStyle} site-command-content`}>
           <Command.Input className={inputStyle} placeholder="Type a command or search..." />
           <Command.List className={listStyle}>
             <Command.Empty className={css({ p: '3', textStyle: 'body', color: 'default', opacity: 0.6 })}>
