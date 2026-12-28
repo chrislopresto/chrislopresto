@@ -1,0 +1,88 @@
+/* Entrance-only paint transitions keep dialogs responsive and their geometry
+   stable. Close remains immediate for drawer-to-page/command navigation. */
+@keyframes site-overlay-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes site-panel-enter {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.site-menu-backdrop[data-open],
+.site-command-overlay {
+  animation: site-overlay-enter var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out);
+}
+
+.site-menu-popup[data-open],
+.footer-appearance-panel[data-open],
+.site-command-content {
+  animation: site-panel-enter var(--site-motion-standard, 160ms) var(--site-motion-easing, ease-out);
+}
+
+/* Feedback on actual controls, not on text, every section or scrolling. */
+.site-menu-icon,
+.site-command-trigger,
+.site-menu-search,
+.site-menu-link,
+.site-category-nav a,
+.site-breadcrumb a,
+.footer-socials a,
+.footer-appearance-trigger,
+.appearance-controls .mode-options button,
+.appearance-controls .palette-options button,
+.filter-list .filter-chip,
+.good-things-page .things-filters .filter-chip,
+[cmdk-item] {
+  transition:
+    background-color var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out),
+    border-color var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out),
+    color var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out),
+    box-shadow var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out);
+}
+
+.footer-appearance-chevron {
+  transition: transform var(--site-motion-standard, 160ms) var(--site-motion-easing, ease-out);
+}
+
+/* A small change in the ink offset is the hover/focus accent on linked art.
+   The photographs and surrounding text never change their position or size. */
+.home-talks-preview img,
+.talk-entry .talk-image {
+  transition: box-shadow var(--site-motion-standard, 160ms) var(--site-motion-easing, ease-out);
+}
+
+.home-talks-preview a:focus-visible img {
+  box-shadow:
+    2px 2px 0 var(--site-color-turquoise),
+    4px 4px 0 var(--site-color-pink);
+}
+
+.talk-entry > a:focus-visible .talk-image {
+  box-shadow:
+    3px 3px 0 var(--site-color-turquoise),
+    5px 5px 0 var(--site-color-pink);
+}
+
+@media (hover: hover) {
+  .home-talks-preview a:hover img {
+    box-shadow:
+      2px 2px 0 var(--site-color-turquoise),
+      4px 4px 0 var(--site-color-pink);
+  }
+
+  .talk-entry > a:hover .talk-image {
+    box-shadow:
+      3px 3px 0 var(--site-color-turquoise),
+      5px 5px 0 var(--site-color-pink);
+  }
+}

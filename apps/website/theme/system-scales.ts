@@ -40,6 +40,14 @@ export const layoutScale = {
   sectionGap: 'clamp(1rem, 2.7vw, 2.75rem)',
 } as const;
 
+/** Short, reusable motion timings. The page timing is also used by WAAPI. */
+export const motionScale = {
+  fast: '120ms',
+  standard: '160ms',
+  page: '200ms',
+  easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)',
+} as const;
+
 export const printScale = {
   offset: '3px',
 } as const;
@@ -71,6 +79,7 @@ export const systemScaleGroups = {
   radius: radiusScale,
   border: borderScale,
   layout: layoutScale,
+  motion: motionScale,
 } as const;
 
 export const systemScaleStylesheet = `:root { ${Object.entries(systemScaleGroups)

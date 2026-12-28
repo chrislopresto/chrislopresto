@@ -637,8 +637,15 @@ try {
     const pauseBounds = await pause.boundingBox();
     assert.ok(pauseBounds.width >= 43 && pauseBounds.height >= 43, 'EQ control retains touch target');
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationDuration), '2.25s');
-    await pause.click();
+    await pause.focus();
+    await page.keyboard.press('Space');
+    const resume = page.getByRole('button', { name: 'Resume animation' });
+    await resume.waitFor();
+    const focusStyle = await resume.evaluate((el) => getComputedStyle(el).outlineStyle);
+    assert.equal(focusStyle, 'solid', 'Keyboard activation retains a visible focus ring');
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationPlayState), 'paused');
+    if (width === 390 && output)
+      await page.locator('.gig-eq').screenshot({ path: `${output}/gig-triangle-play-390.png`, animations: 'disabled' });
     await page.getByRole('button', { name: 'Resume animation' }).click();
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationPlayState), 'running');
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -969,6 +976,7 @@ try {
   assert.equal(await animation(equalizer), 'none');
   await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
   const motionDrawer = motionPage.getByRole('dialog');
+  assert.equal(await animation(motionDrawer), 'none', 'OS-reduced mode suppresses drawer entrance');
   const motionGroup = motionDrawer.getByRole('group', { name: 'Motion preference' });
   assert.equal(
     await motionGroup.getByRole('button', { name: 'Match system motion preference' }).getAttribute('aria-pressed'),
@@ -982,12 +990,17 @@ try {
   assert.equal(await animation(keyboardLight), 'keyboard-note');
   assert.equal(await animation(equalizer), 'gig-eq-level');
   assert.equal(await keyboardLight.evaluate((el) => getComputedStyle(el).animationIterationCount), 'infinite');
+  await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
+  await motionDrawer.waitFor();
+  assert.equal(await animation(motionDrawer), 'site-panel-enter', 'Explicit On restores drawer entrance');
+  await motionDrawer.getByRole('button', { name: 'Close navigation menu' }).click();
 
   await motionPage.reload();
   await waitForMotion('on');
   assert.equal(await animation(keyboardLight), 'keyboard-note');
   const motionFooter = motionPage.locator('footer');
   await footerAppearance(motionFooter, true);
+  assert.equal(await animation(motionFooter.locator('.footer-appearance-panel')), 'site-panel-enter');
   const footerMotionGroup = motionFooter.getByRole('group', { name: 'Motion preference' });
   assert.equal(await footerMotionGroup.getByRole('button', { name: 'Motion on' }).getAttribute('aria-pressed'), 'true');
   await choose(motionPage, footerMotionGroup, 'Reduced motion');
@@ -1003,6 +1016,12 @@ try {
   await waitForMotion('reduced');
   assert.equal(await animation(keyboardLight), 'none');
   console.log('Motion preferences passed: drawer, footer, command palette, reload, OS changes and override.');
+
+  // Verify the raised disc button in every palette and both appearance modes.
+  await footerAppearance(motionFooter, true);
+  await choose(motionPage, motionFooter, 'Motion on');
+  await waitForMotion('on');
+  await footerAppearance(motionFooter, false);
 
   // Exercise every wordmark disc color through the same visible appearance controls
   // used by visitors. Verify the palette token actually paints the wordmark.
@@ -1031,8 +1050,111 @@ try {
     await footerAppearance(motionFooter, false);
     await motionPage.evaluate(() => window.scrollTo(0, 0));
     if (output) await header.screenshot({ path: `${output}/wordmark-palette-${palette}-${mode}.png` });
+    const disc = motionPage.getByRole('button', { name: 'Pause animation' });
+    await disc.scrollIntoViewIfNeeded();
+    await motionPage.mouse.move(0, 0);
+    const discStyle = await disc.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const luminance = (rgb) => {
+        const channels = rgb
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map((n) => Number(n) / 255);
+        const linear = channels.map((n) => (n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4)));
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+      };
+      const luminances = [style.backgroundColor, style.color].map(luminance).sort((a, b) => a - b);
+      return {
+        contrast: (luminances[1] + 0.05) / (luminances[0] + 0.05),
+        background: style.backgroundColor,
+        shadow: style.boxShadow,
+        width: el.getBoundingClientRect().width,
+        height: el.getBoundingClientRect().height,
+      };
+    });
+    assert.equal(discStyle.background, 'rgb(251, 118, 40)');
+    assert.ok(discStyle.contrast >= 4.5, `Play/pause glyph contrast in ${palette} ${mode}`);
+    assert.match(discStyle.shadow, /rgb\(48, 198, 196\)/);
+    assert.match(discStyle.shadow, /rgb\(238, 139, 182\)/);
+    assert.match(discStyle.shadow, /rgb\(230, 179, 65\)/);
+    assert.ok(discStyle.width >= 43 && discStyle.height >= 43);
+    if (output)
+      await motionPage.locator('.gig-eq').screenshot({
+        path: `${output}/gig-triangle-pause-${palette}-${mode}.png`,
+        animations: 'disabled',
+      });
   }
-  console.log('All eight palette-specific wordmark disc colors passed.');
+  console.log('All eight palette-specific wordmark colors and gig controls passed.');
+
+  // Observe real in-app page navigation, not hard reloads. Intercept only the
+  // site's named Web Animation in this browser so even a fast fade is counted.
+  await motionPage.evaluate(() => {
+    window.__sitePageTransitions = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      const result = animate.call(this, keyframes, options);
+      if (this.id === 'main-content' && options?.id === 'site-page-enter') {
+        window.__sitePageTransitions.push({
+          path: location.pathname,
+          duration: options.duration,
+          keyframes,
+        });
+      }
+      return result;
+    };
+  });
+  const transitionEvents = () => motionPage.evaluate(() => window.__sitePageTransitions);
+  async function navigateFromPalette(label, path) {
+    await motionPage.keyboard.press('Control+k');
+    await motionPage.getByPlaceholder('Type a command or search...').fill(label);
+    await motionPage.getByRole('option', { name: label, exact: true }).click();
+    await motionPage.waitForURL(base + path);
+    await assertHeader(motionPage, label);
+  }
+  await footerAppearance(motionFooter, true);
+  await choose(motionPage, motionFooter, 'Match system motion preference');
+  await waitForMotion('reduced');
+  await footerAppearance(motionFooter, false);
+  await navigateFromPalette('Contact', '/contact');
+  assert.deepEqual(await transitionEvents(), [], 'System-reduced motion skips route animation');
+  await footerAppearance(motionFooter, true);
+  await choose(motionPage, motionFooter, 'Motion on');
+  await waitForMotion('on');
+  await footerAppearance(motionFooter, false);
+  await motionPage.keyboard.press('Control+k');
+  await motionPage.getByPlaceholder('Type a command or search...').waitFor();
+  assert.equal(await animation(motionPage.locator('.site-command-content')), 'site-panel-enter');
+  await motionPage.getByPlaceholder('Type a command or search...').fill('Music');
+  await motionPage.getByRole('option', { name: 'Music', exact: true }).click();
+  await motionPage.waitForURL(base + '/music');
+  await assertHeader(motionPage, 'Music');
+  await motionPage.waitForFunction(() => window.__sitePageTransitions.length === 1);
+  assert.deepEqual(await transitionEvents(), [
+    { path: '/music', duration: 200, keyframes: [{ opacity: 0.78 }, { opacity: 1 }] },
+  ]);
+  const motionCategory = motionPage.getByRole('navigation', { name: 'Music sections' });
+  await motionCategory.getByRole('link', { name: 'Gear', exact: true }).click();
+  await motionPage.waitForURL('**/music#gear');
+  await assertBreadcrumb(motionPage, [['Music', '/music']], 'Gear');
+  assert.equal((await transitionEvents()).length, 1, 'Hash jumps never trigger the page transition');
+  await footerAppearance(motionFooter, true);
+  await choose(motionPage, motionFooter, 'Reduced motion');
+  await waitForMotion('reduced');
+  await motionPage.emulateMedia({ reducedMotion: 'no-preference' });
+  await footerAppearance(motionFooter, false);
+  await navigateFromPalette('Contact', '/contact');
+  assert.equal((await transitionEvents()).length, 1, 'Explicit Reduced overrides OS animation preference');
+  await footerAppearance(motionFooter, true);
+  await choose(motionPage, motionFooter, 'Match system motion preference');
+  await waitForMotion('on');
+  await footerAppearance(motionFooter, false);
+  await navigateFromPalette('Good Things', '/good-things');
+  await motionPage.waitForFunction(() => window.__sitePageTransitions.length === 2);
+  const filter = motionPage.getByRole('button', { name: 'watches', exact: true });
+  await filter.click();
+  assert.equal((await transitionEvents()).length, 2, 'Search-param filters do not trigger page animation');
+  await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('#main-content')).opacity === '1');
+  console.log('Route motion passed: System, On, Reduced, same-page hashes and filters.');
   await motionContext.close();
 } finally {
   await browser.close();
