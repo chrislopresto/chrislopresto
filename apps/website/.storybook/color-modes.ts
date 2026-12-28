@@ -12,7 +12,7 @@ export const appearanceGlobalTypes = {
     description: 'Light, dark or the system preference',
     toolbar: {
       title: 'Color mode',
-      icon: 'circlehollow',
+      icon: 'circlehollow' as const,
       items: colorModePreferences.map((value) => ({ value, title: colorModeLabels[value] })),
       dynamicTitle: true,
     },
@@ -22,7 +22,7 @@ export const appearanceGlobalTypes = {
     description: 'Site color scheme',
     toolbar: {
       title: 'Color palette',
-      icon: 'paintbrush',
+      icon: 'paintbrush' as const,
       items: paletteIds.map((value) => ({ value, title: palettes[value].label })),
       dynamicTitle: true,
     },
