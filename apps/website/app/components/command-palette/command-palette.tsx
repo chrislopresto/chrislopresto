@@ -149,6 +149,24 @@ export function CommandPalette({
         await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
         pendingArrival.current = target;
         await navigate(target.path + (target.sectionId ? `#${target.sectionId}` : ''), { flushSync: true });
+        // WebKit may defer Router's hash scrollIntoView while a native
+        // snapshot is being captured. Apply the same target directly to the
+        // root scrolling element, before releasing the new viewport.
+        if (target.sectionId) {
+          const anchor = document.getElementById(target.sectionId);
+          const scrolling = document.scrollingElement;
+          if (anchor && scrolling) {
+            const margin = Number.parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+            const top = Math.max(
+              0,
+              Math.min(
+                scrolling.scrollHeight - scrolling.clientHeight,
+                scrolling.scrollTop + anchor.getBoundingClientRect().top - margin,
+              ),
+            );
+            if (Math.abs(scrolling.scrollTop - top) > 2) scrolling.scrollTop = top;
+          }
+        }
         // Let the destination's measured category/header geometry and
         // scroll restoration settle before the browser captures the viewport.
         // Some engines suspend rAF while capturing; the bounded timer keeps
