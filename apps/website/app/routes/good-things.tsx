@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { MetaFunction } from 'react-router';
+import { shareLoader, shareMetadata } from '../utilities/share-metadata';
 import { useNavigationType, useSearchParams } from 'react-router';
 import { Page } from '../components/page/page';
 import { FilterList } from '../components/filter-list/filter-list';
@@ -12,9 +13,8 @@ import type { Thing } from '../good-things/good-things';
 import { externalLinkProps } from '../utilities/link';
 import '../styles/good-things.css';
 
-export const meta: MetaFunction = () => {
-  return [{ title: 'Chris LoPresto | Good Things' }, { name: 'description', content: 'Chris LoPresto | Good Things' }];
-};
+export const loader = shareLoader;
+export const meta: MetaFunction<typeof loader> = ({ data }) => shareMetadata('goodThings', data?.shareOrigin);
 
 const allTags = [...new Set(things.flatMap((t) => t.tags))].sort();
 

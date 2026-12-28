@@ -60,6 +60,7 @@ function App() {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="apple-mobile-web-app-title" content="Chris LoPresto" />
         <Meta />
         <link rel="canonical" href={new URL(location.pathname, 'https://chrislopresto.com').href} />
         <Links />

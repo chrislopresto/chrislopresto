@@ -34,7 +34,7 @@ echo 'Worker smoke checks passed.'
 # The default local command stays exhaustive. CI passes a subset to each
 # runner so expensive browser processes never contend on one machine.
 if [[ "$#" -eq 0 ]]; then
-  set -- home-mosaic-smoke.mjs storybook-appearance-smoke.mjs good-things-smoke.mjs command-subsections-smoke.mjs webkit-motion-smoke.mjs responsive-smoke.mjs
+  set -- share-metadata-smoke.mjs press-kit-smoke.mjs home-mosaic-smoke.mjs storybook-appearance-smoke.mjs good-things-smoke.mjs command-subsections-smoke.mjs webkit-motion-smoke.mjs responsive-smoke.mjs
 fi
 for suite in "$@"; do
   [[ "$suite" =~ ^[a-z-]+-smoke\.mjs$ ]] || { echo "Invalid smoke suite: $suite" >&2; exit 1; }

@@ -8,6 +8,7 @@ export default [
     route('/good-things', './routes/good-things.tsx'),
     route('/music', './music/route.tsx'),
     route('/contact', './routes/contact.tsx'),
+    route('/press-kit', './routes/press-kit.tsx'),
     route('/thoughts', './routes/thoughts.tsx'),
     route(
       '/thoughts/hot-swapping-our-rails-front-end-in-secret',
