@@ -57,8 +57,27 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
           </div>
           {thing.imageCredit && (
             <figcaption className="thing-image-credit">
-              Image: {thing.imageCredit.source ? <a href={thing.imageCredit.source} {...externalLinkProps}>{thing.imageCredit.author}</a> : thing.imageCredit.author}
-              {thing.imageCredit.license && <> · {thing.imageCredit.licenseUrl ? <a href={thing.imageCredit.licenseUrl} {...externalLinkProps}>{thing.imageCredit.license}</a> : thing.imageCredit.license}</>}
+              Image:{' '}
+              {thing.imageCredit.source ? (
+                <a href={thing.imageCredit.source} {...externalLinkProps}>
+                  {thing.imageCredit.author}
+                </a>
+              ) : (
+                thing.imageCredit.author
+              )}
+              {thing.imageCredit.license && (
+                <>
+                  {' '}
+                  ·{' '}
+                  {thing.imageCredit.licenseUrl ? (
+                    <a href={thing.imageCredit.licenseUrl} {...externalLinkProps}>
+                      {thing.imageCredit.license}
+                    </a>
+                  ) : (
+                    thing.imageCredit.license
+                  )}
+                </>
+              )}
             </figcaption>
           )}
         </figure>
@@ -72,7 +91,11 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
           {thing.recipe && (
             <section className="thing-recipe" aria-label="My recipe">
               <h3>My recipe</h3>
-              <ul>{thing.recipe.ingredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}</ul>
+              <ul>
+                {thing.recipe.ingredients.map((ingredient) => (
+                  <li key={ingredient}>{ingredient}</li>
+                ))}
+              </ul>
               <p>{thing.recipe.method}</p>
             </section>
           )}
@@ -105,7 +128,10 @@ export default function Things() {
     (thing) =>
       (!activeTags.length || thing.tags.some((tag) => activeTags.includes(tag))) &&
       (!normalizedQuery ||
-        [thing.name, descriptionFor(thing), ...thing.tags, ...(thing.recipe?.ingredients ?? []), thing.recipe?.method].join(' ').toLowerCase().includes(normalizedQuery)),
+        [thing.name, descriptionFor(thing), ...thing.tags, ...(thing.recipe?.ingredients ?? []), thing.recipe?.method]
+          .join(' ')
+          .toLowerCase()
+          .includes(normalizedQuery)),
   );
 
   function updateParams(update: (params: URLSearchParams) => void) {
