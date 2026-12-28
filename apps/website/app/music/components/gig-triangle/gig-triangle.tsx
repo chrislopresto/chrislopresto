@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FC } from 'react';
 import './gig-triangle.css';
+import { useMotionPreference } from '../../../styles/motion-preference';
 import { css } from '../../../../styled-system/css';
 import type { SystemStyleObject } from '../../../../styled-system/types';
 
@@ -94,6 +95,7 @@ function meterColor(level: number, height: number) {
 
 /** Three things make a good gig; two of the three is enough. */
 export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {} }) => {
+  const { motion } = useMotionPreference();
   const ref = useRef<SVGSVGElement>(null);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -114,7 +116,10 @@ export const GigTriangle: FC<{ css?: SystemStyleObject }> = ({ css: cssProp = {}
   }, []);
 
   return (
-    <div className="gig-eq" data-eq-running={visible && pageVisible && !paused ? 'true' : 'false'}>
+    <div
+      className="gig-eq"
+      data-eq-running={visible && pageVisible && !paused && motion !== 'reduced' ? 'true' : 'false'}
+    >
       <svg
         ref={ref}
         data-eq-visible={visible ? 'true' : 'false'}

@@ -1,8 +1,9 @@
 import '../styles/site-navigation.css';
 import { useId, useSyncExternalStore } from 'react';
 import { Collapsible } from '@base-ui/react/collapsible';
-import { RiArrowDownSLine, RiCheckLine } from '@remixicon/react';
+import { RiArrowDownSLine, RiCheckLine, RiPauseLine, RiPlayLine } from '@remixicon/react';
 import { DotIcon } from './dot-icon/dot-icon';
+import { motionPreferences, useMotionPreference, type MotionPreference } from '../styles/motion-preference';
 import { useColorMode } from '../styles/color-mode';
 import { DEFAULT_PALETTE, paletteIds, palettes, primitiveColors, usePalette } from '../styles/palette';
 
@@ -20,21 +21,36 @@ const palettePairs = {
 const modeLabels = { light: 'Light', dark: 'Dark', system: 'System' } as const;
 const modeIcons = { light: 'sun', dark: 'moon', system: 'system' } as const;
 
+const motionLabels = { system: 'System', reduced: 'Reduced', on: 'On' } as const;
+const motionTitles = { system: 'Match system motion preference', reduced: 'Reduced motion', on: 'Motion on' } as const;
+
+export function MotionPreferenceIcon({ preference }: { preference: MotionPreference }) {
+  if (preference === 'system') return <DotIcon name="system" size={18} />;
+  return preference === 'reduced' ? (
+    <RiPauseLine size={18} aria-hidden="true" />
+  ) : (
+    <RiPlayLine size={18} aria-hidden="true" />
+  );
+}
+
 function useAppearanceState() {
   const colorMode = useColorMode();
   const paletteState = usePalette();
+  const motionState = useMotionPreference();
   // Keep server and first hydration markup consistent; the root script applies
   // the saved colors before paint. Then update the control indicators.
   const hydrated = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
   const activeMode = hydrated ? colorMode.preference : 'system';
   const activePalette = hydrated ? paletteState.palette : DEFAULT_PALETTE;
-  return { ...colorMode, ...paletteState, activeMode, activePalette };
+  const activeMotion = hydrated ? motionState.motionPreference : 'system';
+  return { ...colorMode, ...paletteState, ...motionState, activeMode, activePalette, activeMotion };
 }
 
 type AppearanceControlsProps = { presentation?: 'compact' | 'labeled' };
 
 export function AppearanceControls({ presentation = 'compact' }: AppearanceControlsProps) {
-  const { setLight, setDark, matchSystem, setPalette, activeMode, activePalette } = useAppearanceState();
+  const { setLight, setDark, matchSystem, setPalette, activeMode, activePalette, activeMotion, setMotionPreference } =
+    useAppearanceState();
 
   return (
     <div className={`appearance-controls appearance-controls--${presentation}`}>
@@ -100,6 +116,24 @@ export function AppearanceControls({ presentation = 'compact' }: AppearanceContr
           ))}
         </div>
       </div>
+      <div className="appearance-group">
+        {presentation === 'labeled' && <h2>Motion</h2>}
+        <div role="group" aria-label="Motion preference" className="mode-options">
+          {motionPreferences.map((preference) => (
+            <button
+              key={preference}
+              type="button"
+              aria-label={motionTitles[preference]}
+              title={motionTitles[preference]}
+              aria-pressed={activeMotion === preference}
+              onClick={() => setMotionPreference(preference)}
+            >
+              <MotionPreferenceIcon preference={preference} />
+              {presentation === 'labeled' && <span>{motionLabels[preference]}</span>}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -107,7 +141,7 @@ export function AppearanceControls({ presentation = 'compact' }: AppearanceContr
 /** Compact footer entry point. The opened panel uses the same controls and
  * shared preferences as the navigation drawer. */
 export function AppearanceDisclosure() {
-  const { activeMode, activePalette } = useAppearanceState();
+  const { activeMode, activePalette, activeMotion } = useAppearanceState();
   const modeIcon = modeIcons[activeMode];
   const statusId = useId();
 
@@ -131,6 +165,10 @@ export function AppearanceDisclosure() {
               ))}
             </span>
             <span>{palettes[activePalette].label}</span>
+          </span>
+          <span className="footer-appearance-current" title={motionTitles[activeMotion]}>
+            <MotionPreferenceIcon preference={activeMotion} />
+            <span>{activeMotion === 'system' ? 'System motion' : motionTitles[activeMotion]}</span>
           </span>
         </span>
         <RiArrowDownSLine className="footer-appearance-chevron" aria-hidden="true" size={20} />

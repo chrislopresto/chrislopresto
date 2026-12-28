@@ -112,6 +112,7 @@ try {
     await page.goto(base + '/');
     await checkLoaded(page);
     await assertHeader(page, 'Home');
+    assert.doesNotMatch(await page.locator('main').innerText(), /Hello from Cloudflare/);
     assert.equal(await page.locator('.home-current-section').isVisible(), false, 'Home has no overview dock');
     const homeHeroDocY = await page
       .locator('.home-primary-print')
@@ -480,9 +481,9 @@ try {
     assert.equal(await page.locator('#performance-mekong time').getAttribute('datetime'), '2010');
     assert.equal(await page.locator('#performance-stephanie-white time').getAttribute('datetime'), '2010-08');
     assert.deepEqual(
-      await page.locator('.music-hero-credential span').evaluateAll((elements) =>
-        elements.map((el) => getComputedStyle(el).whiteSpace),
-      ),
+      await page
+        .locator('.music-hero-credential span')
+        .evaluateAll((elements) => elements.map((el) => getComputedStyle(el).whiteSpace)),
       ['nowrap', 'nowrap'],
     );
     for (const id of ['cbs-morning', 'x-factor', 'mtv-asia']) {
@@ -817,6 +818,60 @@ try {
     console.log(`Music hero art direction passed at ${width}×${height}.`);
     await context.close();
   }
+  const motionContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+  });
+  await motionContext.route(
+    /^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com|open\.spotify\.com|embed\.music\.apple\.com|w\.soundcloud\.com)\//,
+    (route) => route.abort(),
+  );
+  const motionPage = await motionContext.newPage();
+  await motionPage.goto(base + '/music');
+  await checkLoaded(motionPage);
+  const keyboardLight = motionPage.locator('.music-keyboard-light').first();
+  const equalizer = motionPage.locator('.gig-eq-active').first();
+  const animation = (locator) => locator.evaluate((el) => getComputedStyle(el).animationName);
+  const waitForMotion = (motion) =>
+    motionPage.waitForFunction((value) => document.documentElement.dataset.motion === value, motion);
+  await waitForMotion('reduced');
+  assert.equal(await animation(keyboardLight), 'none');
+  assert.equal(await animation(equalizer), 'none');
+  await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
+  const motionDrawer = motionPage.getByRole('dialog');
+  const motionGroup = motionDrawer.getByRole('group', { name: 'Motion preference' });
+  assert.equal(
+    await motionGroup.getByRole('button', { name: 'Match system motion preference' }).getAttribute('aria-pressed'),
+    'true',
+  );
+  await choose(motionPage, motionGroup, 'Motion on');
+  await waitForMotion('on');
+  await motionDrawer.getByRole('button', { name: 'Close navigation menu' }).click();
+  assert.equal(await animation(keyboardLight), 'keyboard-note');
+  assert.equal(await animation(equalizer), 'gig-eq-level');
+  assert.equal(await keyboardLight.evaluate((el) => getComputedStyle(el).animationIterationCount), 'infinite');
+
+  await motionPage.reload();
+  await waitForMotion('on');
+  assert.equal(await animation(keyboardLight), 'keyboard-note');
+  const motionFooter = motionPage.locator('footer');
+  await footerAppearance(motionFooter, true);
+  const footerMotionGroup = motionFooter.getByRole('group', { name: 'Motion preference' });
+  assert.equal(await footerMotionGroup.getByRole('button', { name: 'Motion on' }).getAttribute('aria-pressed'), 'true');
+  await choose(motionPage, footerMotionGroup, 'Reduced motion');
+  await waitForMotion('reduced');
+  await motionPage.emulateMedia({ reducedMotion: 'no-preference' });
+  assert.equal(await animation(keyboardLight), 'none');
+  assert.equal(await animation(equalizer), 'none');
+  await motionPage.keyboard.press('Control+k');
+  await motionPage.getByPlaceholder('Type a command or search...').fill('System motion');
+  await motionPage.getByRole('option', { name: 'System motion', exact: true }).click();
+  await waitForMotion('on');
+  await motionPage.emulateMedia({ reducedMotion: 'reduce' });
+  await waitForMotion('reduced');
+  assert.equal(await animation(keyboardLight), 'none');
+  console.log('Motion preferences passed: drawer, footer, command palette, reload, OS changes and override.');
+  await motionContext.close();
 } finally {
   await browser.close();
 }

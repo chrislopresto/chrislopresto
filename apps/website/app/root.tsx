@@ -1,3 +1,4 @@
+import { MOTION_PREFERENCE_KEY, PREFERS_REDUCED_MOTION_QUERY, useMotionPreference } from './styles/motion-preference';
 import { COLOR_MODE_KEY, useColorMode } from './styles/color-mode';
 import { DEFAULT_PALETTE, PALETTE_KEY, paletteIds, paletteStylesheet, usePalette } from './styles/palette';
 import { systemScaleStylesheet } from '../theme/system-scales';
@@ -7,11 +8,13 @@ import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 're
 
 import type { Route } from './+types/root';
 import stylesheet from './app.css?url';
+import motionStylesheet from './styles/motion-preference.css?url';
 
 import { Provider } from 'jotai';
 
 export const links: Route.LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
+  { rel: 'stylesheet', href: motionStylesheet },
   { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
   { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
   { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
@@ -20,12 +23,14 @@ export const links: Route.LinksFunction = () => [
 function App() {
   const { colorMode } = useColorMode();
   const { palette } = usePalette();
+  const { motion } = useMotionPreference();
   const location = useLocation();
   return (
     <html
       lang="en"
       suppressHydrationWarning
       data-palette={palette}
+      {...(motion ? { 'data-motion': motion } : {})}
       {...(colorMode ? { 'data-color-mode': colorMode } : {})}
     >
       <head>
@@ -50,6 +55,13 @@ function App() {
                 const palette = ${JSON.stringify(paletteIds)}.includes(storedPalette) ? storedPalette : '${DEFAULT_PALETTE}';
                 document.documentElement.setAttribute('data-color-mode', resolvedColorMode);
                 document.documentElement.setAttribute('data-palette', palette);
+                let storedMotion;
+                try {
+                  storedMotion = JSON.parse(localStorage.getItem('${MOTION_PREFERENCE_KEY}') || 'null');
+                } catch {}
+                const systemMotion = window.matchMedia('${PREFERS_REDUCED_MOTION_QUERY}').matches ? 'reduced' : 'on';
+                const resolvedMotion = ['reduced', 'on'].includes(storedMotion) ? storedMotion : systemMotion;
+                document.documentElement.setAttribute('data-motion', resolvedMotion);
               }
             `,
           }}
