@@ -17,6 +17,7 @@ import railsConfPhoto from '../images/chris-lopresto-speaking-at-rails-conf-2018
 import emberConfPhoto from '../images/chris-lopresto-speaking-at-ember-conf-2016.jpg';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import { BioMark } from '../components/bio-mark/bio-mark';
+import { Select } from '../components/select/select';
 import '../styles/homepage.css';
 
 export function meta({ data }: Route.MetaArgs) {
@@ -54,7 +55,6 @@ type BioPerson = 'first' | 'third';
 type BioSection = 'software' | 'music' | 'misc';
 const legacyBioPersonAtom = atomWithStorage<BioPerson>('@chrislopresto/website/bioPerson', 'first');
 const bioPeopleAtom = atomWithStorage<Partial<Record<BioSection, BioPerson>>>('@chrislopresto/website/bioPeople', {});
-const bioPersonLabels = { first: '1st', third: '3rd' } as const;
 
 function BioPersonControl({
   section,
@@ -68,30 +68,20 @@ function BioPersonControl({
   onChange: (person: BioPerson) => void;
 }) {
   return (
-    <fieldset className="home-bio-person">
-      <legend className="home-bio-person-legend">{label} bio voice</legend>
-      <span className="home-bio-person-context" aria-hidden="true">
-        … in the
-      </span>
-      <div className="home-bio-person-options">
-        {(['first', 'third'] as const).map((person) => (
-          <label key={person}>
-            <input
-              type="radio"
-              name={`bio-person-${section}`}
-              value={person}
-              aria-label={person === 'first' ? '1st person' : '3rd person'}
-              checked={value === person}
-              onChange={() => onChange(person)}
-            />
-            <span>{bioPersonLabels[person]}</span>
-          </label>
-        ))}
-      </div>
-      <span className="home-bio-person-context" aria-hidden="true">
-        person
-      </span>
-    </fieldset>
+    <span className="home-bio-person">
+      <span aria-hidden="true">… in the</span>
+      <Select
+        variant="inline"
+        name={`bio-person-${section}`}
+        aria-label={`${label} bio voice`}
+        value={value}
+        onChange={(event) => onChange(event.target.value === 'third' ? 'third' : 'first')}
+      >
+        <option value="first" aria-label="1st person">1st</option>
+        <option value="third" aria-label="3rd person">3rd</option>
+      </Select>
+      <span aria-hidden="true">person</span>
+    </span>
   );
 }
 
@@ -215,7 +205,7 @@ export default function Index() {
               <div className="home-bio-header">
                 <h3 id="home-misc-heading">
                   <DotIcon name="playingCard" size={21} />
-                  Miscellaneous…
+                  Misc…
                 </h3>
                 <BioPersonControl
                   section="misc"

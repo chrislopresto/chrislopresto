@@ -339,7 +339,7 @@ try {
       for (const [id, heading, graphic] of [
         ['software', 'Software…', 'Dot-matrix computer terminal'],
         ['bio-music', 'Music…', 'Dot-matrix piano keyboard with musical notes'],
-        ['misc', 'Miscellaneous…', 'Dot-matrix playing card'],
+        ['misc', 'Misc…', 'Dot-matrix playing card'],
       ]) {
         const panel = page.locator(`#bio #${id}`);
         await panel.waitFor();
@@ -351,10 +351,8 @@ try {
       }
       // Each bio has its own native voice control, independent of the others.
       const voices = ['Software', 'Music', 'Miscellaneous'].map((name) =>
-        page.getByRole('group', { name: `${name} bio voice`, exact: true }),
+        page.getByRole('combobox', { name: `${name} bio voice`, exact: true }),
       );
-      const firstPeople = voices.map((voice) => voice.getByRole('radio', { name: '1st person', exact: true }));
-      const thirdPeople = voices.map((voice) => voice.getByRole('radio', { name: '3rd person', exact: true }));
       const bioJump = homeNav.getByRole('link', { name: 'Bio', exact: true });
       await bioJump.focus();
       await page.keyboard.press('Enter');
@@ -362,7 +360,7 @@ try {
       await page.waitForFunction(
         () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
       );
-      for (const radio of firstPeople) assert.ok(await radio.isChecked(), 'First person is the default voice');
+      for (const voice of voices) assert.equal(await voice.inputValue(), 'first', 'First person is the default voice');
       const software = page.locator('#bio #software');
       const music = page.locator('#bio #bio-music');
       const misc = page.locator('#bio #misc');
@@ -409,21 +407,23 @@ try {
         'https://www.rutgers.edu/',
       );
       for (const voice of voices) {
-        const voiceBounds = await voice.boundingBox();
-        const headerBounds = await voice.locator('..').boundingBox();
+        const targetBounds = await voice.boundingBox();
+        const phrase = voice.locator('../..');
+        const voiceBounds = await phrase.boundingBox();
+        const header = phrase.locator('..');
+        const headerBounds = await header.boundingBox();
+        const headingBounds = await header.getByRole('heading').boundingBox();
+        assert.ok(targetBounds.width >= 44 && targetBounds.height >= 44, 'Bio select touch target is at least 44px');
         assert.ok(voiceBounds.width <= width - 16, 'Bio voice control fits the viewport');
         assert.ok(
           Math.abs(voiceBounds.x + voiceBounds.width - headerBounds.x - headerBounds.width) <= 1,
           'Bio voice is right justified',
         );
-        for (const radio of [
-          voice.getByRole('radio', { name: '1st person' }),
-          voice.getByRole('radio', { name: '3rd person' }),
-        ]) {
-          const bounds = await radio.boundingBox();
-          assert.ok(bounds.width >= 44 && bounds.height >= 44, 'Bio radio touch target is at least 44px');
-          const faceHeight = await radio.evaluate((el) => el.nextElementSibling.getBoundingClientRect().height);
-          assert.ok(faceHeight <= 30, 'The visible toggle is compact');
+        if (width >= 375) {
+          assert.ok(
+            Math.abs(headingBounds.y + headingBounds.height / 2 - voiceBounds.y - voiceBounds.height / 2) <= 1,
+            'Bio heading and voice select share one row on common phone widths',
+          );
         }
       }
       const captureBios = async (voice) => {
@@ -442,37 +442,37 @@ try {
         }
       };
       await captureBios('first');
-      await firstPeople[0].focus();
-      await page.keyboard.press('ArrowRight');
-      assert.ok(await thirdPeople[0].isChecked(), 'ArrowRight switches only the software bio');
+      await voices[0].focus();
+      await page.keyboard.press('ArrowDown');
+      assert.ok((await voices[0].inputValue()) === 'third', 'ArrowDown switches only the software bio');
       assert.ok(
-        (await firstPeople[1].isChecked()) && (await firstPeople[2].isChecked()),
+        ((await voices[1].inputValue()) === 'first') && ((await voices[2].inputValue()) === 'first'),
         'Music and misc retain first person',
       );
       assert.match(await software.innerText(), /Chris is currently VP, Platform & AI Engineering at Betterment/);
       assert.match(await music.innerText(), /I am a piano player/);
       assert.match(await misc.innerText(), /I grew up as an oldest child/);
-      await thirdPeople[1].click();
+      await voices[1].selectOption('third');
       assert.ok(
-        (await thirdPeople[0].isChecked()) && (await thirdPeople[1].isChecked()),
+        ((await voices[0].inputValue()) === 'third') && ((await voices[1].inputValue()) === 'third'),
         'Music changes without affecting software',
       );
-      assert.ok(await firstPeople[2].isChecked(), 'Misc is still first person');
+      assert.ok((await voices[2].inputValue()) === 'first', 'Misc is still first person');
       assert.match(await music.innerText(), /Chris is a piano player/);
       if (width === 390 && palette === 'turquoise' && mode === 'light') {
         await page.reload();
         await page.waitForFunction(
           () =>
-            document.querySelector('input[name="bio-person-software"][value="third"]')?.checked &&
-            document.querySelector('input[name="bio-person-music"][value="third"]')?.checked &&
-            document.querySelector('input[name="bio-person-misc"][value="first"]')?.checked,
+            document.querySelector('select[name="bio-person-software"]')?.value === 'third' &&
+            document.querySelector('select[name="bio-person-music"]')?.value === 'third' &&
+            document.querySelector('select[name="bio-person-misc"]')?.value === 'first',
         );
         assert.match(await software.innerText(), /Chris is currently VP/);
         assert.match(await music.innerText(), /Chris is a piano player/);
         assert.match(await misc.innerText(), /I grew up as an oldest child/);
       }
-      await thirdPeople[2].click();
-      for (const radio of thirdPeople) assert.ok(await radio.isChecked(), 'Each bio can use third person');
+      await voices[2].selectOption('third');
+      for (const voice of voices) assert.equal(await voice.inputValue(), 'third', 'Each bio can use third person');
       assert.match(await software.innerText(), /Chris is currently VP, Platform & AI Engineering at Betterment/);
       assert.match(await software.innerText(), /He has a degree in Computer Science from Rutgers University/);
       assert.match(
@@ -507,16 +507,16 @@ try {
         await page.evaluate(() => JSON.parse(localStorage.getItem('@chrislopresto/website/bioPeople'))),
         { software: 'third', music: 'third', misc: 'third' },
       );
-      await thirdPeople[2].blur();
+      await voices[2].blur();
       await captureBios('third');
-      await firstPeople[0].click();
+      await voices[0].selectOption('first');
       assert.ok(
-        (await firstPeople[0].isChecked()) && (await thirdPeople[1].isChecked()) && (await thirdPeople[2].isChecked()),
+        ((await voices[0].inputValue()) === 'first') && ((await voices[1].inputValue()) === 'third') && ((await voices[2].inputValue()) === 'third'),
         'Software can independently return to first person',
       );
-      await firstPeople[1].click();
-      await firstPeople[2].click();
-      for (const radio of firstPeople) assert.ok(await radio.isChecked(), 'Touch or mouse restores first person');
+      await voices[1].selectOption('first');
+      await voices[2].selectOption('first');
+      for (const voice of voices) assert.equal(await voice.inputValue(), 'first', 'Select restores first person');
       assert.match(await misc.innerText(), /Neither of us was pope at the time/);
       assert.equal(await page.locator('main #design-system').count(), 0);
       await page.locator('#good-things a[href="/good-things"]').waitFor();
@@ -1215,17 +1215,16 @@ try {
   await legacyBioPage.goto(base + '/#bio');
   await legacyBioPage.waitForFunction(
     () =>
-      [...document.querySelectorAll('input[name^="bio-person-"][value="third"]')].filter((el) => el.checked).length ===
-      3,
+      [...document.querySelectorAll('select[name^="bio-person-"]')].filter((el) => el.value === 'third').length === 3,
   );
-  const legacySoftware = legacyBioPage.getByRole('group', { name: 'Software bio voice' });
-  await legacySoftware.getByRole('radio', { name: '1st person' }).click();
+  const legacySoftware = legacyBioPage.getByRole('combobox', { name: 'Software bio voice' });
+  await legacySoftware.selectOption('first');
   await legacyBioPage.reload();
   await legacyBioPage.waitForFunction(
     () =>
-      document.querySelector('input[name="bio-person-software"][value="first"]')?.checked &&
-      document.querySelector('input[name="bio-person-music"][value="third"]')?.checked &&
-      document.querySelector('input[name="bio-person-misc"][value="third"]')?.checked,
+      document.querySelector('select[name="bio-person-software"]')?.value === 'first' &&
+      document.querySelector('select[name="bio-person-music"]')?.value === 'third' &&
+      document.querySelector('select[name="bio-person-misc"]')?.value === 'third',
   );
   await legacyBioContext.close();
   console.log('Legacy bio preference migration and independent voice persistence passed.');
