@@ -191,9 +191,16 @@ const email = contactField('user') + '@' + contactField('domain') + '.' + contac
 const phone = '(' + contactField('area') + ') ' + contactField('prefix') + '-' + contactField('line');
 
 const portraitCard = (kind, tagline) =>
-  '<main class="card portrait-card ' + kind + '"><div class="header">' + brand() +
-  '<p>' + tagline + '</p></div><div class="portrait">' +
-  image(portrait, 'class="portrait-art"') + image(portrait, 'class="portrait-texture"') + '</div></main>';
+  '<main class="card portrait-card ' +
+  kind +
+  '"><div class="header">' +
+  brand() +
+  '<p>' +
+  tagline +
+  '</p></div><div class="portrait">' +
+  image(portrait, 'class="portrait-art"') +
+  image(portrait, 'class="portrait-texture"') +
+  '</div></main>';
 
 const cards = [
   {

@@ -293,14 +293,20 @@ body {
 .portrait-card .portrait-art {
   object-fit: contain;
   object-position: center bottom;
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000);
+  mask-image:
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000);
   mask-composite: intersect;
 }
-.thoughts.portrait-card .header p { max-width: 540px; }
+.thoughts.portrait-card .header p {
+  max-width: 540px;
+}
 
 /* Real photograph, lightly printed: this second copy only adds fine ink dots
    in darker photographic regions; white stays the palette paper. */
-.portrait-card .portrait-art { opacity: 0.96; }
+.portrait-card .portrait-art {
+  opacity: 0.96;
+}
 .portrait-card .portrait-texture {
   position: absolute;
   inset: 0;
@@ -310,8 +316,14 @@ body {
   object-position: center bottom;
   mix-blend-mode: multiply;
   opacity: 0.34;
-  mask-image: radial-gradient(circle, #000 0.9px, transparent 1.35px), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000);
-  mask-size: 4px 4px, 100% 100%, 100% 100%;
+  mask-image:
+    radial-gradient(circle, #000 0.9px, transparent 1.35px),
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000);
+  mask-size:
+    4px 4px,
+    100% 100%,
+    100% 100%;
   mask-repeat: repeat, no-repeat, no-repeat;
   mask-composite: intersect;
 }
