@@ -12,6 +12,7 @@ const palettes = {
   blackwhite: { light: '#FFFDF8', dark: '#121413' },
 };
 
+const full = (process.env.SMOKE_PROFILE ?? 'full') === 'full';
 const storyId = 'components-heading--showcase';
 const docsId = 'foundations-system-scales--docs';
 
@@ -65,6 +66,7 @@ for (const type of [chromium, webkit]) {
     // Exercise actual preview CSS, not a duplicate Storybook theme.
     for (const [palette, colors] of Object.entries(palettes)) {
       for (const mode of ['light', 'dark']) {
+        if (!full && palette !== 'turquoise' && !(palette === 'blackwhite' && mode === 'dark')) continue;
         await page.goto(iframeUrl(storyId, mode, palette));
         await assertAppearance(page, mode, palette, colors[mode]);
         await page.getByText('Recordings', { exact: true }).first().waitFor();
@@ -135,7 +137,7 @@ for (const type of [chromium, webkit]) {
     await page.getByRole('option', { name: 'Teal + Pink', exact: true }).click();
     await assertAppearance(frame, 'dark', 'teal', palettes.teal.dark);
     console.log(
-      `${type.name()} Storybook appearance: 8 canvas and docs combinations, live system mode, toolbar and isolated preferences passed.`,
+      `${type.name()} Storybook appearance: ${full ? 8 : 3} canvas and docs combinations, live system mode, toolbar and isolated preferences passed.`,
     );
   } finally {
     await browser.close();
