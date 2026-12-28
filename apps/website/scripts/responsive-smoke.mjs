@@ -353,19 +353,138 @@ try {
           await screenshot(page, `home-${id}-${width}`);
         }
       }
-      for (const [id, graphic] of [
-        ['software', 'Dot-matrix computer terminal'],
-        ['bio-music', 'Dot-matrix piano keyboard with musical notes'],
-        ['misc', 'Dot-matrix playing card'],
+      for (const [id, heading, graphic] of [
+        ['software', 'A software bio', 'Dot-matrix computer terminal'],
+        ['bio-music', 'A music bio', 'Dot-matrix piano keyboard with musical notes'],
+        ['misc', 'A miscellaneous bio', 'Dot-matrix playing card'],
       ]) {
         const panel = page.locator(`#bio #${id}`);
         await panel.waitFor();
-        assert.doesNotMatch(await panel.innerText(), /\bA (software bio|music bio|miscellaneous blurb)\b/i);
+        await panel.getByRole('heading', { name: heading, exact: true }).waitFor();
         const art = panel.getByRole('img', { name: graphic, exact: true });
         await art.waitFor();
         const markWidth = await art.evaluate((el) => el.getBoundingClientRect().width);
         assert.ok(markWidth >= 70 && markWidth <= 109, `Unexpected bio graphic size: ${markWidth}px`);
       }
+      // One native, keyboard-accessible voice control updates all three bios.
+      const voice = page.getByRole('group', { name: 'Bio voice', exact: true });
+      const firstPerson = voice.getByRole('radio', { name: 'first', exact: true });
+      const thirdPerson = voice.getByRole('radio', { name: 'third', exact: true });
+      const bioJump = homeNav.getByRole('link', { name: 'Bio', exact: true });
+      await bioJump.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL('**/#bio');
+      await waitForSectionScroll(page);
+      await page.waitForFunction(
+        () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
+      );
+      assert.ok(await firstPerson.isChecked(), 'First person is the default voice');
+      const software = page.locator('#bio #software');
+      const music = page.locator('#bio #bio-music');
+      const misc = page.locator('#bio #misc');
+      assert.match(await software.innerText(), /I am currently VP, Platform & AI Engineering at Betterment/);
+      assert.match(await software.innerText(), /I have a degree in Computer Science from Rutgers University/);
+      assert.match(
+        await software.locator(':scope > p').last().innerText(),
+        /I am currently VP, Platform & AI Engineering/,
+      );
+      assert.match(await music.locator(':scope > p').last().innerText(), /I have a degree in Jazz Performance/);
+      assert.match(await music.innerText(), /I am a piano player, keyboardist, vocalist, and multi-instrumentalist/);
+      assert.match(
+        await music.innerText(),
+        /Jazz Performance \(piano\) from the Mason Gross School of the Arts at Rutgers University/,
+      );
+      assert.match(
+        await misc.innerText(),
+        /I live within striking distance of New York City with my wife, daughter, and dog/,
+      );
+      assert.match(
+        await misc.locator(':scope > p').first().innerText(),
+        /^I grew up as an oldest child in Delaware, the oldest state\./,
+      );
+      assert.equal(
+        await misc.getByRole('link', { name: 'Delaware', exact: true }).getAttribute('href'),
+        'https://delaware.gov/',
+      );
+      assert.match(await misc.innerText(), /Neither of us was pope at the time/);
+      assert.doesNotMatch(await page.locator('.home-about-intro').innerText(), /Delaware|Rutgers|degrees|daughter/);
+      assert.equal(
+        await software.getByRole('link', { name: 'Betterment', exact: true }).getAttribute('href'),
+        'https://www.betterment.com/',
+      );
+      assert.equal(
+        await software.getByRole('link', { name: 'Rutgers University', exact: true }).getAttribute('href'),
+        'https://www.rutgers.edu/',
+      );
+      assert.equal(
+        await music.getByRole('link', { name: 'Mason Gross School of the Arts', exact: true }).getAttribute('href'),
+        'https://www.masongross.rutgers.edu/',
+      );
+      assert.equal(
+        await music.getByRole('link', { name: 'Rutgers University', exact: true }).getAttribute('href'),
+        'https://www.rutgers.edu/',
+      );
+      const voiceBounds = await voice.boundingBox();
+      assert.ok(voiceBounds.width <= width - 16, 'Bio voice control fits the viewport');
+      for (const radio of [firstPerson, thirdPerson]) {
+        const bounds = await radio.boundingBox();
+        assert.ok(bounds.width >= 44 && bounds.height >= 44, 'Bio radio touch target is at least 44px');
+      }
+      if ([320, 390, 1280].includes(width) && palette === 'turquoise' && mode === 'light') {
+        await page.waitForFunction(
+          () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
+        );
+        await page.mouse.move(0, 0);
+        await screenshot(page, `home-bio-first-${width}`);
+      }
+      await firstPerson.focus();
+      await page.keyboard.press('ArrowRight');
+      assert.ok(await thirdPerson.isChecked(), 'ArrowRight switches to third person');
+      assert.match(await software.innerText(), /Chris is currently VP, Platform & AI Engineering at Betterment/);
+      assert.match(await software.innerText(), /He has a degree in Computer Science from Rutgers University/);
+      assert.match(
+        await software.locator(':scope > p').last().innerText(),
+        /Chris is currently VP, Platform & AI Engineering/,
+      );
+      assert.match(await music.locator(':scope > p').last().innerText(), /He has a degree in Jazz Performance/);
+      assert.match(
+        await music.innerText(),
+        /Chris is a piano player, keyboardist, vocalist, and multi-instrumentalist/,
+      );
+      assert.match(await music.innerText(), /Chris has performed at iconic venues/);
+      assert.match(
+        await misc.innerText(),
+        /He lives within striking distance of New York City with his wife, daughter, and dog/,
+      );
+      assert.match(
+        await misc.locator(':scope > p').first().innerText(),
+        /^Chris grew up as an oldest child in Delaware, the oldest state\./,
+      );
+      assert.equal(
+        await misc.getByRole('link', { name: 'Delaware', exact: true }).getAttribute('href'),
+        'https://delaware.gov/',
+      );
+      assert.match(await misc.innerText(), /Neither of them was pope at the time/);
+      assert.match(
+        await page.locator('.home-about-intro').innerText(),
+        /Chris is a software engineering leader and musician/,
+      );
+      await assertNoOverflow(page, 'third-person bio', width);
+      assert.equal(
+        await page.evaluate(() => JSON.parse(localStorage.getItem('@chrislopresto/website/bioPerson'))),
+        'third',
+      );
+      if ([320, 390, 1280].includes(width) && palette === 'turquoise' && mode === 'light') {
+        await page.waitForFunction(
+          () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
+        );
+        await thirdPerson.blur();
+        await page.mouse.move(0, 0);
+        await screenshot(page, `home-bio-third-${width}`);
+      }
+      await firstPerson.click();
+      assert.ok(await firstPerson.isChecked(), 'Touch or mouse restores first person');
+      assert.match(await misc.innerText(), /Neither of us was pope at the time/);
       assert.equal(await page.locator('main #design-system').count(), 0);
       await page.locator('#good-things a[href="/good-things"]').waitFor();
       await page.locator('#music a[href="/music"]').waitFor();
