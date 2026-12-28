@@ -287,10 +287,13 @@ body {
   object-position: center bottom;
 }
 
+.portrait-card .portrait {
+  mix-blend-mode: multiply;
+}
 .portrait-card .portrait-art {
   object-fit: contain;
-  object-position: center;
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  object-position: center bottom;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000);
   mask-composite: intersect;
 }
 .thoughts.portrait-card .header p { max-width: 540px; }
