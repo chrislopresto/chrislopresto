@@ -12,6 +12,12 @@ export const homeCategories = [
   { id: 'good-things', label: 'Good Things', icon: 'heart' },
   { id: 'thoughts', label: 'Thoughts', icon: 'thoughts' },
 ] as const satisfies readonly CategoryItem[];
+/** Bio subjects are real anchors within the homepage-only Bio category. */
+export const homeBioCategories = [
+  { id: 'software', label: 'Software', icon: 'system' },
+  { id: 'bio-music', label: 'Music', icon: 'keyboard' },
+  { id: 'misc', label: 'Miscellaneous', icon: 'playingCard' },
+] as const satisfies readonly CategoryItem[];
 export const thoughtsCategories = [
   { id: 'talks', label: 'Talks', icon: 'presentation' },
   { id: 'articles', label: 'Articles', icon: 'article' },
@@ -237,7 +243,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     const categoryForHash = (hash: string) => {
       const raw = hash.replace(/^#/, '');
       if (validIds.has(raw)) return raw;
-      if (page === 'home' && ['software', 'bio-music', 'misc'].includes(raw)) return 'bio';
+      if (page === 'home' && homeBioCategories.some(({ id }) => id === raw)) return 'bio';
       const resolved = resolveHash?.(hash);
       return resolved && validIds.has(resolved) ? resolved : undefined;
     };
@@ -325,13 +331,21 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     const onJump = (event: Event) => {
       const { id, focus, nativeOverview } =
         (event as CustomEvent<{ id?: unknown; focus?: boolean; nativeOverview?: boolean }>).detail ?? {};
-      if (typeof id !== 'string' || (id !== 'overview' && !validIds.has(id))) return;
-      clearLock(true);
-      lockTo(id);
-      const root = document.documentElement;
+      if (typeof id !== 'string') return;
+      const category = id === 'overview' ? id : categoryForHash(`#${id}`);
       const target = id === 'overview' ? content : document.getElementById(id);
-      if (!target || !event.cancelable) return;
+      if (!category || !target || !event.cancelable || !content.contains(target)) return;
+      clearLock(true);
+      lockTo(category);
+      const root = document.documentElement;
       event.preventDefault();
+      const focusTarget = () => {
+        if (!focus || id === 'overview') return;
+        const hadTabIndex = target.hasAttribute('tabindex');
+        if (!hadTabIndex) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+        if (!hadTabIndex) target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+      };
 
       // Maintain a real history entry, including the router's index/key. The
       // scroll observer already manages category hashes with replaceState.
@@ -364,6 +378,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       if (root.dataset.motion !== 'on') {
         window.scrollTo({ top: destination(), behavior: 'instant' });
         if (lock) lock.settledY = window.scrollY;
+        focusTarget();
         return;
       }
       // The home wordmark is different from section/breadcrumb navigation:

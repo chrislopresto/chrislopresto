@@ -1,10 +1,11 @@
 import '../../styles/site-navigation.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Command } from 'cmdk';
 import { DotIcon } from '../dot-icon/dot-icon';
 import { useNavigate, useLocation } from 'react-router';
 import { css } from '../../../styled-system/css';
-import { pages, socials, colorModes } from './command-palette-items';
+import { pages, sections, socials, colorModes } from './command-palette-items';
+import { requestCategoryJump } from '../category-navigation/category-navigation';
 import { MotionPreferenceIcon } from '../appearance-controls';
 import { motionPreferences, useMotionPreference } from '../../styles/motion-preference';
 import { useColorMode } from '../../styles/color-mode';
@@ -91,6 +92,16 @@ const activeItemStyle = css({
   },
 });
 
+type NavigationTarget = { path: string; sectionId?: string };
+
+function focusDestination(target: HTMLElement | null) {
+  if (!target) return;
+  const hadTabIndex = target.hasAttribute('tabindex');
+  if (!hadTabIndex) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
+  if (!hadTabIndex) target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+}
+
 type CommandPaletteProps = {
   defaultOpen?: boolean;
   showTrigger?: boolean;
@@ -114,6 +125,67 @@ export function CommandPalette({
   const { palette, setPalette } = usePalette();
   const { motionPreference, setMotionPreference } = useMotionPreference();
   const location = useLocation();
+  const pendingNavigation = useRef<NavigationTarget | null>(null);
+  const pendingArrival = useRef<NavigationTarget | null>(null);
+  const selectDestination = (target: NavigationTarget) => {
+    onNavigate?.();
+    pendingNavigation.current = target;
+    setOpen(false);
+  };
+
+  useEffect(() => {
+    if (open) {
+      pendingNavigation.current = null;
+      return;
+    }
+    if (!pendingNavigation.current) return;
+    // Radix/cmdk restores focus and releases its scroll lock when the dialog
+    // closes. Let that settle before a section jump or a new router commit.
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        const destination = pendingNavigation.current;
+        if (!destination) return;
+        pendingNavigation.current = null;
+        if (window.location.pathname === destination.path) {
+          if (requestCategoryJump(destination.sectionId ?? 'overview', true)) return;
+          if (!destination.sectionId && !window.location.hash) {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            focusDestination(document.getElementById('main-content'));
+            return;
+          }
+        }
+        pendingArrival.current = destination;
+        void navigate(destination.path + (destination.sectionId ? `#${destination.sectionId}` : ''));
+      });
+    });
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
+  }, [open, navigate]);
+
+  useEffect(() => {
+    const destination = pendingArrival.current;
+    if (open || !destination || location.pathname !== destination.path) return;
+    // Router ScrollRestoration handles cross-page hash landings; only move
+    // keyboard focus once the target is mounted, without another scroll.
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        if (pendingArrival.current !== destination) return;
+        pendingArrival.current = null;
+        focusDestination(
+          (destination.sectionId ? document.getElementById(destination.sectionId) : null) ??
+            document.getElementById('main-content'),
+        );
+      });
+    });
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
+  }, [open, location.key, location.pathname]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -171,14 +243,36 @@ export function CommandPalette({
                       if (page.external) {
                         window.open(page.path, '_blank');
                       } else {
-                        onNavigate?.();
-                        navigate(page.path);
+                        selectDestination({ path: page.path });
+                        return;
                       }
                       setOpen(false);
                     }}
                   >
                     <DotIcon name={page.icon} size={ICON_SIZE + 2} />
                     {page.label}
+                  </Command.Item>
+                );
+              })}
+            </Command.Group>
+            <Command.Group heading="Sections">
+              {sections.map((section) => {
+                const isActive =
+                  location.pathname === section.path &&
+                  (typeof window !== 'undefined' ? window.location.hash : location.hash) === `#${section.sectionId}`;
+                return (
+                  <Command.Item
+                    key={`${section.path}#${section.sectionId}`}
+                    value={section.label}
+                    className={isActive ? activeItemStyle : itemStyle}
+                    keywords={section.keywords}
+                    onSelect={() => selectDestination(section)}
+                  >
+                    <DotIcon name={section.icon} size={ICON_SIZE + 2} />
+                    <span>
+                      <span className={css({ color: 'var(--site-muted)' })}>{section.parentLabel} / </span>
+                      {section.sectionLabel}
+                    </span>
                   </Command.Item>
                 );
               })}
