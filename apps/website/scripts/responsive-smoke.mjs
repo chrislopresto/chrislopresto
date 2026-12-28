@@ -350,7 +350,13 @@ try {
       const voice = page.getByRole('group', { name: 'Bio voice', exact: true });
       const firstPerson = voice.getByRole('radio', { name: 'first', exact: true });
       const thirdPerson = voice.getByRole('radio', { name: 'third', exact: true });
-      await firstPerson.scrollIntoViewIfNeeded();
+      const bioJump = homeNav.getByRole('link', { name: 'Bio', exact: true });
+      await bioJump.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL('**/#bio');
+      await page.waitForFunction(
+        () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
+      );
       assert.ok(await firstPerson.isChecked(), 'First person is the default voice');
       const software = page.locator('#bio #software');
       const music = page.locator('#bio #bio-music');
@@ -392,7 +398,10 @@ try {
         assert.ok(bounds.width >= 44 && bounds.height >= 44, 'Bio radio touch target is at least 44px');
       }
       if ([320, 390, 1280].includes(width) && palette === 'turquoise' && mode === 'light') {
-        await page.locator('#bio').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await page.waitForFunction(
+          () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
+        );
+        await page.mouse.move(0, 0);
         await screenshot(page, `home-bio-first-${width}`);
       }
       await firstPerson.focus();
@@ -421,7 +430,11 @@ try {
         'third',
       );
       if ([320, 390, 1280].includes(width) && palette === 'turquoise' && mode === 'light') {
-        await page.locator('#bio').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await page.waitForFunction(
+          () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
+        );
+        await thirdPerson.blur();
+        await page.mouse.move(0, 0);
         await screenshot(page, `home-bio-third-${width}`);
       }
       await firstPerson.click();
