@@ -20,19 +20,22 @@ try {
       await page.getByRole('heading', { name: 'Press Kit', exact: true }).waitFor();
       await page.getByText('This is an unlisted page. Anyone with the URL can access it.').waitFor();
       const assets = page.locator('.press-asset');
-      assert.equal(await assets.count(), 7);
+      assert.equal(await assets.count(), 13);
       for (const asset of await assets.all()) {
         await asset.scrollIntoViewIfNeeded();
         const image = asset.locator('img');
         await image.evaluate((img) => img.decode());
-        const link = asset.getByRole('link', { name: /^Download/ });
-        assert.ok(await link.getAttribute('download'));
-        assert.ok((await link.boundingBox()).height >= 44);
-        const file = await page.request.get(new URL(await link.getAttribute('href'), base).href);
-        assert.ok(file.ok());
-        assert.match(file.headers()['content-type'], /^image\//);
+        for (const link of await asset.getByRole('link', { name: /^Download/ }).all()) {
+          assert.ok(await link.getAttribute('download'));
+          assert.ok((await link.boundingBox()).height >= 44);
+          const file = await page.request.get(new URL(await link.getAttribute('href'), base).href);
+          assert.ok(file.ok());
+          assert.match(file.headers()['content-type'], /^image\//);
+        }
       }
 
+      assert.equal(await page.locator('.press-asset a[download]').count(), 17);
+      assert.equal(await page.locator('.press-link-item').count(), 5);
       const software = page.getByRole('combobox', { name: 'Software bio voice' });
       const music = page.getByRole('combobox', { name: 'Music bio voice' });
       assert.equal(await software.inputValue(), 'third');

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { MetaFunction } from 'react-router';
 import { Page } from '../components/page/page';
 import { Select } from '../components/select/select';
-import dotPortrait from '../images/home-share-headshot-dot-matrix.svg';
 import stagePhoto from '../music/images/music-stage-panorama.webp';
 import '../styles/press-kit.css';
 
@@ -33,7 +32,18 @@ const bios = {
   },
 };
 
-const photos = [
+type Photo = {
+  title: string;
+  description: string;
+  source: string;
+  alt: string;
+  filename: string;
+  format: string;
+  paper?: string;
+  additionalDownload?: { source: string; filename: string; format: string };
+};
+
+const photos: Photo[] = [
   {
     title: 'Framed headshot',
     description: 'Cleaned-up portrait with print registration border.',
@@ -43,12 +53,37 @@ const photos = [
     format: 'JPEG',
   },
   {
+    title: 'Neutral paper',
+    description: 'Soft neutral paper behind the portrait.',
+    source: '/press-kit/chris-lopresto-neutral-paper.jpg',
+    alt: 'Chris LoPresto portrait on neutral paper',
+    filename: 'chris-lopresto-neutral-paper.jpg',
+    format: 'JPEG',
+  },
+  {
+    title: 'Teal + mint paper',
+    description: 'Muted teal and mint treatment with a finished background.',
+    source: '/press-kit/chris-lopresto-teal-mint-paper.jpg',
+    alt: 'Chris LoPresto portrait on teal + mint paper',
+    filename: 'chris-lopresto-teal-mint-paper.jpg',
+    format: 'JPEG',
+  },
+  {
+    title: 'Sage + gold paper',
+    description: 'Muted sage and gold treatment with a finished background.',
+    source: '/press-kit/chris-lopresto-sage-gold-paper.jpg',
+    alt: 'Chris LoPresto portrait on sage + gold paper',
+    filename: 'chris-lopresto-sage-gold-paper.jpg',
+    format: 'JPEG',
+  },
+  {
     title: 'Isolated headshot',
     description: 'Transparent background for placement on your own layout.',
     source: isolatedHeadshot,
     alt: 'Chris LoPresto portrait on a transparent background',
     filename: 'chris-lopresto-transparent-headshot.png',
     format: 'PNG',
+    paper: 'neutral',
   },
   {
     title: 'Registration silhouette',
@@ -57,6 +92,7 @@ const photos = [
     alt: 'Chris LoPresto registration silhouette',
     filename: 'chris-lopresto-registration-silhouette.png',
     format: 'PNG',
+    paper: 'mint',
   },
   {
     title: 'Teal + mint headshot',
@@ -65,6 +101,7 @@ const photos = [
     alt: 'Chris LoPresto teal + mint headshot',
     filename: 'chris-lopresto-teal-mint-headshot.png',
     format: 'PNG',
+    paper: 'mint',
   },
   {
     title: 'Sage + gold headshot',
@@ -73,14 +110,63 @@ const photos = [
     alt: 'Chris LoPresto sage + gold headshot',
     filename: 'chris-lopresto-sage-gold-headshot.png',
     format: 'PNG',
+    paper: 'sage',
   },
   {
-    title: 'Dot-matrix portrait',
-    description: 'Vector artwork based on the headshot.',
-    source: dotPortrait,
-    alt: 'Dot-matrix portrait of Chris LoPresto',
-    filename: 'Chris-LoPresto-dot-matrix.svg',
+    title: 'Turquoise + mint',
+    description: 'Transparent dot-matrix artwork.',
+    source: '/press-kit/chris-lopresto-dot-matrix-turquoise-mint.svg',
+    alt: 'Chris LoPresto dot-matrix portrait in turquoise + mint',
+    filename: 'chris-lopresto-dot-matrix-turquoise-mint.svg',
     format: 'SVG',
+    paper: 'mint',
+    additionalDownload: {
+      source: '/press-kit/chris-lopresto-dot-matrix-turquoise-mint.png',
+      filename: 'chris-lopresto-dot-matrix-turquoise-mint.png',
+      format: 'PNG',
+    },
+  },
+  {
+    title: 'Teal + pink',
+    description: 'Transparent dot-matrix artwork.',
+    source: '/press-kit/chris-lopresto-dot-matrix-teal-pink.svg',
+    alt: 'Chris LoPresto dot-matrix portrait in teal + pink',
+    filename: 'chris-lopresto-dot-matrix-teal-pink.svg',
+    format: 'SVG',
+    paper: 'neutral',
+    additionalDownload: {
+      source: '/press-kit/chris-lopresto-dot-matrix-teal-pink.png',
+      filename: 'chris-lopresto-dot-matrix-teal-pink.png',
+      format: 'PNG',
+    },
+  },
+  {
+    title: 'Sage + gold',
+    description: 'Transparent dot-matrix artwork.',
+    source: '/press-kit/chris-lopresto-dot-matrix-sage-gold.svg',
+    alt: 'Chris LoPresto dot-matrix portrait in sage + gold',
+    filename: 'chris-lopresto-dot-matrix-sage-gold.svg',
+    format: 'SVG',
+    paper: 'sage',
+    additionalDownload: {
+      source: '/press-kit/chris-lopresto-dot-matrix-sage-gold.png',
+      filename: 'chris-lopresto-dot-matrix-sage-gold.png',
+      format: 'PNG',
+    },
+  },
+  {
+    title: 'Black + white',
+    description: 'Transparent dot-matrix artwork.',
+    source: '/press-kit/chris-lopresto-dot-matrix-black-white.svg',
+    alt: 'Chris LoPresto dot-matrix portrait in black + white',
+    filename: 'chris-lopresto-dot-matrix-black-white.svg',
+    format: 'SVG',
+    paper: 'neutral',
+    additionalDownload: {
+      source: '/press-kit/chris-lopresto-dot-matrix-black-white.png',
+      filename: 'chris-lopresto-dot-matrix-black-white.png',
+      format: 'PNG',
+    },
   },
   {
     title: 'Live performance',
@@ -140,6 +226,38 @@ function Bio({ id }: { id: keyof typeof bios }) {
   );
 }
 
+function PhotoGroup({ title, description, photos }: { title: string; description?: string; photos: Photo[] }) {
+  return (
+    <div className="press-photo-group">
+      <div className="press-photo-heading">
+        <h3>{title}</h3>
+        {description && <p>{description}</p>}
+      </div>
+      <div className="press-assets">
+        {photos.map((photo) => (
+          <article key={photo.title} className="press-asset">
+            <div className="press-asset-image" data-paper={photo.paper}>
+              <img src={photo.source} alt={photo.alt} loading="lazy" decoding="async" />
+            </div>
+            <h4>{photo.title}</h4>
+            <p>{photo.description}</p>
+            <div className="press-asset-actions">
+              <a href={photo.source} className="press-action" download={photo.filename}>
+                Download {photo.format} <span aria-hidden="true">↓</span>
+              </a>
+              {photo.additionalDownload && (
+                <a href={photo.additionalDownload.source} className="press-action" download={photo.additionalDownload.filename}>
+                  Download {photo.additionalDownload.format} <span aria-hidden="true">↓</span>
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function PressKit() {
   return (
     <Page className="press-kit">
@@ -152,20 +270,10 @@ export default function PressKit() {
         <h2 className="page-section-title" id="press-photos">
           Photos &amp; artwork
         </h2>
-        <div className="press-assets">
-          {photos.map((photo) => (
-            <article key={photo.title} className="press-asset">
-              <div className="press-asset-image">
-                <img src={photo.source} alt={photo.alt} loading="lazy" decoding="async" />
-              </div>
-              <h3>{photo.title}</h3>
-              <p>{photo.description}</p>
-              <a href={photo.source} className="press-action" download={photo.filename}>
-                Download {photo.format} <span aria-hidden="true">↓</span>
-              </a>
-            </article>
-          ))}
-        </div>
+        <PhotoGroup title="Finished portraits" description="Ready-to-use images with a complete background." photos={photos.filter((photo) => photo.format === 'JPEG')} />
+        <PhotoGroup title="Transparent portraits" description="Full-resolution PNGs with no background. The muted backgrounds shown below are previews only." photos={photos.filter((photo) => photo.format === 'PNG')} />
+        <PhotoGroup title="Dot-matrix portraits" description="Four palettes, each with a transparent vector SVG and high-resolution PNG." photos={photos.filter((photo) => photo.format === 'SVG')} />
+        <PhotoGroup title="Performance photography" photos={photos.filter((photo) => photo.format === 'WebP')} />
       </Page.Section>
 
       <Page.Section aria-labelledby="press-bios">
@@ -186,6 +294,9 @@ export default function PressKit() {
           {[
             { title: 'Home', path: '/', art: 'home' },
             { title: 'Music', path: '/music', art: 'music' },
+            { title: 'Good Things', path: '/good-things', art: 'good-things' },
+            { title: 'Thoughts', path: '/thoughts', art: 'thoughts' },
+            { title: 'Contact', path: '/contact', art: 'contact' },
           ].map(({ title, path, art }) => {
             const url = 'https://chrislopresto.com' + path;
             return (
