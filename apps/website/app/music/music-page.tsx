@@ -23,6 +23,7 @@ import { ObfuscatedContact } from './components/obfuscated-contact/obfuscated-co
 import { MusicSection, SectionHeading } from './components/music-section/music-section';
 import { GigTriangle } from './components/gig-triangle/gig-triangle';
 import { MusicDotArt } from './components/music-dot-art/music-dot-art';
+import { GearRoster } from './components/gear-roster/gear-roster';
 import { musicCategories, musicSectionFromHash } from './music-navigation';
 import { CategoryNavigation, useCategorySection } from '../components/category-navigation/category-navigation';
 import { DotIcon } from '../components/dot-icon/dot-icon';
@@ -496,37 +497,17 @@ export function MusicPage() {
         <div className="music-gear-grid">
           <div>
             <h3>Instruments</h3>
-            <dl className="music-gear-list">
-              {gear.map((item) => (
-                <div key={item.kind}>
-                  <dt>{item.kind}</dt>
-                  <dd>
-                    <ul>
-                      {item.items.map((instrument) => (
-                        <li key={instrument.name}>
-                          {instrument.url ? (
-                            <a className="music-inline-link" href={instrument.url}>
-                              {instrument.name}
-                            </a>
-                          ) : (
-                            instrument.name
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                    {item.aside && <p className="music-media-note">{item.aside}</p>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <GearRoster groups={gear} />
           </div>
-          <div>
-            <h3>Technology</h3>
-            <ul className="music-tech-list">
-              {techHighlights.map((item) => (
-                <li key={item}>{item.includes('·') ? <strong>{item}</strong> : item}</li>
-              ))}
-            </ul>
+          <div className="music-gear-context">
+            <div>
+              <h3>Technology</h3>
+              <ul className="music-tech-list">
+                {techHighlights.map((item) => (
+                  <li key={item}>{item.includes('·') ? <strong>{item}</strong> : item}</li>
+                ))}
+              </ul>
+            </div>
             <div className="music-backstory">
               <h3>Background</h3>
               <p className="music-media-note">

@@ -1,0 +1,148 @@
+/* Compact instrument inventory. Keep each name and photo in one link,
+   with dot art indexing the type rather than repeating a product label. */
+.music-gear-roster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--site-spacing-md);
+  margin: 0;
+}
+.music-gear-group {
+  min-width: 0;
+  padding-top: var(--site-spacing-sm);
+  border-top: 1px solid var(--site-rule);
+}
+.music-gear-group-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--site-spacing-xs);
+  min-height: 2.25rem;
+  color: var(--site-ink);
+  font-size: var(--site-type-small);
+  font-weight: 750;
+  line-height: 1.15;
+}
+.music-gear-art {
+  width: 3rem;
+  height: 2.35rem;
+  flex: 0 0 auto;
+  color: var(--site-ink);
+}
+.music-gear-group dd {
+  margin: var(--site-spacing-xxs) 0 0;
+}
+.music-gear-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--site-spacing-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.music-gear-instrument {
+  display: grid;
+  grid-template-columns: clamp(5rem, 21vw, 6.5rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--site-spacing-sm);
+  min-height: 2.75rem;
+  padding: 0.3rem;
+  color: var(--site-ink);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: var(--site-radius-subtle);
+}
+.music-gear-thumbnail {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: 0.18rem;
+  overflow: hidden;
+  min-width: 0;
+  background: var(--site-color-white);
+  border: 1px solid var(--site-rule);
+  box-shadow:
+    1px 1px 0 var(--site-color-turquoise),
+    2px 2px 0 var(--site-color-pink);
+}
+.music-gear-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-width: 0;
+  min-height: 0;
+}
+.music-gear-instrument-name {
+  font-size: var(--site-type-body);
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--site-rule);
+  text-underline-offset: 0.18em;
+}
+.music-gear-arrow {
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+}
+.music-gear-instrument:hover,
+.music-gear-instrument:focus-visible {
+  background: var(--site-surface);
+  border-color: var(--site-rule);
+}
+.music-gear-instrument:hover .music-gear-instrument-name,
+.music-gear-instrument:focus-visible .music-gear-instrument-name {
+  color: var(--site-link);
+  text-decoration-color: currentColor;
+}
+.music-gear-instrument:focus-visible {
+  outline: 2px solid var(--site-link);
+  outline-offset: 2px;
+}
+.music-gear-group[data-gear-art='past-keyboards'] .music-gear-thumbnail {
+  box-shadow: 1px 1px 0 var(--site-rule);
+}
+.music-gear-group[data-gear-art='past-keyboards'] .music-gear-group-heading {
+  color: var(--site-muted);
+}
+.music-gear-aside,
+.music-gear-credits {
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+  line-height: 1.5;
+}
+.music-gear-aside {
+  margin: var(--site-spacing-xs) 0 0;
+}
+.music-gear-credits {
+  margin-block-start: var(--site-spacing-md);
+}
+.music-gear-credits summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.music-gear-credits a {
+  color: var(--site-link);
+}
+.music-gear-credits ul {
+  padding-inline-start: var(--site-spacing-lg);
+}
+@media (min-width: 40rem) {
+  .music-gear-roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--site-spacing-lg);
+  }
+  .music-gear-group[data-gear-art='keyboard'] {
+    grid-row: span 3;
+  }
+  .music-gear-group[data-gear-art='past-keyboards'] {
+    grid-column: 1 / -1;
+  }
+  .music-gear-group[data-gear-art='past-keyboards'] .music-gear-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--site-spacing-md);
+  }
+  .music-gear-instrument {
+    grid-template-columns: clamp(4.5rem, 12vw, 5.8rem) minmax(0, 1fr) auto;
+    gap: var(--site-spacing-xs);
+  }
+}

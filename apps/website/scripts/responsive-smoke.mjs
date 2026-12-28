@@ -788,12 +788,32 @@ try {
       /CLP-0732|Side [AB]\b|On tape|On air|On record|Date unconfirmed|Also play|Genres/i,
     );
     const gearSection = page.locator('#gear');
-    for (const instrument of ['Yamaha YC88', 'Arturia MiniFreak 49']) {
-      await gearSection.getByRole('link', { name: instrument, exact: true }).waitFor();
+    const gearRoster = gearSection.locator('.music-gear-roster');
+    assert.equal(await gearRoster.locator('.music-gear-group').count(), 5);
+    assert.equal(await gearRoster.locator('.music-gear-art').count(), 5);
+    assert.equal(await gearRoster.locator('.music-gear-instrument').count(), 12);
+    for (const instrument of [
+      'Shigeru Kawai SK-3',
+      'Yamaha YC88',
+      'Arturia MiniFreak 49',
+      'Nord Electro 4',
+      'Lakland DJ-4',
+      'Taylor 614ce',
+      'Nord Lead 4',
+      'Roland A-90EX',
+      'Korg D1',
+      'Akai Advance 61 controller',
+      'M-Audio Axiom Pro 61',
+      'Yamaha MOTIF XS8',
+    ]) {
+      const link = gearRoster.getByRole('link', { name: instrument, exact: true });
+      await link.waitFor();
+      assert.match(await link.getAttribute('href'), /^https:\/\//);
+      const thumbnail = link.locator('img');
+      assert.ok(await thumbnail.getAttribute('src'), `Missing thumbnail for ${instrument}`);
     }
-    for (const instrument of ['Roland A-90EX', 'Korg D1', 'Akai Advance 61']) {
-      await gearSection.getByRole('link', { name: new RegExp(instrument, 'i') }).waitFor();
-    }
+    assert.equal(await gearRoster.locator('[data-gear-art="past-keyboards"] .music-gear-instrument').count(), 6);
+    await assertNoOverflow(page, '/music#gear', width);
     assert.equal(await gearSection.getByText('Assorted iPad synths', { exact: true }).count(), 0);
     for (const [label, id] of sections) {
       const jump = sectionNav.getByRole('link', { name: label, exact: true });
@@ -1189,6 +1209,25 @@ async function runSharedChecks() {
     }
     await screenshot(page, `music-hero-${width}x${height}`);
     console.log(`Music hero art direction passed at ${width}×${height}.`);
+    if ([320, 390, 768, 1440].includes(width)) {
+      await page.goto(base + '/music#gear');
+      const gearSection = page.locator('#gear');
+      const thumbnails = gearSection.locator('.music-gear-thumbnail img');
+      assert.equal(await thumbnails.count(), 12);
+      await thumbnails.evaluateAll(async (images) => {
+        for (const image of images) image.loading = 'eager';
+        await Promise.all(images.map((image) => image.decode()));
+      });
+      assert.ok(
+        await thumbnails.evaluateAll((images) =>
+          images.every((image) => image.naturalWidth > 0 && Math.max(image.naturalWidth, image.naturalHeight) <= 420),
+        ),
+      );
+      await assertNoOverflow(page, '/music gear', width);
+      if (output)
+        await gearSection.screenshot({ path: `${output}/music-gear-${width}x${height}.png`, animations: 'disabled' });
+      console.log(`Music gear twelve optimized, linked thumbnails passed at ${width}×${height}.`);
+    }
     await context.close();
   }
   const motionContext = await browser.newContext({

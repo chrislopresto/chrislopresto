@@ -325,41 +325,134 @@ export const techHighlights = [
   'Extensive software background.',
 ];
 
-type GearItem = { name: string; url?: string };
-type GearGroup = { kind: string; items: GearItem[]; aside?: string };
+import gearPiano from '../images/good-things/mosaic/shigeru-kawai-sk-3.webp';
+import gearYC88 from '../images/good-things/mosaic/yamaha-yc88.webp';
+import gearMiniFreak from '../images/good-things/mosaic/arturia-minifreak-49.webp';
+import gearNordElectro from './images/gear/nord-electro-4.webp';
+import gearLakland from './images/gear/lakland-dj-4.webp';
+import gearTaylor from './images/gear/taylor-614ce.webp';
+import gearNordLead from './images/gear/nord-lead-4.webp';
+import gearRoland from './images/gear/roland-a-90ex.webp';
+import gearKorg from './images/gear/korg-d1.webp';
+import gearAkai from './images/gear/akai-advance-61.webp';
+import gearMAudio from './images/gear/m-audio-axiom-pro-61.webp';
+import gearMotif from './images/gear/yamaha-motif-xs8.webp';
+
+export type GearArtKind = 'piano' | 'keyboard' | 'bass' | 'guitar' | 'past-keyboards';
+export type GearImageCredit = { author: string; source?: string };
+export type GearItem = { name: string; url: string; image: string; imageCredit?: GearImageCredit };
+
+export type GearGroup = { kind: string; art: GearArtKind; items: GearItem[]; aside?: string };
 
 export const gear: GearGroup[] = [
-  { kind: 'Piano', items: [{ name: 'Shigeru Kawai SK-3', url: 'https://kawaius.com/shigeru/models/sk-3' }] },
+  {
+    kind: 'Piano',
+    art: 'piano',
+    items: [{ name: 'Shigeru Kawai SK-3', url: 'https://kawaius.com/shigeru/models/sk-3', image: gearPiano }],
+  },
   {
     kind: 'Keyboards',
+    art: 'keyboard',
     items: [
-      { name: 'Yamaha YC88', url: 'https://usa.yamaha.com/musical-instruments/keyboards/products/stagekeyboards/yc/' },
-      { name: 'Arturia MiniFreak 49', url: 'https://www.arturia.com/products/hardware-synths/minifreak-49/overview' },
-      { name: 'Nord Electro 4', url: 'https://www.nordkeyboards.com/legacy-products/nord-electro-4/' },
+      {
+        name: 'Yamaha YC88',
+        url: 'https://usa.yamaha.com/musical-instruments/keyboards/products/stagekeyboards/yc/',
+        image: gearYC88,
+        imageCredit: {
+          author: 'Yamaha',
+          source: 'https://usa.yamaha.com/musical-instruments/keyboards/products/stagekeyboards/yc/',
+        },
+      },
+      {
+        name: 'Arturia MiniFreak 49',
+        url: 'https://www.arturia.com/products/hardware-synths/minifreak-49/overview',
+        image: gearMiniFreak,
+        imageCredit: {
+          author: 'Arturia',
+          source: 'https://www.arturia.com/products/hardware-synths/minifreak-49/overview',
+        },
+      },
+      {
+        name: 'Nord Electro 4',
+        url: 'https://www.nordkeyboards.com/legacy-products/nord-electro-4/',
+        image: gearNordElectro,
+        imageCredit: {
+          author: 'B&H product archive',
+          source: 'https://www.bhphotovideo.com/c/product/909586-REG/nord_ne4_sw73_electro_4_sw73.html',
+        },
+      },
     ],
   },
   {
     kind: 'Bass',
-    items: [{ name: 'Lakland DJ-4', url: 'https://www.lakland.com/product-category/basses/4-string-basses/' }],
+    art: 'bass',
+    items: [
+      {
+        name: 'Lakland DJ-4',
+        url: 'https://www.lakland.com/product-category/basses/4-string-basses/',
+        image: gearLakland,
+        imageCredit: { author: 'Lakland', source: 'https://www.lakland.com/product/skyline-series-dj-4/' },
+      },
+    ],
   },
   {
     kind: 'Acoustic guitar',
-    items: [{ name: 'Taylor 614ce', url: 'https://www.taylorguitars.com/guitars/acoustic/614ce' }],
+    art: 'guitar',
+    items: [
+      {
+        name: 'Taylor 614ce',
+        url: 'https://www.taylorguitars.com/guitars/acoustic/614ce',
+        image: gearTaylor,
+        imageCredit: { author: 'Taylor', source: 'https://www.taylorguitars.com/guitars/acoustic/614ce' },
+      },
+    ],
   },
   {
     kind: 'Past keyboards',
+    art: 'past-keyboards',
     items: [
-      { name: 'Nord Lead 4', url: 'https://www.nordkeyboards.com/legacy-products/nord-lead-4/' },
-      { name: 'Roland A-90EX', url: 'https://www.roland.com/us/products/a-90/' },
-      { name: 'Korg D1', url: 'https://www.korg.com/us/products/digitalpianos/d1/' },
+      {
+        name: 'Nord Lead 4',
+        url: 'https://www.nordkeyboards.com/legacy-products/nord-lead-4/',
+        image: gearNordLead,
+        imageCredit: { author: 'Nord', source: 'https://www.nordkeyboards.com/legacy-products/nord-lead-4/' },
+      },
+      {
+        name: 'Roland A-90EX',
+        url: 'https://www.roland.com/us/products/a-90/',
+        image: gearRoland,
+        imageCredit: { author: 'Roland', source: 'https://www.roland.com/jp/products/A-90EX/' },
+      },
+      {
+        name: 'Korg D1',
+        url: 'https://www.korg.com/us/products/digitalpianos/d1/',
+        image: gearKorg,
+        imageCredit: { author: 'Korg', source: 'https://www.korg.com/us/products/digitalpianos/d1/' },
+      },
       {
         name: 'Akai Advance 61 controller',
         url: 'https://www.akaipro.com/downloads-and-support/downloads/?product=Advance+61',
+        image: gearAkai,
+        imageCredit: {
+          author: 'B&H product archive',
+          source:
+            'https://www.bhphotovideo.com/c/product/1140273-REG/akai_professional_advance_61_61_key_controller.html',
+        },
       },
-      { name: 'M-Audio Axiom Pro 61', url: 'https://www.m-audio.com/legacy/axiom-pro-61.html' },
+      {
+        name: 'M-Audio Axiom Pro 61',
+        url: 'https://www.m-audio.com/legacy/axiom-pro-61.html',
+        image: gearMAudio,
+        imageCredit: { author: 'M-Audio', source: 'https://www.m-audio.com/legacy/axiom-pro-61.html' },
+      },
       {
         name: 'Yamaha MOTIF XS8',
         url: 'https://usa.yamaha.com/musical-instruments/keyboards/explore/synth-chronology/',
+        image: gearMotif,
+        imageCredit: {
+          author: 'Yamaha',
+          source: 'https://usa.yamaha.com/musical-instruments/keyboards/explore/synth-50th/history/chapter005.html',
+        },
       },
     ],
     aside: '(no keytars, sadly)',
