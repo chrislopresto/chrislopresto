@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import type { MetaFunction } from 'react-router';
 import { Page } from '../components/page/page';
 import { Select } from '../components/select/select';
@@ -216,17 +216,21 @@ function Range({
   suffix?: string;
   onChange: (value: number) => void;
 }) {
+  const id = useId();
   return (
-    <label className="portrait-tuner-range">
+    <label className="portrait-tuner-range" htmlFor={id}>
       <span>
         {label}
-        <output>
+        <output aria-hidden="true">
           {value}
           {suffix}
         </output>
       </span>
       <input
+        id={id}
         type="range"
+        aria-label={label}
+        aria-valuetext={String(value) + suffix}
         min={min}
         max={max}
         step={step}
@@ -306,9 +310,10 @@ export default function PortraitTuner() {
         </div>
         <div className="portrait-tuner-controls">
           <div className="portrait-tuner-options">
-            <label>
+            <label htmlFor="portrait-palette">
               Palette
               <Select
+                id="portrait-palette"
                 value={palette}
                 aria-label="Preview palette"
                 onChange={(event) => setPalette(event.target.value as Palette)}
@@ -320,9 +325,10 @@ export default function PortraitTuner() {
                 ))}
               </Select>
             </label>
-            <label>
+            <label htmlFor="portrait-card">
               Card
               <Select
+                id="portrait-card"
                 value={page}
                 aria-label="Card"
                 onChange={(event) => setPage(event.target.value as 'home' | 'thoughts')}
@@ -386,9 +392,10 @@ export default function PortraitTuner() {
           </fieldset>
           <fieldset>
             <legend>Contour registration</legend>
-            <label className="portrait-tuner-registration-select">
+            <label className="portrait-tuner-registration-select" htmlFor="portrait-registration">
               Treatment
               <Select
+                id="portrait-registration"
                 aria-label="Registration treatment"
                 value={treatment.registration}
                 onChange={(event) => update('registration', event.target.value as Treatment['registration'])}
