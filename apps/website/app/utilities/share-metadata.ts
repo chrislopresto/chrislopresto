@@ -100,7 +100,8 @@ export const sharePages = {
     path: '/thoughts',
     title: 'Chris LoPresto | Thoughts',
     shareTitle: 'Thoughts | Chris LoPresto',
-    description: 'Deep thoughts... allegedly. Conference talks, slides, and transcripts on software engineering and design systems.',
+    description:
+      'Deep thoughts... allegedly. Conference talks, slides, and transcripts on software engineering and design systems.',
     image: 'thoughts',
     imageAlt: 'Chris LoPresto wordmark, portrait, and the tagline Deep thoughts... allegedly',
   },
