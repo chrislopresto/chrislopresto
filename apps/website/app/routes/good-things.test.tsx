@@ -43,12 +43,13 @@ function renderThings(path = '/good-things') {
 
 describe('Good Things mosaic and text index', () => {
   it.each([
-    [320, 6],
-    [375, 6],
-    [390, 6],
-    [430, 6],
+    [320, 10],
+    [375, 10],
+    [390, 10],
+    [430, 10],
     [768, 12],
-    [1280, 12],
+    [1280, 14],
+    [1440, 14],
   ])('fits %ipx with %i mosaic tracks without horizontal scrolling', async (width, columns) => {
     await page.viewport(width, 900);
     renderThings();
@@ -57,10 +58,12 @@ describe('Good Things mosaic and text index', () => {
     expect(tiles).toHaveLength(things.length);
     expect(getComputedStyle(list).gridTemplateColumns.split(' ')).toHaveLength(columns);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width + 1);
+    const hero = list.getBoundingClientRect();
+    expect(hero.height).toBeLessThanOrEqual(480);
     expect(
       tiles.every((tile) => {
         const rect = tile.getBoundingClientRect();
-        return rect.width >= 44 && rect.height >= 44;
+        return rect.width >= 24 && rect.height >= 24;
       }),
     ).toBe(true);
     const filterGroup = screen.getByRole('group', { name: 'Filter good things' });
@@ -124,7 +127,7 @@ describe('Good Things mosaic and text index', () => {
   });
   it('searches the approved recipe ingredients and shows the recipe and source', async () => {
     renderThings('/good-things?q=Botanist');
-    expect(things).toHaveLength(60);
+    expect(things).toHaveLength(69);
     expect(new Set(things.map((thing) => thing.id)).size).toBe(things.length);
     await userEvent.click(screen.getByRole('button', { name: 'Negroni' }));
     const dialog = await screen.findByRole('dialog', { name: 'Negroni' });

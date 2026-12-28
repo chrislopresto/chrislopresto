@@ -22,18 +22,21 @@ const mosaicOrder = [
   'lochby-pocket-notebook',
   'arturia-minifreak-49',
   'adidas-samba-og',
+  'phantom-tollbooth',
   'wall-e',
   'new-york-mets',
   'bjork',
   'yeti-tumblers',
   'raycast',
   'subaru-impreza',
+  'lincoln-highway',
   'peter-gabriel',
   'cafe-du-monde-coffee-chicory',
   '1984',
   'sara-bareilles',
   'withnail-and-i',
   'negroni',
+  'what-art-does',
   'yamaha-yc88',
   'tears-for-fears',
   'nyt-crossword',
@@ -41,12 +44,14 @@ const mosaicOrder = [
   'tactile-turn-slim-switch-pen',
   'crescent-lake',
   'agents-of-good-roots',
+  'politics-and-the-english-language',
   'breitling-superocean',
   'trakke-bannoch-pro',
   'bill-evans',
   'hitchhikers-guide',
   'readwise',
   'brad-mehldau',
+  'simple-sabotage-field-manual',
   'shigeru-kawai-sk-3',
   'chemex-coffeemaker',
   'keith-jarrett',
@@ -54,12 +59,14 @@ const mosaicOrder = [
   'spirited',
   'timex-snoopy-space-traveler',
   'miles-davis',
+  'almanack-of-naval-ravikant',
   'miles-davis-kind-of-blue',
   'raspberry-pi-5',
   'monty-python',
   'depeche-mode',
   'oh-crap-potty-training',
   'john-denver',
+  'baseball-100',
   'kef-speakers',
   'bela-fleck-and-the-flecktones',
   'seiko-seikomatic-self-dater',
@@ -67,12 +74,14 @@ const mosaicOrder = [
   'samsung-frame',
   'beatles-bob-spitz',
   'radiohead',
+  'good-strategy-bad-strategy',
   'old-fashioned',
   'chris-thile',
   'wiim-amp',
   'timex-marlin-snoopy',
   'the-smiths',
   'things-3',
+  'design-that-scales',
   'sting',
   'brahms-german-requiem',
   'cloudflare',
@@ -90,12 +99,33 @@ function descriptionFor(thing: Thing) {
 function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
+  const closeTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const element = dialog.current;
     if (!element?.open) element?.showModal();
     closeButton.current?.focus({ preventScroll: true });
+    return () => window.clearTimeout(closeTimer.current);
   }, []);
+
+  function closeNow() {
+    window.clearTimeout(closeTimer.current);
+    dialog.current?.close();
+  }
+
+  function dismiss() {
+    if (!dialog.current?.open || closingRef.current) return;
+    const motion = document.documentElement.dataset.motion;
+    if (motion === 'reduced' || (motion !== 'on' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      closeNow();
+      return;
+    }
+    closingRef.current = true;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(closeNow, 180);
+  }
 
   return (
     <dialog
@@ -104,14 +134,28 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
       data-tag={thing.tags[0]}
       aria-labelledby="thing-detail-title"
       aria-describedby="thing-detail-description"
+      data-closing={closing}
       onClose={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        dismiss();
+      }}
+      onAnimationEnd={(event) => {
+        if (event.target === dialog.current && closingRef.current) closeNow();
+      }}
+      onClick={(event) => {
+        const element = dialog.current;
+        if (!element || event.target !== element) return;
+        const rect = element.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
+      }}
     >
       <div className="thing-detail-header">
         <p className="thing-category">{thing.tags.join(' · ')}</p>
         <button
           ref={closeButton}
           type="button"
-          onClick={() => dialog.current?.close()}
+          onClick={dismiss}
           className="thing-detail-close"
           aria-label="Close details"
         >

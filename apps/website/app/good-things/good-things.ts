@@ -61,6 +61,16 @@ import beatlesBobSpitz from '../images/good-things/beatles-bob-spitz.webp';
 import hitchhikersGuide from '../images/good-things/hitchhikers-guide.webp';
 import samsungFrame from '../images/good-things/samsung-frame.webp';
 
+import phantomTollbooth from '../images/good-things/phantom-tollbooth.webp';
+import lincolnHighway from '../images/good-things/lincoln-highway.webp';
+import whatArtDoes from '../images/good-things/what-art-does.webp';
+import politicsEnglishLanguage from '../images/good-things/politics-and-the-english-language.webp';
+import simpleSabotage from '../images/good-things/simple-sabotage-field-manual.webp';
+import navalAlmanack from '../images/good-things/almanack-of-naval-ravikant.webp';
+import baseball100 from '../images/good-things/baseball-100.webp';
+import goodStrategy from '../images/good-things/good-strategy-bad-strategy.webp';
+import designScales from '../images/good-things/design-that-scales.webp';
+
 export type Thing = {
   id: string;
   name: string;
@@ -259,10 +269,10 @@ export const things: Thing[] = [
   },
   {
     id: 'kef-speakers',
-    name: 'KEF speakers',
-    description: 'Music sounds right at home.',
+    name: 'KEF R6 Meta',
+    description: 'Three-way loudspeakers for music and movies.',
     image: kefSpeakers,
-    link: 'https://us.kef.com/collections/kef-speakers',
+    link: 'https://us.kef.com/products/r6-meta',
     tags: ['music'],
   },
   {
@@ -756,6 +766,115 @@ export const things: Thing[] = [
     imageCredit: {
       author: 'Samsung',
       source: 'https://www.samsung.com/us/lifestyle-tvs/the-frame/highlights/',
+    },
+  },
+  {
+    id: 'phantom-tollbooth',
+    name: 'The Phantom Tollbooth',
+    description: 'Norton Juster\'s playful journey through words and ideas.',
+    image: phantomTollbooth,
+    link: 'https://www.penguinrandomhouse.com/books/89124/the-phantom-tollbooth-by-norton-juster-illustrated-by-jules-feiffer/9780394820378/',
+    tags: ['books'],
+    imageCredit: {
+      author: 'Norton Juster / Jules Feiffer / Random House',
+      source: 'https://www.penguinrandomhouse.com/books/89124/the-phantom-tollbooth-by-norton-juster-illustrated-by-jules-feiffer/9780394820378/',
+    },
+  },
+  {
+    id: 'lincoln-highway',
+    name: 'The Lincoln Highway',
+    description: 'Amor Towles\'s sprawling American road novel.',
+    image: lincolnHighway,
+    link: 'https://www.penguinrandomhouse.com/books/549384/the-lincoln-highway-by-amor-towles/9780735222366/',
+    tags: ['books'],
+    imageCredit: {
+      author: 'Amor Towles / Penguin',
+      source: 'https://www.penguinrandomhouse.com/books/549384/the-lincoln-highway-by-amor-towles/9780735222366/',
+    },
+  },
+  {
+    id: 'what-art-does',
+    name: 'What Art Does',
+    description: 'Brian Eno and Bette A. on the role of art in our lives.',
+    image: whatArtDoes,
+    link: 'https://www.faber.co.uk/product/9780571395514-what-art-does-an-unfinished-theory/',
+    tags: ['books'],
+    imageCredit: {
+      author: 'Brian Eno and Bette A. / Faber',
+      source: 'https://www.faber.co.uk/product/9780571395514-what-art-does-an-unfinished-theory/',
+    },
+  },
+  {
+    id: 'politics-and-the-english-language',
+    name: 'Politics and the English Language',
+    description: 'George Orwell on clarity and language.',
+    image: politicsEnglishLanguage,
+    link: 'https://www.penguin.co.uk/books/194925/politics-and-the-english-language-by-orwell-george/9780141393063',
+    tags: ['books'],
+    imageCredit: {
+      author: 'George Orwell / Penguin',
+      source: 'https://www.penguin.co.uk/books/194925/politics-and-the-english-language-by-orwell-george/9780141393063',
+    },
+  },
+  {
+    id: 'simple-sabotage-field-manual',
+    name: 'Simple Sabotage Field Manual',
+    description: 'A historical government publication from 1944.',
+    image: simpleSabotage,
+    link: 'https://commons.wikimedia.org/wiki/File:Simple_Sabotage_Field_Manual_Office_of_Strategic_Services.jpg',
+    tags: ['books'],
+    imageCredit: {
+      author: 'Office of Strategic Services',
+      source: 'https://commons.wikimedia.org/wiki/File:Simple_Sabotage_Field_Manual_Office_of_Strategic_Services.jpg',
+      license: 'Public domain',
+    },
+  },
+  {
+    id: 'almanack-of-naval-ravikant',
+    name: 'The Almanack of Naval Ravikant',
+    description: 'A collection of thoughts on wealth and happiness.',
+    image: navalAlmanack,
+    link: 'https://www.navalmanack.com/',
+    tags: ['books'],
+    imageCredit: {
+      author: 'Eric Jorgenson / Authors Equity',
+      source: 'https://www.navalmanack.com/',
+    },
+  },
+  {
+    id: 'baseball-100',
+    name: 'The Baseball 100',
+    description: 'Joe Posnanski\'s portrait of baseball through its great players.',
+    image: baseball100,
+    link: 'https://www.simonandschuster.com/books/The-Baseball-100/Joe-Posnanski/9781982180591',
+    tags: ['books'],
+    imageCredit: {
+      author: 'Joe Posnanski / Avid Reader Press',
+      source: 'https://www.simonandschuster.com/books/The-Baseball-100/Joe-Posnanski/9781982180591',
+    },
+  },
+  {
+    id: 'good-strategy-bad-strategy',
+    name: 'Good Strategy Bad Strategy',
+    description: 'Richard Rumelt on what makes strategy effective.',
+    image: goodStrategy,
+    link: 'https://www.penguinrandomhouse.com/books/208668/good-strategy-bad-strategy-by-richard-rumelt/9780307886231/',
+    tags: ['books'],
+    imageCredit: {
+      author: 'Richard Rumelt / Crown',
+      source: 'https://www.penguinrandomhouse.com/books/208668/good-strategy-bad-strategy-by-richard-rumelt/9780307886231/',
+    },
+  },
+  {
+    id: 'design-that-scales',
+    name: 'Design That Scales: Creating a Sustainable Design System Practice',
+    description: 'Dan Mall on creating and sustaining a design system practice.',
+    image: designScales,
+    link: 'https://rosenfeldmedia.com/books/design-that-scales/',
+    tags: ['books'],
+    imageCredit: {
+      author: 'Dan Mall / Rosenfeld Media',
+      source: 'https://rosenfeldmedia.com/books/design-that-scales/',
     },
   },
 ];

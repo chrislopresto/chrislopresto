@@ -7,7 +7,7 @@ assert.ok(base, 'Worker URL is required');
 const output = process.env.RESPONSIVE_SCREENSHOT_DIR;
 if (output) await mkdir(output, { recursive: true });
 
-const widths = [320, 375, 390, 768, 1280];
+const widths = [320, 375, 390, 768, 1280, 1440];
 
 async function noOverflow(page, label) {
   const bounds = await page.evaluate(() => [
@@ -28,7 +28,8 @@ async function allImages(page) {
     await image.scrollIntoViewIfNeeded();
     await image.evaluate((element) => element.decode());
   }
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction(() => window.scrollY === 0);
 }
 
 async function checkAppearance(page, engine) {
@@ -88,7 +89,7 @@ for (const [engine, launcher] of [
       const mosaic = page.getByRole('list', { name: 'Good Things mosaic' });
       await mosaic.waitFor();
       const count = await mosaic.getByRole('button').count();
-      assert.equal(count, 60);
+      assert.equal(count, 69);
       await noOverflow(page, `${engine} mosaic ${width}`);
       const hitAreas = await mosaic.getByRole('button').evaluateAll((buttons) =>
         buttons.map((button) => {
@@ -97,11 +98,12 @@ for (const [engine, launcher] of [
         }),
       );
       assert.ok(
-        hitAreas.every(([w, h]) => w >= 44 && h >= 44),
-        'All pictures have touch-sized targets',
+        hitAreas.every(([w, h]) => w >= 24 && h >= 24),
+        'All compact pictures meet the 24px minimum pointer target',
       );
-      assert.ok(new Set(hitAreas.map(([w, h]) => `${w}|${h}`)).size > 1, 'Mosaic has multiple tile proportions');
-      if (width === 390 || width === 1280) {
+      const hero = await mosaic.boundingBox();
+      assert.ok(hero.height <= 480, 'All things fit in one compact hero');
+      if (width === 390 || width === 1440) {
         await allImages(page);
         await screenshot(page, `good-things-${engine}-${width}-mosaic`, true);
       }
@@ -119,12 +121,18 @@ for (const [engine, launcher] of [
       const bounds = await dialog.boundingBox();
       assert.ok(bounds.width <= width && bounds.height <= (width < 500 ? 844 : 900), 'Dialog fits viewport');
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Close details');
-      if (width === 390 || width === 1280) await screenshot(page, `good-things-${engine}-${width}-detail`);
+      if (width === 390 || width === 1440) await screenshot(page, `good-things-${engine}-${width}-detail`);
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
       await page.waitForFunction(
         () => document.activeElement?.getAttribute('aria-label') === 'Shigeru Kawai SK-3 Grand Piano',
       );
+
+      await tile.click();
+      await dialog.waitFor();
+      await page.mouse.click(2, 2);
+      await dialog.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Shigeru Kawai SK-3 Grand Piano');
 
       const watches = page.getByRole('button', { name: 'watches', exact: true });
       await watches.click();
@@ -140,7 +148,7 @@ for (const [engine, launcher] of [
       await list.waitFor();
       assert.equal(await list.getByRole('listitem').count(), count);
       await noOverflow(page, `${engine} list ${width}`);
-      if (width === 390 || width === 1280) {
+      if (width === 390 || width === 1440) {
         await page.evaluate(() => window.scrollTo(0, 0));
         await screenshot(page, `good-things-${engine}-${width}-list`);
       }
@@ -152,8 +160,9 @@ for (const [engine, launcher] of [
       const search = page.getByRole('searchbox', { name: 'Search good things' });
       await search.fill('snoopy');
       await page.waitForURL(/q=snoopy/);
+      await page.waitForFunction(() => document.querySelectorAll('.thing-list-item').length === 2);
       const snoopyCount = await list.getByRole('listitem').count();
-      assert.ok(snoopyCount >= 2);
+      assert.equal(snoopyCount, 2);
       await page.getByRole('button', { name: 'Mosaic', exact: true }).click();
       await mosaic.waitFor();
       assert.equal(await mosaic.getByRole('button').count(), snoopyCount);
@@ -171,6 +180,7 @@ for (const [engine, launcher] of [
       assert.equal(await mosaic.getByRole('button').count(), 1);
       await search.fill('Botanist');
       await page.waitForURL(/q=Botanist/);
+      await mosaic.getByRole('button', { name: 'Negroni', exact: true }).waitFor();
       assert.equal(await mosaic.getByRole('button').count(), 1);
       await mosaic.getByRole('button', { name: 'Negroni', exact: true }).click();
       const recipeDialog = page.getByRole('dialog', { name: 'Negroni' });
@@ -178,21 +188,44 @@ for (const [engine, launcher] of [
       const recipeLink = recipeDialog.getByRole('link', { name: 'Anders Erickson — Negroni' });
       assert.equal(await recipeLink.getAttribute('href'), 'https://youtu.be/lgy6vEX_hQg?t=92&is=4rx8PTNCY3JKyjeg');
       await noOverflow(page, `${engine} recipe ${width}`);
-      if (width === 390 || width === 1280) await screenshot(page, `good-things-${engine}-${width}-recipe`);
+      if (width === 390 || width === 1440) await screenshot(page, `good-things-${engine}-${width}-recipe`);
       await recipeDialog.getByRole('button', { name: 'Close details' }).click();
       await search.fill('');
+      await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
       await page.getByRole('button', { name: 'tech', exact: true }).click();
       await page.waitForURL(/tags=tech/);
+      await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="tech"]').length === 5 && document.querySelectorAll('.mosaic-item').length === 5);
       assert.equal(await mosaic.getByRole('button').count(), 5);
       await page.getByRole('button', { name: 'all', exact: true }).click();
+      await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
       await page.getByRole('button', { name: 'books', exact: true }).click();
       await page.waitForURL(/tags=books/);
-      assert.equal(await mosaic.getByRole('button').count(), 4);
+      await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="books"]').length === 13 && document.querySelectorAll('.mosaic-item').length === 13);
+      assert.equal(await mosaic.getByRole('button').count(), 13);
       await page.getByRole('button', { name: 'all', exact: true }).click();
+      await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
       if (width === 390) await checkAppearance(page, engine);
       await context.close();
       console.log(`Good Things mosaic/list/details passed ${engine} at ${width}px`);
     }
+    const animatedContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      reducedMotion: 'no-preference',
+      colorScheme: 'light',
+    });
+    const animatedPage = await animatedContext.newPage();
+    await animatedPage.route('**/*', (route) => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
+    await animatedPage.goto(base + '/good-things');
+    await animatedPage.waitForFunction(() => document.documentElement.dataset.themeReady === 'true');
+    const animatedTile = animatedPage.getByRole('button', { name: 'Björk', exact: true });
+    await animatedTile.click();
+    const animatedDialog = animatedPage.getByRole('dialog', { name: 'Björk' });
+    await animatedDialog.waitFor();
+    assert.match(await animatedDialog.evaluate((element) => getComputedStyle(element).animationName), /thing-detail-in/);
+    await animatedDialog.getByRole('button', { name: 'Close details' }).click();
+    await animatedDialog.waitFor({ state: 'hidden' });
+    await animatedPage.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Björk');
+    await animatedContext.close();
   } finally {
     await browser.close();
   }

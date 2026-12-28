@@ -510,3 +510,53 @@
   --thing-color: color-mix(in srgb, var(--site-color-pink) 45%, var(--site-color-gold));
   --thing-registration: var(--site-color-turquoise);
 }
+
+/* The image detail opens like a closer view of the poster. Keep the dialog
+   in the top layer during its short exit transition until focus can return. */
+.thing-detail[open] {
+  animation: thing-detail-in 180ms ease-out both;
+}
+
+.thing-detail[open]::backdrop {
+  animation: thing-backdrop-in 180ms ease-out both;
+}
+
+.thing-detail[data-closing='true'] {
+  animation: thing-detail-out 140ms ease-in both;
+}
+
+.thing-detail[data-closing='true']::backdrop {
+  animation: thing-backdrop-out 140ms ease-in both;
+}
+
+@keyframes thing-detail-in {
+  from { opacity: 0; transform: translateY(0.35rem) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes thing-detail-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(0.35rem) scale(0.97); }
+}
+
+@keyframes thing-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes thing-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+html[data-motion='reduced'] .thing-detail,
+html[data-motion='reduced'] .thing-detail::backdrop {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='on']) .thing-detail,
+  html:not([data-motion='on']) .thing-detail::backdrop {
+    animation: none;
+  }
+}
