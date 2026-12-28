@@ -40,7 +40,7 @@ export const layoutScale = {
   sectionGap: 'clamp(1rem, 2.7vw, 2.75rem)',
 } as const;
 
-/** Short, reusable motion timings. The page timing is also used by WAAPI. */
+/** Short, reusable motion timings. Page and theme timings are used by native view transitions. */
 export const motionScale = {
   fast: '120ms',
   standard: '160ms',
@@ -49,9 +49,9 @@ export const motionScale = {
   routeHandoff: '160ms',
   sectionMin: '580ms',
   sectionMax: '900ms',
-  pageExit: '120ms',
   page: '280ms',
   theme: '200ms',
+  themeReveal: '260ms',
   pageEasing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
   easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)',
 } as const;

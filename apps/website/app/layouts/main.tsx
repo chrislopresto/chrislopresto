@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useColorMode } from '../styles/color-mode';
-import { usePageTransition } from '../styles/page-transition';
+import { SiteNavLink as NavLink } from '../styles/page-transition';
 import { palettes, usePalette } from '../styles/palette';
 import type { MetaFunction } from 'react-router';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { AppearanceDisclosure } from '../components/appearance-controls';
 import { CommandPalette } from '../components/command-palette/command-palette';
 import { pages, socials } from '../components/command-palette/command-palette-items';
@@ -108,7 +108,6 @@ function detailBreadcrumb(pathname: string): {
 
 export function Main() {
   const location = useLocation();
-  const mainRef = usePageTransition(location.pathname);
   const home = location.pathname === '/';
   const music = location.pathname === '/music';
   const page = pageIdentity(location.pathname);
@@ -269,7 +268,7 @@ export function Main() {
           </div>
         ) : null}
       </div>
-      <main ref={mainRef} id="main-content" className="site-main" tabIndex={-1}>
+      <main id="main-content" className="site-main" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
+import { SiteLink as Link } from '../../styles/page-transition';
 import { DotIcon, type DotIconName } from '../dot-icon/dot-icon';
 import { motionScale } from '../../../theme/system-scales';
 
@@ -321,7 +322,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       lockTo(id);
       const root = document.documentElement;
       const target = id === 'overview' ? content : document.getElementById(id);
-      if (root.dataset.motion !== 'on' || !target || !event.cancelable) return;
+      if (!target || !event.cancelable) return;
       event.preventDefault();
 
       // Maintain a real history entry, including the router's index/key. The
@@ -352,6 +353,11 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
           ),
         );
       };
+      if (root.dataset.motion !== 'on') {
+        window.scrollTo({ top: destination(), behavior: 'instant' });
+        if (lock) lock.settledY = window.scrollY;
+        return;
+      }
       const distance = Math.abs(destination() - from);
       const minimum = Number.parseFloat(motionScale.sectionMin);
       const maximum = Number.parseFloat(motionScale.sectionMax);

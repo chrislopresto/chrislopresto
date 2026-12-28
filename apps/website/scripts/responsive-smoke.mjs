@@ -1248,21 +1248,38 @@ try {
   }
   console.log('All eight palette-specific wordmark colors and gig controls passed.');
 
-  // Observe real in-app page navigation, not hard reloads. Intercept only the
-  // site's named Web Animation in this browser so even a fast fade is counted.
+  // Observe native, router-coordinated view transitions rather than live
+  // DOM opacity or timing-dependent animation calls.
   await motionPage.evaluate(() => {
     window.__sitePageTransitions = [];
-    const animate = Element.prototype.animate;
-    Element.prototype.animate = function (keyframes, options) {
-      const result = animate.call(this, keyframes, options);
-      if (this.id === 'main-content' && options?.id === 'site-page-enter') {
-        window.__sitePageTransitions.push({
-          path: location.pathname,
-          duration: options.duration,
-          keyframes,
-        });
-      }
-      return result;
+    const original = document.startViewTransition;
+    assertNative();
+    function assertNative() {
+      if (typeof original !== 'function') throw new Error('Chromium must support same-document view transitions');
+    }
+    document.startViewTransition = function (...args) {
+      const event = { from: location.pathname, ready: false, finished: false };
+      window.__sitePageTransitions.push(event);
+      const transition = original.apply(this, args);
+      transition.ready.then(
+        () => {
+          event.ready = true;
+          event.to = location.pathname;
+          event.scroll = window.scrollY;
+        },
+        () => {
+          event.skipped = true;
+        },
+      );
+      transition.finished.then(
+        () => {
+          event.finished = true;
+        },
+        () => {
+          event.finished = true;
+        },
+      );
+      return transition;
     };
   });
   const transitionEvents = () => motionPage.evaluate(() => window.__sitePageTransitions);
@@ -1287,6 +1304,9 @@ try {
           drawerWidth: width,
           drawerDuration: drawer ? getComputedStyle(drawer).transitionDuration : null,
           scrollY: window.scrollY,
+          native: document.getAnimations().find((a) => a.animationName === 'site-route-reveal')?.currentTime ?? null,
+          oldOpacity: getComputedStyle(document.documentElement, '::view-transition-old(root)').opacity,
+          newOpacity: getComputedStyle(document.documentElement, '::view-transition-new(root)').opacity,
           t: performance.now(),
         });
         if (samples.length < 240) requestAnimationFrame(record);
@@ -1339,31 +1359,34 @@ try {
     assert.equal(next.at(-1).drawerWidth, 0, 'Drawer finishes closing');
   }
   async function assertDirectPagePaint(from, to, eventCount) {
-    await motionPage.waitForFunction((count) => window.__sitePageTransitions.length === count, eventCount);
-    await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('#main-content')).opacity === '1');
+    await motionPage.waitForFunction(
+      (count) => window.__sitePageTransitions.length === count && window.__sitePageTransitions.at(-1).finished,
+      eventCount,
+    );
     const samples = await finishPaintProbe();
     const previous = samples.filter((sample) => sample.page === from);
     const next = samples.filter((sample) => sample.page === to);
-    assert.ok(previous.length && next.length >= 3, 'Capture the actual direct-navigation frames');
+    assert.ok(previous.length && next.length >= 3, 'Capture both sides of the native route transition');
     assert.ok(
-      samples.every((sample) => sample.opacity >= 0.54),
-      'No near-background or missing-content paint',
+      samples.every((sample) => sample.opacity >= 0.99),
+      'Live page is never faded or blank',
     );
-    assert.ok(
-      previous.some((sample) => sample.opacity < 0.85),
-      'Direct navigation visibly begins before the old page is replaced',
-    );
-    assert.ok(
-      next.some((sample) => sample.opacity < 0.85),
-      'The direct route has a visible entrance',
-    );
-    assert.ok(next.at(-1).opacity >= 0.99, 'The direct route settles fully opaque');
-    for (let index = 1; index < next.length; index++) {
-      assert.ok(next[index].opacity + 0.015 >= next[index - 1].opacity, 'No repeated opacity flash after commit');
-    }
     const event = (await transitionEvents()).at(-1);
-    assert.equal(event.duration, 280);
-    assert.deepEqual(event.keyframes, [{ opacity: 0.55 }, { opacity: 1 }]);
+    assert.equal(event.ready, true, 'Native snapshot compositor was ready');
+    assert.equal(event.to, to === 'home' ? '/' : '/' + to, 'Snapshot is of committed destination');
+    assert.equal(event.scroll, 0, 'Destination scroll is restored before new snapshot');
+    const frames = next.filter((sample) => sample.native !== null);
+    assert.ok(
+      new Set(frames.map((sample) => sample.native)).size >= 3,
+      'Native compositor progresses across actual frames',
+    );
+    assert.ok(
+      frames.every((sample) => Number(sample.oldOpacity) >= 0.99),
+      'Old opaque viewport remains until handoff',
+    );
+    for (let index = 1; index < frames.length; index++) {
+      assert.ok(frames[index].native >= frames[index - 1].native, 'No repeated or restarted animation');
+    }
   }
   async function navigateFromPalette(label, path) {
     await motionPage.keyboard.press('Control+k');
@@ -1512,10 +1535,13 @@ try {
   });
   assert.equal((await transitionEvents()).length, 2, 'Cross-page hash reveals the destination without a second fade');
   await navigateFromPalette('Good Things', '/good-things');
-  await motionPage.waitForFunction(() => window.__sitePageTransitions.length === 3);
   const filter = motionPage.getByRole('button', { name: 'watches', exact: true });
   await filter.click();
-  assert.equal((await transitionEvents()).length, 3, 'Search-param filters do not trigger page animation');
+  assert.equal(
+    (await transitionEvents()).length,
+    2,
+    'Search-param filters and command overlay do not trigger page animation',
+  );
   await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('#main-content')).opacity === '1');
   console.log(
     'Route motion passed: coordinated drawer paint, direct wordmark/body link paints, System, On, Reduced, hashes and filters.',

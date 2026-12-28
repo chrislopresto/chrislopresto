@@ -1,6 +1,7 @@
 import { atomWithStorage, RESET } from 'jotai/utils';
 import { useAtom } from 'jotai';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 
 type ColorMode = 'light' | 'dark';
 export const COLOR_MODE_KEY = '@chrislopresto/website/colorScheme';
@@ -33,6 +34,9 @@ function getSystemColorMode(): ColorMode {
 
 const getColorModeServerSnapshot = () => undefined as unknown as ColorMode;
 
+let themeRequest = 0;
+let activeThemeTransition: ViewTransition | undefined;
+
 export function useColorMode(): UseColorModeResult {
   const [preferredColorMode, setPreferredColorMode] = useAtom(preferredColorModeAtom);
 
@@ -43,12 +47,52 @@ export function useColorMode(): UseColorModeResult {
   );
   const resolvedColorMode = preferredColorMode ?? systemColorMode;
 
-  const matchSystem = useCallback(() => setPreferredColorMode(RESET), [setPreferredColorMode]);
-  const setLight = useCallback(() => setPreferredColorMode('light'), [setPreferredColorMode]);
-  const setDark = useCallback(() => setPreferredColorMode('dark'), [setPreferredColorMode]);
+  const applyPreference = useCallback(
+    (preference: ColorMode | typeof RESET) => {
+      const id = ++themeRequest;
+      const root = document.documentElement;
+      const nextMode = preference === RESET ? getSystemColorMode() : preference;
+      const commit = () => {
+        if (id === themeRequest) setPreferredColorMode(preference);
+      };
+      activeThemeTransition?.skipTransition();
+      // Keep system/reduced/no-native environments an immediate, matching
+      // ink-and-paper change. A supported browser instead reveals one complete
+      // readable theme over the other, not a low-contrast color tween.
+      if (
+        root.dataset.motion !== 'on' ||
+        !root.dataset.themeReady ||
+        root.dataset.colorMode === nextMode ||
+        typeof document.startViewTransition !== 'function'
+      ) {
+        commit();
+        return;
+      }
+      root.dataset.themeViewTransition = 'true';
+      try {
+        const transition = document.startViewTransition(() => flushSync(commit));
+        activeThemeTransition = transition;
+        void transition.ready.catch(() => undefined);
+        void transition.finished
+          .catch(() => undefined)
+          .finally(() => {
+            if (activeThemeTransition !== transition) return;
+            activeThemeTransition = undefined;
+            delete root.dataset.themeViewTransition;
+          });
+      } catch {
+        delete root.dataset.themeViewTransition;
+        commit();
+      }
+    },
+    [setPreferredColorMode],
+  );
+  const matchSystem = useCallback(() => applyPreference(RESET), [applyPreference]);
+  const setLight = useCallback(() => applyPreference('light'), [applyPreference]);
+  const setDark = useCallback(() => applyPreference('dark'), [applyPreference]);
   const toggle = useCallback(
-    () => setPreferredColorMode(resolvedColorMode === 'light' ? 'dark' : 'light'),
-    [setPreferredColorMode, resolvedColorMode],
+    () => applyPreference(resolvedColorMode === 'light' ? 'dark' : 'light'),
+    [applyPreference, resolvedColorMode],
   );
 
   useEffect(() => {
@@ -61,7 +105,7 @@ export function useColorMode(): UseColorModeResult {
     toggle,
     setLight,
     setDark,
-    setColorMode: setPreferredColorMode,
+    setColorMode: applyPreference,
     matchSystem,
   };
 }

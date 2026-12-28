@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router';
+import { SiteNavLink as NavLink } from '../styles/page-transition';
 
 export const sitePages = [
   { label: 'Thoughts', to: '/thoughts' },

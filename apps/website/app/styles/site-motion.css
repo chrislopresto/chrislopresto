@@ -114,7 +114,7 @@
 /* Keep the matched foreground/background pair instant at a polarity swap.
    The registered disc and rules still animate. Prevent local hover colors
    from lagging the page ink/paper; drawer geometry and exit remain intact. */
-:root[data-theme-change='mode']
+:root[data-theme-change]
   :is(
     .site-menu-icon,
     .site-command-trigger,
@@ -130,4 +130,57 @@
     [cmdk-item]
   ) {
   transition-property: transform, opacity;
+}
+
+/* Route links use React Router's browser-native view transition. The old
+   opaque viewport remains below the new one until the destination has
+   committed (including restored scroll), so no live DOM opacity race.
+   Safari can safely skip if the viewport changes during capture. */
+:root[data-motion='on']::view-transition-group(root) {
+  animation-duration: var(--site-motion-page, 280ms);
+}
+:root[data-motion='on']::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-motion='on']::view-transition-new(root) {
+  animation: site-route-reveal var(--site-motion-page, 280ms) ease-out both;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+@keyframes site-route-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A polarity change is a wipe of two complete, legible themes; never tween
+   light ink through the same luminance as the paper. Registered palette
+   transitions still apply to same-polarity palette changes. */
+:root[data-theme-view-transition] {
+  transition: none !important;
+}
+:root[data-motion='on'][data-theme-view-transition]::view-transition-group(root) {
+  animation-duration: var(--site-motion-themeReveal, 260ms);
+}
+:root[data-motion='on'][data-theme-view-transition]::view-transition-new(root) {
+  animation: site-theme-reveal var(--site-motion-themeReveal, 260ms) var(--site-motion-pageEasing, ease-out) both;
+}
+@keyframes site-theme-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+:root[data-motion='reduced']::view-transition-group(root),
+:root[data-motion='reduced']::view-transition-new(root) {
+  animation: none !important;
+}
+:root[data-motion='reduced']::view-transition-old(root) {
+  display: none;
 }
