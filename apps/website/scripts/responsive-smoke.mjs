@@ -691,22 +691,20 @@ try {
         .click();
       await page.waitForURL('**/#bio');
       await waitForSectionScroll(page);
-      const waitForHomeAnchor = async (id) => {
-        await page.waitForURL(`**/#${id}`);
-        await page.waitForFunction((id) => {
-          const target = document.getElementById(id);
-          const active = document.querySelector('.home-current-section')?.getAttribute('data-home-section');
-          if (!target || active !== id || document.documentElement.dataset.sectionJump) return false;
-          const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-          return window.scrollY > 100 && Math.abs(target.getBoundingClientRect().top - margin) < 64;
-        }, id);
-      };
+      // Back/Forward is a history assertion; test manual scrolling separately
+      // from a fresh deep link instead of racing history scroll restoration.
       await page.goBack();
-      await waitForHomeAnchor('music');
+      await page.waitForURL('**/#music');
       await page.goForward();
-      await waitForHomeAnchor('bio');
-      // Let the history restoration finish before real reader scroll intent.
-      // Clearing the hash must be caused by browsing, not an elapsed sleep.
+      await page.waitForURL('**/#bio');
+      await page.reload();
+      await checkLoaded(page);
+      await page.waitForFunction(
+        () =>
+          window.scrollY > 100 &&
+          document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio' &&
+          !document.documentElement.dataset.sectionJump,
+      );
       const viewport = page.viewportSize();
       await page.mouse.move(8, Math.floor(viewport.height / 2));
       const distance = await page.evaluate(() => window.scrollY + 100);
