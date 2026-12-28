@@ -106,8 +106,8 @@ jobs:
         include:
           - shard: Storybook and command palette
             suites: storybook-appearance-smoke.mjs command-subsections-smoke.mjs
-          - shard: Good Things
-            suites: good-things-smoke.mjs
+          - shard: Good Things and Home mosaic
+            suites: good-things-smoke.mjs home-mosaic-smoke.mjs
           - shard: Native motion WebKit
             suites: webkit-motion-smoke.mjs
             motion_engine: webkit
