@@ -113,8 +113,11 @@ function captureCommandHandoff() {
   visual.dataset.commandHandoff = 'waiting';
   visual.setAttribute('aria-hidden', 'true');
   visual.inert = true;
-  visual.appendChild(overlay.cloneNode(true));
-  visual.appendChild(content.cloneNode(true));
+  for (const source of [overlay, content]) {
+    const copy = source.cloneNode(true) as HTMLElement;
+    copy.style.opacity = getComputedStyle(source).opacity;
+    visual.appendChild(copy);
+  }
   const copiedList = visual.querySelector<HTMLElement>('[cmdk-list]');
   for (const element of visual.querySelectorAll('*')) {
     for (const attribute of [...element.attributes]) {

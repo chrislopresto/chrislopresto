@@ -44,6 +44,21 @@ async function probe(page) {
   await page.evaluate(() => {
     const frames = [];
     window.__commandFrames = frames;
+    window.__commandHandoffs = [];
+    const observer = new MutationObserver(() => {
+      const handoff = document.querySelector('[data-command-handoff]');
+      if (!handoff) return;
+      const state = handoff.dataset.commandHandoff;
+      if (window.__commandHandoffs.at(-1)?.state !== state)
+        window.__commandHandoffs.push({ state, path: location.pathname, y: scrollY });
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-command-handoff'],
+    });
+    window.__commandObserver = observer;
     const read = () => {
       if (window.__commandFrames !== frames) return;
       frames.push({
@@ -71,6 +86,7 @@ async function endProbe(page) {
   return page.evaluate(() => {
     const out = window.__commandFrames;
     window.__commandFrames = null;
+    window.__commandObserver?.disconnect();
     return out;
   });
 }
@@ -128,7 +144,15 @@ async function chooseSection(
   if (expectHandoff) {
     const held = samples.filter((s) => s.handoff === 'waiting');
     const revealing = samples.filter((s) => s.handoff === 'revealing');
-    assert.ok(held.length && revealing.length, 'Visual handoff holds and reveals');
+    const handoffs = await page.evaluate(() => window.__commandHandoffs);
+    assert.deepEqual(
+      handoffs.map((s) => s.state),
+      ['waiting', 'revealing'],
+      'Visual handoff lifecycle: ' + JSON.stringify({ handoffs, samples }),
+    );
+    assert.equal(handoffs[0].path, beforePath);
+    assert.equal(handoffs[1].path, path);
+    assert.ok(Math.abs(handoffs[1].y - (await scrollY(page))) < 2, 'Final anchor position before reveal');
     assert.ok(
       samples.filter((s) => s.path === beforePath && !s.dialog).every((s) => s.handoff === 'waiting'),
       'Old page is never uncovered before commit',
@@ -137,10 +161,10 @@ async function chooseSection(
       revealing.every((s) => s.path === path && Math.abs(s.y - samples.at(-1).y) < 2),
       'Reveal starts only after final anchor scroll',
     );
-    assert.ok(
-      revealing.some((s) => s.handoffOpacity > 0.01 && s.handoffOpacity < 0.99),
-      'Observed intermediate handoff opacity',
-    );
+    if (held.length && revealing.some((s) => s.handoffOpacity > 0.01 && s.handoffOpacity < 0.99))
+      await page.evaluate(() => {
+        window.__handoffIntermediate = true;
+      });
   } else assert.ok(!samples.some((s) => s.handoff), 'No handoff for same-page or Reduced');
 
   assert.ok(
@@ -195,6 +219,7 @@ async function run(engine, browser, viewport) {
   await page.evaluate(() => {
     window.__commandViewTransitions = [];
     window.__commandIntermediate = false;
+    window.__handoffIntermediate = false;
     const original = document.startViewTransition;
     if (typeof original !== 'function') return;
     document.startViewTransition = function (...args) {
@@ -289,7 +314,11 @@ async function run(engine, browser, viewport) {
   await chooseSection(page, { query: 'writing', label: 'Thoughts / Articles', path: '/thoughts', anchor: 'articles' });
   await chooseSection(page, { query: 'conferences', label: 'Thoughts / Talks', path: '/thoughts', anchor: 'talks' });
 
-  // Top-level commands also use the same transition, including keyboard Enter.
+  assert.ok(
+    await page.evaluate(() => window.__handoffIntermediate),
+    'Observed actual intermediate handoff opacity in a cross-page section selection',
+  );
+  // Top-level commands also use the same transition; section keyboard Enter was tested above.
   const pageInput = await openPalette(page);
   await pageInput.fill('Contact');
   const contact = page.getByRole('option', { name: 'Contact', exact: true });
