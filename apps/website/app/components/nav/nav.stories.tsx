@@ -10,7 +10,7 @@ const meta: Meta<StoryComponent> = {
   title: 'Navigation/Legacy Desktop Nav',
   id: 'components-nav',
   component: Nav,
-  tags: ['hideFromSidebar'],
+  tags: ['!dev'],
 };
 export default meta;
 

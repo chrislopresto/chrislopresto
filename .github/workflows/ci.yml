@@ -1,6 +1,9 @@
 name: CI
 on:
   push:
+  schedule:
+    - cron: '30 7 * * *' # Full meaningful browser matrix, daily at 07:30 UTC
+  workflow_dispatch:
 
 # Obsolete branch pushes shouldn't queue behind their superseded checks.
 # Main deployments retain independent runs for every commit.
@@ -106,20 +109,13 @@ jobs:
         include:
           - shard: Storybook and command palette
             suites: storybook-appearance-smoke.mjs command-subsections-smoke.mjs
-          - shard: Good Things and Home mosaic
+          - shard: Curated mosaics
             suites: good-things-smoke.mjs home-mosaic-smoke.mjs
-          - shard: Native motion WebKit
+          - shard: Navigation and theme behavior
             suites: webkit-motion-smoke.mjs
-            motion_engine: webkit
-          - shard: Native motion Chromium
-            suites: webkit-motion-smoke.mjs
-            motion_engine: chromium
-          - shard: Responsive small
+          - shard: Responsive mobile
             suites: responsive-smoke.mjs
-            responsive_shard: small
-          - shard: Responsive medium
-            suites: responsive-smoke.mjs
-            responsive_shard: medium
+            responsive_shard: mobile
           - shard: Responsive wide and shared
             suites: responsive-smoke.mjs
             responsive_shard: wide
@@ -152,6 +148,7 @@ jobs:
       - name: Smoke-test Worker routes and selected browser suite
         env:
           RESPONSIVE_SCREENSHOT_DIR: ${{ runner.temp }}/responsive-screenshots
+          SMOKE_PROFILE: ${{ github.event_name == 'push' && 'critical' || 'full' }}
           SMOKE_SUITES: ${{ matrix.suites }}
           RESPONSIVE_SHARD: ${{ matrix.responsive_shard || 'all' }}
           MOTION_ENGINE: ${{ matrix.motion_engine || 'all' }}
@@ -168,6 +165,7 @@ jobs:
 
   chromatic:
     name: Publish Chromatic
+    if: github.event_name == 'push'
     needs: bundle
     runs-on: ubuntu-24.04
     timeout-minutes: 8
@@ -221,9 +219,10 @@ jobs:
           BUNDLE: ${{ needs.bundle.result }}
           BROWSER: ${{ needs.browser.result }}
           CHROMATIC: ${{ needs.chromatic.result }}
+          EXPECT_CHROMATIC: ${{ github.event_name == 'push' && 'success' || 'skipped' }}
         run: |
           printf 'Validation: %s\nBuild: %s\nBrowser shards: %s\nChromatic upload: %s\n' "$VALIDATE" "$BUNDLE" "$BROWSER" "$CHROMATIC"
           test "$VALIDATE" = success
           test "$BUNDLE" = success
           test "$BROWSER" = success
-          test "$CHROMATIC" = success
+          test "$CHROMATIC" = "$EXPECT_CHROMATIC"

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Wordmark } from './wordmark';
 
 const meta: Meta<typeof Wordmark> = {
-  title: 'Foundations/Art/Wordmark',
+  title: 'Primitives & Layout/Brand & Art/Wordmark',
   id: 'components-wordmark',
   component: Wordmark,
   tags: ['autodocs'],

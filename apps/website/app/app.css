@@ -1284,3 +1284,47 @@
   border: 1px solid var(--site-rule);
   border-left: 3px solid var(--site-accent);
 }
+
+.system-shape-grid--specimens {
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--site-spacing-xl) var(--site-spacing-lg);
+}
+.system-shape-grid--specimens > div {
+  align-content: start;
+  gap: var(--site-spacing-xs);
+}
+.system-shape-grid--specimens .system-shape {
+  min-height: 4rem;
+  margin-block-end: var(--site-spacing-xs);
+}
+.system-shape-grid--specimens strong {
+  font-weight: 650;
+}
+.system-shape-grid--specimens code {
+  color: var(--site-muted);
+  line-height: 1.45;
+}
+.system-registration-specimen {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--site-spacing-xl);
+}
+.system-registration-specimen .system-print-sample {
+  min-height: 4rem;
+  margin-block-end: 12px;
+}
+.system-registration-specimen > div:last-child {
+  min-width: 0;
+  display: grid;
+  gap: var(--site-spacing-xs);
+}
+@media (max-width: 32rem) {
+  .system-registration-specimen {
+    grid-template-columns: 1fr;
+    gap: var(--site-spacing-md);
+  }
+  .system-registration-specimen .system-print-sample {
+    max-width: 12rem;
+  }
+}

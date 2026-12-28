@@ -6,7 +6,7 @@ import { css } from '../../../styled-system/css';
 type StoryComponent = React.ComponentProps<typeof Signature> & { color?: string };
 
 const meta: Meta<StoryComponent> = {
-  title: 'Foundations/Art/Signature',
+  title: 'Primitives & Layout/Brand & Art/Signature',
   id: 'components-signature',
   tags: ['autodocs'],
   component: Signature,

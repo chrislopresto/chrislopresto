@@ -19,7 +19,7 @@ export default defineConfig({
     },
   },
   plugins: [
-    { enforce: 'pre', ...mdx() },
+    { enforce: 'pre', ...mdx({ exclude: /\.docs\.mdx$/ }) },
     cloudflareDevProxy({
       getLoadContext({ context }) {
         return { cloudflare: context.cloudflare };

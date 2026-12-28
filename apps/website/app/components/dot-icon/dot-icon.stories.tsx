@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DotIcon, dotIconNames } from './dot-icon';
 
 const meta = {
-  title: 'Foundations/Art/Dot Icons',
+  title: 'Primitives & Layout/Brand & Art/Dot Icons',
   id: 'components-dot-icon',
   tags: ['autodocs'],
   component: DotIcon,

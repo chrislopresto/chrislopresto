@@ -5,7 +5,8 @@ import '../../styles/homepage.css';
 const kinds = ['software', 'music', 'misc'] as const;
 
 const meta = {
-  title: 'Foundations/Art/Bio Mark',
+  title: 'Primitives & Layout/Brand & Art/Bio Mark',
+  id: 'foundations-art-bio-mark',
   component: BioMark,
   tags: ['autodocs'],
   args: { kind: 'software', small: false },

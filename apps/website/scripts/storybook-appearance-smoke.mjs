@@ -12,11 +12,12 @@ const palettes = {
   blackwhite: { light: '#FFFDF8', dark: '#121413' },
 };
 
+const full = (process.env.SMOKE_PROFILE ?? 'full') === 'full';
 const storyId = 'components-heading--showcase';
 const docsId = 'foundations-system-scales--docs';
 const scaleDocs = [
   ['foundations-color--docs', 'color'],
-  ['scales-text--docs', 'type'],
+  ['foundations-typography--docs', 'type'],
   ['foundations-spacing--docs', 'spacing'],
   ['foundations-sizing-and-layout--docs', 'layout'],
   ['foundations-borders-and-radii--docs', 'shape'],
@@ -27,6 +28,12 @@ const indexResponse = await fetch(base + '/storybook/index.json');
 assert.equal(indexResponse.status, 200);
 const index = await indexResponse.json();
 for (const [id] of scaleDocs) assert.ok(index.entries[id], `Missing foundation docs: ${id}`);
+assert.ok(
+  Object.values(index.entries)
+    .filter((entry) => entry.title.startsWith('Foundations/'))
+    .every((entry) => entry.type === 'docs'),
+  'Foundations must contain only standalone docs',
+);
 assert.ok(index.entries['components-mobilenav--example'], 'Existing story deep links must remain');
 
 // Storybook 11's server-side TypeScript docgen is part of the deployed output.
@@ -82,6 +89,7 @@ for (const type of [chromium, webkit]) {
     // Exercise actual preview CSS, not a duplicate Storybook theme.
     for (const [palette, colors] of Object.entries(palettes)) {
       for (const mode of ['light', 'dark']) {
+        if (!full && palette !== 'turquoise' && !(palette === 'blackwhite' && mode === 'dark')) continue;
         await page.goto(iframeUrl(storyId, mode, palette));
         await assertAppearance(page, mode, palette, colors[mode]);
         await page.getByText('Recordings', { exact: true }).first().waitFor();
@@ -170,6 +178,15 @@ for (const type of [chromium, webkit]) {
     await page.goto(base + '/storybook/?path=/story/' + storyId);
     const frame = page.frameLocator('#storybook-preview-iframe');
     await assertAppearance(frame, 'light', 'turquoise', palettes.turquoise.light);
+    await page.getByRole('button', { name: 'Viewport size', exact: true }).click();
+    await page.getByRole('option', { name: 'Small mobile', exact: true }).click();
+    const iframeWidth = await page
+      .locator('#storybook-preview-iframe')
+      .evaluate((el) => el.getBoundingClientRect().width);
+    assert.ok(Math.abs(iframeWidth - 390) <= 1, `Small mobile viewport is ${iframeWidth}px`);
+    await page.getByRole('button', { name: /Viewport size/ }).click();
+    await page.getByRole('option', { name: 'Reset viewport', exact: true }).click();
+
     await page.getByRole('button', { name: /Light, dark or the system preference/ }).click();
     await page.getByRole('option', { name: 'Dark', exact: true }).click();
     await assertAppearance(frame, 'dark', 'turquoise', palettes.turquoise.dark);
@@ -181,8 +198,10 @@ for (const type of [chromium, webkit]) {
     const colorGlobals = new URL(page.url()).searchParams.get('globals');
     assert.match(colorGlobals ?? '', /colorMode:dark/);
     assert.match(colorGlobals ?? '', /palette:sage/);
-    await page.getByRole('button', { name: 'Expand System Scales', exact: true }).click();
-    await page.locator('[data-item-id=foundations-system-scales--docs]').getByText('Docs', { exact: true }).click();
+    await page
+      .locator('[data-item-id=foundations-system-scales--docs]')
+      .getByText('System Scales', { exact: true })
+      .click();
     await page.waitForURL(/path=\/docs\/foundations-system-scales--docs/);
     await assertAppearance(frame, 'dark', 'sage', palettes.sage.dark);
     await frame.locator('.system-scales').waitFor();
@@ -195,7 +214,7 @@ for (const type of [chromium, webkit]) {
     await frame.locator('html[data-motion="reduced"]').waitFor({ state: 'attached' });
     await screenshot(page, 'storybook-motion-' + type.name());
     console.log(
-      `${type.name()} Storybook appearance: 8 canvas and docs combinations, live system mode, toolbar and isolated preferences passed.`,
+      `${type.name()} Storybook appearance: ${full ? 8 : 3} canvas and docs combinations, live system mode, toolbar and isolated preferences passed.`,
     );
   } finally {
     await browser.close();

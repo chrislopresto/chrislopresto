@@ -222,25 +222,34 @@ export function SystemScales({ section }: { section?: SystemScaleSection } = {})
       )}
       {show('shape') && (
         <section aria-labelledby="system-shape">
-          <h2 id="system-shape">Borders & radii</h2>
-          <div className="system-shape-grid">
+          <h2 id="system-shape">Borders &amp; radii</h2>
+          <h3>Corner radii</h3>
+          <div className="system-shape-grid system-shape-grid--specimens">
             {Object.entries(radiusScale).map(([name, value]) => (
               <div key={name}>
                 <div className="system-shape" style={{ borderRadius: `var(--site-radius-${name})` }} />
+                <strong>{name}</strong>
                 <code>radii.site.{name}</code>
                 <span>{value}</span>
               </div>
             ))}
+          </div>
+          <h3>Border widths</h3>
+          <div className="system-shape-grid system-shape-grid--specimens">
             {Object.entries(borderScale).map(([name, value]) => (
               <div key={name}>
                 <div className="system-shape" style={{ borderWidth: `var(--site-border-${name})` }} />
+                <strong>{name}</strong>
                 <code>borderWidths.site.{name}</code>
                 <span>{value}</span>
               </div>
             ))}
+          </div>
+          <h3>Print registration</h3>
+          <div className="system-registration-specimen">
+            <div className="system-shape system-print-sample" />
             <div>
-              <div className="system-shape system-print-sample" />
-              <code>print registration</code>
+              <code>--site-print-offset</code>
               <span>{printScale.offset} per step</span>
             </div>
           </div>

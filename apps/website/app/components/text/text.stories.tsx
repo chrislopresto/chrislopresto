@@ -3,14 +3,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { chromaticModes as modes } from '../../../.storybook/color-modes';
 
 import { TextScaleShowcase } from './text-scale-showcase';
-import { SystemScales } from '../system-scales/system-scales';
 
 type StoryComponent = { demoText?: string };
 
 const meta: Meta<StoryComponent> = {
-  title: 'Foundations/Typography',
+  title: 'Primitives & Layout/Typography Playground',
   id: 'scales-text',
-  tags: ['autodocs'],
   component: TextScaleShowcase,
   argTypes: {
     demoText: {
@@ -23,7 +21,6 @@ const meta: Meta<StoryComponent> = {
   },
   parameters: {
     chromatic: { modes },
-    docs: { page: () => <SystemScales section="type" /> },
   },
 };
 export default meta;

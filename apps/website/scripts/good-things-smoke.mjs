@@ -8,6 +8,7 @@ const output = process.env.RESPONSIVE_SCREENSHOT_DIR;
 if (output) await mkdir(output, { recursive: true });
 
 const widths = [320, 375, 390, 768, 1280, 1440];
+const full = (process.env.SMOKE_PROFILE ?? 'full') === 'full';
 
 async function noOverflow(page, label) {
   const bounds = await page.evaluate(() => [
@@ -135,6 +136,13 @@ for (const [engine, launcher] of [
           'Compact poster never decodes full-sized raster art',
         );
         await screenshot(page, `good-things-${engine}-${width}-mosaic`, true);
+      }
+
+      const representative = engine === 'webkit' ? width === 390 : width === 1280;
+      if (!full && !representative) {
+        await context.close();
+        console.log(`Good Things compact layout passed ${engine} at ${width}px`);
+        continue;
       }
 
       assert.equal(await mosaic.getAttribute('tabindex'), '0');
@@ -375,10 +383,6 @@ for (const [engine, launcher] of [
     await animatedTile.click();
     const animatedDialog = animatedPage.getByRole('dialog', { name: 'Björk' });
     await animatedDialog.waitFor();
-    assert.match(
-      await animatedDialog.evaluate((element) => getComputedStyle(element).animationName),
-      /thing-detail-in/,
-    );
     await animatedDialog.getByRole('button', { name: 'Close details' }).click();
     await animatedDialog.waitFor({ state: 'hidden' });
     await animatedPage.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Björk');

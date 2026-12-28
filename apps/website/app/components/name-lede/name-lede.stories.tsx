@@ -8,7 +8,7 @@ const meta: Meta<StoryComponent> = {
   title: 'Primitives & Layout/Legacy Name Lede',
   id: 'components-name-lede',
   component: NameLede,
-  tags: ['hideFromSidebar'],
+  tags: ['!dev'],
 };
 export default meta;
 
