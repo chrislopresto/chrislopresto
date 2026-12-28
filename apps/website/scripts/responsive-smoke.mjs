@@ -291,7 +291,7 @@ try {
       'false',
     );
     if (width === 390) {
-      await assertShareMetadata(page, '/', 'sharing/home-v3-turquoise.jpg');
+      await assertShareMetadata(page, '/', 'sharing/home-v4-turquoise.jpg');
       await screenshot(page, 'home-390-light');
     }
 

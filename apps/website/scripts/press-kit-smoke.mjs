@@ -42,7 +42,7 @@ try {
       await sharePalette.selectOption('sage');
       assert.equal(
         await page.locator('.press-link-item').first().locator('img').getAttribute('src'),
-        '/sharing/home-v3-sage.jpg',
+        '/sharing/home-v4-sage.jpg',
       );
       assert.equal(
         await page

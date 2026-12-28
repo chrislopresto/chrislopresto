@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { css } from '../../../styled-system/css';
-
 import { chromaticModes as modes } from '../../../.storybook/color-modes';
 
-import { textStyles } from '../../../theme/text-styles';
+import { TextScaleShowcase } from './text-scale-showcase';
 
 type StoryComponent = { demoText?: string };
 
 const meta: Meta<StoryComponent> = {
-  title: 'Scales/Text',
+  title: 'Primitives & Layout/Typography Playground',
+  id: 'scales-text',
+  component: TextScaleShowcase,
   argTypes: {
     demoText: {
       type: 'string',
@@ -27,28 +27,7 @@ export default meta;
 
 type Story = StoryObj<StoryComponent>;
 
-const textStyleNames = Object.keys(textStyles);
-
 export const Showcase: Story = {
-  render: ({ demoText }) => (
-    <>
-      {textStyleNames.map((textStyle) => (
-        <div key={`example-${textStyle}`}>
-          <p
-            className={css({
-              textStyle: 'body',
-              mb: '1',
-            })}
-          >
-            {textStyle}
-          </p>
-          <div className={css({ mb: '6' })}>
-            <span className={css({ textStyle })}>{demoText}</span>
-          </div>
-        </div>
-      ))}
-    </>
-  ),
   args: {
     demoText: "Don't panic",
   },

@@ -7,7 +7,9 @@ import { withRouter, reactRouterParameters } from 'storybook-addon-remix-react-r
 type StoryComponent = React.ComponentProps<typeof CommandPalette>;
 
 const meta: Meta<StoryComponent> = {
-  title: 'Components/CommandPalette',
+  title: 'Navigation/Command Palette',
+  id: 'components-commandpalette',
+  component: CommandPalette,
   argTypes: {
     defaultOpen: {
       control: { type: 'boolean' },

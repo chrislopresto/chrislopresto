@@ -1,10 +1,10 @@
-import { defineTextStyles } from '@pandacss/dev';
+import type { defineTextStyles } from '@pandacss/dev';
 
 const sans = 'site.sans';
 const display = 'site.brand';
 const heading = 'site.heading';
 
-export const textStyles = defineTextStyles({
+export const textStyles = {
   title: {
     description: 'Display title',
     value: {
@@ -70,4 +70,4 @@ export const textStyles = defineTextStyles({
       lineHeight: 1.5,
     },
   },
-});
+} satisfies Parameters<typeof defineTextStyles>[0];

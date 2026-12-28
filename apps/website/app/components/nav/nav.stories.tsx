@@ -7,7 +7,10 @@ import { withRouter, reactRouterParameters } from 'storybook-addon-remix-react-r
 type StoryComponent = React.ComponentProps<typeof Nav>;
 
 const meta: Meta<StoryComponent> = {
-  title: 'Components/Nav',
+  title: 'Navigation/Legacy Desktop Nav',
+  id: 'components-nav',
+  component: Nav,
+  tags: ['!dev'],
 };
 export default meta;
 

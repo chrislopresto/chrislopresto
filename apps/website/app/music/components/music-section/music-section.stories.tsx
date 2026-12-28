@@ -7,7 +7,10 @@ import '../../music.css';
 import earlyGigPhoto from '../../images/chris-lopresto-early-gig.jpg';
 
 const meta: Meta<typeof MusicSection> = {
-  title: 'Music/MusicSection',
+  title: 'Patterns & Music/Music/Music Section',
+  id: 'music-musicsection',
+  component: MusicSection,
+  tags: ['autodocs'],
   // Music section specimens use the same semantic site palette.
   decorators: [
     (Story) => (
