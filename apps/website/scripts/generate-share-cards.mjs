@@ -11,7 +11,10 @@ import { calculateMosaicLayout } from '../app/components/mosaic/mosaic-layout.ts
 const scripts = dirname(fileURLToPath(import.meta.url));
 const app = join(scripts, '../app');
 const destination = join(app, '../public/sharing');
-const version = 'v3';
+const versionFor = (name) => {
+  if (name === 'music' || name === 'contact') return 'v4';
+  return 'v3';
+};
 mkdirSync(destination, { recursive: true });
 const read = (path) => readFileSync(join(app, path), 'utf8');
 const dataUrl = (path) => {
@@ -198,7 +201,7 @@ const cards = [
       image(musicPhoto, 'class="backdrop"') +
       '<div class="header">' +
       brand() +
-      '<p>Session musician · keyboards / vocals</p></div></main>',
+      '<p>keyboards / vocals</p></div></main>',
   },
   {
     name: 'good-things',
@@ -211,7 +214,7 @@ const cards = [
     body:
       '<main class="card contact"><div class="header">' +
       brand() +
-      '<h1>Contact</h1><div class="details"><span>Mail</span><p>' +
+      '<div class="details"><span>Mail</span><p>' +
       email +
       '</p><span>Telephone</span><p>' +
       phone +
@@ -272,7 +275,7 @@ try {
       assert.ok(geometry.brandLeft >= 0 && geometry.brandRight <= 1200, 'Wordmark must fit');
       assert.equal(geometry.width, 1200);
       assert.equal(geometry.height, 630);
-      const file = join(destination, name + '-' + version + '-' + id + '.jpg');
+      const file = join(destination, name + '-' + versionFor(name) + '-' + id + '.jpg');
       await page.screenshot({ path: file, type: 'jpeg', quality: 90, animations: 'disabled' });
       console.log(file);
     }

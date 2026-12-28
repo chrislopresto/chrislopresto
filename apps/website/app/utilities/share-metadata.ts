@@ -2,7 +2,11 @@ import { DEFAULT_PALETTE, parsePalette, type Palette } from '../styles/palette';
 
 const siteOrigin = 'https://chrislopresto.com';
 export const shareVersion = 'v3';
-const shareVersionFor = (image: string) => (image === 'home' || image === 'thoughts' ? 'v6' : shareVersion);
+const shareVersionFor = (image: string) => {
+  if (image === 'home' || image === 'thoughts') return 'v6';
+  if (image === 'music' || image === 'contact') return 'v4';
+  return shareVersion;
+};
 
 export function shareImagePath(image: string, palette: Palette = DEFAULT_PALETTE) {
   return '/sharing/' + image + '-' + shareVersionFor(image) + '-' + palette + '.jpg';
@@ -83,7 +87,7 @@ export const sharePages = {
   music: {
     path: '/music',
     title: 'Chris LoPresto | Music',
-    description: 'Session musician · keyboards / vocals',
+    description: 'Keyboards / vocals',
     image: 'music',
     imageAlt: 'Chris LoPresto wordmark over a dark panoramic photo of Chris performing at a Yamaha keyboard',
     type: 'profile',
@@ -110,7 +114,7 @@ export const sharePages = {
     title: 'Chris LoPresto | Contact',
     description: 'Contact Chris LoPresto by email or phone. Humans only. Please no bots.',
     image: 'contact',
-    imageAlt: 'Chris LoPresto wordmark, public contact details, and human and crossed-out robot dot art',
+    imageAlt: 'Chris LoPresto wordmark, public email and phone, and human and crossed-out robot dot art',
   },
   railsTalk: rails.overview,
   railsTranscript: rails.transcript,
