@@ -15,9 +15,9 @@ import { Provider } from 'jotai';
 export const links: Route.LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
   { rel: 'stylesheet', href: motionStylesheet },
-  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-  { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
-  { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=cl' },
+  { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png?v=cl' },
+  { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png?v=cl' },
 ];
 
 function App() {

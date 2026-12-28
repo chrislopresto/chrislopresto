@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
-import { useLocation } from 'react-router';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Link, useLocation } from 'react-router';
 import { DotIcon, type DotIconName } from '../dot-icon/dot-icon';
 
 export type CategoryPage = 'home' | 'music' | 'thoughts';
@@ -60,6 +60,64 @@ export function CategoryNavigation({
   );
 }
 
+export type BreadcrumbAncestor = {
+  label: string;
+  to: string;
+  icon: DotIconName;
+  compact?: 'icon' | string;
+};
+
+const categoryAncestors: Record<CategoryPage, readonly BreadcrumbAncestor[]> = {
+  home: [{ label: 'Home', to: '/', icon: 'home' }],
+  music: [{ label: 'Music', to: '/music', icon: 'keyboard' }],
+  thoughts: [{ label: 'Thoughts', to: '/thoughts', icon: 'thoughts' }],
+};
+
+/** Keep the current section prominent while providing real, navigable ancestors. */
+export function BreadcrumbNavigation({
+  ancestors,
+  children,
+  current = 'location',
+  currentLabel,
+}: {
+  ancestors: readonly BreadcrumbAncestor[];
+  children: ReactNode;
+  current?: 'page' | 'location';
+  currentLabel?: string;
+}) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const trailKey = ancestors.map(({ to }) => to).join('|');
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (current === 'page' && list) list.scrollLeft = list.scrollWidth - list.clientWidth;
+  }, [current, trailKey]);
+
+  return (
+    <nav aria-label="Breadcrumb" className="site-breadcrumb">
+      <ol ref={listRef}>
+        {ancestors.map(({ label, to, icon, compact }) => (
+          <li key={to} className={label.length > 24 ? 'site-breadcrumb-long-ancestor' : undefined}>
+            <Link to={to} title={label} aria-label={label} data-compact={compact === 'icon' ? 'icon' : undefined}>
+              <DotIcon name={icon} size={20} />
+              <span className={compact ? 'site-breadcrumb-full-label' : undefined}>{label}</span>
+              {compact && compact !== 'icon' && (
+                <span className="site-breadcrumb-compact-label" aria-hidden="true">
+                  {compact}
+                </span>
+              )}
+            </Link>
+            <span className="site-breadcrumb-separator" aria-hidden="true" />
+          </li>
+        ))}
+        <li className="site-breadcrumb-current" aria-current={current} aria-label={currentLabel}>
+          {children}
+        </li>
+      </ol>
+    </nav>
+  );
+}
+
 export function CategoryIndicator({ page, item }: { page: CategoryPage; item: CategoryItem }) {
   const aliases =
     page === 'music'
@@ -73,16 +131,12 @@ export function CategoryIndicator({ page, item }: { page: CategoryPage; item: Ca
           };
   const { className, labelClass, ...data } = aliases;
   return (
-    <span
-      className={`site-current-category ${className}`}
-      data-category-id={item.id}
-      {...data}
-      role="group"
-      aria-label={`Current ${page} section`}
-    >
-      <CategoryMark item={item} />
-      <span className={`site-current-category-label ${labelClass}`}>{item.label}</span>
-    </span>
+    <BreadcrumbNavigation ancestors={categoryAncestors[page]}>
+      <span className={`site-current-category ${className}`} data-category-id={item.id} {...data}>
+        <CategoryMark item={item} />
+        <span className={`site-current-category-label ${labelClass}`}>{item.label}</span>
+      </span>
+    </BreadcrumbNavigation>
   );
 }
 

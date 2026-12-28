@@ -5,12 +5,14 @@ import type { MetaFunction } from 'react-router';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { AppearanceDisclosure } from '../components/appearance-controls';
 import { CommandPalette } from '../components/command-palette/command-palette';
-import { socials } from '../components/command-palette/command-palette-items';
+import { pages, socials } from '../components/command-palette/command-palette-items';
 import { Wordmark } from '../components/wordmark/wordmark';
 import { Signature } from '../components/signature/signature';
 import { DotIcon, type DotIconName } from '../components/dot-icon/dot-icon';
 import {
+  BreadcrumbNavigation,
   CategoryIndicator,
+  type BreadcrumbAncestor,
   homeCategories,
   thoughtsCategories,
   type CategoryItem,
@@ -68,11 +70,45 @@ const categorySets: Record<CategoryPage, readonly CategoryItem[]> = {
 };
 const overviewIcons: Record<CategoryPage, DotIconName> = { home: 'home', music: 'keyboard', thoughts: 'thoughts' };
 
+function detailBreadcrumb(pathname: string): {
+  ancestors: BreadcrumbAncestor[];
+  label: string;
+  compactLabel?: string;
+  icon: DotIconName;
+} | null {
+  if (pathname === '/design-system/studies') {
+    return {
+      ancestors: [{ label: 'Design system', to: '/design-system', icon: 'book' }],
+      label: 'Studies',
+      icon: 'book',
+    };
+  }
+  const talk = pages.find(
+    (entry) =>
+      entry.path.startsWith('/thoughts/') && (pathname === entry.path || pathname === `${entry.path}/transcript`),
+  );
+  if (!talk) return null;
+  const transcript = pathname.endsWith('/transcript');
+  const compactTalkLabel = talk.path.includes('hot-swapping') ? 'RailsConf ’18' : 'EmberConf ’16';
+  const ancestors: BreadcrumbAncestor[] = [
+    { label: 'Thoughts', to: '/thoughts', icon: 'thoughts', compact: 'icon' },
+    { label: 'Talks', to: '/thoughts#talks', icon: 'presentation', compact: transcript ? 'icon' : undefined },
+  ];
+  if (transcript) ancestors.push({ label: talk.label, to: talk.path, icon: 'presentation', compact: compactTalkLabel });
+  return {
+    ancestors,
+    label: transcript ? 'Transcript' : talk.label,
+    compactLabel: transcript ? undefined : compactTalkLabel,
+    icon: transcript ? 'article' : 'presentation',
+  };
+}
+
 export function Main() {
   const location = useLocation();
   const home = location.pathname === '/';
   const music = location.pathname === '/music';
   const page = pageIdentity(location.pathname);
+  const detail = detailBreadcrumb(location.pathname);
   const categoryPage: CategoryPage | null = home
     ? 'home'
     : music
@@ -203,6 +239,25 @@ export function Main() {
             ) : (
               <CategoryIndicator page={categoryPage} item={categoryItem} />
             )}
+          </div>
+        </div>
+      ) : detail ? (
+        <div className="site-header-stack">
+          {header}
+          <div className="site-category-dock site-detail-dock">
+            <BreadcrumbNavigation ancestors={detail.ancestors} current="page" currentLabel={detail.label}>
+              <span className="site-current-category">
+                <DotIcon name={detail.icon} size={25} className="category-dot-art" />
+                <span className="site-current-category-label" title={detail.label}>
+                  <span className={detail.compactLabel ? 'site-breadcrumb-full-label' : undefined}>{detail.label}</span>
+                  {detail.compactLabel && (
+                    <span className="site-breadcrumb-compact-label" aria-hidden="true">
+                      {detail.compactLabel}
+                    </span>
+                  )}
+                </span>
+              </span>
+            </BreadcrumbNavigation>
           </div>
         </div>
       ) : (
