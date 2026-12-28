@@ -13,6 +13,7 @@ import {
   streamingReleases,
   techHighlights,
   tvCredits,
+  xFactorVideo,
 } from './content';
 import type { StreamingRelease, VideoContent } from './content';
 import { VideoFacade } from './components/media-embed/media-embed';
@@ -31,10 +32,7 @@ import studioSoloPhoto from './images/chris-lopresto-studio-solo.jpg';
 import lettermanRigPhoto from './images/chris-lopresto-letterman-rig.jpg';
 import salvagePhoto from './images/chris-lopresto-salvage.jpg';
 import earlyGigPhoto from './images/chris-lopresto-early-gig.jpg';
-import xFactorPhoto from './images/chris-lopresto-x-factor.jpg';
 import hennessyPhoto from './images/hennessy-beijing.webp';
-import risaPhoto from './images/risa-binder-cbs.webp';
-import cbsLogo from './images/cbs-this-morning-logo.webp';
 
 type PerformanceStill = {
   src: string;
@@ -66,7 +64,7 @@ const performances: Performance[] = [
   {
     id: 'letterman',
     name: 'Late Show with David Letterman',
-    shortName: 'Letterman',
+    shortName: 'Late Show with David Letterman',
     date: '2011-05-10',
     dateLabel: 'May 10, 2011',
     datePrecision: 'day',
@@ -76,10 +74,10 @@ const performances: Performance[] = [
   {
     id: 'kimmel',
     name: 'Jimmy Kimmel Live!',
-    shortName: 'Jimmy Kimmel',
+    shortName: 'Jimmy Kimmel Live!',
     detail: 'Roc Nation / Epic Records recording artist Hugo.',
     date: '2010-10-12',
-    dateLabel: 'Oct 12, 2010 · episode date',
+    dateLabel: 'Oct 12, 2010',
     datePrecision: 'day',
     dateSource: 'https://www.latimes.com/archives/la-xpm-2010-oct-12-la-et-tvtalk12-20101012-story.html',
     videos: reelVideos.filter((video) => video.provider === 'vimeo'),
@@ -98,22 +96,22 @@ const performances: Performance[] = [
       > = {
         'eQT-dIrLnjU': {
           id: 'mekong',
-          shortName: 'Mekong River Delta',
+          shortName: 'Hugo · Music video shoot',
           date: '2010',
           dateLabel: '2010',
           datePrecision: 'year',
         },
         hu55FP2DB5g: {
           id: 'rockwood',
-          shortName: 'Rockwood Music Hall',
+          shortName: 'Hugo · Rockwood Music Hall',
           date: '2010-08',
-          dateLabel: 'Aug 2010 · residency',
+          dateLabel: 'Aug 2010',
           datePrecision: 'month',
           dateSource: 'https://www.concertarchives.org/bands/hugo?year=2010',
         },
         'L-5vFTePPSc': {
           id: 'stephanie-white',
-          shortName: 'Stephanie White',
+          shortName: 'Session - Rockwood Music Hall',
           date: '2010-08',
           dateLabel: 'Aug 2010',
           datePrecision: 'month',
@@ -125,7 +123,7 @@ const performances: Performance[] = [
         videos: [video],
       };
     }),
-  ...tvCredits.slice(2).map((credit): Performance => {
+  ...tvCredits.slice(2, 4).map((credit): Performance => {
     const metadata: Partial<
       Record<
         string,
@@ -156,50 +154,17 @@ const performances: Performance[] = [
         id: 'x-factor',
         shortName: 'X Factor',
         date: '2011-10',
-        dateLabel: 'Oct 2011 · broadcast',
+        dateLabel: 'Oct 2011',
         datePrecision: 'month',
         dateSource:
           'https://www.latimes.com/archives/blogs/show-tracker/story/2011-10-14/the-x-factor-recap-our-first-visit-to-the-judges-homes',
-        stills: [
-          {
-            src: xFactorPhoto,
-            width: 380,
-            height: 286,
-            alt: 'A singer performing on a sunny patio beside a grand piano during an X Factor session',
-            caption: 'X Factor semifinalists · Hamptons',
-          },
-        ],
-      },
-      'CBS This Morning': {
-        id: 'cbs-morning',
-        shortName: 'CBS This Morning',
-        date: '2013',
-        dateLabel: '2013 · broadcast',
-        datePrecision: 'year',
-        dateSource: 'https://blog.gretschguitars.com/2013/05/risa-binder-featured-on-cbs-this-morning-saturday/',
-        stills: [
-          {
-            src: risaPhoto,
-            width: 599,
-            height: 900,
-            alt: 'Promotional portrait of singer-songwriter Risa Binder',
-            caption: 'Risa Binder',
-          },
-          {
-            src: cbsLogo,
-            width: 480,
-            height: 287,
-            alt: 'CBS This Morning logo',
-            logo: true,
-          },
-        ],
       },
     };
     return {
       ...(metadata[credit.show] ?? { id: credit.show.toLowerCase().replace(/\W+/g, '-'), shortName: credit.show }),
       name: credit.show,
       detail: credit.detail,
-      videos: [],
+      videos: credit.show === 'X Factor / US Season 1' ? [xFactorVideo] : [],
     };
   }),
 ];
