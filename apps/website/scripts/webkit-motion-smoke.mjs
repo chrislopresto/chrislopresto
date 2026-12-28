@@ -55,25 +55,6 @@ async function probe(page, kind) {
   await page.evaluate((kind) => {
     const entries = [];
     window.__motionProbe = entries;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 1;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const luminance = (color) => {
-      ctx.clearRect(0, 0, 1, 1);
-      ctx.fillStyle = color;
-      ctx.fillRect(0, 0, 1, 1);
-      const rgba = ctx.getImageData(0, 0, 1, 1).data;
-      const [r, g, b] = [...rgba].slice(0, 3).map((value) => {
-        const n = value / 255;
-        return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const contrast = (bg, ink) => {
-      const a = luminance(bg),
-        b = luminance(ink);
-      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    };
     const record = () => {
       if (window.__motionProbe !== entries) return;
       const main = document.querySelector('#main-content');
@@ -94,11 +75,8 @@ async function probe(page, kind) {
         wordmarkX: header.querySelector('.site-header-mark').getBoundingClientRect().x,
         bg: style.backgroundColor,
         ink: style.color,
-        contrast: kind === 'theme' ? contrast(style.backgroundColor, style.color) : 0,
-        drawerContrast:
-          kind === 'theme' && popup
-            ? contrast(getComputedStyle(popup).backgroundColor, getComputedStyle(popup).color)
-            : 0,
+        kind,
+        drawerInk: popup ? getComputedStyle(popup).color : null,
         disc: getComputedStyle(header.querySelector('.brand-wordmark-disc')).backgroundColor,
         drawerBg: popup ? getComputedStyle(popup).backgroundColor : null,
         animation: native?.animationName ?? null,
@@ -117,6 +95,34 @@ async function finish(page) {
   return page.evaluate(() => {
     const result = window.__motionProbe;
     window.__motionProbe = null;
+    // Read computed colors during rAF; do pixel conversion afterward. Calling
+    // getImageData repeatedly inside a frame can stall a software compositor,
+    // especially at tablet DPR.
+    if (result.some((sample) => sample.kind === 'theme')) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const luminance = (color) => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const rgba = ctx.getImageData(0, 0, 1, 1).data;
+        const [r, g, b] = [...rgba].slice(0, 3).map((value) => {
+          const n = value / 255;
+          return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const contrast = (bg, ink) => {
+        const a = luminance(bg),
+          b = luminance(ink);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      };
+      for (const sample of result) {
+        sample.contrast = contrast(sample.bg, sample.ink);
+        sample.drawerContrast = sample.drawerBg ? contrast(sample.drawerBg, sample.drawerInk) : 0;
+      }
+    }
     return result;
   });
 }
@@ -182,7 +188,7 @@ async function run(engine, browser, viewport, fallback = false) {
     deviceScaleFactor: viewport.width <= 1024 ? 2 : 1,
     hasTouch: viewport.width <= 1024,
     colorScheme: 'light',
-    reducedMotion: fallback ? 'reduce' : 'no-preference',
+    reducedMotion: 'no-preference',
   });
   const page = await context.newPage();
   await page.route('**/*', (route) => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
@@ -220,8 +226,7 @@ async function run(engine, browser, viewport, fallback = false) {
     () => location.hash === '' && !document.documentElement.dataset.sectionJump && window.scrollY === 0,
   );
   const overview = await finish(page);
-  if (!fallback)
-    assert.ok(new Set(overview.map((s) => s.scroll)).size >= 3, 'Home wordmark smoothly scrolls to overview');
+  assert.ok(new Set(overview.map((s) => s.scroll)).size >= 3, 'Home wordmark smoothly scrolls to overview');
   assertNoLiveFade(overview);
   assert.ok(
     overview.every((s) => s.page === 'home'),
@@ -254,7 +259,12 @@ async function run(engine, browser, viewport, fallback = false) {
     assert.ok(entry.ready);
     assert.equal(entry.mode, 'dark');
     assertCompositor(dark, 'site-theme-reveal');
-  } else assert.equal((await events(page)).length, themeCount);
+    const clips = dark.filter((sample) => sample.animation === 'site-theme-reveal').map((sample) => sample.newClip);
+    assert.ok(new Set(clips).size >= 3, 'The native wipe changes clip geometry without cross-fading ink');
+  } else {
+    assert.equal((await events(page)).length, themeCount);
+    assert.ok(new Set(dark.map((s) => s.disc)).size >= 3, 'Unsupported engine preserves accent motion');
+  }
   assert.ok(
     dark.every((s) => s.contrast >= 4.5 && s.drawerContrast >= 4.5),
     'Readable ink throughout mode switch',
@@ -266,7 +276,7 @@ async function run(engine, browser, viewport, fallback = false) {
   await page.waitForFunction(() => document.documentElement.dataset.palette === 'sage');
   await page.waitForTimeout(300);
   const palettePaints = await finish(page);
-  if (!fallback) {
+  {
     assert.ok(new Set(palettePaints.map((s) => s.bg)).size >= 3, 'Palette still interpolates');
     assert.ok(
       palettePaints.every((s) => s.contrast >= 4.5 && s.drawerContrast >= 4.5),
@@ -290,7 +300,7 @@ async function run(engine, browser, viewport, fallback = false) {
       ' motion passed at ' +
       viewport.width +
       'px' +
-      (fallback ? ' (unsupported/reduced fallback)' : '') +
+      (fallback ? ' (unsupported fallback)' : '') +
       ': exact links, one history commit, back, overview, native theme reveal, palette and Reduced.',
   );
   await context.close();
