@@ -4,6 +4,7 @@ import { addons } from 'storybook/preview-api';
 import { GLOBALS_UPDATED, SET_GLOBALS, UPDATE_GLOBALS } from 'storybook/internal/core-events';
 import { create } from 'storybook/theming';
 import { AppearancePreviewContext } from '../app/styles/appearance-preview-context';
+import { PREFERS_REDUCED_MOTION_QUERY } from '../app/styles/motion-preference';
 import { PREFERS_DARK_MEDIA_QUERY } from '../app/styles/color-mode';
 import { palettes, type PaletteMode } from '../app/styles/palette';
 import { normalizeAppearance } from './color-modes';
@@ -24,7 +25,8 @@ const channel = addons.getChannel();
 function updateAppearance({ globals }: { globals?: Record<string, unknown> }) {
   if (!globals) return;
   const next = normalizeAppearance({ ...current, ...globals });
-  if (next.colorMode === current.colorMode && next.palette === current.palette) return;
+  if (next.colorMode === current.colorMode && next.palette === current.palette && next.motion === current.motion)
+    return;
   current = next;
   for (const notify of listeners) notify();
 }
@@ -56,22 +58,35 @@ function useResolvedMode(preference: Appearance['colorMode']) {
   return preference === 'system' ? systemMode : preference;
 }
 
+const motionMediaQuery = window.matchMedia(PREFERS_REDUCED_MOTION_QUERY);
+const subscribeSystemMotion = (onChange: () => void) => {
+  motionMediaQuery.addEventListener('change', onChange);
+  return () => motionMediaQuery.removeEventListener('change', onChange);
+};
+const getSystemMotion = (): 'reduced' | 'on' => (motionMediaQuery.matches ? 'reduced' : 'on');
+
 function changeGlobals(globals: Partial<Appearance>) {
   channel.emit(UPDATE_GLOBALS, { globals });
 }
 
 export function AppearanceBoundary({ appearance, children }: { appearance: Appearance; children: ReactNode }) {
   const mode = useResolvedMode(appearance.colorMode);
+  const systemMotion = useSyncExternalStore(subscribeSystemMotion, getSystemMotion);
+  const motion = appearance.motion === 'system' ? systemMotion : appearance.motion;
   useLayoutEffect(() => {
     document.documentElement.dataset.colorMode = mode;
     document.documentElement.dataset.palette = appearance.palette;
-  }, [mode, appearance.palette]);
+    document.documentElement.dataset.motion = motion;
+  }, [mode, appearance.palette, motion]);
 
   return createElement(AppearancePreviewContext.Provider, {
     value: {
       mode,
       preference: appearance.colorMode,
       palette: appearance.palette,
+      motion,
+      motionPreference: appearance.motion,
+      setMotionPreference: (motion) => changeGlobals({ motion }),
       setMode: (colorMode) => changeGlobals({ colorMode }),
       setPalette: (palette) => changeGlobals({ palette }),
     },

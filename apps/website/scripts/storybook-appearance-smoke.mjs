@@ -14,6 +14,20 @@ const palettes = {
 
 const storyId = 'components-heading--showcase';
 const docsId = 'foundations-system-scales--docs';
+const scaleDocs = [
+  ['foundations-color--docs', 'color'],
+  ['scales-text--docs', 'type'],
+  ['foundations-spacing--docs', 'spacing'],
+  ['foundations-sizing-and-layout--docs', 'layout'],
+  ['foundations-borders-and-radii--docs', 'shape'],
+  ['foundations-layers-and-elevation--docs', 'layers'],
+  ['foundations-motion-and-animation--docs', 'motion'],
+];
+const indexResponse = await fetch(base + '/storybook/index.json');
+assert.equal(indexResponse.status, 200);
+const index = await indexResponse.json();
+for (const [id] of scaleDocs) assert.ok(index.entries[id], `Missing foundation docs: ${id}`);
+assert.ok(index.entries['components-mobilenav--example'], 'Existing story deep links must remain');
 
 // Storybook 11's server-side TypeScript docgen is part of the deployed output.
 const manifestResponse = await fetch(base + '/storybook/manifests/components.json');
@@ -31,8 +45,11 @@ for (const [id, prop] of [
   assert.ok(metadata.reactComponentMeta?.props?.[prop], `TypeScript metadata for ${id}.${prop}`);
 }
 
-function iframeUrl(id, mode, palette, viewMode = 'story') {
-  return base + `/storybook/iframe.html?id=${id}&viewMode=${viewMode}&globals=colorMode:${mode};palette:${palette}`;
+function iframeUrl(id, mode, palette, viewMode = 'story', motion = 'system') {
+  return (
+    base +
+    `/storybook/iframe.html?id=${id}&viewMode=${viewMode}&globals=colorMode:${mode};palette:${palette};motion:${motion}`
+  );
 }
 
 async function assertAppearance(root, mode, palette, expectedBg) {
@@ -87,13 +104,30 @@ for (const type of [chromium, webkit]) {
     await page.emulateMedia({ colorScheme: 'dark' });
     await assertAppearance(page, 'dark', 'teal', palettes.teal.dark);
 
+    // Dedicated docs use the same real foundation component and inherit toolbar appearance.
+    for (const [id, key] of scaleDocs) {
+      await page.goto(iframeUrl(id, 'dark', 'sage', 'docs', 'reduced'));
+      await page.locator(`.system-scales[data-scale-section="${key}"]`).waitFor();
+      await assertAppearance(page, 'dark', 'sage', palettes.sage.dark);
+      await page.locator('html[data-motion="reduced"]').waitFor({ state: 'attached' });
+      assert.equal(await page.locator('.system-scales > section').count(), 1);
+    }
+    await page.getByRole('button', { name: 'Play motion samples' }).click();
+    await page.getByRole('button', { name: 'Replay in reverse' }).waitFor();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(iframeUrl(docsId, 'dark', 'sage', 'docs', 'system'));
+    await page.locator('html[data-motion="reduced"]').waitFor({ state: 'attached' });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.locator('html[data-motion="on"]').waitFor({ state: 'attached' });
+
     // Site hooks in an interactive story must not override toolbar globals or
     // mutate the real site's saved preference.
     await page.evaluate(() => {
       localStorage.setItem('@chrislopresto/website/colorScheme', JSON.stringify('light'));
       localStorage.setItem('@chrislopresto/website/palette', JSON.stringify('blackwhite'));
+      localStorage.setItem('@chrislopresto/website/motionPreference', JSON.stringify('on'));
     });
-    await page.goto(iframeUrl('components-mobilenav--example', 'dark', 'sage'));
+    await page.goto(iframeUrl('components-mobilenav--example', 'dark', 'sage', 'story', 'reduced'));
     await assertAppearance(page, 'dark', 'sage', palettes.sage.dark);
     await page.getByRole('button', { name: 'Dark mode', exact: true }).waitFor();
     assert.equal(
@@ -107,6 +141,15 @@ for (const type of [chromium, webkit]) {
     assert.equal(
       await page.evaluate(() => JSON.parse(localStorage.getItem('@chrislopresto/website/palette'))),
       'blackwhite',
+    );
+
+    assert.equal(
+      await page.getByRole('button', { name: 'Reduced motion', exact: true }).getAttribute('aria-pressed'),
+      'true',
+    );
+    assert.equal(
+      await page.evaluate(() => JSON.parse(localStorage.getItem('@chrislopresto/website/motionPreference'))),
+      'on',
     );
 
     // Manager toolbar controls must operate independently and persist on docs.
@@ -126,7 +169,7 @@ for (const type of [chromium, webkit]) {
     assert.match(colorGlobals ?? '', /colorMode:dark/);
     assert.match(colorGlobals ?? '', /palette:sage/);
     await page.getByRole('button', { name: 'Expand System Scales', exact: true }).click();
-    await page.getByRole('row', { name: 'Docs', exact: true }).getByText('Docs', { exact: true }).click();
+    await page.locator('[data-item-id=foundations-system-scales--docs]').getByText('Docs', { exact: true }).click();
     await page.waitForURL(/path=\/docs\/foundations-system-scales--docs/);
     await assertAppearance(frame, 'dark', 'sage', palettes.sage.dark);
     await frame.locator('.system-scales').waitFor();
@@ -134,6 +177,10 @@ for (const type of [chromium, webkit]) {
     await page.getByRole('button', { name: /Site color scheme/ }).click();
     await page.getByRole('option', { name: 'Teal + Pink', exact: true }).click();
     await assertAppearance(frame, 'dark', 'teal', palettes.teal.dark);
+    await page.getByRole('button', { name: /Site motion preference/ }).click();
+    await page.getByRole('option', { name: 'Reduced', exact: true }).click();
+    await frame.locator('html[data-motion="reduced"]').waitFor({ state: 'attached' });
+    await screenshot(page, 'storybook-motion-' + type.name());
     console.log(
       `${type.name()} Storybook appearance: 8 canvas and docs combinations, live system mode, toolbar and isolated preferences passed.`,
     );

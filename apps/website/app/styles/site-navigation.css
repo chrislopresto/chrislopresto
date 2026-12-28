@@ -15,7 +15,7 @@
 .site-shell .site-global-header {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--site-layer-sticky);
 }
 .site-global-header .site-home-link,
 .site-menu-title {
@@ -45,7 +45,7 @@
 .site-header-stack {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--site-layer-sticky);
   width: 100%;
   flex: 0 0 auto;
   background: var(--site-background);
@@ -367,7 +367,7 @@
   background: var(--site-highlight);
   color: var(--site-highlight-ink);
   position: fixed;
-  z-index: 110;
+  z-index: var(--site-layer-skipLink);
   top: 0.5rem;
   left: 0.5rem;
   padding: 0.75rem 1rem;
@@ -383,7 +383,7 @@
   position: fixed;
   inset: 0;
   background: rgb(0 0 0 / 55%);
-  z-index: 100;
+  z-index: var(--site-layer-overlay);
 }
 .site-menu-popup {
   position: fixed;
@@ -398,7 +398,7 @@
   color: var(--site-ink);
   font-family: var(--site-font-sans);
   overflow: hidden;
-  z-index: 101;
+  z-index: var(--site-layer-panel);
   box-shadow: -8px 0 20px rgb(0 0 0 / 15%);
 }
 .site-menu-popup :focus-visible {

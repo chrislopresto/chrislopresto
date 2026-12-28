@@ -5,7 +5,10 @@ import { musicRootCss } from '../../theme';
 import { GigTriangle } from './gig-triangle';
 
 const meta: Meta<typeof GigTriangle> = {
-  title: 'Music/GigTriangle',
+  title: 'Patterns & Music/Music/Gig Triangle',
+  id: 'music-gigtriangle',
+  component: GigTriangle,
+  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div className={css(musicRootCss, { padding: '2.5rem', maxWidth: '30rem' })}>
@@ -23,23 +26,7 @@ export const DotMatrix: Story = {
 };
 
 export const WithCaption: Story = {
-  render: () => (
-    <figure className={css({ textAlign: 'center', margin: 0 })}>
-      <GigTriangle />
-      <figcaption className={css({ fontSize: '.95rem', fontWeight: 700, marginTop: '.6rem' })}>
-        The gig triangle matters.
-        <span
-          className={css({
-            display: 'block',
-            fontWeight: 400,
-            fontSize: '.74rem',
-            color: 'var(--music-ink-soft)',
-            marginTop: '.25rem',
-          })}
-        >
-          Two out of three ain’t bad; three is a keeper.
-        </span>
-      </figcaption>
-    </figure>
-  ),
+  name: 'Reduced motion',
+  globals: { motion: 'reduced' },
+  render: () => <GigTriangle />,
 };

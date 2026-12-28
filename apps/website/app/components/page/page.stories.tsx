@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Page } from './page';
 
 const meta: Meta<typeof Page> = {
-  title: 'Components/Page',
+  title: 'Primitives & Layout/Page',
+  id: 'components-page',
   component: Page,
   tags: ['autodocs'],
 };

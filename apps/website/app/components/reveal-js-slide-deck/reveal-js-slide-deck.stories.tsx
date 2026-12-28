@@ -5,7 +5,8 @@ import { RevealJsSlideDeck } from './reveal-js-slide-deck';
 type StoryComponent = React.ComponentProps<typeof RevealJsSlideDeck>;
 
 const meta: Meta<StoryComponent> = {
-  title: 'Components/Reveal JS Slide Deck',
+  title: 'Patterns & Music/Reveal JS Slide Deck',
+  id: 'components-reveal-js-slide-deck',
   component: RevealJsSlideDeck,
   parameters: {
     layout: 'fullscreen',

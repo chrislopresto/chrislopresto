@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FilterList } from './filter-list';
 
 const meta: Meta<typeof FilterList> = {
-  title: 'Components/Filter List',
+  title: 'Patterns & Music/Filter List',
+  id: 'components-filter-list',
   component: FilterList,
   tags: ['autodocs'],
 };

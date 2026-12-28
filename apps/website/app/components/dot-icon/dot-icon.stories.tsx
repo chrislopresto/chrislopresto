@@ -1,9 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DotIcon, dotIconNames } from './dot-icon';
 
-const meta = { title: 'Components/Dot Icon', component: DotIcon, args: { name: 'home', size: 24 } } satisfies Meta<
-  typeof DotIcon
->;
+const meta = {
+  title: 'Foundations/Art/Dot Icons',
+  id: 'components-dot-icon',
+  tags: ['autodocs'],
+  component: DotIcon,
+  args: { name: 'home', size: 24 },
+} satisfies Meta<typeof DotIcon>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

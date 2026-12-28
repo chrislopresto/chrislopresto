@@ -6,7 +6,9 @@ import { css } from '../../../../styled-system/css';
 import { musicRootCss } from '../../theme';
 
 const meta: Meta<typeof ServiceToggle> = {
-  title: 'Music/ServiceToggle',
+  title: 'Patterns & Music/Music/Service Toggle',
+  id: 'music-servicetoggle',
+  tags: ['autodocs'],
   component: ServiceToggle,
   decorators: [
     (Story) => (
