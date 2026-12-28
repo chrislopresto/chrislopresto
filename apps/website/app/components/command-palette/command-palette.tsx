@@ -103,6 +103,33 @@ function focusDestination(target: HTMLElement | null) {
   if (!hadTabIndex) target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
 }
 
+// Keep only the visual layer during a hash landing; the actual Radix
+// dialog must release its scroll lock, focus trap and accessibility tree.
+function captureCommandHandoff() {
+  const overlay = document.querySelector<HTMLElement>('.site-command-overlay');
+  const content = document.querySelector<HTMLElement>('.site-command-content');
+  if (!overlay || !content) return null;
+  const visual = document.createElement('div');
+  visual.dataset.commandHandoff = 'waiting';
+  visual.setAttribute('aria-hidden', 'true');
+  visual.inert = true;
+  visual.append(overlay.cloneNode(true), content.cloneNode(true));
+  const copiedList = visual.querySelector<HTMLElement>('[cmdk-list]');
+  for (const element of visual.querySelectorAll('*')) {
+    for (const attribute of [...element.attributes]) {
+      if (['id', 'role', 'tabindex', 'placeholder'].includes(attribute.name)) element.removeAttribute(attribute.name);
+    }
+  }
+  document.body.append(visual);
+  const list = content.querySelector<HTMLElement>('[cmdk-list]');
+  if (list && copiedList) copiedList.scrollTop = list.scrollTop;
+  visual.addEventListener('animationend', (event) => {
+    if (event.target === visual) visual.remove();
+  });
+  window.setTimeout(() => visual.remove(), 1500);
+  return visual;
+}
+
 type CommandPaletteProps = {
   defaultOpen?: boolean;
   showTrigger?: boolean;
@@ -129,12 +156,14 @@ export function CommandPalette({
   const pendingNavigation = useRef<NavigationTarget | null>(null);
   const pendingArrival = useRef<NavigationTarget | null>(null);
   const nativeNavigation = useRef(false);
+  const handoff = useRef<HTMLElement | null>(null);
   const selectDestination = (target: NavigationTarget) => {
     if (nativeNavigation.current) return;
     onNavigate?.();
     const crossPage = window.location.pathname !== target.path;
     if (
       crossPage &&
+      !target.sectionId &&
       document.documentElement.dataset.motion === 'on' &&
       typeof document.startViewTransition === 'function'
     ) {
@@ -149,37 +178,6 @@ export function CommandPalette({
         await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
         pendingArrival.current = target;
         await navigate(target.path + (target.sectionId ? `#${target.sectionId}` : ''), { flushSync: true });
-        // WebKit may defer Router's hash scrollIntoView while a native
-        // snapshot is being captured. Apply the same target directly to the
-        // root scrolling element, before releasing the new viewport.
-        if (target.sectionId) {
-          const anchor = document.getElementById(target.sectionId);
-          const scrolling = document.scrollingElement;
-          if (anchor && scrolling) {
-            const margin = Number.parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
-            const top = Math.max(
-              0,
-              Math.min(
-                scrolling.scrollHeight - scrolling.clientHeight,
-                scrolling.scrollTop + anchor.getBoundingClientRect().top - margin,
-              ),
-            );
-            if (Math.abs(scrolling.scrollTop - top) > 2) scrolling.scrollTop = top;
-          }
-        }
-        // Let the destination's measured category/header geometry and
-        // scroll restoration settle before the browser captures the viewport.
-        // Some engines suspend rAF while capturing; the bounded timer keeps
-        // the native transition live without waiting for a paint.
-        await new Promise<void>((resolve) => {
-          const timer = window.setTimeout(resolve, 40);
-          window.requestAnimationFrame(() => {
-            window.requestAnimationFrame(() => {
-              window.clearTimeout(timer);
-              resolve();
-            });
-          });
-        });
       });
       // A viewport resize or another browser transition can skip capture.
       // The update callback still runs; never start a second navigation.
@@ -190,6 +188,13 @@ export function CommandPalette({
         })
         .catch(() => {});
       return;
+    }
+    if (crossPage && target.sectionId && document.documentElement.dataset.motion === 'on') {
+      // WebKit defers hash scrolling until after native capture. Retain a
+      // noninteractive visual copy of the palette while the real dialog
+      // unmounts and unlocks scrolling, then reveal the committed anchor.
+      handoff.current?.remove();
+      handoff.current = captureCommandHandoff();
     }
     pendingNavigation.current = target;
     setOpen(false);
@@ -237,6 +242,11 @@ export function CommandPalette({
       secondFrame = requestAnimationFrame(() => {
         if (pendingArrival.current !== destination) return;
         pendingArrival.current = null;
+        const visual = handoff.current;
+        if (visual) {
+          handoff.current = null;
+          visual.dataset.commandHandoff = 'revealing';
+        }
         focusDestination(
           (destination.sectionId ? document.getElementById(destination.sectionId) : null) ??
             document.getElementById('main-content'),

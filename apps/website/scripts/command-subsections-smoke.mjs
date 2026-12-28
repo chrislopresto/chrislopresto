@@ -56,6 +56,10 @@ async function probe(page) {
         reveal: getComputedStyle(document.documentElement, '::view-transition-new(root)').opacity,
         oldOpacity: getComputedStyle(document.documentElement, '::view-transition-old(root)').opacity,
         animating: document.getAnimations().some((a) => a.animationName === 'site-route-reveal'),
+        handoff: document.querySelector('[data-command-handoff]')?.dataset.commandHandoff ?? null,
+        handoffOpacity: Number(
+          getComputedStyle(document.querySelector('[data-command-handoff]') ?? document.documentElement).opacity,
+        ),
       });
       if (frames.length < 240) requestAnimationFrame(read);
     };
@@ -78,9 +82,7 @@ async function chooseSection(
   const before = await historyIndex(page);
   const beforePath = await page.evaluate(() => location.pathname);
   const nativeCount = await page.evaluate(() => window.__commandViewTransitions.length);
-  const native = await page.evaluate(
-    () => document.documentElement.dataset.motion === 'on' && typeof document.startViewTransition === 'function',
-  );
+  const native = await page.evaluate(() => document.documentElement.dataset.motion === 'on');
   const input = await openPalette(page, via);
   await input.fill(query);
   const option = page.getByRole('option', { name: label, exact: true });
@@ -114,37 +116,32 @@ async function chooseSection(
       document.querySelector('.site-category-dock [data-category-id]')?.getAttribute('data-category-id') === category,
     category,
   );
-  const expectNative = beforePath !== path && native;
-  if (expectNative) await page.waitForFunction(() => window.__commandViewTransitions.at(-1)?.finished);
+  const expectHandoff = beforePath !== path && native;
+  if (expectHandoff) await page.waitForFunction(() => !document.querySelector('[data-command-handoff]'));
   const samples = await endProbe(page);
   assert.equal(await historyIndex(page), before + 1, 'Exactly one command navigation history entry');
   assert.equal(
     await page.evaluate(() => window.__commandViewTransitions.length),
-    nativeCount + Number(expectNative),
-    'Only cross-page commands use exactly one native transition',
+    nativeCount,
+    'Hash commands do not trigger native viewport capture',
   );
-  if (expectNative) {
-    const entry = await page.evaluate(() => window.__commandViewTransitions.at(-1));
+  if (expectHandoff) {
+    const held = samples.filter((s) => s.handoff === 'waiting');
+    const revealing = samples.filter((s) => s.handoff === 'revealing');
+    assert.ok(held.length && revealing.length, 'Visual handoff holds and reveals');
     assert.ok(
-      entry.dialogAtStart && entry.ready && !entry.dialogAtReady,
-      'Native commit captures open palette and new destination',
+      samples.filter((s) => s.path === beforePath && !s.dialog).every((s) => s.handoff === 'waiting'),
+      'Old page is never uncovered before commit',
     );
-    assert.equal(entry.to, path);
-    assert.equal(entry.hash, '#' + anchor);
     assert.ok(
-      Math.abs(entry.y - (await scrollY(page))) < 2,
-      'Snapshot captures final restored scroll: ' + JSON.stringify({ entry, finalY: await scrollY(page), samples }),
+      revealing.every((s) => s.path === path && Math.abs(s.y - samples.at(-1).y) < 2),
+      'Reveal starts only after final anchor scroll',
     );
-    const frames = samples.filter((sample) => sample.animating);
     assert.ok(
-      frames.every((sample) => Number(sample.oldOpacity) >= 0.99),
-      'Old snapshot stays opaque',
+      revealing.some((s) => s.handoffOpacity > 0.01 && s.handoffOpacity < 0.99),
+      'Observed intermediate handoff opacity',
     );
-    if (frames.some((sample) => Number(sample.reveal) > 0.01 && Number(sample.reveal) < 0.99))
-      await page.evaluate(() => {
-        window.__commandIntermediate = true;
-      });
-  } else assert.ok(!samples.some((sample) => sample.animating), 'No native reveal for same-page or Reduced');
+  } else assert.ok(!samples.some((s) => s.handoff), 'No handoff for same-page or Reduced');
 
   assert.ok(
     samples.every((s) => s.opacity >= 0.99),
@@ -318,7 +315,7 @@ async function run(engine, browser, viewport) {
     });
   assert.ok(
     await page.evaluate(() => window.__commandIntermediate),
-    'Observed actual intermediate native reveal on at least one command',
+    'Observed actual intermediate native reveal on top-level command',
   );
 
   await chooseSection(page, { query: 'conferences', label: 'Thoughts / Talks', path: '/thoughts', anchor: 'talks' });
