@@ -1,6 +1,8 @@
 import type { Route } from './+types/home';
 import { Link } from 'react-router';
 import { useRef } from 'react';
+import { useAtom } from 'jotai';
+import { atomWithStorage } from 'jotai/utils';
 import {
   CategoryNavigation,
   homeCategories,
@@ -48,7 +50,41 @@ export function loader({ request }: Route.LoaderArgs) {
   return { shareOrigin: new URL(request.url).origin };
 }
 
+type BioPerson = 'first' | 'third';
+const bioPersonAtom = atomWithStorage<BioPerson>('@chrislopresto/website/bioPerson', 'first');
+
+function BioPersonControl({ value, onChange }: { value: BioPerson; onChange: (person: BioPerson) => void }) {
+  return (
+    <fieldset className="home-bio-person">
+      <legend className="home-bio-person-legend">Bio voice</legend>
+      <span className="home-bio-person-context" aria-hidden="true">
+        in the
+      </span>
+      <div className="home-bio-person-options">
+        {(['first', 'third'] as const).map((person) => (
+          <label key={person}>
+            <input
+              type="radio"
+              name="bio-person"
+              value={person}
+              checked={value === person}
+              onChange={() => onChange(person)}
+            />
+            <span>{person}</span>
+          </label>
+        ))}
+      </div>
+      <span className="home-bio-person-context" aria-hidden="true">
+        person
+      </span>
+    </fieldset>
+  );
+}
+
 export default function Index() {
+  const [storedPerson, setPerson] = useAtom(bioPersonAtom);
+  const person = storedPerson === 'third' ? 'third' : 'first';
+  const first = person === 'first';
   const pageRef = useRef<HTMLDivElement>(null);
   const activeSection = useCategorySection({
     page: 'home',
@@ -68,9 +104,9 @@ export default function Index() {
           About Chris
         </h2>
         <p>
-          I am a software engineering leader and musician. I live within striking distance of New York City with my
-          wife, daughter, and dog. I grew up as an oldest child in Delaware, the oldest state. I have degrees in Jazz
-          Performance (piano) and Computer Science.
+          {first
+            ? 'I am a software engineering leader and musician.'
+            : 'Chris is a software engineering leader and musician.'}
         </p>
       </section>
 
@@ -83,36 +119,50 @@ export default function Index() {
         />
 
         <section className="home-primary-section" id="bio" aria-labelledby="home-bio-heading">
-          <h2 id="home-bio-heading">
-            <DotIcon name={homeCategories[0].icon} size={30} />
-            Bio
-          </h2>
+          <div className="home-bio-header">
+            <h2 id="home-bio-heading">
+              <DotIcon name={homeCategories[0].icon} size={30} />
+              Bio
+            </h2>
+            <BioPersonControl value={person} onChange={setPerson} />
+          </div>
           <div className="home-bio-group">
             <section className="home-bio-content" id="software" aria-labelledby="home-software-heading">
               <h3 id="home-software-heading">
-                <DotIcon name="system" size={21} />
-                Software
+                <DotIcon name="system" size={21} />A software bio
               </h3>
               <BioMark kind="software" />
               <p>
-                Chris is an engineering leader with experience building teams and inspiring change. He has a track
-                record of accelerating product development while leveling up engineering and design orgs. Over the
-                course of his career, Chris has played with Patriot Missile System schematics, been CTO of a
-                venture-funded startup, given conference talks, and accrued several stories.
+                {first ? 'I am' : 'Chris is'} currently VP, Platform &amp; AI Engineering at{' '}
+                <a href="https://www.betterment.com/">Betterment</a>. {first ? 'I have' : 'He has'} a degree in Computer
+                Science from <a href="https://www.rutgers.edu/">Rutgers University</a>.
+              </p>
+              <p>
+                {first ? 'I am' : 'Chris is'} an engineering leader with experience building teams and inspiring change.{' '}
+                {first ? 'I have' : 'He has'} a track record of accelerating product development while leveling up
+                engineering and design orgs. Over the course of {first ? 'my career, I have' : 'his career, Chris has'}{' '}
+                played with Patriot Missile System schematics, been CTO of a venture-funded startup, given conference
+                talks, and accrued several stories.
               </p>
             </section>
 
             <section className="home-bio-content" id="bio-music" aria-labelledby="home-bio-music-heading">
               <h3 id="home-bio-music-heading">
-                <DotIcon name="keyboard" size={21} />
-                Music
+                <DotIcon name="keyboard" size={21} />A music bio
               </h3>
               <BioMark kind="music" />
               <p>
-                Chris has performed at iconic venues<sup>1</sup> and dive bars
+                {first ? 'I am' : 'Chris is'} a piano player, keyboardist, vocalist, and multi-instrumentalist.{' '}
+                {first ? 'I have' : 'He has'} a degree in Jazz Performance (piano) from the{' '}
+                <a href="https://www.masongross.rutgers.edu/">Mason Gross School of the Arts</a> at{' '}
+                <a href="https://www.rutgers.edu/">Rutgers University</a>.
+              </p>
+              <p>
+                {first ? 'I have' : 'Chris has'} performed at iconic venues<sup>1</sup> and dive bars
                 <sup>2</sup> around the world
-                <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo. Chris has performed on
-                Late Show with David Letterman, Jimmy Kimmel Live!, X Factor, and morning shows that film far too early.
+                <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo.{' '}
+                {first ? 'I have' : 'Chris has'} performed on Late Show with David Letterman, Jimmy Kimmel Live!, X
+                Factor, and morning shows that film far too early.
               </p>
               <div className="home-bio-footnotes">
                 <hr />
@@ -128,19 +178,24 @@ export default function Index() {
 
             <section className="home-bio-content" id="misc" aria-labelledby="home-misc-heading">
               <h3 id="home-misc-heading">
-                <DotIcon name="playingCard" size={21} />
-                Misc
+                <DotIcon name="playingCard" size={21} />A miscellaneous bio
               </h3>
               <BioMark kind="misc" />
               <p>
-                Chris is an Eagle Scout who has visited 47 of the 50 states and ridden a private elevator with a pope
-                <sup>4</sup>. He is always game to debate which is better, cake or pie
+                {first ? 'I live' : 'Chris lives'} within striking distance of New York City with {first ? 'my' : 'his'}{' '}
+                wife, daughter, and dog. {first ? 'I grew' : 'He grew'} up as an oldest child in Delaware, the oldest
+                state.
+              </p>
+              <p>
+                {first ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a private
+                elevator with a pope
+                <sup>4</sup>. {first ? 'I am' : 'He is'} always game to debate which is better, cake or pie
                 <sup>5</sup>.
               </p>
               <div className="home-bio-footnotes">
                 <hr />
                 <p>
-                  <sup>4</sup>&nbsp;Neither of us was pope at the time
+                  <sup>4</sup>&nbsp;Neither of {first ? 'us' : 'them'} was pope at the time
                   <br />
                   <sup>5</sup>&nbsp;Cake
                 </p>
