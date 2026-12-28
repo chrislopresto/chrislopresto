@@ -589,7 +589,6 @@ html[data-motion='reduced'] .thing-detail::backdrop {
   }
 }
 
-
 /* Keep the poster above the fold on narrow screens. Two accessible rows of
    chips scroll within their own tray, not the page; the visible partial next
    column and thin scrollbar suggest additional categories. */

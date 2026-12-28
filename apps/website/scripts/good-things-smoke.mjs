@@ -115,7 +115,9 @@ for (const [engine, launcher] of [
       assert.ok(hero.height <= 480, 'All things fit in one compact hero');
       if (width < 500) {
         assert.ok(hero.y < 510, 'Mobile poster begins above the fold');
-        const tray = await page.locator('.things-filters').evaluate((element) => ({ width: element.clientWidth, scrollWidth: element.scrollWidth }));
+        const tray = await page
+          .locator('.things-filters')
+          .evaluate((element) => ({ width: element.clientWidth, scrollWidth: element.scrollWidth }));
         assert.ok(tray.scrollWidth > tray.width, 'Category tray can scroll horizontally');
       }
       if (width === 390 || width === 1440) {
