@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { GearGroup } from '../../content';
 import { GearDotArt } from './gear-dot-art';
 import './gear-roster.css';
@@ -19,7 +20,10 @@ export function GearRoster({ groups }: { groups: readonly GearGroup[] }) {
                 {group.items.map((instrument) => (
                   <li key={instrument.name}>
                     <a className="music-gear-instrument" href={instrument.url}>
-                      <span className="music-gear-thumbnail">
+                      <span
+                        className="music-gear-thumbnail"
+                        style={{ '--gear-silhouette': `url("${instrument.image}")` } as CSSProperties}
+                      >
                         <img src={instrument.image} alt="" loading="lazy" decoding="async" />
                       </span>
                       <span className="music-gear-instrument-name">{instrument.name}</span>

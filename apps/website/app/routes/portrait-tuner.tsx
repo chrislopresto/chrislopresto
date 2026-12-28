@@ -25,6 +25,17 @@ type Treatment = {
 };
 
 const presets = {
+  'Selected treatment': {
+    detail: 64,
+    ink: 50,
+    spacing: 7,
+    dotSize: 2.2,
+    registration: 'color',
+    offset: 6,
+    registrationOpacity: 69,
+    smoothing: 4,
+    threshold: 237,
+  },
   Natural: {
     detail: 100,
     ink: 0,
@@ -244,7 +255,7 @@ function Range({
 export default function PortraitTuner() {
   const [palette, setPalette] = useState<Palette>(DEFAULT_PALETTE);
   const [page, setPage] = useState<'home' | 'thoughts'>('home');
-  const [treatment, setTreatment] = useState<Treatment>(presets['Subtle print']);
+  const [treatment, setTreatment] = useState<Treatment>(presets['Selected treatment']);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [status, setStatus] = useState('');
   const update = <K extends keyof Treatment>(key: K, value: Treatment[K]) =>
@@ -292,7 +303,11 @@ export default function PortraitTuner() {
                     Musician.
                   </>
                 ) : (
-                  'Deep thoughts... allegedly'
+                  <>
+                    Deep Thoughts.
+                    <br />
+                    Allegedly.
+                  </>
                 )}
               </p>
             </div>

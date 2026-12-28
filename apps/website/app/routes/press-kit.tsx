@@ -42,10 +42,47 @@ type Photo = {
   filename: string;
   format: string;
   paper?: string;
+  featured?: boolean;
   additionalDownload?: { source: string; filename: string; format: string };
 };
 
 const photos: Photo[] = [
+  {
+    title: 'Turquoise + mint',
+    description: 'Selected photographic print and registration treatment, finished on palette paper.',
+    source: '/press-kit/chris-lopresto-selected-turquoise.png',
+    alt: 'Chris LoPresto selected portrait treatment in turquoise + mint',
+    filename: 'chris-lopresto-selected-turquoise.png',
+    format: 'PNG',
+    featured: true,
+  },
+  {
+    title: 'Teal + pink',
+    description: 'Selected photographic print and registration treatment, finished on palette paper.',
+    source: '/press-kit/chris-lopresto-selected-teal.png',
+    alt: 'Chris LoPresto selected portrait treatment in teal + pink',
+    filename: 'chris-lopresto-selected-teal.png',
+    format: 'PNG',
+    featured: true,
+  },
+  {
+    title: 'Sage + gold',
+    description: 'Selected photographic print and registration treatment, finished on palette paper.',
+    source: '/press-kit/chris-lopresto-selected-sage.png',
+    alt: 'Chris LoPresto selected portrait treatment in sage + gold',
+    filename: 'chris-lopresto-selected-sage.png',
+    format: 'PNG',
+    featured: true,
+  },
+  {
+    title: 'Black + white',
+    description: 'Selected photographic print and registration treatment, finished on palette paper.',
+    source: '/press-kit/chris-lopresto-selected-blackwhite.png',
+    alt: 'Chris LoPresto selected portrait treatment in black + white',
+    filename: 'chris-lopresto-selected-blackwhite.png',
+    format: 'PNG',
+    featured: true,
+  },
   {
     title: 'Framed headshot',
     description: 'Cleaned-up portrait with print registration border.',
@@ -281,6 +318,11 @@ export default function PressKit() {
           Photos &amp; artwork
         </h2>
         <PhotoGroup
+          title="Selected portrait treatment"
+          description="The current share-card portrait treatment, with a finished palette background."
+          photos={photos.filter((photo) => photo.featured)}
+        />
+        <PhotoGroup
           title="Finished portraits"
           description="Ready-to-use images with a complete background."
           photos={photos.filter((photo) => photo.format === 'JPEG')}
@@ -288,7 +330,7 @@ export default function PressKit() {
         <PhotoGroup
           title="Transparent portraits"
           description="Full-resolution PNGs with no background. The muted backgrounds shown below are previews only."
-          photos={photos.filter((photo) => photo.format === 'PNG')}
+          photos={photos.filter((photo) => photo.format === 'PNG' && !photo.featured)}
         />
         <PhotoGroup
           title="Dot-matrix portraits"

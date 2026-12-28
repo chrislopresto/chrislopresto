@@ -2,7 +2,7 @@ import { DEFAULT_PALETTE, paletteIds, type Palette } from '../styles/palette';
 
 const siteOrigin = 'https://chrislopresto.com';
 export const shareVersion = 'v3';
-const shareVersionFor = (image: string) => (image === 'home' || image === 'thoughts' ? 'v5' : shareVersion);
+const shareVersionFor = (image: string) => (image === 'home' || image === 'thoughts' ? 'v6' : shareVersion);
 
 export function shareImagePath(image: string, palette: Palette = DEFAULT_PALETTE) {
   return '/sharing/' + image + '-' + shareVersionFor(image) + '-' + palette + '.jpg';
@@ -101,9 +101,9 @@ export const sharePages = {
     title: 'Chris LoPresto | Thoughts',
     shareTitle: 'Thoughts | Chris LoPresto',
     description:
-      'Deep thoughts... allegedly. Conference talks, slides, and transcripts on software engineering and design systems.',
+      'Deep Thoughts. Allegedly.. Conference talks, slides, and transcripts on software engineering and design systems.',
     image: 'thoughts',
-    imageAlt: 'Chris LoPresto wordmark, portrait, and the tagline Deep thoughts... allegedly',
+    imageAlt: 'Chris LoPresto wordmark, portrait, and the tagline Deep Thoughts. Allegedly.',
   },
   contact: {
     path: '/contact',

@@ -23,7 +23,7 @@ try {
       await page.getByRole('heading', { name: 'Press Kit', exact: true }).waitFor();
       await page.getByText('This is an unlisted page. Anyone with the URL can access it.').waitFor();
       const assets = page.locator('.press-asset');
-      assert.equal(await assets.count(), 13);
+      assert.equal(await assets.count(), 17);
       for (const asset of await assets.all()) {
         await asset.scrollIntoViewIfNeeded();
         const image = asset.locator('img');
@@ -39,13 +39,13 @@ try {
         }
       }
 
-      assert.equal(await page.locator('.press-asset a[download]').count(), 17);
+      assert.equal(await page.locator('.press-asset a[download]').count(), 21);
       assert.equal(await page.locator('.press-link-item').count(), 5);
       const sharePalette = page.getByRole('combobox', { name: 'Share palette' });
       await sharePalette.selectOption('sage');
       assert.equal(
         await page.locator('.press-link-item').first().locator('img').getAttribute('src'),
-        '/sharing/home-v5-sage.jpg',
+        '/sharing/home-v6-sage.jpg',
       );
       assert.equal(
         await page
@@ -90,11 +90,12 @@ try {
       await page.getByRole('heading', { name: 'Portrait tuner', exact: true }).waitFor();
       assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow, noimageindex');
       const preview = page.locator('.portrait-tuner-preview');
+      assert.equal(await page.getByRole('button', { name: 'Selected treatment', exact: true }).getAttribute('aria-pressed'), 'true');
       assert.equal(await preview.getAttribute('data-palette'), 'turquoise');
       await page.getByRole('combobox', { name: 'Preview palette' }).selectOption('sage');
       await page.getByRole('combobox', { name: 'Card', exact: true }).selectOption('thoughts');
       assert.equal(await preview.getAttribute('data-palette'), 'sage');
-      assert.match(await preview.innerText(), /Deep thoughts\.\.\. allegedly/);
+      assert.match(await preview.innerText(), /Deep Thoughts\.\s+Allegedly\./);
       await page.getByRole('button', { name: 'Coarse dots' }).click();
       assert.notEqual(await page.getByRole('button', { name: 'Subtle print' }).getAttribute('aria-pressed'), 'true');
       const grid = page.getByRole('slider', { name: /Dot grid spacing/ });
@@ -117,7 +118,7 @@ try {
       assert.equal(settings.registration, 'color');
       assert.equal(settings.smoothing, 20);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-      await page.getByRole('button', { name: 'Subtle print' }).click();
+      await page.getByRole('button', { name: 'Selected treatment', exact: true }).click();
       await page.getByRole('combobox', { name: 'Preview palette' }).selectOption('turquoise');
       await page.getByRole('combobox', { name: 'Card', exact: true }).selectOption('home');
       await page.locator('.portrait-tuner-preview').scrollIntoViewIfNeeded();
