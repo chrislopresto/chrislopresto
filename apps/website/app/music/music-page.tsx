@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router';
 import { css } from '../../styled-system/css';
 import { musicRootCss } from './theme';
 import {
@@ -25,6 +26,8 @@ import { MusicDotArt } from './components/music-dot-art/music-dot-art';
 import { musicCategories, musicSectionFromHash } from './music-navigation';
 import { CategoryNavigation, useCategorySection } from '../components/category-navigation/category-navigation';
 import { DotIcon } from '../components/dot-icon/dot-icon';
+import stageOriginalPhoto from './images/music-stage-original.webp';
+import stageRetouchedPhoto from './images/music-stage-retouch.webp';
 import studioSoloPhoto from './images/chris-lopresto-studio-solo.jpg';
 import lettermanRigPhoto from './images/chris-lopresto-letterman-rig.jpg';
 import salvagePhoto from './images/chris-lopresto-salvage.jpg';
@@ -345,6 +348,9 @@ function PerformanceCollection({ items, active }: { items: Performance[]; active
 }
 
 export function MusicPage() {
+  const [searchParams] = useSearchParams();
+  // Preview comparison: the unaltered photo is the default.
+  const retouchedHero = searchParams.get('hero') === 'retouched';
   const [service, setService] = useState<StreamingService>('spotify');
   const [activePerformance, setActivePerformance] = useState<string | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -415,7 +421,7 @@ export function MusicPage() {
       data-active-section={activeSection}
     >
       <section className="music-hero" aria-labelledby="music-title">
-        <div>
+        <div className="music-hero-copy">
           <div className="music-hero-heading">
             <div>
               <h1 id="music-title">Music</h1>
@@ -430,14 +436,15 @@ export function MusicPage() {
             <p>Rock, jazz, singer/songwriter</p>
           </div>
         </div>
-        <PhotoPrint
-          src={studioSoloPhoto}
-          alt="Chris LoPresto alone at a grand piano in a dark rehearsal room"
-          width={600}
-          height={600}
-          caption="Studio solitude."
-          hand="2012"
-        />
+        <figure className="music-stage-portrait" data-retouched={retouchedHero}>
+          <img
+            src={retouchedHero ? stageRetouchedPhoto : stageOriginalPhoto}
+            alt="Chris LoPresto playing a Yamaha keyboard on a blue-lit stage with strings of warm lights"
+            width={retouchedHero ? 1122 : 1412}
+            height={retouchedHero ? 1402 : 1920}
+            fetchPriority="high"
+          />
+        </figure>
       </section>
 
       <CategoryNavigation
@@ -587,6 +594,17 @@ export function MusicPage() {
           Photos
         </SectionHeading>
         <div className="music-photo-gallery">
+          <div>
+            <PhotoPrint
+              src={studioSoloPhoto}
+              alt="Chris LoPresto alone at a grand piano in a dark rehearsal room"
+              width={600}
+              height={600}
+              loading="lazy"
+              caption="Studio solitude."
+              hand="2012"
+            />
+          </div>
           <div>
             <PhotoPrint
               src={lettermanRigPhoto}
