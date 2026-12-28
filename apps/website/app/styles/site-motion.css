@@ -1,3 +1,9 @@
+/* Native smooth scrolling is scoped to deliberate category navigation.
+   Page changes, back/forward restoration and skip links still land immediately. */
+:root[data-motion='on'][data-section-jump] {
+  scroll-behavior: smooth;
+}
+
 /* Entrance-only paint transitions keep dialogs responsive and their geometry
    stable. Close remains immediate for drawer-to-page/command navigation. */
 @keyframes site-overlay-enter {
@@ -11,7 +17,7 @@
 
 @keyframes site-panel-enter {
   from {
-    opacity: 0.72;
+    opacity: 0.25;
   }
   to {
     opacity: 1;
@@ -26,7 +32,7 @@
 .site-menu-popup[data-open],
 .footer-appearance-panel[data-open],
 .site-command-content {
-  animation: site-panel-enter var(--site-motion-standard, 160ms) var(--site-motion-easing, ease-out);
+  animation: site-panel-enter var(--site-motion-panel, 240ms) var(--site-motion-pageEasing, ease-out);
 }
 
 /* Feedback on actual controls, not on text, every section or scrolling. */

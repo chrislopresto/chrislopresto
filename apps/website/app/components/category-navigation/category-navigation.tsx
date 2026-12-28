@@ -85,6 +85,7 @@ export function BreadcrumbNavigation({
   current?: 'page' | 'location';
   currentLabel?: string;
 }) {
+  const location = useLocation();
   const listRef = useRef<HTMLOListElement>(null);
   const trailKey = ancestors.map(({ to }) => to).join('|');
 
@@ -98,7 +99,18 @@ export function BreadcrumbNavigation({
       <ol ref={listRef}>
         {ancestors.map(({ label, to, icon, compact }) => (
           <li key={to} className={label.length > 24 ? 'site-breadcrumb-long-ancestor' : undefined}>
-            <Link to={to} title={label} aria-label={label} data-compact={compact === 'icon' ? 'icon' : undefined}>
+            <Link
+              to={to}
+              title={label}
+              aria-label={label}
+              data-compact={compact === 'icon' ? 'icon' : undefined}
+              onClick={(event) => {
+                if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                if (current === 'location' && to === location.pathname && window.location.hash) {
+                  window.dispatchEvent(new CustomEvent('site-category-jump', { detail: { id: 'overview' } }));
+                }
+              }}
+            >
               <DotIcon name={icon} size={20} />
               <span className={compact ? 'site-breadcrumb-full-label' : undefined}>{label}</span>
               {compact && compact !== 'icon' && (
@@ -189,13 +201,16 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     const clearLock = () => {
       lock = null;
       window.clearTimeout(settleTimer);
+      delete document.documentElement.dataset.sectionJump;
     };
     const settleLock = () => {
       window.clearTimeout(settleTimer);
       if (!lock) return;
+      const root = document.documentElement;
       settleTimer = window.setTimeout(() => {
         if (lock) lock.settledY = window.scrollY;
-      }, 100);
+        delete root.dataset.sectionJump;
+      }, root.dataset.sectionJump ? 220 : 100);
     };
     const lockTo = (id: string) => {
       lock = { id, settledY: null };
@@ -268,6 +283,13 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
         lockTo(category);
         return;
       }
+      // A breadcrumb back to this page's overview also scrolls smoothly.
+      // Keep the destination stable rather than replacing its URL with the
+      // anchors we pass on the way up the page.
+      if (!url.hash && lock?.id === 'overview' && document.documentElement.dataset.sectionJump) {
+        settleLock();
+        return;
+      }
       const legacy = legacyQueryKey && url.searchParams.get(legacyQueryKey);
       const legacyTarget = page === 'home' && legacy === 'music' ? 'bio-music' : legacy;
       const legacyCategory = legacyTarget ? categoryForHash(`#${legacyTarget}`) : undefined;
@@ -288,9 +310,21 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     };
     const onJump = (event: Event) => {
       const id = (event as CustomEvent<{ id?: unknown }>).detail?.id;
-      if (typeof id === 'string' && validIds.has(id)) lockTo(id);
+      if (typeof id !== 'string' || (id !== 'overview' && !validIds.has(id))) return;
+      const root = document.documentElement;
+      if (root.dataset.motion === 'on') root.dataset.sectionJump = 'true';
+      lockTo(id);
     };
     const onScroll = () => schedule(true);
+    const motionObserver = new MutationObserver(() => {
+      const root = document.documentElement;
+      if (root.dataset.motion === 'reduced' && root.dataset.sectionJump) {
+        window.scrollTo({ top: window.scrollY, left: window.scrollX, behavior: 'instant' });
+        clearLock();
+        schedule(true);
+      }
+    });
+    motionObserver.observe(document.documentElement, { attributeFilter: ['data-motion'] });
     const onResize = () => schedule();
     const onIntent = () => {
       if (!isModalOpen()) clearLock();
@@ -320,6 +354,8 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     return () => {
       explicitLocation.current = null;
       observer.disconnect();
+      motionObserver.disconnect();
+      clearLock();
       window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(initialFrame);
       window.clearTimeout(settleTimer);

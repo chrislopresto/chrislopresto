@@ -13,6 +13,10 @@ async function screenshot(page, name) {
   if (output) await page.screenshot({ path: `${output}/${name}.png`, animations: 'disabled' });
 }
 
+async function waitForSectionScroll(page) {
+  await page.waitForFunction(() => !document.documentElement.dataset.sectionJump);
+}
+
 async function assertNoOverflow(page, route, width) {
   const dimensions = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
@@ -311,6 +315,7 @@ try {
         await jump.focus();
         await page.keyboard.press('Enter');
         await page.waitForURL(`**/#${id}`);
+        await waitForSectionScroll(page);
         await page.waitForFunction(
           (id) => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === id,
           id,
@@ -438,6 +443,7 @@ try {
         .getByRole('link', { name: 'Bio', exact: true })
         .click();
       await page.waitForURL('**/#bio');
+      await waitForSectionScroll(page);
       await page.goBack();
       await page.waitForURL('**/#music');
       await page.goForward();
@@ -581,6 +587,7 @@ try {
       await jump.focus();
       await page.keyboard.press('Enter');
       await page.waitForURL(`**/music#${id}`);
+      await waitForSectionScroll(page);
       await page.waitForFunction((sectionId) => {
         const header = document.querySelector('.site-header-stack');
         const section = document.getElementById(sectionId);
@@ -717,6 +724,7 @@ try {
         await page.waitForTimeout(180);
         await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ block: 'start' }));
         await page.waitForURL(`**/music#${id}`);
+        await waitForSectionScroll(page);
         await page.waitForFunction(
           (id) => document.querySelector('.music-current-section')?.getAttribute('data-music-section') === id,
           id,
@@ -788,6 +796,7 @@ try {
       await jump.focus();
       await page.keyboard.press('Enter');
       await page.waitForURL(`**/thoughts#${id}`);
+      await waitForSectionScroll(page);
       await page.waitForFunction(
         (id) => document.querySelector('.thoughts-current-section')?.getAttribute('data-thoughts-section') === id,
         id,
@@ -1090,6 +1099,7 @@ try {
   // site's named Web Animation in this browser so even a fast fade is counted.
   await motionPage.evaluate(() => {
     window.__sitePageTransitions = [];
+    window.__sitePagePaints = [];
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (keyframes, options) {
       const result = animate.call(this, keyframes, options);
@@ -1099,6 +1109,13 @@ try {
           duration: options.duration,
           keyframes,
         });
+        const samples = [];
+        window.__sitePagePaints.push(samples);
+        const sample = () => {
+          samples.push(Number(getComputedStyle(this).opacity));
+          if (result.playState === 'running' || result.pending) requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
       }
       return result;
     };
@@ -1130,18 +1147,68 @@ try {
   await assertHeader(motionPage, 'Music');
   await motionPage.waitForFunction(() => window.__sitePageTransitions.length === 1);
   assert.deepEqual(await transitionEvents(), [
-    { path: '/music', duration: 200, keyframes: [{ opacity: 0.78 }, { opacity: 1 }] },
+    { path: '/music', duration: 360, keyframes: [{ opacity: 0.12 }, { opacity: 1 }] },
   ]);
+  await motionPage.waitForFunction(() => {
+    const samples = window.__sitePagePaints[0];
+    return samples?.some((value) => value < 0.6) && samples.some((value) => value > 0.9);
+  });
   const motionCategory = motionPage.getByRole('navigation', { name: 'Music sections' });
-  await motionCategory.getByRole('link', { name: 'Gear', exact: true }).click();
-  await motionPage.waitForURL('**/music#gear');
+  // Sample real scroll positions in Chromium, not just the CSS property.
+  // Start recording at the user click so Playwright's automatic scrolling
+  // before clicking the offscreen navigation does not pollute the samples.
+  async function startScrollProbe() {
+    await motionPage.evaluate(() => {
+      const samples = [];
+      window.__sectionScrollSamples = samples;
+      const record = () => {
+        if (window.__sectionScrollSamples !== samples) return;
+        samples.push({ y: window.scrollY, hash: location.hash });
+        if (samples.length < 600) requestAnimationFrame(record);
+      };
+      record();
+    });
+  }
+  async function assertSmoothScroll(hash) {
+    await motionPage.waitForURL(`**/music${hash}`);
+    await waitForSectionScroll(motionPage);
+    const samples = await motionPage.evaluate(() => window.__sectionScrollSamples);
+    const first = samples[0].y;
+    const last = await motionPage.evaluate(() => window.scrollY);
+    assert.ok(Math.abs(last - first) > 150, 'Section navigation actually moves the page');
+    const between = samples.filter(({ y }) => y > Math.min(first, last) + 5 && y < Math.max(first, last) - 5);
+    assert.ok(new Set(between.map(({ y }) => y)).size >= 3, 'Section navigation visibly progresses across frames');
+  }
+  const gearLink = motionCategory.getByRole('link', { name: 'Gear', exact: true });
+  await gearLink.scrollIntoViewIfNeeded();
+  await startScrollProbe();
+  await gearLink.click();
+  await assertSmoothScroll('#gear');
   await assertBreadcrumb(motionPage, [['Music', '/music']], 'Gear');
+  await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
+  await motionDrawer.getByRole('link', { name: 'Performances', exact: true }).scrollIntoViewIfNeeded();
+  await startScrollProbe();
+  await motionDrawer.getByRole('link', { name: 'Performances', exact: true }).click();
+  await assertSmoothScroll('#performances');
+  await assertBreadcrumb(motionPage, [['Music', '/music']], 'Performances');
+  await startScrollProbe();
+  await motionPage.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Music' }).click();
+  await motionPage.waitForURL(base + '/music');
+  await motionPage.waitForFunction(() => window.scrollY === 0 && !document.documentElement.dataset.sectionJump);
+  const overviewSamples = await motionPage.evaluate(() => window.__sectionScrollSamples);
+  assert.ok(new Set(overviewSamples.map(({ y }) => y)).size >= 3, 'Breadcrumb returns smoothly to overview');
   assert.equal((await transitionEvents()).length, 1, 'Hash jumps never trigger the page transition');
   await footerAppearance(motionFooter, true);
   await choose(motionPage, motionFooter, 'Reduced motion');
   await waitForMotion('reduced');
   await motionPage.emulateMedia({ reducedMotion: 'no-preference' });
   await footerAppearance(motionFooter, false);
+  await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
+  await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).click();
+  await motionPage.waitForURL('**/music#gear');
+  await assertBreadcrumb(motionPage, [['Music', '/music']], 'Gear');
+  assert.equal(await motionPage.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
+  assert.equal(await motionPage.evaluate(() => document.documentElement.dataset.sectionJump), undefined);
   await navigateFromPalette('Contact', '/contact');
   assert.equal((await transitionEvents()).length, 1, 'Explicit Reduced overrides OS animation preference');
   await footerAppearance(motionFooter, true);

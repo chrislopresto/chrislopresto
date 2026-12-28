@@ -44,7 +44,9 @@ export const layoutScale = {
 export const motionScale = {
   fast: '120ms',
   standard: '160ms',
-  page: '200ms',
+  panel: '240ms',
+  page: '360ms',
+  pageEasing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
   easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)',
 } as const;
 

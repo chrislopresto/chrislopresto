@@ -224,7 +224,10 @@ export function SystemScales() {
             </div>
           ))}
         </dl>
-        <p>System, Reduced or On. Page changes fade without changing layout, and section jumps remain native.</p>
+        <p>
+          System, Reduced or On. Page changes fade without changing layout. Deliberate section navigation scrolls
+          smoothly when motion is on.
+        </p>
       </section>
       <section aria-labelledby="system-layout">
         <h2 id="system-layout">Layout</h2>

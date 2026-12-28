@@ -18,10 +18,10 @@ export function usePageTransition(pathname: string) {
 
     // Opacity changes paint only; no route snapshots, cloned content or
     // positioning/height animation that could disturb a deep-link landing.
-    const animation = main.animate([{ opacity: 0.78 }, { opacity: 1 }], {
+    const animation = main.animate([{ opacity: 0.12 }, { opacity: 1 }], {
       id: 'site-page-enter',
       duration: Number.parseFloat(motionScale.page),
-      easing: motionScale.easing,
+      easing: motionScale.pageEasing,
     });
 
     // Interrupt an in-flight transition if the visitor navigates quickly or
