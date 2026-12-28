@@ -1,5 +1,5 @@
 import '../../styles/site-navigation.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Command } from 'cmdk';
 import { DotIcon } from '../dot-icon/dot-icon';
 import { useNavigate, useLocation } from 'react-router';
@@ -102,6 +102,37 @@ function focusDestination(target: HTMLElement | null) {
   if (!hadTabIndex) target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
 }
 
+// Keep only the visual layer during a hash landing; the actual Radix
+// dialog must release its scroll lock, focus trap and accessibility tree.
+function captureCommandHandoff() {
+  const overlay = document.querySelector<HTMLElement>('.site-command-overlay');
+  const content = document.querySelector<HTMLElement>('.site-command-content');
+  if (!overlay || !content) return null;
+  const visual = document.createElement('div');
+  visual.dataset.commandHandoff = 'waiting';
+  visual.setAttribute('aria-hidden', 'true');
+  visual.inert = true;
+  for (const source of [overlay, content]) {
+    const copy = source.cloneNode(true) as HTMLElement;
+    copy.style.opacity = getComputedStyle(source).opacity;
+    visual.appendChild(copy);
+  }
+  const copiedList = visual.querySelector<HTMLElement>('[cmdk-list]');
+  for (const element of visual.querySelectorAll('*')) {
+    for (const attribute of [...element.attributes]) {
+      if (['id', 'role', 'tabindex', 'placeholder'].includes(attribute.name)) element.removeAttribute(attribute.name);
+    }
+  }
+  document.body.appendChild(visual);
+  const list = content.querySelector<HTMLElement>('[cmdk-list]');
+  if (list && copiedList) copiedList.scrollTop = list.scrollTop;
+  visual.addEventListener('animationend', (event) => {
+    if (event.target === visual) visual.remove();
+  });
+  window.setTimeout(() => visual.remove(), 1500);
+  return visual;
+}
+
 type CommandPaletteProps = {
   defaultOpen?: boolean;
   showTrigger?: boolean;
@@ -127,8 +158,20 @@ export function CommandPalette({
   const location = useLocation();
   const pendingNavigation = useRef<NavigationTarget | null>(null);
   const pendingArrival = useRef<NavigationTarget | null>(null);
+  const handoff = useRef<HTMLElement | null>(null);
+  const nativeHandoff = useRef(false);
   const selectDestination = (target: NavigationTarget) => {
     onNavigate?.();
+    const crossPage = window.location.pathname !== target.path;
+    if (crossPage && document.documentElement.dataset.motion === 'on') {
+      // Preserve the last palette paint while the real dialog unlocks
+      // scrolling. Top-level routes can then use Router's same native
+      // transition as body links; hashes need the quick drawer-like reveal
+      // because WebKit postpones anchor scrolling during native captures.
+      handoff.current?.remove();
+      handoff.current = captureCommandHandoff();
+      nativeHandoff.current = !target.sectionId && typeof document.startViewTransition === 'function';
+    }
     pendingNavigation.current = target;
     setOpen(false);
   };
@@ -156,7 +199,9 @@ export function CommandPalette({
           }
         }
         pendingArrival.current = destination;
-        void navigate(destination.path + (destination.sectionId ? `#${destination.sectionId}` : ''));
+        void navigate(destination.path + (destination.sectionId ? `#${destination.sectionId}` : ''), {
+          viewTransition: nativeHandoff.current,
+        });
       });
     });
     return () => {
@@ -164,6 +209,17 @@ export function CommandPalette({
       cancelAnimationFrame(secondFrame);
     };
   }, [open, navigate]);
+
+  useLayoutEffect(() => {
+    const destination = pendingArrival.current;
+    if (!destination || open || location.pathname !== destination.path || !nativeHandoff.current) return;
+    // Router has captured the opaque old viewport before committing the
+    // destination. Remove the visual copy in the commit itself, so the
+    // native new viewport never includes a palette.
+    handoff.current?.remove();
+    handoff.current = null;
+    nativeHandoff.current = false;
+  }, [open, location.key, location.pathname]);
 
   useEffect(() => {
     const destination = pendingArrival.current;
@@ -175,6 +231,11 @@ export function CommandPalette({
       secondFrame = requestAnimationFrame(() => {
         if (pendingArrival.current !== destination) return;
         pendingArrival.current = null;
+        const visual = handoff.current;
+        if (visual) {
+          handoff.current = null;
+          visual.dataset.commandHandoff = 'revealing';
+        }
         focusDestination(
           (destination.sectionId ? document.getElementById(destination.sectionId) : null) ??
             document.getElementById('main-content'),

@@ -1611,12 +1611,20 @@ try {
   });
   assert.equal((await transitionEvents()).length, 2, 'Cross-page hash reveals the destination without a second fade');
   await navigateFromPalette('Good Things', '/good-things');
+  await motionPage.waitForFunction(
+    () => window.__sitePageTransitions.length === 3 && window.__sitePageTransitions.at(-1).finished,
+  );
+  const commandTransition = (await transitionEvents()).at(-1);
+  assert.ok(
+    commandTransition.ready && commandTransition.to === '/good-things' && commandTransition.scroll === 0,
+    'Top-level command triggers exactly one native reveal after destination commit',
+  );
   const filter = motionPage.getByRole('button', { name: 'watches', exact: true });
   await filter.click();
   assert.equal(
     (await transitionEvents()).length,
-    2,
-    'Search-param filters and command overlay do not trigger page animation',
+    3,
+    'Search-param filters do not trigger an additional page animation',
   );
   await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('#main-content')).opacity === '1');
   console.log(
