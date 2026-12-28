@@ -1566,7 +1566,7 @@ try {
   await motionPage.waitForURL(base + '/');
   await assertHeader(motionPage, 'Home');
   await assertDirectPagePaint('music', 'home', 1);
-  const bodyLink = motionPage.locator('main a.home-section-link[href="/music"]');
+  const bodyLink = motionPage.locator('main').getByRole('link', { name: 'Explore Music', exact: true });
   await bodyLink.scrollIntoViewIfNeeded();
   await startPaintProbe();
   await bodyLink.click();
