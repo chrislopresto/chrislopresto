@@ -17,40 +17,71 @@ const allTags = [...new Set(things.flatMap((t) => t.tags))].sort();
 
 // The print composition interleaves categories and shapes; the index retains the collection order.
 const mosaicOrder = [
-  'NOMOS Ahoi Neomatik Siren Blue',
-  'El Yucateco Green Chile Habanero Hot Sauce',
-  'Lochby Pocket Notebooks (Dot Grid)',
-  'Arturia MiniFreak 49',
-  'Adidas Samba OG',
-  'Withnail and I',
-  'New York Mets',
-  'Yamaha YC88',
-  'YETI tumblers',
-  'Raycast',
-  'Depeche Mode',
-  'Café du Monde coffee and chicory',
-  'Tactile Turn Slim Switch Pen',
-  'New York Times Crossword',
-  'Breitling Superocean',
-  'Trakke Bannoch Pro Backpack',
-  'Negroni',
-  'Subaru Impreza hatchback',
-  'Readwise',
-  'Timex x Snoopy Space Traveler',
-  'Shigeru Kawai SK-3 Grand Piano',
-  'Chemex',
-  'Obsidian',
-  'Raspberry Pi',
-  'Monty Python',
-  '1963 Seiko Seikomatic Self Dater',
-  'KEF speakers',
-  'Miles Davis — Kind of Blue',
-  'Things 3',
-  'Old Fashioned',
-  'WiiM Amp',
-  'Timex Marlin Automatic Snoopy Edition',
-  'Cloudflare',
+  'nomos-ahoi-neomatik-siren-blue',
+  'el-yucateco-green-chile-habanero',
+  'lochby-pocket-notebook',
+  'arturia-minifreak-49',
+  'adidas-samba-og',
+  'wall-e',
+  'new-york-mets',
+  'bjork',
+  'yeti-tumblers',
+  'raycast',
+  'subaru-impreza',
+  'peter-gabriel',
+  'cafe-du-monde-coffee-chicory',
+  '1984',
+  'sara-bareilles',
+  'withnail-and-i',
+  'negroni',
+  'yamaha-yc88',
+  'tears-for-fears',
+  'nyt-crossword',
+  'the-beatles',
+  'tactile-turn-slim-switch-pen',
+  'crescent-lake',
+  'agents-of-good-roots',
+  'breitling-superocean',
+  'trakke-bannoch-pro',
+  'bill-evans',
+  'hitchhikers-guide',
+  'readwise',
+  'brad-mehldau',
+  'shigeru-kawai-sk-3',
+  'chemex-coffeemaker',
+  'keith-jarrett',
+  'obsidian',
+  'spirited',
+  'timex-snoopy-space-traveler',
+  'miles-davis',
+  'miles-davis-kind-of-blue',
+  'raspberry-pi-5',
+  'monty-python',
+  'depeche-mode',
+  'oh-crap-potty-training',
+  'john-denver',
+  'kef-speakers',
+  'bela-fleck-and-the-flecktones',
+  'seiko-seikomatic-self-dater',
+  'mutemath',
+  'samsung-frame',
+  'beatles-bob-spitz',
+  'radiohead',
+  'old-fashioned',
+  'chris-thile',
+  'wiim-amp',
+  'timex-marlin-snoopy',
+  'the-smiths',
+  'things-3',
+  'sting',
+  'brahms-german-requiem',
+  'cloudflare',
+  'spinal-tap',
 ];
+
+function normalizeSearch(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
 
 function descriptionFor(thing: Thing) {
   return typeof thing.description === 'function' ? thing.description() : thing.description;
@@ -115,6 +146,7 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
                   )}
                 </>
               )}
+              {thing.imageCredit.note && <> · {thing.imageCredit.note}</>}
             </figcaption>
           )}
         </figure>
@@ -159,21 +191,20 @@ export default function Things() {
   const view = searchParams.get('view') === 'list' ? 'list' : 'mosaic';
   const [selected, setSelected] = useState<Thing | null>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = normalizeSearch(query.trim());
 
   const filteredThings = things.filter(
     (thing) =>
       (!activeTags.length || thing.tags.some((tag) => activeTags.includes(tag))) &&
       (!normalizedQuery ||
-        [thing.name, descriptionFor(thing), ...thing.tags, ...(thing.recipe?.ingredients ?? []), thing.recipe?.method]
-          .join(' ')
-          .toLowerCase()
-          .includes(normalizedQuery)),
+        normalizeSearch(
+          [thing.name, descriptionFor(thing), ...thing.tags, ...(thing.recipe?.ingredients ?? []), thing.recipe?.method].join(' '),
+        ).includes(normalizedQuery)),
   );
 
   const mosaicThings = [...filteredThings].sort((a, b) => {
     const position = (thing: Thing) => {
-      const index = mosaicOrder.indexOf(thing.name);
+      const index = mosaicOrder.indexOf(thing.id);
       return index === -1 ? mosaicOrder.length : index;
     };
     return position(a) - position(b);
@@ -296,7 +327,7 @@ export default function Things() {
         <Mosaic className="things-gallery" aria-label="Good Things mosaic" role="list">
           {mosaicThings.map((thing, index) => (
             <Mosaic.Item
-              key={thing.name}
+              key={thing.id}
               name={thing.name}
               image={thing.image}
               category={thing.tags[0]}
@@ -310,7 +341,7 @@ export default function Things() {
         // eslint-disable-next-line jsx-a11y/no-redundant-roles
         <ul className="things-list" aria-label="Good Things list" role="list">
           {filteredThings.map((thing) => (
-            <li key={thing.name} className="thing-list-item" data-tag={thing.tags[0]}>
+            <li key={thing.id} className="thing-list-item" data-tag={thing.tags[0]}>
               <div className="thing-list-thumbnail">
                 <img src={thing.image} alt="" loading="lazy" decoding="async" />
               </div>

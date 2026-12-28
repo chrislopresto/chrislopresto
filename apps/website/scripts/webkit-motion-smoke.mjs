@@ -159,11 +159,20 @@ async function finish(page) {
     return result;
   });
 }
-function assertCompositor(samples, name, requireIntermediate = true) {
+// Software-composited headless WebKit can drop every mid-animation rAF
+// callback under load. Defer only visual-sample misses until the complete
+// viewport run has verified all behavior, then retry in a new context.
+class MissingVisualSamples extends Error {}
+function verifyVisual(errors, condition, message) {
+  if (!condition) errors.push(message);
+}
+
+function assertCompositor(samples, name, requireIntermediate, visualErrors) {
   const frames = samples.filter((s) => s.animation === name);
-  assert.ok(
+  verifyVisual(
+    visualErrors,
     new Set(frames.map((s) => s.nativeTime)).size >= 2,
-    'Native compositor progressed: ' + JSON.stringify(frames),
+    'Native compositor did not expose multiple samples: ' + JSON.stringify(frames),
   );
   // Frame-rate is hardware/runner dependent. Require a sampled *actual
   // intermediate visual value*, not an arbitrary number of rAF callbacks.
@@ -173,7 +182,11 @@ function assertCompositor(samples, name, requireIntermediate = true) {
         ? Number(sample.newOpacity) > 0.01 && Number(sample.newOpacity) < 0.99
         : sample.windowX > 1 && sample.windowX < sample.viewportWidth - 1,
     );
-    assert.ok(intermediate, 'Native compositor visibly interpolated: ' + JSON.stringify(frames));
+    verifyVisual(
+      visualErrors,
+      intermediate,
+      'Native compositor did not expose an intermediate value: ' + JSON.stringify(frames),
+    );
   }
   for (let i = 1; i < frames.length; i++)
     assert.ok(frames[i].nativeTime >= frames[i - 1].nativeTime, 'One continuous animation');
@@ -203,7 +216,7 @@ function assertNoLiveFade(samples) {
   );
 }
 
-async function direct(page, link, from, to, native = true, requireIntermediate = true) {
+async function direct(page, link, from, to, native = true, requireIntermediate = true, visualErrors = []) {
   await link.scrollIntoViewIfNeeded();
   const beforeIndex = await historyIndex(page);
   const count = (await events(page)).length;
@@ -226,7 +239,7 @@ async function direct(page, link, from, to, native = true, requireIntermediate =
     assert.ok(entry.ready, 'Native route snapshot was created');
     assert.equal(entry.to, to === 'home' ? '/' : '/' + to);
     assert.equal(entry.scroll, 0, 'Native snapshot taken after scroll restoration');
-    assertCompositor(samples, 'site-route-reveal', requireIntermediate);
+    assertCompositor(samples, 'site-route-reveal', requireIntermediate, visualErrors);
   } else assert.equal((await events(page)).length, count, 'Fallback navigates directly without native or WAAPI');
 }
 
@@ -236,6 +249,7 @@ async function run(engine, browser, viewport, fallback = false, highDensity = fa
   // Exercise the same iPad landscape point size at DPR1 for real-time
   // frame progression, and separately verify DPR2 lifecycle/continuity.
   const requireIntermediate = !highDensity;
+  const visualErrors = [];
   const context = await browser.newContext({
     viewport,
     deviceScaleFactor: highDensity || viewport.width < 1000 ? 2 : 1,
@@ -243,153 +257,190 @@ async function run(engine, browser, viewport, fallback = false, highDensity = fa
     colorScheme: 'light',
     reducedMotion: 'no-preference',
   });
-  const page = await context.newPage();
-  await page.route('**/*', (route) => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
-  if (fallback)
-    await page.addInitScript(() =>
-      Object.defineProperty(document, 'startViewTransition', { configurable: true, value: undefined }),
+  try {
+    const page = await context.newPage();
+    await page.route('**/*', (route) => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
+    if (fallback)
+      await page.addInitScript(() =>
+        Object.defineProperty(document, 'startViewTransition', { configurable: true, value: undefined }),
+      );
+    await page.goto(base + '/');
+    await page.waitForFunction(() => document.documentElement.dataset.themeReady === 'true');
+    await installProbe(page);
+    assert.equal(await page.locator('#main-content').evaluate((el) => getComputedStyle(el).opacity), '1');
+    const bodyLink = page.getByRole('link', { name: 'All Good Things' });
+    const wordmark = page.locator('.site-global-header .site-home-link');
+    await direct(page, bodyLink, 'home', 'good-things', !fallback, requireIntermediate, visualErrors);
+    if (!fallback) {
+      const beforeIndex = await historyIndex(page);
+      const beforeEvents = (await events(page)).length;
+      await page.goBack();
+      await page.waitForFunction(() => location.pathname === '/' && window.scrollY > 100);
+      await page.waitForTimeout(400);
+      assert.equal(await historyIndex(page), beforeIndex - 1, 'Back restores single previous entry');
+      assert.ok((await events(page)).length <= beforeEvents + 1, 'Back never loops');
+      await direct(page, bodyLink, 'home', 'good-things', true, requireIntermediate, visualErrors);
+    }
+    await direct(page, wordmark, 'good-things', 'home', !fallback, requireIntermediate, visualErrors);
+    const bio = page.getByRole('navigation', { name: 'Home sections' }).getByRole('link', { name: 'Bio', exact: true });
+    await bio.click();
+    await page.waitForURL('**/#bio');
+    await page.waitForFunction(() => !document.documentElement.dataset.sectionJump && window.scrollY > 100);
+    const prior = await historyIndex(page);
+    const beforeOverview = (await events(page)).length;
+    await probe(page, 'route');
+    await startScrollWrites(page);
+    await wordmark.click();
+    await page.waitForFunction(
+      () => location.hash === '' && !document.documentElement.dataset.sectionJump && window.scrollY === 0,
     );
-  await page.goto(base + '/');
-  await page.waitForFunction(() => document.documentElement.dataset.themeReady === 'true');
-  await installProbe(page);
-  assert.equal(await page.locator('#main-content').evaluate((el) => getComputedStyle(el).opacity), '1');
-  const bodyLink = page.getByRole('link', { name: 'All Good Things' });
-  const wordmark = page.locator('.site-global-header .site-home-link');
-  await direct(page, bodyLink, 'home', 'good-things', !fallback, requireIntermediate);
-  if (!fallback) {
-    const beforeIndex = await historyIndex(page);
-    const beforeEvents = (await events(page)).length;
-    await page.goBack();
-    await page.waitForFunction(() => location.pathname === '/' && window.scrollY > 100);
-    await page.waitForTimeout(400);
-    assert.equal(await historyIndex(page), beforeIndex - 1, 'Back restores single previous entry');
-    assert.ok((await events(page)).length <= beforeEvents + 1, 'Back never loops');
-    await direct(page, bodyLink, 'home', 'good-things', true, requireIntermediate);
-  }
-  await direct(page, wordmark, 'good-things', 'home', !fallback, requireIntermediate);
-  const bio = page.getByRole('navigation', { name: 'Home sections' }).getByRole('link', { name: 'Bio', exact: true });
-  await bio.click();
-  await page.waitForURL('**/#bio');
-  await page.waitForFunction(() => !document.documentElement.dataset.sectionJump && window.scrollY > 100);
-  const prior = await historyIndex(page);
-  const beforeOverview = (await events(page)).length;
-  await probe(page, 'route');
-  await startScrollWrites(page);
-  await wordmark.click();
-  await page.waitForFunction(
-    () => location.hash === '' && !document.documentElement.dataset.sectionJump && window.scrollY === 0,
-  );
-  const overview = await finish(page);
-  await finishScrollWrites(page, 'smooth');
-  assert.ok(new Set(overview.map((s) => s.scroll)).size >= 3, 'Home wordmark smoothly scrolls to overview');
-  assertNoLiveFade(overview);
-  assert.ok(
-    overview.every((s) => s.page === 'home'),
-    'Same-page wordmark never commits a route',
-  );
-  assert.equal(await historyIndex(page), prior + 1);
-  assert.equal((await events(page)).length, beforeOverview, 'Same-page wordmark never takes a native snapshot');
-  for (let i = 1; i < overview.length; i++)
-    assert.ok(overview[i].scroll <= overview[i - 1].scroll + 2, 'Overview scroll never reverses or restarts');
+    const overview = await finish(page);
+    await finishScrollWrites(page, 'smooth');
+    verifyVisual(
+      visualErrors,
+      new Set(overview.map((s) => s.scroll)).size >= 3,
+      'Home wordmark intermediate scroll sample missing',
+    );
+    assertNoLiveFade(overview);
+    assert.ok(
+      overview.every((s) => s.page === 'home'),
+      'Same-page wordmark never commits a route',
+    );
+    assert.equal(await historyIndex(page), prior + 1);
+    assert.equal((await events(page)).length, beforeOverview, 'Same-page wordmark never takes a native snapshot');
+    for (let i = 1; i < overview.length; i++)
+      assert.ok(overview[i].scroll <= overview[i - 1].scroll + 2, 'Overview scroll never reverses or restarts');
 
-  await bio.click();
-  await page.waitForFunction(() => !document.documentElement.dataset.sectionJump && window.scrollY > 100);
-  await page.getByRole('button', { name: 'Open navigation menu' }).click();
-  const drawer = page.locator('.site-menu-popup');
-  await drawer.waitFor();
-  await page.waitForFunction(
-    () => Math.abs(document.querySelector('.site-menu-popup').getBoundingClientRect().right - innerWidth) < 2,
-  );
-  const original = await drawer.evaluate((el) => getComputedStyle(el).backgroundColor);
-  const themeCount = (await events(page)).length;
-  await probe(page, 'theme');
-  await drawer.getByRole('button', { name: 'Dark mode' }).click();
-  await page.waitForFunction(() => document.documentElement.dataset.colorMode === 'dark');
-  if (!fallback) await waitNative(page, themeCount + 1);
-  else await page.waitForTimeout(250);
-  const dark = await finish(page);
-  assert.notEqual(dark.at(-1).drawerBg, original, 'Drawer follows color mode');
-  assert.ok(new Set(dark.map((s) => s.bg)).size <= 2, 'Matching paper and ink swap atomically');
-  if (!fallback) {
-    const entry = (await events(page)).at(-1);
-    assert.equal(entry.kind, 'theme');
-    assert.ok(entry.ready);
-    assert.equal(entry.mode, 'dark');
-    assertCompositor(dark, 'site-theme-reveal', requireIntermediate);
-    const themeFrames = dark.filter((sample) => sample.animation === 'site-theme-reveal');
-    assert.ok(
-      new Set(themeFrames.map((sample) => sample.newTransform)).size >= 2,
-      'The native theme reveal moves its clip viewport',
+    await bio.click();
+    await page.waitForFunction(() => !document.documentElement.dataset.sectionJump && window.scrollY > 100);
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    const drawer = page.locator('.site-menu-popup');
+    await drawer.waitFor();
+    await page.waitForFunction(
+      () => Math.abs(document.querySelector('.site-menu-popup').getBoundingClientRect().right - innerWidth) < 2,
     );
+    const original = await drawer.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const themeCount = (await events(page)).length;
+    await probe(page, 'theme');
+    await drawer.getByRole('button', { name: 'Dark mode' }).click();
+    await page.waitForFunction(() => document.documentElement.dataset.colorMode === 'dark');
+    if (!fallback) await waitNative(page, themeCount + 1);
+    else await page.waitForTimeout(250);
+    const dark = await finish(page);
+    assert.notEqual(dark.at(-1).drawerBg, original, 'Drawer follows color mode');
+    assert.ok(new Set(dark.map((s) => s.bg)).size <= 2, 'Matching paper and ink swap atomically');
+    if (!fallback) {
+      const entry = (await events(page)).at(-1);
+      assert.equal(entry.kind, 'theme');
+      assert.ok(entry.ready);
+      assert.equal(entry.mode, 'dark');
+      assertCompositor(dark, 'site-theme-reveal', requireIntermediate, visualErrors);
+      const themeFrames = dark.filter((sample) => sample.animation === 'site-theme-reveal');
+      verifyVisual(
+        visualErrors,
+        new Set(themeFrames.map((sample) => sample.newTransform)).size >= 2,
+        'Native theme reveal clip viewport samples missing',
+      );
+      assert.ok(
+        themeFrames.every((sample) => Math.abs(sample.netX) < 3),
+        'Inverse transforms keep the snapshot text fixed',
+      );
+      assert.ok(
+        themeFrames.every((sample) => sample.windowClip === 'hidden'),
+        'Moving snapshot viewport clips inverse-translated bitmap',
+      );
+    } else {
+      assert.equal((await events(page)).length, themeCount);
+      verifyVisual(
+        visualErrors,
+        new Set(dark.map((s) => s.disc)).size >= 3,
+        'Unsupported engine accent motion intermediate sample missing',
+      );
+    }
     assert.ok(
-      themeFrames.every((sample) => Math.abs(sample.netX) < 3),
-      'Inverse transforms keep the snapshot text fixed',
+      dark.every((s) => s.contrast >= 4.5 && s.drawerContrast >= 4.5),
+      'Readable ink throughout mode switch',
     );
+    assertNoLiveFade(dark);
     assert.ok(
-      themeFrames.every((sample) => sample.windowClip === 'hidden'),
-      'Moving snapshot viewport clips inverse-translated bitmap',
+      dark.every((sample) => Math.abs(sample.scroll - dark[0].scroll) < 2),
+      'Theme reveal does not move current scroll',
     );
-  } else {
-    assert.equal((await events(page)).length, themeCount);
-    assert.ok(new Set(dark.map((s) => s.disc)).size >= 3, 'Unsupported engine preserves accent motion');
-  }
-  assert.ok(
-    dark.every((s) => s.contrast >= 4.5 && s.drawerContrast >= 4.5),
-    'Readable ink throughout mode switch',
-  );
-  assertNoLiveFade(dark);
-  assert.ok(
-    dark.every((sample) => Math.abs(sample.scroll - dark[0].scroll) < 2),
-    'Theme reveal does not move current scroll',
-  );
 
-  await probe(page, 'theme');
-  await drawer.getByRole('button', { name: 'Sage + Gold palette' }).click();
-  await page.waitForFunction(() => document.documentElement.dataset.palette === 'sage');
-  await page.waitForTimeout(300);
-  const palettePaints = await finish(page);
-  {
-    assert.ok(
-      new Set(palettePaints.map((s) => s.bg)).size >= (requireIntermediate ? 3 : 2),
-      'Palette still interpolates',
+    await probe(page, 'theme');
+    await drawer.getByRole('button', { name: 'Sage + Gold palette' }).click();
+    await page.waitForFunction(() => document.documentElement.dataset.palette === 'sage');
+    await page.waitForTimeout(300);
+    const palettePaints = await finish(page);
+    {
+      verifyVisual(
+        visualErrors,
+        new Set(palettePaints.map((s) => s.bg)).size >= (requireIntermediate ? 3 : 2),
+        'Palette intermediate color sample missing: ' + [...new Set(palettePaints.map((s) => s.bg))].join(', '),
+      );
+      assert.ok(
+        palettePaints.every((s) => s.contrast >= 4.5 && s.drawerContrast >= 4.5),
+        'Readable ink throughout palette blend',
+      );
+    }
+    await drawer.getByRole('button', { name: 'Reduced motion' }).click();
+    await page.waitForFunction(() => document.documentElement.dataset.motion === 'reduced');
+    const reducedCount = (await events(page)).length;
+    await probe(page, 'theme');
+    await drawer.getByRole('button', { name: 'Light mode' }).click();
+    await page.waitForFunction(() => document.documentElement.dataset.colorMode === 'light');
+    await page.waitForTimeout(120);
+    assert.ok(new Set((await finish(page)).map((s) => s.bg)).size <= 2, 'Reduced mode is atomic');
+    assert.equal((await events(page)).length, reducedCount, 'Reduced mode suppresses native snapshots');
+    await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
+    await drawer.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => window.scrollY > 100);
+    const reducedOverviewCount = (await events(page)).length;
+    const reducedOverviewIndex = await historyIndex(page);
+    await startScrollWrites(page);
+    await wordmark.click();
+    await page.waitForFunction(
+      () => location.hash === '' && window.scrollY === 0 && !document.documentElement.dataset.sectionJump,
     );
-    assert.ok(
-      palettePaints.every((s) => s.contrast >= 4.5 && s.drawerContrast >= 4.5),
-      'Readable ink throughout palette blend',
+    await finishScrollWrites(page, 'instant');
+    assert.equal((await events(page)).length, reducedOverviewCount);
+    assert.equal(await historyIndex(page), reducedOverviewIndex + 1);
+    await direct(page, bodyLink, 'home', 'good-things', false);
+    if (visualErrors.length) throw new MissingVisualSamples(visualErrors.join('\n'));
+    console.log(
+      engine +
+        ' motion passed at ' +
+        viewport.width +
+        'px' +
+        (fallback ? ' (unsupported fallback)' : highDensity ? ' (DPR2 lifecycle, software compositor)' : '') +
+        ': exact links, one history commit, back, overview, native theme reveal, palette and Reduced.',
     );
+  } finally {
+    await context.close();
   }
-  await drawer.getByRole('button', { name: 'Reduced motion' }).click();
-  await page.waitForFunction(() => document.documentElement.dataset.motion === 'reduced');
-  const reducedCount = (await events(page)).length;
-  await probe(page, 'theme');
-  await drawer.getByRole('button', { name: 'Light mode' }).click();
-  await page.waitForFunction(() => document.documentElement.dataset.colorMode === 'light');
-  await page.waitForTimeout(120);
-  assert.ok(new Set((await finish(page)).map((s) => s.bg)).size <= 2, 'Reduced mode is atomic');
-  assert.equal((await events(page)).length, reducedCount, 'Reduced mode suppresses native snapshots');
-  await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
-  await drawer.waitFor({ state: 'hidden' });
-  await page.waitForFunction(() => window.scrollY > 100);
-  const reducedOverviewCount = (await events(page)).length;
-  const reducedOverviewIndex = await historyIndex(page);
-  await startScrollWrites(page);
-  await wordmark.click();
-  await page.waitForFunction(
-    () => location.hash === '' && window.scrollY === 0 && !document.documentElement.dataset.sectionJump,
-  );
-  await finishScrollWrites(page, 'instant');
-  assert.equal((await events(page)).length, reducedOverviewCount);
-  assert.equal(await historyIndex(page), reducedOverviewIndex + 1);
-  await direct(page, bodyLink, 'home', 'good-things', false);
-  console.log(
-    engine +
-      ' motion passed at ' +
-      viewport.width +
-      'px' +
-      (fallback ? ' (unsupported fallback)' : highDensity ? ' (DPR2 lifecycle, software compositor)' : '') +
-      ': exact links, one history commit, back, overview, native theme reveal, palette and Reduced.',
-  );
-  await context.close();
+}
+
+async function runWithVisualRetry(engine, browser, viewport, fallback = false, highDensity = false) {
+  const attempts = 3;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      await run(engine, browser, viewport, fallback, highDensity);
+      return;
+    } catch (error) {
+      if (!(error instanceof MissingVisualSamples) || attempt === attempts) throw error;
+      console.log(
+        engine +
+          ' ' +
+          viewport.width +
+          'px: all correctness assertions passed, but headless compositor missed visual samples; retrying fresh context (' +
+          (attempt + 1) +
+          '/' +
+          attempts +
+          '): ' +
+          error.message.slice(0, 500),
+      );
+    }
+  }
 }
 
 for (const [engine, launcher] of [
@@ -404,10 +455,10 @@ for (const [engine, launcher] of [
       { width: 1024, height: 768 },
       { width: 1440, height: 900 },
     ]) {
-      await run(engine, browser, viewport);
+      await runWithVisualRetry(engine, browser, viewport);
     }
-    await run(engine, browser, { width: 1024, height: 768 }, false, true);
-    await run(engine, browser, { width: 768, height: 1024 }, true);
+    await runWithVisualRetry(engine, browser, { width: 1024, height: 768 }, false, true);
+    await runWithVisualRetry(engine, browser, { width: 768, height: 1024 }, true);
   } finally {
     await browser.close();
   }

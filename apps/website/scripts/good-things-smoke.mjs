@@ -88,7 +88,7 @@ for (const [engine, launcher] of [
       const mosaic = page.getByRole('list', { name: 'Good Things mosaic' });
       await mosaic.waitFor();
       const count = await mosaic.getByRole('button').count();
-      assert.equal(count, 33);
+      assert.equal(count, 60);
       await noOverflow(page, `${engine} mosaic ${width}`);
       const hitAreas = await mosaic.getByRole('button').evaluateAll((buttons) =>
         buttons.map((button) => {
@@ -163,6 +163,12 @@ for (const [engine, launcher] of [
       await page.getByRole('button', { name: 'Show all', exact: true }).click();
       await mosaic.waitFor();
       assert.equal(await mosaic.getByRole('button').count(), count);
+      await search.fill('bjork');
+      await mosaic.getByRole('button', { name: 'Björk', exact: true }).waitFor();
+      assert.equal(await mosaic.getByRole('button').count(), 1);
+      await search.fill('bela fleck');
+      await mosaic.getByRole('button', { name: 'Béla Fleck & the Flecktones', exact: true }).waitFor();
+      assert.equal(await mosaic.getByRole('button').count(), 1);
       await search.fill('Botanist');
       await page.waitForURL(/q=Botanist/);
       assert.equal(await mosaic.getByRole('button').count(), 1);
@@ -178,6 +184,10 @@ for (const [engine, launcher] of [
       await page.getByRole('button', { name: 'tech', exact: true }).click();
       await page.waitForURL(/tags=tech/);
       assert.equal(await mosaic.getByRole('button').count(), 5);
+      await page.getByRole('button', { name: 'all', exact: true }).click();
+      await page.getByRole('button', { name: 'books', exact: true }).click();
+      await page.waitForURL(/tags=books/);
+      assert.equal(await mosaic.getByRole('button').count(), 4);
       await page.getByRole('button', { name: 'all', exact: true }).click();
       if (width === 390) await checkAppearance(page, engine);
       await context.close();

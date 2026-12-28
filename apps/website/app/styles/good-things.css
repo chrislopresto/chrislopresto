@@ -500,3 +500,14 @@
   padding-inline-start: 1.25rem;
   list-style: disc;
 }
+
+
+.good-things-page [data-tag='books'] {
+  --thing-color: color-mix(in srgb, var(--site-color-mint) 52%, var(--site-color-gold));
+  --thing-registration: var(--site-color-sage);
+}
+
+.good-things-page [data-tag='places'] {
+  --thing-color: color-mix(in srgb, var(--site-color-pink) 45%, var(--site-color-gold));
+  --thing-registration: var(--site-color-turquoise);
+}
