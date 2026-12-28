@@ -75,7 +75,7 @@ function categoryCommands(
     path,
     sectionId: id,
     icon,
-    keywords: [...parentLabel.split(' / '), label, ...(aliases[id] ?? [])],
+    keywords: [`${parentLabel} / ${label}`, ...parentLabel.split(' / '), label, ...(aliases[id] ?? [])],
   }));
 }
 export const sections: SectionItem[] = [

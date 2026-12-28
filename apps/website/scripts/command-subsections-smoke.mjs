@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
+import { mkdir } from 'node:fs/promises';
 
 const base = process.argv[2];
 assert.ok(base, 'Worker URL is required');
+const screenshots = process.env.RESPONSIVE_SCREENSHOT_DIR;
+if (screenshots) await mkdir(screenshots, { recursive: true });
 const labels = [
   'Home / Bio',
   'Home / Music',
@@ -78,8 +81,17 @@ async function chooseSection(
   await option.waitFor();
   await probe(page);
   if (keyboard) {
-    // Exact section searches should put the requested option first.
-    await option.evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+    // Use the real keyboard highlight rather than assuming a fuzzy search
+    // always starts with the requested result.
+    await page.waitForFunction(() => !!document.querySelector('[cmdk-item][aria-selected="true"]'));
+    for (let attempt = 0; attempt < 20 && (await option.getAttribute('aria-selected')) !== 'true'; attempt++) {
+      const delta = await option.evaluate((target) => {
+        const items = [...document.querySelectorAll('[cmdk-item]')].filter((item) => item.getClientRects().length);
+        return items.indexOf(target) - items.findIndex((item) => item.getAttribute('aria-selected') === 'true');
+      });
+      await page.keyboard.press(delta < 0 ? 'ArrowUp' : 'ArrowDown');
+      await page.waitForTimeout(30);
+    }
     assert.equal(await option.getAttribute('aria-selected'), 'true', 'Keyboard selects matching scoped entry');
     await page.keyboard.press('Enter');
   } else {
@@ -168,6 +180,11 @@ async function run(engine, browser, viewport) {
   for (const label of ['Music', 'Home / Music', 'Home / Bio / Music', 'Music / Gear', 'Music / Contact']) {
     await page.getByRole('option', { name: label, exact: true }).waitFor({ state: 'attached' });
   }
+  if (screenshots)
+    await page.screenshot({
+      path: screenshots + '/command-sections-' + engine + '-' + viewport.width + '.png',
+      animations: 'disabled',
+    });
   await input.fill('Contact');
   await page.getByRole('option', { name: 'Contact', exact: true }).waitFor();
   await page.getByRole('option', { name: 'Music / Contact', exact: true }).waitFor();

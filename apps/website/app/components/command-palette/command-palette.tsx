@@ -263,7 +263,7 @@ export function CommandPalette({
                 return (
                   <Command.Item
                     key={`${section.path}#${section.sectionId}`}
-                    value={section.label}
+                    value={`${section.sectionLabel} ${section.parentLabel}`}
                     className={isActive ? activeItemStyle : itemStyle}
                     keywords={section.keywords}
                     onSelect={() => selectDestination(section)}
