@@ -1,6 +1,7 @@
 import '../../styles/site-navigation.css';
 import { useEffect, useRef, useState } from 'react';
 import { Command } from 'cmdk';
+import { flushSync } from 'react-dom';
 import { DotIcon } from '../dot-icon/dot-icon';
 import { useNavigate, useLocation } from 'react-router';
 import { css } from '../../../styled-system/css';
@@ -127,8 +128,38 @@ export function CommandPalette({
   const location = useLocation();
   const pendingNavigation = useRef<NavigationTarget | null>(null);
   const pendingArrival = useRef<NavigationTarget | null>(null);
+  const nativeNavigation = useRef(false);
   const selectDestination = (target: NavigationTarget) => {
+    if (nativeNavigation.current) return;
     onNavigate?.();
+    const crossPage = window.location.pathname !== target.path;
+    if (
+      crossPage &&
+      document.documentElement.dataset.motion === 'on' &&
+      typeof document.startViewTransition === 'function'
+    ) {
+      // Capture the still-open command palette with its source page. Closing
+      // the dialog and committing the new route happen in the same native
+      // transition, without painting the uncovered old page in between.
+      nativeNavigation.current = true;
+      const transition = document.startViewTransition(async () => {
+        flushSync(() => setOpen(false));
+        // Radix releases focus/scroll lock in its unmount cleanup. Give that
+        // cleanup a task before Router's synchronous scroll restoration.
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+        pendingArrival.current = target;
+        await navigate(target.path + (target.sectionId ? `#${target.sectionId}` : ''), { flushSync: true });
+      });
+      // A viewport resize or another browser transition can skip capture.
+      // The update callback still runs; never start a second navigation.
+      void transition.ready.catch(() => {});
+      void transition.finished
+        .finally(() => {
+          nativeNavigation.current = false;
+        })
+        .catch(() => {});
+      return;
+    }
     pendingNavigation.current = target;
     setOpen(false);
   };
