@@ -8,7 +8,7 @@
   aspect-ratio: 1.4;
   width: 100%;
   position: relative;
-  isolation: isolate;
+  z-index: 0;
   gap: 0;
   list-style: none;
   padding: 0;
@@ -34,7 +34,6 @@
 
 .mosaic-tile {
   position: relative;
-  isolation: isolate;
   display: grid;
   place-items: center;
   width: 100%;
@@ -59,8 +58,11 @@
   inset: 0;
   pointer-events: none;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 72%, transparent);
-  background: color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 28%, transparent);
-  mix-blend-mode: multiply;
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 72%, var(--site-color-black)) 38%,
+    transparent
+  );
 }
 
 .mosaic::after {
@@ -69,10 +71,12 @@
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background-image: radial-gradient(circle, var(--site-color-black) 0.7px, transparent 0.95px);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--site-color-black) 29%, transparent) 0.7px,
+    transparent 0.95px
+  );
   background-size: 3px 3px;
-  mix-blend-mode: multiply;
-  opacity: 0.29;
 }
 
 .mosaic-tile img {
@@ -83,10 +87,8 @@
   min-height: 0;
   object-fit: cover;
   object-position: var(--mosaic-crop-position, 50% 50%);
-  transform: scale(var(--mosaic-crop-zoom, 1));
+  transform: scale(var(--mosaic-crop-zoom));
   transform-origin: var(--mosaic-crop-position, 50% 50%);
-  filter: contrast(1.13) saturate(0.96);
-  mix-blend-mode: multiply;
   pointer-events: none;
 }
 
@@ -105,7 +107,6 @@
 .mosaic-tile:focus-visible::after,
 .mosaic-tile[data-selected='true']::after {
   background: none;
-  mix-blend-mode: normal;
   box-shadow:
     inset 0 0 0 2px var(--mosaic-color, var(--site-highlight)),
     inset 0 0 0 3px var(--mosaic-ink, var(--site-color-black)),
@@ -113,8 +114,8 @@
 }
 
 @media (hover: hover) {
-  .mosaic-tile:hover img {
-    filter: contrast(1.16) saturate(1.03);
+  .mosaic-tile:hover:not(:focus-visible):not([data-selected='true'])::after {
+    background: color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 20%, transparent);
   }
 }
 

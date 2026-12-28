@@ -4,6 +4,8 @@
     ".storybook/*",
     "app/fonts/index.ts",
     "app/styles/palette.ts",
+    "app/styles/color-mode.ts",
+    "app/styles/appearance-preview-context.ts",
     "theme/system-scales.ts",
     ".storybook/main.ts",
     ".storybook/modes.ts"
