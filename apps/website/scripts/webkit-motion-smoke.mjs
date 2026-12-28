@@ -44,6 +44,27 @@ async function installProbe(page) {
 
 const events = (page) => page.evaluate(() => window.__nativeTransitions);
 const historyIndex = (page) => page.evaluate(() => history.state.idx);
+async function startScrollWrites(page) {
+  await page.evaluate(() => {
+    if (!window.__originalScrollTo) {
+      window.__originalScrollTo = window.scrollTo;
+      window.scrollTo = function (...args) {
+        if (window.__scrollWrites) window.__scrollWrites.push(args);
+        return window.__originalScrollTo.apply(this, args);
+      };
+    }
+    window.__scrollWrites = [];
+  });
+}
+async function finishScrollWrites(page, behavior) {
+  const writes = await page.evaluate(() => {
+    const values = window.__scrollWrites;
+    window.__scrollWrites = null;
+    return values;
+  });
+  assert.equal(writes.length, 1, 'Wordmark makes exactly one native scroll write: ' + JSON.stringify(writes));
+  assert.deepEqual(writes[0][0], { top: 0, behavior });
+}
 async function waitNative(page, count) {
   await page.waitForFunction(
     (count) => window.__nativeTransitions.length === count && window.__nativeTransitions.at(-1).finished,
@@ -242,11 +263,13 @@ async function run(engine, browser, viewport, fallback = false, highDensity = fa
   const prior = await historyIndex(page);
   const beforeOverview = (await events(page)).length;
   await probe(page, 'route');
+  await startScrollWrites(page);
   await wordmark.click();
   await page.waitForFunction(
     () => location.hash === '' && !document.documentElement.dataset.sectionJump && window.scrollY === 0,
   );
   const overview = await finish(page);
+  await finishScrollWrites(page, 'smooth');
   assert.ok(new Set(overview.map((s) => s.scroll)).size >= 3, 'Home wordmark smoothly scrolls to overview');
   assertNoLiveFade(overview);
   assert.ok(
@@ -335,6 +358,17 @@ async function run(engine, browser, viewport, fallback = false, highDensity = fa
   assert.equal((await events(page)).length, reducedCount, 'Reduced mode suppresses native snapshots');
   await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
   await drawer.waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => window.scrollY > 100);
+  const reducedOverviewCount = (await events(page)).length;
+  const reducedOverviewIndex = await historyIndex(page);
+  await startScrollWrites(page);
+  await wordmark.click();
+  await page.waitForFunction(
+    () => location.hash === '' && window.scrollY === 0 && !document.documentElement.dataset.sectionJump,
+  );
+  await finishScrollWrites(page, 'instant');
+  assert.equal((await events(page)).length, reducedOverviewCount);
+  assert.equal(await historyIndex(page), reducedOverviewIndex + 1);
   await direct(page, bodyLink, 'home', 'good-things', false);
   console.log(
     engine +

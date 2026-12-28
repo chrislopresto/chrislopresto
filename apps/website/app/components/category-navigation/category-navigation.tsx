@@ -23,8 +23,10 @@ export function CategoryMark({ item, size = 28 }: { item: CategoryItem; size?: n
 
 /** Let the mounted category page handle deliberate motion; otherwise keep
  * ordinary native links (including reduced motion and no-JS navigation). */
-export function requestCategoryJump(id: string, focus = false) {
-  return !window.dispatchEvent(new CustomEvent('site-category-jump', { cancelable: true, detail: { id, focus } }));
+export function requestCategoryJump(id: string, focus = false, nativeOverview = false) {
+  return !window.dispatchEvent(
+    new CustomEvent('site-category-jump', { cancelable: true, detail: { id, focus, nativeOverview } }),
+  );
 }
 
 export function CategoryNavigation({
@@ -193,6 +195,8 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     let lock: AnchorLock | null = null;
     let pendingScroll = false;
     let scrollFrame = 0;
+    let nativeOverviewScrolling = false;
+    let finishNativeOverview: (() => void) | null = null;
 
     const isModalOpen = () => !!document.querySelector('.site-menu-popup, [cmdk-dialog]');
     const measure = () => {
@@ -207,7 +211,10 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       setActiveSection(id);
       window.dispatchEvent(new CustomEvent('site-category-change', { detail: { page, id } }));
     };
-    const clearLock = () => {
+    const clearLock = (cancelNative = false) => {
+      if (cancelNative && nativeOverviewScrolling) window.scrollTo({ top: window.scrollY, behavior: 'instant' });
+      nativeOverviewScrolling = false;
+      finishNativeOverview = null;
       lock = null;
       window.clearTimeout(settleTimer);
       window.cancelAnimationFrame(scrollFrame);
@@ -316,9 +323,10 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       schedule();
     };
     const onJump = (event: Event) => {
-      const { id, focus } = (event as CustomEvent<{ id?: unknown; focus?: boolean }>).detail ?? {};
+      const { id, focus, nativeOverview } =
+        (event as CustomEvent<{ id?: unknown; focus?: boolean; nativeOverview?: boolean }>).detail ?? {};
       if (typeof id !== 'string' || (id !== 'overview' && !validIds.has(id))) return;
-      clearLock();
+      clearLock(true);
       lockTo(id);
       const root = document.documentElement;
       const target = id === 'overview' ? content : document.getElementById(id);
@@ -358,6 +366,45 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
         if (lock) lock.settledY = window.scrollY;
         return;
       }
+      // The home wordmark is different from section/breadcrumb navigation:
+      // leave the scroll to WebKit's own compositor (including its dynamic
+      // browser chrome), rather than driving it with repeated JS scrollTo
+      // writes. Retain our URL/history lock until the native scroll settles.
+      if (id === 'overview' && nativeOverview) {
+        if (from <= 1) {
+          if (lock) lock.settledY = from;
+          return;
+        }
+        root.dataset.sectionJump = 'true';
+        window.clearTimeout(settleTimer);
+        nativeOverviewScrolling = true;
+        const finish = () => {
+          if (!nativeOverviewScrolling) return;
+          nativeOverviewScrolling = false;
+          finishNativeOverview = null;
+          window.cancelAnimationFrame(scrollFrame);
+          scrollFrame = 0;
+          delete root.dataset.sectionJump;
+          if (window.scrollY <= 1) {
+            if (lock) lock.settledY = window.scrollY;
+          } else {
+            clearLock();
+            schedule(true);
+          }
+        };
+        finishNativeOverview = finish;
+        let start: number | undefined;
+        const monitor = (now: number) => {
+          start ??= now;
+          // Native scrollend is preferred; only observe the position on
+          // older browsers. A bounded timeout releases a cancelled flight.
+          if (window.scrollY <= 1 || now - start > 2000) finish();
+          else scrollFrame = window.requestAnimationFrame(monitor);
+        };
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollFrame = window.requestAnimationFrame(monitor);
+        return;
+      }
       const distance = Math.abs(destination() - from);
       const minimum = Number.parseFloat(motionScale.sectionMin);
       const maximum = Number.parseFloat(motionScale.sectionMax);
@@ -387,10 +434,13 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       scrollFrame = window.requestAnimationFrame(step);
     };
     const onScroll = () => schedule(true);
+    const onScrollEnd = () => {
+      if (window.scrollY <= 1) finishNativeOverview?.();
+    };
     const motionObserver = new MutationObserver(() => {
       const root = document.documentElement;
       if (root.dataset.motion === 'reduced' && root.dataset.sectionJump) {
-        clearLock();
+        clearLock(true);
         schedule(true);
       }
     });
@@ -399,7 +449,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     const onIntent = () => {
       if (!isModalOpen()) {
         const wasAnimating = !!scrollFrame;
-        clearLock();
+        clearLock(true);
         if (wasAnimating) schedule(true);
       }
     };
@@ -422,6 +472,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
     if (header) observer.observe(header);
     if (dock) observer.observe(dock);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scrollend', onScrollEnd, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('hashchange', readLocation);
     window.addEventListener('popstate', onPopState);
@@ -439,6 +490,7 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       window.cancelAnimationFrame(initialFrame);
       window.clearTimeout(settleTimer);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scrollend', onScrollEnd);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('hashchange', readLocation);
       window.removeEventListener('popstate', onPopState);

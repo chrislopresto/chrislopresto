@@ -198,7 +198,7 @@ export function Main() {
           className="site-home-link"
           onClick={(event) => {
             if (!home || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            if (requestCategoryJump('overview', event.detail === 0)) event.preventDefault();
+            if (requestCategoryJump('overview', event.detail === 0, true)) event.preventDefault();
           }}
         >
           <Wordmark as={home ? 'h1' : 'span'} variant="name-registration" className="site-header-mark" />
