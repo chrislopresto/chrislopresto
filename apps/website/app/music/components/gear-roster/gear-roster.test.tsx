@@ -27,6 +27,20 @@ describe('GearRoster', () => {
     expect(
       images.every((image) => image.naturalWidth > 0 && Math.max(image.naturalWidth, image.naturalHeight) <= 420),
     ).toBe(true);
+    for (const image of images) {
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const alpha = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let transparent = 0;
+      for (let pixel = 3; pixel < alpha.length; pixel += 4) {
+        if (alpha[pixel] === 0) transparent++;
+      }
+      // Actual transparent, model-shaped images, not a white rectangle.
+      expect(transparent / (canvas.width * canvas.height)).toBeGreaterThan(0.03);
+    }
     expect(roster.querySelector('[data-gear-art="past-keyboards"] .music-gear-items')?.children).toHaveLength(6);
     expect(screen.getByText('(no keytars, sadly)')).toBeTruthy();
   });

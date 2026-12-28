@@ -325,9 +325,9 @@ export const techHighlights = [
   'Extensive software background.',
 ];
 
-import gearPiano from '../images/good-things/mosaic/shigeru-kawai-sk-3.webp';
-import gearYC88 from '../images/good-things/mosaic/yamaha-yc88.webp';
-import gearMiniFreak from '../images/good-things/mosaic/arturia-minifreak-49.webp';
+import gearPiano from './images/gear/shigeru-kawai-sk-3.webp';
+import gearYC88 from './images/gear/yamaha-yc88.webp';
+import gearMiniFreak from './images/gear/arturia-minifreak-49.webp';
 import gearNordElectro from './images/gear/nord-electro-4.webp';
 import gearLakland from './images/gear/lakland-dj-4.webp';
 import gearTaylor from './images/gear/taylor-614ce.webp';

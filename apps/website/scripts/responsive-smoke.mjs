@@ -1223,6 +1223,26 @@ async function runSharedChecks() {
           images.every((image) => image.naturalWidth > 0 && Math.max(image.naturalWidth, image.naturalHeight) <= 420),
         ),
       );
+      assert.ok(
+        await gearSection.locator('.music-gear-roster').evaluate((roster) => {
+          const rows = [...roster.querySelectorAll('.music-gear-instrument')].map((row) => row.getBoundingClientRect());
+          return rows.every((row, index) => index === 0 || row.top >= rows[index - 1].bottom - 1);
+        }),
+        'Gear must remain a single stacked list at every width',
+      );
+      assert.ok(
+        await gearSection.locator('.music-gear-thumbnail').evaluateAll((mounts) =>
+          mounts.every((mount) => {
+            const style = getComputedStyle(mount);
+            return (
+              style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+              style.boxShadow === 'none' &&
+              style.borderTopWidth === '0px'
+            );
+          }),
+        ),
+        'Gear art should not have rectangular mounts',
+      );
       await assertNoOverflow(page, '/music gear', width);
       if (output)
         await gearSection.screenshot({ path: `${output}/music-gear-${width}x${height}.png`, animations: 'disabled' });

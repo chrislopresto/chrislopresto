@@ -70,73 +70,65 @@ function buildArt(kind: GearArtKind) {
       line(4, 18, 27, 18, true);
     }
   } else {
-    // Upright silhouettes: four-string offset solid-body bass vs hollow
-    // acoustic guitar. Shared neck scale, different body and pickups.
+    // Instruments laid horizontally like the keyboards: long neck and fretboard
+    // at the right, distinct acoustic/solid-body shapes to the left.
     const bass = kind === 'bass';
-    const neck = bass ? 12 : 13;
-    rect(neck, 2, neck + 4, 12);
-    line(neck + 1, 3, neck + 1, 12, true);
-    line(neck + 3, 3, neck + 3, 12, true);
-    for (const y of [4, 6, 8, 10]) line(neck, y, neck + 4, y);
+    rect(14, 10, 27, 14);
+    line(15, 11, 27, 11, true);
+    line(15, 13, 27, 13, true);
+    for (const x of [17, 20, 23, 26]) line(x, 10, x, 14);
     if (bass) {
       path([
-        [12, 2],
-        [11, 1],
-        [10, 1],
-        [10, 3],
-        [12, 4],
+        [27, 10],
+        [28, 8],
+        [30, 8],
+        [31, 10],
+        [31, 14],
+        [28, 16],
+        [27, 14],
       ]);
       path([
-        [16, 2],
-        [18, 1],
-        [19, 2],
-        [17, 4],
-        [16, 4],
-      ]);
-      path([
-        [12, 12],
-        [10, 10],
-        [7, 10],
-        [7, 14],
-        [4, 16],
+        [14, 10],
+        [12, 7],
+        [9, 7],
+        [9, 10],
+        [5, 7],
+        [2, 8],
+        [1, 11],
+        [1, 16],
         [4, 19],
-        [7, 22],
-        [12, 23],
-        [18, 23],
-        [23, 21],
-        [25, 18],
-        [22, 15],
-        [21, 11],
-        [18, 11],
-        [16, 13],
+        [8, 19],
+        [12, 17],
+        [14, 14],
       ]);
-      rect(12, 15, 17, 16, true);
-      rect(12, 19, 17, 20);
-      dot(21, 19, true);
-      dot(22, 17, true);
+      rect(9, 11, 10, 15, true);
+      rect(5, 11, 6, 15);
+      dot(9, 17, true);
+      dot(11, 16, true);
     } else {
-      rect(12, 0, 18, 2);
-      dot(11, 1);
-      dot(19, 1);
+      rect(28, 9, 31, 15);
+      dot(29, 8);
+      dot(29, 16);
       path([
-        [13, 12],
-        [9, 11],
-        [6, 13],
-        [6, 15],
-        [9, 16],
-        [5, 19],
-        [6, 22],
-        [10, 23],
-        [20, 23],
-        [24, 21],
-        [25, 19],
-        [21, 16],
-        [24, 14],
-        [22, 12],
-        [17, 12],
+        [14, 10],
+        [13, 7],
+        [10, 6],
+        [8, 7],
+        [7, 9],
+        [4, 6],
+        [1, 8],
+        [0, 11],
+        [0, 15],
+        [1, 18],
+        [4, 20],
+        [7, 17],
+        [8, 19],
+        [10, 20],
+        [13, 18],
+        [14, 14],
       ]);
-      rect(13, 14, 17, 17, true);
-      line(12, 20, 18, 20, true);
+      rect(8, 10, 11, 14, true);
+      line(4, 10, 4, 15, true);
     }
   }
 

@@ -610,16 +610,3 @@
   height: 1.55rem;
   max-width: none;
 }
-
-@media (min-width: 640px) and (max-width: 1039px) {
-  .music-gear-context {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-}
-@media (min-width: 1040px) {
-  .music-gear-grid {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    align-items: start;
-  }
-}
