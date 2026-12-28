@@ -5,7 +5,7 @@ import { useNavigationType, useSearchParams } from 'react-router';
 import { Page } from '../components/page/page';
 import { FilterList } from '../components/filter-list/filter-list';
 import { Mosaic } from '../components/mosaic/mosaic';
-import { things } from '../good-things/good-things';
+import { mosaicImageFor, things } from '../good-things/good-things';
 import type { Thing } from '../good-things/good-things';
 import { externalLinkProps } from '../utilities/link';
 import '../styles/good-things.css';
@@ -500,7 +500,7 @@ export default function Things() {
               key={thing.id}
               itemId={thing.id}
               name={thing.name}
-              image={thing.image}
+              image={mosaicThings.length > 8 ? mosaicImageFor(thing) : thing.image}
               category={thing.tags[0]}
               index={index}
               position={thing.mosaicCrop?.position ?? (thing.tags.includes('books') ? '50% 34%' : undefined)}

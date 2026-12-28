@@ -87,6 +87,17 @@ export type Thing = {
   imageCredit?: { author: string; source?: string; license?: string; licenseUrl?: string; note?: string };
 };
 
+// Only the compact-poster view uses the reduced image set. Detail and list retain originals.
+const mosaicThumbnails = import.meta.glob<string>('../images/good-things/mosaic/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+export function mosaicImageFor(thing: Thing): string {
+  return mosaicThumbnails[`../images/good-things/mosaic/${thing.id}.webp`] ?? thing.image;
+}
+
 export const things: Thing[] = [
   {
     id: 'nomos-ahoi-neomatik-siren-blue',
