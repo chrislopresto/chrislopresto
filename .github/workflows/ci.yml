@@ -10,7 +10,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate and build Worker
+    name: Validate workspace
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # Keep the image version in sync with the exact Playwright lockfile version.
@@ -40,8 +40,35 @@ jobs:
           mise exec -- pnpm --version
           mise exec -- pnpm --filter @chrislopresto/website exec playwright --version
           mise exec -- pnpm --filter @chrislopresto/website exec wrangler --version
-      - name: Validate and build workspace
-        run: mise run ci
+      - name: Test, lint, typecheck and format
+        run: mise run check
+
+  bundle:
+    name: Build Worker and Storybook
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@v5
+        with:
+          version: '2026.12.19'
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(mise exec -- pnpm store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install dependencies
+        run: mise run setup
+      - name: Build website and Storybook once, with Chromatic dependency stats
+        env:
+          STORYBOOK_STATS: '1'
+        run: mise exec -- pnpm --filter @chrislopresto/website run cloudflare:build
+      - name: Verify Storybook dependency graph
+        run: test -s apps/website/build/client/storybook/preview-stats.json
       - name: Validate Workers build without deploying
         run: mise run cloudflare:check
       - name: Package exact Worker and Storybook build
@@ -61,7 +88,7 @@ jobs:
 
   browser:
     name: Browser · ${{ matrix.shard }}
-    needs: validate
+    needs: bundle
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     container:
@@ -132,7 +159,7 @@ jobs:
 
   chromatic:
     name: Publish Chromatic
-    needs: validate
+    needs: bundle
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -175,17 +202,19 @@ jobs:
   build:
     name: build
     if: always()
-    needs: [validate, browser, chromatic]
+    needs: [validate, bundle, browser, chromatic]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - name: Require every CI suite and Chromatic upload
         env:
           VALIDATE: ${{ needs.validate.result }}
+          BUNDLE: ${{ needs.bundle.result }}
           BROWSER: ${{ needs.browser.result }}
           CHROMATIC: ${{ needs.chromatic.result }}
         run: |
-          printf 'Validation: %s\nBrowser shards: %s\nChromatic upload: %s\n' "$VALIDATE" "$BROWSER" "$CHROMATIC"
+          printf 'Validation: %s\nBuild: %s\nBrowser shards: %s\nChromatic upload: %s\n' "$VALIDATE" "$BUNDLE" "$BROWSER" "$CHROMATIC"
           test "$VALIDATE" = success
+          test "$BUNDLE" = success
           test "$BROWSER" = success
           test "$CHROMATIC" = success
