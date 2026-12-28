@@ -32,6 +32,7 @@ function renderThings(path = '/good-things') {
             <main className="site-main">
               <Things />
             </main>
+            <button type="button">After mosaic</button>
           </div>
         ),
       },
@@ -220,6 +221,6 @@ describe('Good Things mosaic and text index', () => {
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => document.activeElement).toBe(tiles[0]);
     await userEvent.keyboard('{Tab}');
-    expect(mosaic.contains(document.activeElement)).toBe(false);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'After mosaic' }));
   });
 });
