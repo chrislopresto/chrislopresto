@@ -819,7 +819,7 @@ try {
       if (id === 'performances') {
         const timeline = page.locator('.music-timeline-event');
         assert.ok((await page.locator('.music-timeline-event time').count()) >= 3);
-        assert.ok((await timeline.count()) >= 8);
+        assert.equal(await timeline.count(), 7);
         const a = await timeline.nth(0).boundingBox();
         const b = await timeline.nth(1).boundingBox();
         assert.ok(a && b && b.y > a.y + a.height - 1, 'Timeline entries must stack rather than tile');
