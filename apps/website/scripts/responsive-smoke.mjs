@@ -479,9 +479,11 @@ try {
     assert.equal(await page.locator('#performance-mtv-asia time').getAttribute('datetime'), '2010-09-04');
     assert.equal(await page.locator('#performance-mekong time').getAttribute('datetime'), '2010');
     assert.equal(await page.locator('#performance-stephanie-white time').getAttribute('datetime'), '2010-08');
-    assert.equal(
-      await page.locator('.music-hero-credential span').evaluate((el) => getComputedStyle(el).whiteSpace),
-      'nowrap',
+    assert.deepEqual(
+      await page.locator('.music-hero-credential span').evaluateAll((elements) =>
+        elements.map((el) => getComputedStyle(el).whiteSpace),
+      ),
+      ['nowrap', 'nowrap'],
     );
     for (const id of ['cbs-morning', 'x-factor', 'mtv-asia']) {
       const still = page.locator(`#performance-${id} .music-performance-stills img`).first();

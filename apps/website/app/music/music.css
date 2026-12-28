@@ -420,6 +420,11 @@
   transform: rotate(-45deg);
   box-shadow: 0 0 0 1px var(--site-background);
 }
+@media (max-width: 359px) {
+  .music-hero-heading .music-dot-art--keyboard {
+    width: 4.25rem;
+  }
+}
 @media (min-width: 560px) {
   .music-photo-gallery {
     columns: 2;
@@ -482,6 +487,8 @@
   .music-hero-copy {
     z-index: 1;
     width: 35%;
+    align-self: start;
+    padding-block-start: clamp(1.5rem, 4vw, 3rem);
     padding-inline: clamp(1rem, 3vw, 2.5rem) 0;
     box-sizing: border-box;
     color: #fffdf8;
@@ -501,6 +508,7 @@
   }
   .music-hero-heading .music-dot-art--keyboard {
     width: clamp(4.75rem, 10vw, 8rem);
+    filter: drop-shadow(0 0 0.5px rgb(255 253 248 / 60%));
   }
   .music-performance-timeline {
     display: grid;

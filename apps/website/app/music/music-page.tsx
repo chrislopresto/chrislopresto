@@ -422,7 +422,7 @@ export function MusicPage() {
             <div>
               <h1 id="music-title">Music</h1>
               <p className="music-hero-credential">
-                Session musician · <span>keyboards / vocals</span>
+                <span>Session musician ·</span> <span>keyboards / vocals</span>
               </p>
             </div>
             <MusicDotArt kind="keyboard" />
