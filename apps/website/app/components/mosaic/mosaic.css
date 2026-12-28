@@ -44,7 +44,7 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  padding: 1px;
+  padding: 0;
   overflow: hidden;
   cursor: pointer;
   background: color-mix(
@@ -65,7 +65,7 @@
   background-image: radial-gradient(circle, var(--site-color-black) 0.55px, transparent 0.75px);
   background-size: 3px 3px;
   mix-blend-mode: multiply;
-  opacity: 0.14;
+  opacity: 0.17;
 }
 
 .mosaic-tile img {
@@ -74,9 +74,18 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: var(--mosaic-crop-position, 50% 50%);
+  transform: scale(var(--mosaic-crop-zoom, 1));
+  transform-origin: var(--mosaic-crop-position, 50% 50%);
+  filter: contrast(1.1) saturate(1.08);
   mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+.mosaic[data-density='sparse'] .mosaic-tile img {
+  object-fit: contain;
+  transform: none;
 }
 
 .mosaic-tile:focus-visible {
@@ -88,7 +97,7 @@
 
 @media (hover: hover) {
   .mosaic-tile:hover img {
-    filter: contrast(1.05);
+    filter: contrast(1.16) saturate(1.12);
   }
 }
 

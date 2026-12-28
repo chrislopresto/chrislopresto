@@ -101,6 +101,7 @@ for (const [engine, launcher] of [
         hitAreas.every(([w, h]) => w >= 24 && h >= 24),
         'All compact pictures meet the 24px minimum pointer target',
       );
+      assert.ok(await mosaic.locator('img').evaluateAll((images) => images.every((image) => getComputedStyle(image).objectFit === 'cover')), 'Poster thumbnails crop tightly');
       const hero = await mosaic.boundingBox();
       assert.ok(hero.height <= 480, 'All things fit in one compact hero');
       if (width === 390 || width === 1440) {
@@ -115,6 +116,7 @@ for (const [engine, launcher] of [
       await dialog.waitFor();
       assert.equal(await dialog.getByRole('img').count(), 1);
       await dialog.getByRole('img').evaluate((image) => image.decode());
+      assert.equal(await dialog.getByRole('img').evaluate((image) => getComputedStyle(image).objectFit), 'contain');
       await dialog.getByText('Sounds (and looks) absolutely beautiful.').waitFor();
       await dialog.getByRole('link', { name: 'Learn more about Shigeru Kawai SK-3 Grand Piano' }).waitFor();
       await noOverflow(page, `${engine} details ${width}`);

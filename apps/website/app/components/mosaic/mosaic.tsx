@@ -7,10 +7,13 @@ type MosaicItemProps = {
   image: string;
   category: string;
   index: number;
+  position?: string;
+  zoom?: number;
   onClick: MouseEventHandler<HTMLButtonElement>;
 };
 
-function Item({ name, image, category, index, onClick }: MosaicItemProps) {
+function Item({ name, image, category, index, position, zoom, onClick }: MosaicItemProps) {
+  const crop = { '--mosaic-crop-position': position, '--mosaic-crop-zoom': zoom } as CSSProperties;
   return (
     <li className="mosaic-item things-gallery-item" data-tag={category}>
       <button
@@ -21,7 +24,7 @@ function Item({ name, image, category, index, onClick }: MosaicItemProps) {
         aria-haspopup="dialog"
         onClick={onClick}
       >
-        <img src={image} alt="" loading={index < 20 ? 'eager' : 'lazy'} decoding="async" />
+        <img src={image} alt="" style={crop} loading={index < 20 ? 'eager' : 'lazy'} decoding="async" />
       </button>
     </li>
   );

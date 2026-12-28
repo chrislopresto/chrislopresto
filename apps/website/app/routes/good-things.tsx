@@ -388,6 +388,8 @@ export default function Things() {
               image={thing.image}
               category={thing.tags[0]}
               index={index}
+              position={thing.mosaicCrop?.position ?? (thing.tags.includes('books') ? '50% 34%' : undefined)}
+              zoom={thing.mosaicCrop?.zoom}
               onClick={(event) => showDetail(thing, event.currentTarget)}
             />
           ))}

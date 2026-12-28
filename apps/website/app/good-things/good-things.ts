@@ -79,6 +79,7 @@ export type Thing = {
   link?: string;
   tags: string[];
   linkText?: string;
+  mosaicCrop?: { position?: string; zoom?: number };
   recipe?: { ingredients: string[]; method: string };
   imageCredit?: { author: string; source?: string; license?: string; licenseUrl?: string; note?: string };
 };
@@ -87,6 +88,7 @@ export const things: Thing[] = [
   {
     id: 'nomos-ahoi-neomatik-siren-blue',
     name: 'NOMOS Ahoi Neomatik Siren Blue',
+    mosaicCrop: { position: '50% 50%', zoom: 1.18 },
     description: 'Blue moon watch.',
     image: nomosAhoiNeomatikSirenBlue,
     link: 'https://nomos-glashuette.com/en-us/ahoi/ahoi-neomatik-siren-blue-562',
@@ -95,6 +97,7 @@ export const things: Thing[] = [
   {
     id: 'el-yucateco-green-chile-habanero',
     name: 'El Yucateco Green Chile Habanero Hot Sauce',
+    mosaicCrop: { position: '50% 48%', zoom: 1.25 },
     description: 'Green goto hot sauce.',
     image: elYucatecoGreenChileHabanero,
     link: 'https://www.hotsauce.com/El-Yucateco-Salsa-Picante-De-Chile-Habanero-Green',
@@ -103,6 +106,7 @@ export const things: Thing[] = [
   {
     id: 'lochby-pocket-notebook',
     name: 'Lochby Pocket Notebooks (Dot Grid)',
+    mosaicCrop: { position: '50% 45%', zoom: 1.1 },
     description: 'Nice notebook.',
     image: lochbyPocketNotebook,
     link: 'https://www.lochby.com/collections/notebooks/products/pocket-size-notebooks',
@@ -143,6 +147,7 @@ export const things: Thing[] = [
   {
     id: 'tactile-turn-slim-switch-pen',
     name: 'Tactile Turn Slim Switch Pen',
+    mosaicCrop: { position: '50% 50%', zoom: 1.12 },
     description: 'Ideas click.',
     image: tactileTurnSlimSwitchPen,
     link: 'https://tactileturn.com/products/slim-switch-pen?variant=52409866781040',
@@ -151,6 +156,7 @@ export const things: Thing[] = [
   {
     id: 'breitling-superocean',
     name: 'Breitling Superocean',
+    mosaicCrop: { position: '50% 50%', zoom: 1.55 },
     description: 'White water watch.',
     image: breitlingSuperocean,
     link: 'https://www.breitling.com/mm-en/watches/superocean/superocean-automatic-42/A17366D81A1A1/',
@@ -228,6 +234,7 @@ export const things: Thing[] = [
   {
     id: 'yamaha-yc88',
     name: 'Yamaha YC88',
+    mosaicCrop: { position: '50% 50%' },
     description: 'Piano feel, drawbar organs, and hands-on stage controls.',
     image: yamahaYC88,
     link: 'https://usa.yamaha.com/musical-instruments/keyboards/products/stagekeyboards/yc/',
@@ -240,6 +247,7 @@ export const things: Thing[] = [
   {
     id: 'arturia-minifreak-49',
     name: 'Arturia MiniFreak 49',
+    mosaicCrop: { position: '55% 48%' },
     description: 'Two digital sound engines, analog filtering, and an expressive keyboard.',
     image: arturiaMiniFreak,
     link: 'https://www.arturia.com/products/hardware-synths/minifreak-49/overview',
@@ -270,6 +278,7 @@ export const things: Thing[] = [
   {
     id: 'kef-speakers',
     name: 'KEF R6 Meta',
+    mosaicCrop: { position: '50% 45%', zoom: 1.05 },
     description: 'Three-way loudspeakers for music and movies.',
     image: kefSpeakers,
     link: 'https://us.kef.com/products/r6-meta',
@@ -278,6 +287,7 @@ export const things: Thing[] = [
   {
     id: 'yeti-tumblers',
     name: 'YETI tumblers',
+    mosaicCrop: { position: '50% 50%', zoom: 2 },
     description: 'Ceramic-lined. Textured on the outside.',
     image: yetiTumblers,
     link: 'https://www.yeti.com/drinkware/barware/21071508286.html',
@@ -287,6 +297,7 @@ export const things: Thing[] = [
   {
     id: 'subaru-impreza',
     name: 'Subaru Impreza hatchback',
+    mosaicCrop: { position: '67% 50%', zoom: 1.04 },
     description: 'The hatchback I adore.',
     image: subaruImpreza,
     link: 'https://www.subaru.com/services/vehicles/pdf/trimComparison/2019/IMP',
@@ -295,6 +306,7 @@ export const things: Thing[] = [
   {
     id: 'cafe-du-monde-coffee-chicory',
     name: 'Café du Monde coffee and chicory',
+    mosaicCrop: { position: '50% 48%', zoom: 1.08 },
     description: 'My first coffee. I was a late bloomer.',
     image: cafeDuMonde,
     link: 'https://shop.cafedumonde.com/product/coffee-beignets/cafe-du-monde-coffee-and-chicory/',
@@ -322,6 +334,7 @@ export const things: Thing[] = [
   {
     id: 'old-fashioned',
     name: 'Old Fashioned',
+    mosaicCrop: { position: '50% 49%', zoom: 1.1 },
     description: 'Whiskey, bitters, sugar, and an orange twist.',
     image: oldFashioned,
     link: 'https://iba-world.com/iba-cocktail/old-fashioned/',
@@ -330,6 +343,7 @@ export const things: Thing[] = [
   {
     id: 'negroni',
     name: 'Negroni',
+    mosaicCrop: { position: '50% 49%', zoom: 1.1 },
     description: 'My version of the classic.',
     image: negroni,
     link: 'https://youtu.be/lgy6vEX_hQg?t=92&is=4rx8PTNCY3JKyjeg',
@@ -361,6 +375,7 @@ export const things: Thing[] = [
   {
     id: 'readwise',
     name: 'Readwise',
+    mosaicCrop: { position: '50% 50%', zoom: 1.05 },
     description: 'Save highlights and revisit what you read.',
     image: readwise,
     link: 'https://readwise.io/',
@@ -383,6 +398,7 @@ export const things: Thing[] = [
   {
     id: 'cloudflare',
     name: 'Cloudflare',
+    mosaicCrop: { position: '50% 50%', zoom: 1.05 },
     description: 'Tools for deploying, securing, and delivering websites.',
     image: cloudflare,
     link: 'https://www.cloudflare.com/',
@@ -391,6 +407,7 @@ export const things: Thing[] = [
   {
     id: 'wall-e',
     name: 'WALL-E',
+    mosaicCrop: { position: '50% 44%' },
     description: 'A little robot with a big heart.',
     image: wallE,
     link: 'https://movies.disney.com/wall-e',
@@ -403,6 +420,7 @@ export const things: Thing[] = [
   {
     id: 'spirited',
     name: 'Spirited',
+    mosaicCrop: { position: '50% 39%' },
     description: 'A musical twist on A Christmas Carol.',
     image: spirited,
     link: 'https://tv.apple.com/us/movie/spirited/umc.cmc.3lp7wqowerzdbej98tveildi3',
@@ -415,6 +433,7 @@ export const things: Thing[] = [
   {
     id: 'spinal-tap',
     name: 'This Is Spinal Tap',
+    mosaicCrop: { position: '50% 28%' },
     description: 'The absurdity of being in a band.',
     image: spinalTap,
     link: 'https://www.criterion.com/films/317-this-is-spinal-tap',
@@ -440,6 +459,7 @@ export const things: Thing[] = [
   {
     id: 'peter-gabriel',
     name: 'Peter Gabriel',
+    mosaicCrop: { position: '57% 46%' },
     description: 'Inventive songwriting and production.',
     image: peterGabriel,
     link: 'https://petergabriel.com/',
@@ -455,6 +475,7 @@ export const things: Thing[] = [
   {
     id: 'sara-bareilles',
     name: 'Sara Bareilles',
+    mosaicCrop: { position: '45% 23%' },
     description: 'A pianist, songwriter, and unmistakable voice.',
     image: saraBareilles,
     link: 'https://sarabmusic.com/',
@@ -470,6 +491,7 @@ export const things: Thing[] = [
   {
     id: 'tears-for-fears',
     name: 'Tears for Fears',
+    mosaicCrop: { position: '50% 45%' },
     description: 'Big melodies and beautifully layered arrangements.',
     image: tearsForFears,
     link: 'https://tearsforfears.com/',
@@ -486,6 +508,7 @@ export const things: Thing[] = [
   {
     id: 'agents-of-good-roots',
     name: 'Agents of Good Roots',
+    mosaicCrop: { position: '50% 34%' },
     description: 'Rock with a jazz sensibility.',
     image: agentsOfGoodRoots,
     link: 'https://www.agentsofgoodroots.com/',
@@ -512,6 +535,7 @@ export const things: Thing[] = [
   {
     id: 'bjork',
     name: 'Björk',
+    mosaicCrop: { position: '50% 20%' },
     description: 'My all-time favorite.',
     image: bjork,
     link: 'https://www.bjork.com/',
@@ -527,6 +551,7 @@ export const things: Thing[] = [
   {
     id: 'bill-evans',
     name: 'Bill Evans',
+    mosaicCrop: { position: '50% 28%' },
     description: 'Lyrical, harmonically rich jazz piano.',
     image: billEvans,
     link: 'https://www.billevanspiano.com/',
@@ -542,6 +567,7 @@ export const things: Thing[] = [
   {
     id: 'brad-mehldau',
     name: 'Brad Mehldau',
+    mosaicCrop: { position: '50% 36%' },
     description: 'Jazz piano with a wide musical vocabulary.',
     image: bradMehldau,
     link: 'https://www.bradmehldaumusic.com/',
@@ -557,6 +583,7 @@ export const things: Thing[] = [
   {
     id: 'keith-jarrett',
     name: 'Keith Jarrett',
+    mosaicCrop: { position: '50% 38%' },
     description: 'Improvisation as an art form.',
     image: keithJarrett,
     link: 'https://ecmrecords.com/artists/keith-jarrett/',
@@ -572,6 +599,7 @@ export const things: Thing[] = [
   {
     id: 'miles-davis',
     name: 'Miles Davis',
+    mosaicCrop: { position: '50% 32%' },
     description: 'Always moving music forward.',
     image: milesDavis,
     link: 'https://milesdavis.com/',
@@ -587,6 +615,7 @@ export const things: Thing[] = [
   {
     id: 'john-denver',
     name: 'John Denver',
+    mosaicCrop: { position: '50% 28%' },
     description: 'Songs full of warmth and open spaces.',
     image: johnDenver,
     link: 'https://johndenver.com/',
@@ -602,6 +631,7 @@ export const things: Thing[] = [
   {
     id: 'bela-fleck-and-the-flecktones',
     name: 'Béla Fleck & the Flecktones',
+    mosaicCrop: { position: '48% 37%' },
     description: 'Banjo, bass, and genre-defying musicianship.',
     image: belaFleck,
     link: 'https://www.flecktones.com/',
@@ -617,6 +647,7 @@ export const things: Thing[] = [
   {
     id: 'mutemath',
     name: 'MUTEMATH',
+    mosaicCrop: { position: '50% 34%' },
     description: 'Restlessly inventive.',
     image: mutemath,
     link: 'https://www.mutemath.com/',
@@ -632,6 +663,7 @@ export const things: Thing[] = [
   {
     id: 'radiohead',
     name: 'Radiohead',
+    mosaicCrop: { position: '50% 43%' },
     description: 'Beautifully restless.',
     image: radiohead,
     link: 'https://www.radiohead.com/',
@@ -663,6 +695,7 @@ export const things: Thing[] = [
   {
     id: 'sting',
     name: 'Sting',
+    mosaicCrop: { position: '50% 30%' },
     description: 'A singular voice and songwriting sensibility.',
     image: sting,
     link: 'https://sting.com/pages/biography',
@@ -678,6 +711,7 @@ export const things: Thing[] = [
   {
     id: 'chris-thile',
     name: 'Chris Thile',
+    mosaicCrop: { position: '50% 28%' },
     description: 'Mandolin without boundaries.',
     image: chrisThile,
     link: 'https://www.christhile.com/',
@@ -693,6 +727,7 @@ export const things: Thing[] = [
   {
     id: 'brahms-german-requiem',
     name: 'Brahms — A German Requiem',
+    mosaicCrop: { position: '50% 23%' },
     description: 'A deeply humane choral work.',
     image: brahmsRequiem,
     link: 'https://www.laphil.com/works/a-german-requiem',
@@ -759,6 +794,7 @@ export const things: Thing[] = [
   {
     id: 'samsung-frame',
     name: 'Samsung Frame TV',
+    mosaicCrop: { position: '50% 45%' },
     description: 'A TV that doubles as art.',
     image: samsungFrame,
     link: 'https://www.samsung.com/us/lifestyle-tvs/the-frame/highlights/',
