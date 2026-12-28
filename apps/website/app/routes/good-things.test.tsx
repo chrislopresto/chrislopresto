@@ -45,7 +45,11 @@ function renderThings(path = '/good-things') {
 describe('Good Things mosaic and text index', () => {
   it('packs a bounded rectangle without gaps, overlap, or reordered top-left anchors', () => {
     for (const count of [1, 4, 13, 69, 71, 100]) {
-      for (const [ratio, density] of [[1.4, 1.2], [1.9, 1.6], [2.4, 2]]) {
+      for (const [ratio, density] of [
+        [1.4, 1.2],
+        [1.9, 1.6],
+        [2.4, 2],
+      ]) {
         const layout = calculateMosaicLayout(count, ratio, density);
         expect(layout.rectangles).toHaveLength(count);
         const occupancy = new Uint8Array(layout.rows * layout.columns);

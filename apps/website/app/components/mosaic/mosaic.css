@@ -115,7 +115,6 @@
     grid-template-areas: var(--mosaic-tablet-areas);
     aspect-ratio: 1.9;
   }
-
 }
 
 @media (min-width: 64rem) {
@@ -125,5 +124,4 @@
     grid-template-areas: var(--mosaic-desktop-areas);
     aspect-ratio: 2.4;
   }
-
 }

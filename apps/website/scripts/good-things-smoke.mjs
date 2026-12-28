@@ -107,7 +107,10 @@ for (const [engine, launcher] of [
           .evaluateAll((images) => images.every((image) => getComputedStyle(image).objectFit === 'cover')),
         'Poster thumbnails crop tightly',
       );
-      assert.ok(new Set(hitAreas.map(([w, h]) => `${Math.round(w)}×${Math.round(h)}`)).size >= 3, 'The mosaic varies tile dimensions');
+      assert.ok(
+        new Set(hitAreas.map(([w, h]) => `${Math.round(w)}×${Math.round(h)}`)).size >= 3,
+        'The mosaic varies tile dimensions',
+      );
       const hero = await mosaic.boundingBox();
       assert.ok(hero.height <= 480, 'All things fit in one compact hero');
       if (width === 390 || width === 1440) {

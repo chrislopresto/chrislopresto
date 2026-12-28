@@ -145,7 +145,13 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
         dismiss();
       }}
       onAnimationEnd={(event) => {
-        if (event.target === dialog.current && event.animationName === 'thing-detail-out' && !event.pseudoElement && closingRef.current) closeNow();
+        if (
+          event.target === dialog.current &&
+          event.animationName === 'thing-detail-out' &&
+          !event.pseudoElement &&
+          closingRef.current
+        )
+          closeNow();
       }}
       onClick={(event) => {
         const element = dialog.current;

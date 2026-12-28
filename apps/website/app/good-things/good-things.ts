@@ -926,7 +926,10 @@ export const things: Thing[] = [
     image: billyJoel,
     link: 'https://www.billyjoel.com/',
     tags: ['music'],
-    imageCredit: { author: 'The Stranger album artwork · Jim Haughton', source: 'https://www.billyjoel.com/music/stranger/' },
+    imageCredit: {
+      author: 'The Stranger album artwork · Jim Haughton',
+      source: 'https://www.billyjoel.com/music/stranger/',
+    },
   },
   {
     id: 'elton-john',
@@ -935,6 +938,9 @@ export const things: Thing[] = [
     image: eltonJohn,
     link: 'https://www.eltonjohn.com/',
     tags: ['music'],
-    imageCredit: { author: 'Goodbye Yellow Brick Road album artwork · Ian Beck', source: 'https://www.eltonjohn.com/stories/goodbye-yellow-brick-road-45' },
+    imageCredit: {
+      author: 'Goodbye Yellow Brick Road album artwork · Ian Beck',
+      source: 'https://www.eltonjohn.com/stories/goodbye-yellow-brick-road-45',
+    },
   },
 ];
