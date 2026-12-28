@@ -26,6 +26,7 @@ import { musicCategories, musicSectionFromHash } from './music-navigation';
 import { CategoryNavigation, useCategorySection } from '../components/category-navigation/category-navigation';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import stagePhoto from './images/music-stage-muted-cropped.webp';
+import stagePanorama from './images/music-stage-panorama.webp';
 import studioSoloPhoto from './images/chris-lopresto-studio-solo.jpg';
 import lettermanRigPhoto from './images/chris-lopresto-letterman-rig.jpg';
 import salvagePhoto from './images/chris-lopresto-salvage.jpg';
@@ -432,13 +433,16 @@ export function MusicPage() {
           </div>
         </div>
         <figure className="music-stage-portrait">
-          <img
-            src={stagePhoto}
-            alt="Chris LoPresto playing a Yamaha keyboard onstage beside strings of lights"
-            width={1600}
-            height={1000}
-            fetchPriority="high"
-          />
+          <picture>
+            <source media="(min-width: 900px)" srcSet={stagePanorama} width={2200} height={880} />
+            <img
+              src={stagePhoto}
+              alt="Chris LoPresto playing a Yamaha keyboard onstage beside strings of lights"
+              width={1600}
+              height={1000}
+              fetchPriority="high"
+            />
+          </picture>
         </figure>
       </section>
 

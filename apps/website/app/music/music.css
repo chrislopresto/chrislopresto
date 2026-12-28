@@ -22,6 +22,11 @@
     4px 4px 0 var(--site-color-pink),
     6px 6px 0 var(--site-color-gold);
 }
+.music-stage-portrait picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .music-stage-portrait img {
   display: block;
   width: 100%;
@@ -451,6 +456,52 @@
   }
 }
 @media (min-width: 900px) {
+  /* Preserve the negative space in the panoramic photo as the intro's backdrop. */
+  .music-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    align-items: center;
+    isolation: isolate;
+  }
+  .music-stage-portrait,
+  .music-hero-copy {
+    grid-area: 1 / 1;
+  }
+  .music-stage-portrait {
+    position: relative;
+    aspect-ratio: 5 / 2;
+    min-height: 18rem;
+  }
+  .music-stage-portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgb(6 12 25 / 84%) 0%, rgb(6 12 25 / 54%) 26%, transparent 43%);
+  }
+  .music-hero-copy {
+    z-index: 1;
+    width: 35%;
+    padding-inline: clamp(1rem, 3vw, 2.5rem) 0;
+    box-sizing: border-box;
+    color: #fffdf8;
+  }
+  .music-hero-heading {
+    display: grid;
+    justify-content: start;
+    gap: var(--site-spacing-xs);
+  }
+  .music-hero-heading h1,
+  .music-hero-credential,
+  .music-hero-copy .music-dot-art {
+    color: #fffdf8;
+  }
+  .music-hero-copy .music-secondary-info {
+    color: #e4e8ec;
+  }
+  .music-hero-heading .music-dot-art--keyboard {
+    width: clamp(4.75rem, 10vw, 8rem);
+  }
   .music-performance-timeline {
     display: grid;
     grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
