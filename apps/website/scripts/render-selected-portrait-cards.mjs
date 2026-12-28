@@ -24,7 +24,7 @@ const expected = {
 
 const browser = await chromium.launch({ headless: true });
 try {
-  for (const deviceScaleFactor of [1, 2]) {
+  for (const deviceScaleFactor of process.env.RENDER_SELECTED_PORTRAITS === 'false' ? [1] : [1, 2]) {
     const context = await browser.newContext({
       viewport: { width: 1600, height: 1400 },
       deviceScaleFactor,
@@ -68,11 +68,27 @@ try {
         assert.equal(text, card === 'home' ? 'Engineering leader.\nMusician.' : 'Deep Thoughts.\nAllegedly.');
         await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         if (deviceScaleFactor === 1) {
-          await preview.screenshot({
+          // Exact integer-pixel origin avoids locator screenshot rounding
+          // when the responsive page heading sits on a fractional CSS pixel.
+          await preview.evaluate((element) => {
+            element.style.position = 'fixed';
+            element.style.left = '0';
+            element.style.top = '0';
+            element.style.zIndex = '9999';
+          });
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.screenshot({
+            clip: { x: 0, y: 0, width: 1200, height: 630 },
             path: output + card + '-v6-' + palette + '.jpg',
             type: 'jpeg',
             quality: 90,
             animations: 'disabled',
+          });
+          await preview.evaluate((element) => {
+            element.style.removeProperty('position');
+            element.style.removeProperty('left');
+            element.style.removeProperty('top');
+            element.style.removeProperty('z-index');
           });
         } else {
           // Flatten the approved treatment onto its chosen palette paper.

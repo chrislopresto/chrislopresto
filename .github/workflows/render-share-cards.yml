@@ -13,6 +13,7 @@ jobs:
       options: --ipc=host
     env:
       HUSKY: '0'
+      RENDER_SELECTED_PORTRAITS: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v5
@@ -35,9 +36,8 @@ jobs:
           mise exec -- pnpm --filter @chrislopresto/website exec node scripts/render-selected-portrait-cards.mjs http://127.0.0.1:8787
       - uses: actions/upload-artifact@v4
         with:
-          name: selected-portrait-share-artwork
+          name: selected-portrait-share-cards-exact
           path: |
             apps/website/public/sharing/*-v6-*.jpg
-            apps/website/public/press-kit/chris-lopresto-selected-*.png
           if-no-files-found: error
           retention-days: 2
