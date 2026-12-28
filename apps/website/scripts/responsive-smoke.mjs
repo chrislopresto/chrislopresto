@@ -29,6 +29,15 @@ async function waitForSectionScroll(page) {
   await page.waitForFunction(() => !document.documentElement.dataset.sectionJump);
 }
 
+async function scrollAsReader(page, target, block = 'start') {
+  // Real reader intent releases explicit-anchor locks. Position directly
+  // afterward so this test is about the active section, not wheel distance.
+  const viewport = page.viewportSize();
+  await page.mouse.move(8, Math.floor(viewport.height / 2));
+  await page.mouse.wheel(0, 1);
+  await target.evaluate((el, block) => el.scrollIntoView({ block, behavior: 'instant' }), block);
+}
+
 async function waitForDrawerEntrance(page) {
   await page.waitForFunction(() => {
     const panel = document.querySelector('.site-menu-popup[data-open]');
@@ -367,7 +376,7 @@ try {
       // Home has four primary sections. The original three biographies are
       // visible as subsections of Bio and do not compete with Music's page preview.
       const homeNav = page.getByRole('navigation', { name: 'Home sections' });
-      await homeNav.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await scrollAsReader(page, homeNav, 'center');
       await page.locator('.home-current-section').waitFor({ state: 'hidden' });
       assert.equal(await homeNav.getByRole('link').count(), 4);
       await assertScrollableCategoryNav(page, homeNav, width);
@@ -671,7 +680,7 @@ try {
       await page.waitForFunction(
         () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
       );
-      await page.locator('#music').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await scrollAsReader(page, page.locator('#music'));
       await page.waitForURL('**/#music');
       await page.waitForFunction(
         () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'music',
@@ -686,7 +695,8 @@ try {
       await page.waitForURL('**/#music');
       await page.goForward();
       await page.waitForURL('**/#bio');
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.mouse.wheel(0, -1);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await page.waitForFunction(
         () => document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
       );
@@ -752,7 +762,7 @@ try {
       ['Contact', 'contact'],
     ];
     assert.equal(await sectionNav.getByRole('link').count(), sections.length);
-    await sectionNav.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await scrollAsReader(page, sectionNav, 'center');
     await currentSection.waitFor({ state: 'hidden' });
     for (const [label] of sections) {
       const mark = sectionNav.getByRole('link', { name: label, exact: true }).locator('.music-dot-art');
@@ -872,7 +882,7 @@ try {
         const a = await timeline.nth(0).boundingBox();
         const b = await timeline.nth(1).boundingBox();
         assert.ok(a && b && b.y > a.y + a.height - 1, 'Timeline entries must stack rather than tile');
-        await timeline.nth(1).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await scrollAsReader(page, timeline.nth(1));
         await page.waitForFunction(
           () => document.querySelectorAll('.music-timeline-event')[1]?.getAttribute('data-active') === 'true',
         );
@@ -974,7 +984,7 @@ try {
     }
     if (width === 390 || width === 1280) {
       for (const [, id] of sections) {
-        await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await scrollAsReader(page, page.locator(`#${id}`));
         await page.waitForURL(`**/music#${id}`);
         await waitForSectionScroll(page);
         await page.waitForFunction(
@@ -1043,7 +1053,7 @@ try {
     assert.equal(await page.locator('.thoughts-current-section').isVisible(), false, 'Thoughts has no overview dock');
     const thoughtsNav = page.getByRole('navigation', { name: 'Thoughts sections' });
     await assertScrollableCategoryNav(page, thoughtsNav, width);
-    await thoughtsNav.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await scrollAsReader(page, thoughtsNav, 'center');
     await page.locator('.thoughts-current-section').waitFor({ state: 'hidden' });
     for (const [label, id] of [
       ['Talks', 'talks'],
@@ -1062,7 +1072,7 @@ try {
       await assertBreadcrumb(page, [['Thoughts', '/thoughts']], label);
     }
     await page.locator('#articles').getByText('Coming soon.', { exact: true }).waitFor();
-    await page.locator('#talks').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await scrollAsReader(page, page.locator('#talks'));
     await page.waitForURL('**/thoughts#talks');
     await assertNoOverflow(page, '/thoughts', width);
     if (width === 390) await screenshot(page, 'thoughts-390');
