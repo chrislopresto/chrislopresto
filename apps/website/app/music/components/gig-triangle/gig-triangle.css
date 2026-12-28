@@ -76,11 +76,17 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+:root[data-motion='reduced'] .gig-eq-active {
+  animation: none;
+}
+:root[data-motion='reduced'] .gig-eq-toggle {
+  visibility: hidden;
+}
 @media (prefers-reduced-motion: reduce) {
-  .gig-eq-active {
+  :root:not([data-motion]) .gig-eq-active {
     animation: none;
   }
-  .gig-eq-toggle {
-    display: none;
+  :root:not([data-motion]) .gig-eq-toggle {
+    visibility: hidden;
   }
 }

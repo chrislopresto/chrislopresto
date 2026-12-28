@@ -1,3 +1,5 @@
+import './music-dot-art.css';
+
 export type MusicMarkKind = 'keyboard' | 'cassette' | 'record' | 'broadcast' | 'camera' | 'gear' | 'contact';
 
 type Ink = 'ink' | 'accent' | 'highlight';
@@ -212,6 +214,14 @@ const labels: Record<MusicMarkKind, string> = {
 };
 
 const keyboard = keyboardPixels();
+const keyboardNotes = [1, 4, 7, 9, 12, 15, 17];
+
+function notePath(key: number) {
+  const x = 6.5 + key * 3;
+  return [23.5, 24.5]
+    .flatMap((y) => [x, x + 1].map((cx) => `M${cx - 0.34} ${y}a.34 .34 0 1 0 .68 0a.34 .34 0 1 0 -.68 0z`))
+    .join('');
+}
 
 export function MusicDotArt({ kind, decorative = false }: { kind: MusicMarkKind; decorative?: boolean }) {
   const isKeyboard = kind === 'keyboard';
@@ -245,6 +255,13 @@ export function MusicDotArt({ kind, decorative = false }: { kind: MusicMarkKind;
             .join('')}
         />
       ))}
+      {isKeyboard && (
+        <g className="music-keyboard-notes" aria-hidden="true" fill="var(--music-accent)">
+          {keyboardNotes.map((key) => (
+            <path key={key} className="music-keyboard-light" d={notePath(key)} />
+          ))}
+        </g>
+      )}
     </svg>
   );
 }

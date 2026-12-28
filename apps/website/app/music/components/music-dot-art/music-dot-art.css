@@ -1,0 +1,35 @@
+/* A quiet arpeggiator: a short series of illuminated keys across the keybed.
+   Only the ink changes; the keyboard never shifts. */
+.music-keyboard-light {
+  opacity: 0;
+  animation: keyboard-note 6s ease-in-out infinite;
+}
+.music-keyboard-light:nth-child(2) {
+  animation-delay: 0.52s;
+}
+.music-keyboard-light:nth-child(3) {
+  animation-delay: 1.04s;
+}
+.music-keyboard-light:nth-child(4) {
+  animation-delay: 1.56s;
+}
+.music-keyboard-light:nth-child(5) {
+  animation-delay: 2.08s;
+}
+.music-keyboard-light:nth-child(6) {
+  animation-delay: 2.6s;
+}
+.music-keyboard-light:nth-child(7) {
+  animation-delay: 3.12s;
+}
+@keyframes keyboard-note {
+  0%,
+  23%,
+  100% {
+    opacity: 0;
+  }
+  7%,
+  13% {
+    opacity: 1;
+  }
+}

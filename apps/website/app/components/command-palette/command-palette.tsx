@@ -5,6 +5,8 @@ import { DotIcon } from '../dot-icon/dot-icon';
 import { useNavigate, useLocation } from 'react-router';
 import { css } from '../../../styled-system/css';
 import { pages, socials, colorModes } from './command-palette-items';
+import { MotionPreferenceIcon } from '../appearance-controls';
+import { motionPreferences, useMotionPreference } from '../../styles/motion-preference';
 import { useColorMode } from '../../styles/color-mode';
 import { paletteIds, palettes, usePalette } from '../../styles/palette';
 
@@ -110,6 +112,7 @@ export function CommandPalette({
   const navigate = useNavigate();
   const { setLight, setDark, matchSystem, preference } = useColorMode();
   const { palette, setPalette } = usePalette();
+  const { motionPreference, setMotionPreference } = useMotionPreference();
   const location = useLocation();
 
   useEffect(() => {
@@ -218,6 +221,22 @@ export function CommandPalette({
                     aria-hidden="true"
                   />
                   {palettes[id].label}
+                </Command.Item>
+              ))}
+            </Command.Group>
+            <Command.Group heading="Motion">
+              {motionPreferences.map((option) => (
+                <Command.Item
+                  key={option}
+                  className={motionPreference === option ? activeItemStyle : itemStyle}
+                  keywords={['motion', 'animation', 'appearance', 'accessibility', 'preferences']}
+                  onSelect={() => {
+                    setMotionPreference(option);
+                    setOpen(false);
+                  }}
+                >
+                  <MotionPreferenceIcon preference={option} />
+                  {{ system: 'System motion', reduced: 'Reduced motion', on: 'Motion on' }[option]}
                 </Command.Item>
               ))}
             </Command.Group>
