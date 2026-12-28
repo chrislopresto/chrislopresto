@@ -5,6 +5,8 @@ import mdx from '@mdx-js/rollup';
 const isStorybook = process.argv[1]?.includes('storybook');
 
 export default defineConfig({
+  // Storybook 11 copies Vite's public directory, but its output already lives inside it.
+  publicDir: isStorybook ? false : undefined,
   build: { minify: true },
   ssr: {
     target: 'webworker',
