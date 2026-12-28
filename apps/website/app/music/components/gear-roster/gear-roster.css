@@ -52,6 +52,7 @@
   text-decoration: none;
 }
 .music-gear-thumbnail {
+  position: relative;
   display: grid;
   place-items: center;
   height: 3.65rem;
@@ -66,6 +67,36 @@
   min-width: 0;
   min-height: 0;
   filter: drop-shadow(0.75px 0.75px 0 var(--site-color-turquoise)) drop-shadow(0.75px 0.75px 0 var(--site-color-pink));
+}
+/* Reverse-print the screen dots on dark paper. The source alpha mask
+   confines the pattern to the actual instrument contour (including legs
+   and guitar cut-outs), never its bounding box. */
+[data-color-mode='dark'] .music-gear-thumbnail img {
+  filter: brightness(1.16) contrast(1.08) drop-shadow(0.75px 0.75px 0 var(--site-color-turquoise))
+    drop-shadow(0.75px 0.75px 0 var(--site-color-pink));
+}
+@supports ((mask-image: url('')) or (-webkit-mask-image: url(''))) {
+  [data-color-mode='dark'] .music-gear-thumbnail::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--site-ink) 62%, transparent) 0.55px,
+      transparent 0.87px
+    );
+    background-size: 2.8px 2.8px;
+    -webkit-mask: var(--gear-silhouette) center / contain no-repeat;
+    mask: var(--gear-silhouette) center / contain no-repeat;
+  }
+  [data-palette='blackwhite'][data-color-mode='dark'] .music-gear-thumbnail::after {
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--site-ink) 82%, transparent) 0.62px,
+      transparent 0.95px
+    );
+  }
 }
 .music-gear-instrument-name {
   font-size: var(--site-type-body);

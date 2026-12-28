@@ -1313,6 +1313,70 @@ async function runSharedChecks() {
       await assertNoOverflow(page, '/music gear', width);
       if (output)
         await gearSection.screenshot({ path: `${output}/music-gear-${width}x${height}.png`, animations: 'disabled' });
+      if (width === 390 || width === 1440) {
+        // Inspect resolved styles, not animation timing. A raster-derived
+        // alpha mask must match each real asset and preserve object-fit.
+        const mount = gearSection.locator('.music-gear-thumbnail');
+        const allMasksFit = () =>
+          mount.evaluateAll((elements) =>
+            elements.every((element) => {
+              const image = element.querySelector('img');
+              const style = getComputedStyle(element, '::after');
+              return (
+                style.maskImage.includes(image.getAttribute('src')) &&
+                style.maskSize === 'contain' &&
+                style.maskRepeat === 'no-repeat' &&
+                style.backgroundImage.includes('radial-gradient') &&
+                style.pointerEvents === 'none'
+              );
+            }),
+          );
+        assert.equal(await mount.first().evaluate((element) => getComputedStyle(element, '::after').content), 'none');
+        // First compare the production-equivalent unmodified thumbnail with
+        // the new reverse screen, then sample every actual dark palette.
+        await page.evaluate(() => {
+          document.documentElement.dataset.colorMode = 'dark';
+          document.documentElement.dataset.palette = 'blackwhite';
+        });
+        const baseline = await page.addStyleTag({
+          content: `
+          .music-gear-thumbnail::after { content: none !important; }
+          .music-gear-thumbnail img {
+            filter: drop-shadow(.75px .75px 0 var(--site-color-turquoise)) drop-shadow(.75px .75px 0 var(--site-color-pink)) !important;
+          }
+        `,
+        });
+        if (output)
+          await gearSection.screenshot({
+            path: `${output}/music-gear-blackwhite-dark-before-${width}.png`,
+            animations: 'disabled',
+          });
+        await baseline.evaluate((style) => style.remove());
+        for (const palette of width === 390 ? ['blackwhite', 'turquoise', 'teal', 'sage'] : ['blackwhite']) {
+          await page.evaluate((palette) => {
+            document.documentElement.dataset.palette = palette;
+          }, palette);
+          assert.ok(await allMasksFit(), 'Visible dark screen follows actual instrument alpha on ' + palette);
+          assert.match(await thumbnails.first().evaluate((image) => getComputedStyle(image).filter), /brightness/);
+          if (output)
+            await gearSection.screenshot({
+              path: `${output}/music-gear-${palette}-dark-${width}.png`,
+              animations: 'disabled',
+            });
+        }
+        await page.evaluate(() => {
+          document.documentElement.dataset.colorMode = 'light';
+          document.documentElement.dataset.palette = 'blackwhite';
+        });
+        assert.equal(await mount.first().evaluate((element) => getComputedStyle(element, '::after').content), 'none');
+        const filter = await thumbnails.first().evaluate((image) => getComputedStyle(image).filter);
+        assert.doesNotMatch(filter, /brightness/, 'Original light thumbnail treatment unchanged');
+        if (output)
+          await gearSection.screenshot({
+            path: `${output}/music-gear-blackwhite-light-${width}.png`,
+            animations: 'disabled',
+          });
+      }
       console.log(`Music gear twelve optimized, linked thumbnails passed at ${width}×${height}.`);
     }
     await context.close();
