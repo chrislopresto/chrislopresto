@@ -1214,20 +1214,21 @@ try {
   }
   async function assertDirectPagePaint(from, to, eventCount) {
     await motionPage.waitForFunction((count) => window.__sitePageTransitions.length === count, eventCount);
+    await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('#main-content')).opacity === '1');
     const samples = await finishPaintProbe();
     const previous = samples.filter((sample) => sample.page === from);
     const next = samples.filter((sample) => sample.page === to);
     assert.ok(previous.length && next.length >= 3, 'Capture the actual direct-navigation frames');
-    assert.ok(samples.every((sample) => sample.opacity >= 0.87), 'No near-background or missing-content paint');
+    assert.ok(samples.every((sample) => sample.opacity >= 0.61), 'No near-background or missing-content paint');
     assert.ok(previous.every((sample) => sample.opacity >= 0.99), 'Keep the old page fully readable until commit');
-    assert.ok(next.some((sample) => sample.opacity < 0.97), 'The direct route has a visible entrance');
+    assert.ok(next.some((sample) => sample.opacity < 0.85), 'The direct route has a visible entrance');
     assert.ok(next.at(-1).opacity >= 0.99, 'The direct route settles fully opaque');
     for (let index = 1; index < next.length; index++) {
       assert.ok(next[index].opacity + 0.015 >= next[index - 1].opacity, 'No repeated opacity flash after commit');
     }
     const event = (await transitionEvents()).at(-1);
-    assert.equal(event.duration, 220);
-    assert.deepEqual(event.keyframes, [{ opacity: 0.88 }, { opacity: 1 }]);
+    assert.equal(event.duration, 280);
+    assert.deepEqual(event.keyframes, [{ opacity: 0.62 }, { opacity: 1 }]);
   }
   async function navigateFromPalette(label, path) {
     await motionPage.keyboard.press('Control+k');

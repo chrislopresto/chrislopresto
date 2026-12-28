@@ -18,10 +18,10 @@ export function usePageTransition(pathname: string) {
     // transition. Running a second fade beneath it would flash the new page.
     if (!changed || motion !== 'on' || !main?.animate || document.documentElement.dataset.drawerRouteHandoff) return;
 
-    // Keep the new content substantially opaque from its very first paint.
+    // Keep the new content readable from its very first paint.
     // No route snapshots (including video), blank frame, position or height
     // animation that could disturb a direct-link landing.
-    const animation = main.animate([{ opacity: 0.88 }, { opacity: 1 }], {
+    const animation = main.animate([{ opacity: 0.62 }, { opacity: 1 }], {
       id: 'site-page-enter',
       duration: Number.parseFloat(motionScale.page),
       easing: motionScale.pageEasing,

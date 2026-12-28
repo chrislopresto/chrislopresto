@@ -225,7 +225,7 @@ export function SystemScales() {
           ))}
         </dl>
         <p>
-          System, Reduced or On. Direct page changes use a brief, near-opaque fade. Menu navigation reveals the
+          System, Reduced or On. Direct page changes use a brief, readable fade. Menu navigation reveals the
           committed destination in one quick motion. Deliberate section jumps ease between anchors when motion is on.
         </p>
       </section>
