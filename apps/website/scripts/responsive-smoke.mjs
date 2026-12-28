@@ -17,6 +17,17 @@ async function waitForSectionScroll(page) {
   await page.waitForFunction(() => !document.documentElement.dataset.sectionJump);
 }
 
+async function waitForDrawerEntrance(page) {
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('.site-menu-popup[data-open]');
+    return (
+      panel &&
+      !panel.hasAttribute('data-starting-style') &&
+      panel.getAnimations().every((a) => a.playState !== 'running')
+    );
+  });
+}
+
 async function assertNoOverflow(page, route, width) {
   const dimensions = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
@@ -269,6 +280,7 @@ try {
       await drawer.getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret' }).waitFor();
       await drawer.getByRole('link', { name: 'Storybook', exact: true }).waitFor();
       await drawer.getByRole('link', { name: 'Bluesky', exact: true }).waitFor();
+      await waitForDrawerEntrance(page);
       const during = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
       before.forEach((box, i) => assertStable(box, during[i], `Open drawer ${width}px ${visibleElements[i]}`));
       if (width < 768) {
@@ -686,6 +698,7 @@ try {
       await musicMenu.click();
       const musicDrawer = page.getByRole('dialog');
       await musicDrawer.locator('a[href="/music"]').waitFor();
+      await waitForDrawerEntrance(page);
       assert.equal(
         await musicDrawer
           .locator('.site-menu-header .music-current-section, .site-menu-header .music-page-title')
@@ -988,7 +1001,11 @@ try {
   assert.equal(await animation(equalizer), 'none');
   await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
   const motionDrawer = motionPage.getByRole('dialog');
-  assert.equal(await animation(motionDrawer), 'none', 'OS-reduced mode suppresses drawer entrance');
+  assert.equal(
+    await motionDrawer.evaluate((el) => getComputedStyle(el).transitionDuration),
+    '0s',
+    'OS-reduced mode suppresses drawer entrance',
+  );
   const motionGroup = motionDrawer.getByRole('group', { name: 'Motion preference' });
   assert.equal(
     await motionGroup.getByRole('button', { name: 'Match system motion preference' }).getAttribute('aria-pressed'),
@@ -1002,10 +1019,23 @@ try {
   assert.equal(await animation(keyboardLight), 'keyboard-note');
   assert.equal(await animation(equalizer), 'gig-eq-level');
   assert.equal(await keyboardLight.evaluate((el) => getComputedStyle(el).animationIterationCount), 'infinite');
+  await motionPage.evaluate(() => {
+    window.__drawerPaints = [];
+    const record = () => {
+      const panel = document.querySelector('.site-menu-popup');
+      if (panel) window.__drawerPaints.push(panel.getBoundingClientRect().left);
+      if (window.__drawerPaints.length < 120) requestAnimationFrame(record);
+    };
+    record();
+  });
   await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
   await motionDrawer.waitFor();
-  assert.equal(await animation(motionDrawer), 'site-panel-enter', 'Explicit On restores drawer entrance');
+  await waitForDrawerEntrance(motionPage);
+  assert.equal(await motionDrawer.evaluate((el) => getComputedStyle(el).transitionDuration), '0.28s');
+  const drawerPaints = await motionPage.evaluate(() => window.__drawerPaints);
+  assert.ok(drawerPaints.some((x) => x > 50) && drawerPaints.some((x) => x < 1), 'Drawer actually slides in');
   await motionDrawer.getByRole('button', { name: 'Close navigation menu' }).click();
+  await motionDrawer.waitFor({ state: 'hidden' });
 
   await motionPage.reload();
   await waitForMotion('on');
@@ -1144,8 +1174,11 @@ try {
   await motionPage.keyboard.press('Control+k');
   await motionPage.getByPlaceholder('Type a command or search...').waitFor();
   assert.equal(await animation(motionPage.locator('.site-command-content')), 'site-panel-enter');
-  await motionPage.getByPlaceholder('Type a command or search...').fill('Music');
-  await motionPage.getByRole('option', { name: 'Music', exact: true }).click();
+  await motionPage.keyboard.press('Escape');
+  await motionPage.getByPlaceholder('Type a command or search...').waitFor({ state: 'hidden' });
+  await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
+  await motionDrawer.locator('a[href="/music"]').click();
+  await motionDrawer.waitFor({ state: 'hidden' });
   await motionPage.waitForURL(base + '/music');
   await assertHeader(motionPage, 'Music');
   await motionPage.waitForFunction(() => window.__sitePageTransitions.length === 1);
@@ -1166,7 +1199,12 @@ try {
       window.__sectionScrollSamples = samples;
       const record = () => {
         if (window.__sectionScrollSamples !== samples) return;
-        samples.push({ y: window.scrollY, hash: location.hash });
+        samples.push({
+          y: window.scrollY,
+          hash: location.hash,
+          t: performance.now(),
+          active: Boolean(document.documentElement.dataset.sectionJump),
+        });
         if (samples.length < 600) requestAnimationFrame(record);
       };
       record();
@@ -1176,11 +1214,19 @@ try {
     await motionPage.waitForURL(`**/music${hash}`);
     await waitForSectionScroll(motionPage);
     const samples = await motionPage.evaluate(() => window.__sectionScrollSamples);
-    const first = samples[0].y;
+    const active = samples.filter((sample) => sample.active);
+    assert.ok(active.length >= 3, 'Requested section flight is active');
+    const first = active[0].y;
     const last = await motionPage.evaluate(() => window.scrollY);
     assert.ok(Math.abs(last - first) > 150, 'Section navigation actually moves the page');
-    const between = samples.filter(({ y }) => y > Math.min(first, last) + 5 && y < Math.max(first, last) - 5);
+    const between = active.filter(({ y }) => y > Math.min(first, last) + 5 && y < Math.max(first, last) - 5);
     assert.ok(new Set(between.map(({ y }) => y)).size >= 3, 'Section navigation visibly progresses across frames');
+    assert.ok(active.at(-1).t - active[0].t >= 500, 'Section flight is unhurried');
+    const early = active[Math.floor(active.length / 5)];
+    const middle = active[Math.floor(active.length / 2)];
+    const late = active[Math.floor((active.length * 4) / 5)];
+    assert.ok(Math.abs(middle.y - early.y) > Math.abs(early.y - active[0].y), 'Section flight eases in');
+    assert.ok(Math.abs(late.y - middle.y) > Math.abs(active.at(-1).y - late.y), 'Section flight eases out');
   }
   const gearLink = motionCategory.getByRole('link', { name: 'Gear', exact: true });
   await gearLink.scrollIntoViewIfNeeded();

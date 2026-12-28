@@ -7,6 +7,7 @@ import { musicCategories, type MusicSectionId } from '../../music/music-navigati
 import {
   CategoryMark,
   homeCategories,
+  requestCategoryJump,
   thoughtsCategories,
   type CategoryItem,
   type CategoryPage,
@@ -60,6 +61,7 @@ export function MobileNav({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const pendingSearch = useRef(false);
   const pendingHome = useRef(false);
+  const pendingPage = useRef<string | null>(null);
   const pendingCategory = useRef<{ page: CategoryPage; id: string; path: string } | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -87,12 +89,18 @@ export function MobileNav({
             });
             return;
           }
+          if (pendingPage.current) {
+            const path = pendingPage.current;
+            pendingPage.current = null;
+            window.requestAnimationFrame(() => navigate(path));
+            return;
+          }
           const destination = pendingCategory.current;
           if (destination) {
             pendingCategory.current = null;
             window.requestAnimationFrame(() => {
               if (location.pathname === destination.path) {
-                window.dispatchEvent(new CustomEvent('site-category-jump', { detail: { id: destination.id } }));
+                if (requestCategoryJump(destination.id)) return;
                 if (window.location.hash === `#${destination.id}`) {
                   document.getElementById(destination.id)?.scrollIntoView({ block: 'start' });
                 } else {
@@ -186,7 +194,13 @@ export function MobileNav({
                             to={page.path}
                             end={page.path === '/'}
                             className="site-menu-link"
-                            onClick={() => setOpen(false)}
+                            onClick={(event) => {
+                              if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+                                return;
+                              event.preventDefault();
+                              pendingPage.current = page.path;
+                              setOpen(false);
+                            }}
                           >
                             {link}
                           </NavLink>
@@ -236,7 +250,23 @@ export function MobileNav({
                           <ul className="site-menu-nested">
                             {children.map((child) => (
                               <li key={child.path}>
-                                <NavLink to={child.path} className="site-menu-link" onClick={() => setOpen(false)}>
+                                <NavLink
+                                  to={child.path}
+                                  className="site-menu-link"
+                                  onClick={(event) => {
+                                    if (
+                                      event.button ||
+                                      event.metaKey ||
+                                      event.ctrlKey ||
+                                      event.shiftKey ||
+                                      event.altKey
+                                    )
+                                      return;
+                                    event.preventDefault();
+                                    pendingPage.current = child.path;
+                                    setOpen(false);
+                                  }}
+                                >
                                   <DotIcon name={child.icon} size={ICON_SIZE} />
                                   <span>{child.label}</span>
                                 </NavLink>

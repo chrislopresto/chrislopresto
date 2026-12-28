@@ -1,11 +1,26 @@
-/* Native smooth scrolling is scoped to deliberate category navigation.
-   Page changes, back/forward restoration and skip links still land immediately. */
-:root[data-motion='on'][data-section-jump] {
-  scroll-behavior: smooth;
+/* Base UI retains its popup through the exit transition. Starting and ending
+   styles prevent a one-frame flash, and the solid panel slides over a stable
+   page/header rather than crossfading duplicate wordmarks. */
+:root[data-motion='on'] .site-menu-backdrop {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--site-motion-drawer, 280ms) var(--site-motion-pageEasing, ease-out);
+}
+:root[data-motion='on'] .site-menu-popup {
+  transform: translateX(var(--drawer-swipe-movement-x, 0px));
+  transition: transform var(--site-motion-drawer, 280ms) var(--site-motion-pageEasing, ease-out);
+}
+:root[data-motion='on'] .site-menu-backdrop:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+:root[data-motion='on'] .site-menu-popup:is([data-starting-style], [data-ending-style]) {
+  transform: translateX(100%);
+}
+:root[data-motion='on'] .site-menu-popup[data-swiping],
+:root[data-motion='on'] .site-menu-backdrop[data-swiping] {
+  transition-duration: 0ms;
 }
 
-/* Entrance-only paint transitions keep dialogs responsive and their geometry
-   stable. Close remains immediate for drawer-to-page/command navigation. */
+/* Other overlays use short, paint-only entrance feedback. */
 @keyframes site-overlay-enter {
   from {
     opacity: 0;
@@ -24,12 +39,10 @@
   }
 }
 
-.site-menu-backdrop[data-open],
 .site-command-overlay {
   animation: site-overlay-enter var(--site-motion-fast, 120ms) var(--site-motion-easing, ease-out);
 }
 
-.site-menu-popup[data-open],
 .footer-appearance-panel[data-open],
 .site-command-content {
   animation: site-panel-enter var(--site-motion-panel, 240ms) var(--site-motion-pageEasing, ease-out);
