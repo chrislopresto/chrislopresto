@@ -691,14 +691,30 @@ try {
         .click();
       await page.waitForURL('**/#bio');
       await waitForSectionScroll(page);
+      const waitForHomeAnchor = async (id) => {
+        await page.waitForURL(`**/#${id}`);
+        await page.waitForFunction((id) => {
+          const target = document.getElementById(id);
+          const active = document.querySelector('.home-current-section')?.getAttribute('data-home-section');
+          if (!target || active !== id || document.documentElement.dataset.sectionJump) return false;
+          const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+          return window.scrollY > 100 && Math.abs(target.getBoundingClientRect().top - margin) < 64;
+        }, id);
+      };
       await page.goBack();
-      await page.waitForURL('**/#music');
+      await waitForHomeAnchor('music');
       await page.goForward();
-      await page.waitForURL('**/#bio');
-      await page.mouse.wheel(0, -1);
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await waitForHomeAnchor('bio');
+      // Let the history restoration finish before real reader scroll intent.
+      // Clearing the hash must be caused by browsing, not an elapsed sleep.
+      const viewport = page.viewportSize();
+      await page.mouse.move(8, Math.floor(viewport.height / 2));
+      const distance = await page.evaluate(() => window.scrollY + 100);
+      await page.mouse.wheel(0, -Math.ceil(distance));
       await page.waitForFunction(
-        () => document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
+        () =>
+          window.scrollY <= 1 &&
+          document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
       );
       await page.waitForURL('**/');
     }
