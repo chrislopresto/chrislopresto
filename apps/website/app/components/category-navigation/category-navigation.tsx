@@ -207,10 +207,13 @@ export function useCategorySection({ page, pageRef, categories, legacyQueryKey, 
       window.clearTimeout(settleTimer);
       if (!lock) return;
       const root = document.documentElement;
-      settleTimer = window.setTimeout(() => {
-        if (lock) lock.settledY = window.scrollY;
-        delete root.dataset.sectionJump;
-      }, root.dataset.sectionJump ? 220 : 100);
+      settleTimer = window.setTimeout(
+        () => {
+          if (lock) lock.settledY = window.scrollY;
+          delete root.dataset.sectionJump;
+        },
+        root.dataset.sectionJump ? 220 : 100,
+      );
     };
     const lockTo = (id: string) => {
       lock = { id, settledY: null };
