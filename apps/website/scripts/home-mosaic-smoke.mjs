@@ -39,7 +39,12 @@ for (const [engineName, engine, widths] of [
               (el) => el.classList.contains('home-action-link') && el.getBoundingClientRect().height >= 44,
             ),
           );
-          assert.ok(await section.locator('.home-section-more > p').innerText());
+          const copy = section.locator('.home-section-more > p');
+          assert.ok(await copy.innerText());
+          const copyBounds = await copy.boundingBox();
+          const ctaBounds = await cta.boundingBox();
+          assert.ok(ctaBounds.y >= copyBounds.y + copyBounds.height, 'CTA sits below the copy');
+          assert.ok(Math.abs(ctaBounds.x - copyBounds.x) < 1, 'CTA is left-aligned with the copy');
           await mosaic.scrollIntoViewIfNeeded();
           assert.equal(await tiles.count(), count);
           assert.equal(await mosaic.getAttribute('tabindex'), '0');

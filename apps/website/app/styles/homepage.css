@@ -339,16 +339,6 @@
   margin-top: 0;
 }
 
-@media (min-width: 40rem) {
-  .home-section-more {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .home-section-more > p {
-    flex: 1;
-  }
-}
 @media (min-width: 40rem) and (hover: hover) {
   .home-mosaic-keyboard-hint {
     display: inline;
