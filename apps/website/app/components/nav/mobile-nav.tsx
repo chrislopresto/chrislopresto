@@ -72,8 +72,7 @@ export function MobileNav({
   const navigate = useNavigate();
   const location = useLocation();
   const scrollBeforeOpen = useRef<{ scrollX: number; scrollY: number } | null>(null);
-  const routeReady =
-    handoff !== null && location.key !== handoff.fromKey && location.pathname === handoff.pathname;
+  const routeReady = handoff !== null && location.key !== handoff.fromKey && location.pathname === handoff.pathname;
 
   const selectPage = (pathname: string, hash = '', focus = false) => {
     if (pathname === location.pathname) {

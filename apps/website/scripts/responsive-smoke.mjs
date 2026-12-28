@@ -1199,7 +1199,10 @@ try {
     assert.ok(old.length && next.length, 'Sample both sides of the route commit');
     const full = old[0].drawerWidth;
     assert.ok(full > 300, 'Drawer covers the mobile viewport at selection');
-    assert.ok(old.every((sample) => sample.drawerWidth >= full - 2), 'No old route revealed before commit');
+    assert.ok(
+      old.every((sample) => sample.drawerWidth >= full - 2),
+      'No old route revealed before commit',
+    );
     assert.ok(next[0].drawerWidth >= full - 2, 'Destination commits beneath the covered drawer');
     assert.ok(
       next.some((sample) => sample.drawerWidth > 3 && sample.drawerWidth < full - 3),
@@ -1209,7 +1212,10 @@ try {
       next.some((sample) => sample.drawerDuration === '0.16s'),
       'Selection uses the fast exit, not X dismissal',
     );
-    assert.ok(samples.every((sample) => sample.opacity >= 0.99), 'A drawer handoff has no second fade or blank paint');
+    assert.ok(
+      samples.every((sample) => sample.opacity >= 0.99),
+      'A drawer handoff has no second fade or blank paint',
+    );
     assert.equal(next.at(-1).drawerWidth, 0, 'Drawer finishes closing');
   }
   async function assertDirectPagePaint(from, to, eventCount) {
@@ -1219,9 +1225,18 @@ try {
     const previous = samples.filter((sample) => sample.page === from);
     const next = samples.filter((sample) => sample.page === to);
     assert.ok(previous.length && next.length >= 3, 'Capture the actual direct-navigation frames');
-    assert.ok(samples.every((sample) => sample.opacity >= 0.61), 'No near-background or missing-content paint');
-    assert.ok(previous.every((sample) => sample.opacity >= 0.99), 'Keep the old page fully readable until commit');
-    assert.ok(next.some((sample) => sample.opacity < 0.85), 'The direct route has a visible entrance');
+    assert.ok(
+      samples.every((sample) => sample.opacity >= 0.61),
+      'No near-background or missing-content paint',
+    );
+    assert.ok(
+      previous.every((sample) => sample.opacity >= 0.99),
+      'Keep the old page fully readable until commit',
+    );
+    assert.ok(
+      next.some((sample) => sample.opacity < 0.85),
+      'The direct route has a visible entrance',
+    );
     assert.ok(next.at(-1).opacity >= 0.99, 'The direct route settles fully opaque');
     for (let index = 1; index < next.length; index++) {
       assert.ok(next[index].opacity + 0.015 >= next[index - 1].opacity, 'No repeated opacity flash after commit');
