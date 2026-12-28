@@ -8,11 +8,12 @@ const browser = await chromium.launch({ headless: true });
 const screenshots = process.env.RESPONSIVE_SCREENSHOT_DIR;
 if (screenshots) await mkdir(screenshots, { recursive: true });
 try {
-  for (const width of [320, 390, 1280]) {
+  for (const width of [320, 390, 768, 1280]) {
     const context = await browser.newContext({
       viewport: { width, height: 844 },
       permissions: ['clipboard-read', 'clipboard-write'],
       reducedMotion: 'reduce',
+      colorScheme: width === 390 || width === 1280 ? 'dark' : 'light',
     });
     try {
       const page = await context.newPage();
@@ -28,6 +29,19 @@ try {
         await asset.scrollIntoViewIfNeeded();
         const image = asset.locator('img');
         await image.evaluate((img) => img.decode());
+        const bounds = await asset.evaluate((element) => {
+          const box = element.querySelector('.press-asset-image').getBoundingClientRect();
+          const image = element.querySelector('img').getBoundingClientRect();
+          const heading = element.querySelector('h4').getBoundingClientRect();
+          return {
+            contained: image.top >= box.top - 1 && image.left >= box.left - 1 && image.bottom <= box.bottom + 1 && image.right <= box.right + 1,
+            separated: heading.top >= box.bottom - 1,
+          };
+        });
+        assert.ok(bounds.contained && bounds.separated, 'Portrait stays inside its slot and above heading at ' + width + 'px');
+        if (screenshots && (await asset.getByRole('heading', { name: 'Framed headshot', exact: true }).count())) {
+          await asset.screenshot({ path: screenshots + '/press-framed-headshot-' + width + '.png', animations: 'disabled' });
+        }
         for (const link of await asset.getByRole('link', { name: /^Download/ }).all()) {
           assert.ok(await link.getAttribute('download'));
           assert.ok((await link.boundingBox()).height >= 44);

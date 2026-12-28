@@ -191,14 +191,9 @@ body {
   background: var(--site-surface);
 }
 .contact .header {
-  top: 82px;
-  gap: 22px;
+  top: 136px;
+  gap: 28px;
   right: auto;
-}
-.contact .header h1 {
-  margin: 0;
-  font-size: 56px;
-  line-height: 1;
 }
 .contact .details {
   margin-top: 12px;
@@ -218,7 +213,7 @@ body {
 }
 .contact .graphic {
   position: absolute;
-  top: 230px;
+  top: 252px;
   right: 65px;
   width: 380px;
   display: grid;
