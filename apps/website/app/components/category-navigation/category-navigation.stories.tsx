@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { MemoryRouter } from 'react-router';
 import { CategoryIndicator, CategoryNavigation, homeCategories, thoughtsCategories } from './category-navigation';
 import { musicCategories } from '../../music/music-navigation';
 import '../../styles/site-navigation.css';
@@ -7,6 +8,13 @@ const meta = {
   title: 'Components/Category Navigation',
   component: CategoryNavigation,
   tags: ['autodocs'],
+  decorators: [
+    (Story) => (
+      <MemoryRouter>
+        <Story />
+      </MemoryRouter>
+    ),
+  ],
   args: { items: homeCategories, activeSection: 'bio', label: 'Home sections' },
 } satisfies Meta<typeof CategoryNavigation>;
 export default meta;

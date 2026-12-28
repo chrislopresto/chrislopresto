@@ -71,6 +71,21 @@ async function assertHeader(page, label) {
   assert.ok(dimensions[1] <= dimensions[0] + 1, `Header overflow on ${label}`);
 }
 
+async function assertBreadcrumb(page, ancestors, current, kind = 'location') {
+  const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb', exact: true });
+  await breadcrumb.waitFor();
+  assert.deepEqual(
+    await breadcrumb
+      .getByRole('link')
+      .evaluateAll((links) => links.map((link) => [link.textContent.trim(), link.getAttribute('href')])),
+    ancestors,
+  );
+  assert.equal(await breadcrumb.locator(`[aria-current="${kind}"]`).innerText(), current);
+  const bounds = await breadcrumb.boundingBox();
+  assert.ok(bounds.height <= 45, 'Breadcrumb stays on one compact row');
+  return breadcrumb;
+}
+
 async function assertScrollableCategoryNav(nav, width) {
   const props = await nav.evaluate((el) => {
     const styles = getComputedStyle(el);
@@ -251,6 +266,7 @@ try {
           id,
         );
         await assertHeader(page, 'Home');
+        await assertBreadcrumb(page, [['Home', '/']], label);
         await page.waitForFunction((id) => {
           const dock = document.querySelector('.home-category-dock');
           const section = document.getElementById(id);
@@ -530,6 +546,14 @@ try {
         id,
       );
       assert.equal(await currentSection.locator('.music-current-section-label').innerText(), label);
+      await assertBreadcrumb(
+        page,
+        [
+          ['Home', '/'],
+          ['Music', '/music'],
+        ],
+        label,
+      );
       const primary = await page.locator('.site-global-header').boundingBox();
       const dock = await page.locator('.music-section-dock').boundingBox();
       assert.ok(primary && dock && dock.y >= primary.y + primary.height - 1, 'Category dock sits below Music header');
@@ -684,6 +708,31 @@ try {
     );
     await assertNoOverflow(page, '/music player facades', width);
     console.log(`Music route, shared shell, three appearances and media-facade URLs passed at ${width}px.`);
+    await page.goto(base + '/music#gear');
+    const gearBreadcrumb = await assertBreadcrumb(
+      page,
+      [
+        ['Home', '/'],
+        ['Music', '/music'],
+      ],
+      'Gear',
+    );
+    await gearBreadcrumb.getByRole('link', { name: 'Music', exact: true }).click();
+    await page.waitForURL(base + '/music');
+    await page.waitForFunction(() => window.scrollY === 0);
+    await gearBreadcrumb.waitFor({ state: 'hidden' });
+    await page.goto(base + '/music#gear');
+    await assertBreadcrumb(
+      page,
+      [
+        ['Home', '/'],
+        ['Music', '/music'],
+      ],
+      'Gear',
+    );
+    await gearBreadcrumb.getByRole('link', { name: 'Home', exact: true }).click();
+    await page.waitForURL(base + '/');
+    await assertHeader(page, 'Home');
 
     await page.goto(base + '/thoughts');
     await checkLoaded(page);
@@ -708,6 +757,14 @@ try {
         id,
       );
       await assertHeader(page, 'Thoughts');
+      await assertBreadcrumb(
+        page,
+        [
+          ['Home', '/'],
+          ['Thoughts', '/thoughts'],
+        ],
+        label,
+      );
     }
     await page.locator('#articles').getByText('Coming soon.', { exact: true }).waitFor();
     await page.waitForTimeout(180);
@@ -718,7 +775,28 @@ try {
     await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret');
     await page.getByRole('heading', { name: 'Hot Swapping Our Rails Front End in Secret', exact: true }).waitFor();
     await assertHeader(page, 'Thoughts');
+    const talkBreadcrumb = await assertBreadcrumb(
+      page,
+      [
+        ['Home', '/'],
+        ['Thoughts', '/thoughts'],
+        ['Talks', '/thoughts#talks'],
+      ],
+      'Hot Swapping Our Rails Front End in Secret',
+      'page',
+    );
     await assertNoOverflow(page, '/thoughts/...', width);
+    if (width === 390 || width === 1280) await screenshot(page, `talk-breadcrumb-${width}`);
+    await talkBreadcrumb.getByRole('link', { name: 'Talks', exact: true }).click();
+    await page.waitForURL('**/thoughts#talks');
+    await assertBreadcrumb(
+      page,
+      [
+        ['Home', '/'],
+        ['Thoughts', '/thoughts'],
+      ],
+      'Talks',
+    );
     console.log(
       `Responsive Worker routes passed at ${width}px (header ${Math.round(headerHeight)}px; gallery y=${Math.round(galleryTop)}px).`,
     );

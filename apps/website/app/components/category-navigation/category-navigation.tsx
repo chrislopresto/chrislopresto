@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
-import { useLocation } from 'react-router';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Link, useLocation } from 'react-router';
 import { DotIcon, type DotIconName } from '../dot-icon/dot-icon';
 
 export type CategoryPage = 'home' | 'music' | 'thoughts';
@@ -60,6 +60,49 @@ export function CategoryNavigation({
   );
 }
 
+export type BreadcrumbAncestor = { label: string; to: string };
+
+const categoryAncestors: Record<CategoryPage, readonly BreadcrumbAncestor[]> = {
+  home: [{ label: 'Home', to: '/' }],
+  music: [
+    { label: 'Home', to: '/' },
+    { label: 'Music', to: '/music' },
+  ],
+  thoughts: [
+    { label: 'Home', to: '/' },
+    { label: 'Thoughts', to: '/thoughts' },
+  ],
+};
+
+/** Keep the current section prominent while providing real, navigable ancestors. */
+export function BreadcrumbNavigation({
+  ancestors,
+  children,
+  current = 'location',
+}: {
+  ancestors: readonly BreadcrumbAncestor[];
+  children: ReactNode;
+  current?: 'page' | 'location';
+}) {
+  return (
+    <nav aria-label="Breadcrumb" className="site-breadcrumb">
+      <ol>
+        {ancestors.map(({ label, to }) => (
+          <li key={to}>
+            <Link to={to} title={label}>
+              <span>{label}</span>
+            </Link>
+            <span className="site-breadcrumb-separator" aria-hidden="true" />
+          </li>
+        ))}
+        <li className="site-breadcrumb-current" aria-current={current}>
+          {children}
+        </li>
+      </ol>
+    </nav>
+  );
+}
+
 export function CategoryIndicator({ page, item }: { page: CategoryPage; item: CategoryItem }) {
   const aliases =
     page === 'music'
@@ -73,16 +116,12 @@ export function CategoryIndicator({ page, item }: { page: CategoryPage; item: Ca
           };
   const { className, labelClass, ...data } = aliases;
   return (
-    <span
-      className={`site-current-category ${className}`}
-      data-category-id={item.id}
-      {...data}
-      role="group"
-      aria-label={`Current ${page} section`}
-    >
-      <CategoryMark item={item} />
-      <span className={`site-current-category-label ${labelClass}`}>{item.label}</span>
-    </span>
+    <BreadcrumbNavigation ancestors={categoryAncestors[page]}>
+      <span className={`site-current-category ${className}`} data-category-id={item.id} {...data}>
+        <CategoryMark item={item} />
+        <span className={`site-current-category-label ${labelClass}`}>{item.label}</span>
+      </span>
+    </BreadcrumbNavigation>
   );
 }
 
