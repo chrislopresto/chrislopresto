@@ -84,6 +84,17 @@ export const flagshipVideo: VideoContent = {
   aspectRatio: '16 / 9',
 };
 
+export const xFactorVideo: VideoContent = {
+  provider: 'youtube',
+  id: 'gygo52rk_n8',
+  reelTag: 'X Factor',
+  title: 'X Factor / US Season 1',
+  caption: 'Piano for male semifinalists.',
+  posterSrc: youtubePoster('gygo52rk_n8'),
+  posterAlt: 'Performance on X Factor / US Season 1',
+  aspectRatio: '16 / 9',
+};
+
 export const reelVideos: VideoContent[] = [
   {
     provider: 'vimeo',
