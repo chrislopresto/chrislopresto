@@ -248,19 +248,23 @@ export default function Things() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigationType = useNavigationType();
   const committedParams = searchParams.toString();
-  const [optimisticParams, setOptimisticParams] = useState<string | null>(null);
-  const pendingParams = useRef<string | null>(null);
+  const [urlState, setUrlState] = useState({
+    committed: committedParams,
+    navigationType,
+    pending: null as string | null,
+  });
 
-  // Router navigations can lag an input event. Keep controls immediate while
-  // the matching URL commits, and defer to external/back/forward navigation.
-  useEffect(() => {
-    if (navigationType !== 'REPLACE' || pendingParams.current === committedParams) {
-      pendingParams.current = null;
-      setOptimisticParams(null);
-    }
-  }, [committedParams, navigationType]);
+  // Control values are immediate while the router commits a matching URL.
+  // Reconcile only when the router's committed location changes, preserving
+  // a newer pending edit and honoring external/back/forward navigation.
+  const locationChanged = urlState.committed !== committedParams || urlState.navigationType !== navigationType;
+  const shouldReconcile = locationChanged && (navigationType !== 'REPLACE' || urlState.pending === committedParams);
+  const pending = shouldReconcile ? null : urlState.pending;
+  if (locationChanged) {
+    setUrlState({ committed: committedParams, navigationType, pending });
+  }
 
-  const params = new URLSearchParams(optimisticParams ?? committedParams);
+  const params = new URLSearchParams(pending ?? committedParams);
   const activeTags = params.get('tags')?.split(',').filter(Boolean) ?? [];
   const query = params.get('q') ?? '';
   const view = params.get('view') === 'list' ? 'list' : 'mosaic';
@@ -292,13 +296,12 @@ export default function Things() {
   });
 
   function updateParams(update: (params: URLSearchParams) => void) {
-    const previous = pendingParams.current ?? committedParams;
+    const previous = pending ?? committedParams;
     const next = new URLSearchParams(previous);
     update(next);
     const value = next.toString();
     if (value === previous) return;
-    pendingParams.current = value;
-    setOptimisticParams(value);
+    setUrlState({ committed: committedParams, navigationType, pending: value });
     setSearchParams(next, { replace: true, preventScrollReset: true });
   }
 
