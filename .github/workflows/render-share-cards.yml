@@ -1,0 +1,43 @@
+name: Render selected portrait treatment
+on:
+  push:
+    branches: [koda/share-selected-treatment-verification]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0
+      options: --ipc=host
+    env:
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+        with:
+          version: '2026.12.19'
+      - name: Install workspace
+        run: mise run setup
+      - name: Build exact Worker
+        run: mise exec -- pnpm --filter @chrislopresto/website run cloudflare:build
+      - name: Render the selected treatment from the shared tuner
+        shell: bash
+        run: |
+          mise exec -- pnpm --filter @chrislopresto/website exec wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/share-worker.log 2>&1 &
+          worker=$!
+          trap 'kill "$worker" 2>/dev/null || true' EXIT
+          for try in {1..60}; do
+            if curl --silent --fail http://127.0.0.1:8787/press-kit/portrait-tuner >/dev/null; then break; fi
+            sleep 1
+          done
+          mise exec -- pnpm --filter @chrislopresto/website exec node scripts/render-selected-portrait-cards.mjs http://127.0.0.1:8787
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selected-portrait-share-artwork
+          path: |
+            apps/website/public/sharing/*-v6-*.jpg
+            apps/website/public/press-kit/chris-lopresto-selected-*.png
+          if-no-files-found: error
+          retention-days: 2
