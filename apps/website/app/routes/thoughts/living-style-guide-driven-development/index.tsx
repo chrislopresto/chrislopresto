@@ -1,4 +1,5 @@
 import type { MetaFunction } from 'react-router';
+import { shareLoader, shareMetadata } from '../../../utilities/share-metadata';
 import { SiteLink as ReactRouterLink } from '../../../styles/page-transition';
 import { Page } from '../../../components/page/page';
 import { Heading } from '../../../components/heading/heading';
@@ -6,12 +7,9 @@ import { css } from '../../../../styled-system/css';
 import { Link } from '../../../components/link/link';
 import { externalLinkProps } from '../../../utilities/link';
 
-export const meta: MetaFunction = () => {
-  return [
-    { title: 'Chris LoPresto | Living Style Guide Driven Development' },
-    { name: 'description', content: 'Chris LoPresto | Living Style Guide Driven Development' },
-  ];
-};
+export const loader = shareLoader;
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  shareMetadata('emberTalk', data?.shareOrigin, data?.sharePalette);
 
 export default function Index() {
   return (

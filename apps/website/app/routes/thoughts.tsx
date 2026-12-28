@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import type { MetaFunction } from 'react-router';
+import { shareLoader, shareMetadata } from '../utilities/share-metadata';
 import {
   CategoryNavigation,
   thoughtsCategories,
@@ -16,9 +17,9 @@ import emberConf2016Still from '../images/chris-lopresto-speaking-at-ember-conf-
 import '../styles/thoughts.css';
 import railsConf2018Still from '../images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
 
-export const meta: MetaFunction = () => {
-  return [{ title: 'Chris LoPresto | Thoughts' }, { name: 'description', content: 'Chris LoPresto | Thoughts' }];
-};
+export const loader = shareLoader;
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  shareMetadata('thoughts', data?.shareOrigin, data?.sharePalette);
 
 export default function Index() {
   const pageRef = useRef<HTMLDivElement>(null);

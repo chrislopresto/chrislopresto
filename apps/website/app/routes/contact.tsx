@@ -1,4 +1,5 @@
 import type { MetaFunction } from 'react-router';
+import { shareLoader, shareMetadata } from '../utilities/share-metadata';
 import { css } from '../../styled-system/css';
 import { Page } from '../components/page/page';
 import { DotIcon } from '../components/dot-icon/dot-icon';
@@ -8,18 +9,9 @@ import { contactParts } from '../music/content';
 import { musicVars } from '../music/theme';
 import '../styles/contact.css';
 
-export const meta: MetaFunction = () => {
-  const title = 'Chris LoPresto | Contact';
-  const description = 'Contact Chris LoPresto by email or phone.';
-  return [
-    { title },
-    { name: 'description', content: description },
-    { property: 'og:title', content: title },
-    { property: 'og:description', content: description },
-    { property: 'og:type', content: 'website' },
-    { property: 'og:url', content: 'https://chrislopresto.com/contact' },
-  ];
-};
+export const loader = shareLoader;
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  shareMetadata('contact', data?.shareOrigin, data?.sharePalette);
 
 export default function Contact() {
   return (

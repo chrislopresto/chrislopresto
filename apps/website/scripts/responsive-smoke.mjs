@@ -291,7 +291,7 @@ try {
       'false',
     );
     if (width === 390) {
-      await assertShareMetadata(page, '/', 'share-home.jpg');
+      await assertShareMetadata(page, '/', 'sharing/home-v6-turquoise.jpg');
       await screenshot(page, 'home-390-light');
     }
 
@@ -753,7 +753,7 @@ try {
     await checkLoaded(page);
     await assertHeader(page, 'Music');
     await page.getByRole('heading', { name: 'Music', exact: true }).waitFor();
-    if (width === 390) await assertShareMetadata(page, '/music', 'share-music.jpg');
+    if (width === 390) await assertShareMetadata(page, '/music', 'sharing/music-v3-turquoise.jpg');
     await page.locator('.site-global-header .brand-wordmark').waitFor();
     await page.locator('main .music-dot-art').first().waitFor();
     assert.equal(await page.locator('main').count(), 1, 'Music should use the shared main landmark');

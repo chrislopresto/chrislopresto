@@ -13,37 +13,13 @@ import { HomeMosaic } from '../home/home-mosaic';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import { BioMark } from '../components/bio-mark/bio-mark';
 import { Select } from '../components/select/select';
+import { shareLoader, shareMetadata } from '../utilities/share-metadata';
 import '../styles/homepage.css';
 
-export function meta({ data }: Route.MetaArgs) {
-  const origin = data?.shareOrigin ?? 'https://chrislopresto.com';
-  const title = 'Chris LoPresto';
-  const description = 'Engineering leader. Musician.';
-  const image = `${origin}/share-home.jpg`;
-  return [
-    { title: `${title} | ${description}` },
-    { name: 'description', content: description },
-    { property: 'og:title', content: title },
-    { property: 'og:description', content: description },
-    { property: 'og:type', content: 'website' },
-    { property: 'og:url', content: 'https://chrislopresto.com/' },
-    { property: 'og:image', content: image },
-    { property: 'og:image:type', content: 'image/jpeg' },
-    { property: 'og:image:width', content: '1200' },
-    { property: 'og:image:height', content: '630' },
-    {
-      property: 'og:image:alt',
-      content: 'Chris LoPresto wordmark and a photograph of Chris and Louise playing ping pong',
-    },
-    { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:title', content: title },
-    { name: 'twitter:description', content: description },
-    { name: 'twitter:image', content: image },
-  ];
-}
+export const loader = shareLoader;
 
-export function loader({ request }: Route.LoaderArgs) {
-  return { shareOrigin: new URL(request.url).origin };
+export function meta({ data }: Route.MetaArgs) {
+  return shareMetadata('home', data?.shareOrigin, data?.sharePalette);
 }
 
 type BioPerson = 'first' | 'third';

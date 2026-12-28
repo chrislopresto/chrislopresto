@@ -1,7 +1,15 @@
 import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_PALETTE, PALETTE_KEY, paletteDeclaration, paletteIds, palettes, usePalette } from './palette';
+import {
+  DEFAULT_PALETTE,
+  PALETTE_KEY,
+  paletteDeclaration,
+  paletteIds,
+  palettes,
+  parsePalette,
+  usePalette,
+} from './palette';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => <Provider>{children}</Provider>;
 
@@ -28,6 +36,13 @@ afterEach(() => {
 });
 
 describe('site palettes', () => {
+  it('allows only exact registered palette IDs for URLs and pickers', () => {
+    for (const id of paletteIds) expect(parsePalette(id)).toBe(id);
+    for (const invalid of [null, undefined, '', 'INVALID', '../sage', 'javascript:alert(1)']) {
+      expect(parsePalette(invalid)).toBeUndefined();
+    }
+  });
+
   it('defaults to Turquoise + Mint and persists a palette independently from color mode', () => {
     const { result } = renderHook(() => usePalette(), { wrapper });
     expect(result.current.palette).toBe(DEFAULT_PALETTE);

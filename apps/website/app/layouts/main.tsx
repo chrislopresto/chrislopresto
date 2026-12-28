@@ -62,6 +62,8 @@ const pageIdentity = (pathname: string): { id: string; label: string; icon: DotI
   if (pathname === '/music') return { id: 'music', label: 'Music', icon: 'keyboard' };
   if (pathname.startsWith('/thoughts')) return { id: 'thoughts', label: 'Thoughts', icon: 'thoughts' };
   if (pathname === '/contact') return { id: 'contact', label: 'Contact', icon: 'envelope' };
+  if (pathname === '/press-kit/portrait-tuner') return { id: 'press-kit', label: 'Portrait tuner', icon: 'article' };
+  if (pathname === '/press-kit') return { id: 'press-kit', label: 'Press Kit', icon: 'article' };
   if (pathname.startsWith('/good-things')) return { id: 'good-things', label: 'Good Things', icon: 'heart' };
   return { id: 'design-system', label: 'Design system', icon: 'book' };
 };

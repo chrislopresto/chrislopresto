@@ -1,0 +1,255 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+}
+body {
+  background: var(--site-background);
+  color: var(--site-ink);
+  font-family: Space, sans-serif;
+}
+.card {
+  width: 1200px;
+  height: 630px;
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+}
+.brand-wordmark {
+  --site-font-brand: Marvin, sans-serif;
+  font-size: 62px;
+}
+.header {
+  position: absolute;
+  left: 65px;
+  right: 65px;
+  top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  z-index: 1;
+}
+.header p {
+  margin: 0;
+  font-size: 31px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.header.small {
+  top: 20px;
+  gap: 6px;
+}
+.header.small .brand-wordmark {
+  font-size: 40px;
+}
+.header.small h1 {
+  margin: 0;
+  font-size: 55px;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.hero-print {
+  position: absolute;
+  left: 65px;
+  right: 73px;
+  top: 164px;
+  bottom: 39px;
+  overflow: hidden;
+  border: 2px solid var(--site-ink);
+  box-shadow:
+    4px 4px var(--site-color-turquoise),
+    8px 8px var(--site-color-pink),
+    12px 12px var(--site-color-gold);
+}
+.hero-print img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 43%;
+  display: block;
+}
+.music {
+  background: #0a1015;
+}
+.music .backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+.music::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(5, 12, 14, 0.97),
+    rgba(5, 12, 14, 0.92) 25%,
+    rgba(5, 12, 14, 0.62) 43%,
+    rgba(5, 12, 14, 0.14) 64%,
+    transparent 86%
+  );
+}
+.music .header {
+  top: 200px;
+  right: auto;
+  max-width: 625px;
+  gap: 28px;
+}
+.music .header p {
+  font-size: 33px;
+  color: var(--site-ink);
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+}
+.music .brand-wordmark {
+  color: var(--site-ink);
+  font-size: 60px;
+}
+.good-things .mosaic {
+  position: absolute;
+  width: 1062px;
+  height: 420px;
+  aspect-ratio: auto;
+  left: 65px;
+  top: 163px;
+  box-shadow:
+    4px 4px var(--site-color-turquoise),
+    8px 8px var(--site-color-pink);
+}
+.talks .composition {
+  position: absolute;
+  left: 65px;
+  right: 73px;
+  top: 163px;
+  bottom: 40px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 0;
+  border: 2px solid var(--site-ink);
+  box-shadow:
+    4px 4px var(--site-color-turquoise),
+    8px 8px var(--site-color-pink);
+  overflow: hidden;
+}
+.talks .composition img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-width: 0;
+  min-height: 0;
+}
+.talks .composition .primary {
+  grid-row: 1 / 3;
+  object-position: 40% 50%;
+}
+.talks .composition .slide {
+  object-fit: contain;
+  background: var(--site-surface);
+}
+.talk .header {
+  top: 20px;
+  gap: 10px;
+}
+.talk .header .brand-wordmark {
+  font-size: 40px;
+}
+.talk .header h1 {
+  margin: 0;
+  max-width: 760px;
+  font-weight: 650;
+  font-size: 45px;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+.talk .header p {
+  font-size: 25px;
+  color: var(--site-muted);
+}
+.talk .hero-print {
+  top: 210px;
+  bottom: 40px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+}
+.talk .hero-print img {
+  object-position: center;
+}
+.talk .hero-print .slide {
+  object-fit: contain;
+  background: var(--site-surface);
+}
+.contact .header {
+  top: 82px;
+  gap: 22px;
+  right: auto;
+}
+.contact .header h1 {
+  margin: 0;
+  font-size: 56px;
+  line-height: 1;
+}
+.contact .details {
+  margin-top: 12px;
+}
+.contact .details > span {
+  display: block;
+  color: var(--site-muted);
+  font-weight: 650;
+  font-size: 21px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.contact .details > p {
+  margin: 8px 0 28px;
+  font-size: 34px;
+  font-weight: 650;
+}
+.contact .graphic {
+  position: absolute;
+  top: 230px;
+  right: 65px;
+  width: 380px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  color: var(--site-ink);
+}
+.contact .graphic > div {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
+  font-size: 23px;
+  font-weight: 650;
+}
+.contact .dot-art {
+  filter: drop-shadow(3px 3px 0 var(--site-color-turquoise)) drop-shadow(3px 2px 0 var(--site-color-pink));
+}
+.robot-icon {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+.robot-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  right: -6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--site-wordmark-disc);
+  transform: rotate(-45deg);
+}

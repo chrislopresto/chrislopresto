@@ -158,6 +158,11 @@ export type PaletteMode = 'light' | 'dark';
 export const paletteIds = Object.keys(palettes) as Palette[];
 export const DEFAULT_PALETTE = 'turquoise';
 
+/** Return only an identifier from the registered palette list, never a cast input value. */
+export function parsePalette(value: string | null | undefined): Palette | undefined {
+  return paletteIds.find((id) => id === value);
+}
+
 export function paletteDeclaration(palette: Palette, mode: PaletteMode) {
   return Object.entries(palettes[palette][mode])
     .map(([key, hex]) => {
