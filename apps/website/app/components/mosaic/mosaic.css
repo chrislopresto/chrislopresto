@@ -1,0 +1,138 @@
+/* A compact, single print-like image. Grid density grows with the collection,
+   keeping the outer proportions steady rather than extending the page. */
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(var(--mosaic-mobile-columns, 11), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--mosaic-mobile-rows, 8), minmax(0, 1fr));
+  grid-template-areas: var(--mosaic-mobile-areas);
+  aspect-ratio: 1.4;
+  width: 100%;
+  position: relative;
+  z-index: 0;
+  gap: 0;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: var(--site-surface);
+  border: 1px solid var(--site-ink);
+}
+
+.mosaic[data-density='sparse'] {
+  max-width: 30rem;
+}
+
+.mosaic-item {
+  min-width: 0;
+  min-height: 0;
+}
+
+.mosaic-item[data-tag] {
+  --mosaic-color: var(--thing-color, var(--site-highlight));
+  --mosaic-paper: var(--thing-paper, var(--site-color-white));
+  --mosaic-ink: var(--thing-ink, var(--site-color-black));
+}
+
+.mosaic-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: color-mix(
+    in srgb,
+    var(--mosaic-color, var(--site-highlight)) 42%,
+    var(--mosaic-paper, var(--site-color-white))
+  );
+  color: var(--mosaic-ink, var(--site-color-black));
+  border: 0;
+}
+
+.mosaic-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 72%, transparent);
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 72%, var(--site-color-black)) 38%,
+    transparent
+  );
+}
+
+.mosaic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--site-color-black) 29%, transparent) 0.7px,
+    transparent 0.95px
+  );
+  background-size: 3px 3px;
+}
+
+.mosaic-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+  object-position: var(--mosaic-crop-position, 50% 50%);
+  transform: scale(var(--mosaic-crop-zoom));
+  transform-origin: var(--mosaic-crop-position, 50% 50%);
+  pointer-events: none;
+}
+
+.mosaic[data-density='sparse'] .mosaic-tile img {
+  object-fit: contain;
+  transform: none;
+}
+
+.mosaic-tile:focus-visible,
+.mosaic-tile[data-selected='true'] {
+  outline: 1px solid var(--mosaic-ink, var(--site-color-black));
+  outline-offset: -1px;
+  z-index: 3;
+}
+
+.mosaic-tile:focus-visible::after,
+.mosaic-tile[data-selected='true']::after {
+  background: none;
+  box-shadow:
+    inset 0 0 0 2px var(--mosaic-color, var(--site-highlight)),
+    inset 0 0 0 3px var(--mosaic-ink, var(--site-color-black)),
+    inset 0 0 0 4px var(--mosaic-paper, var(--site-color-white));
+}
+
+@media (hover: hover) {
+  .mosaic-tile:hover:not(:focus-visible):not([data-selected='true'])::after {
+    background: color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 20%, transparent);
+  }
+}
+
+@media (min-width: 40rem) {
+  .mosaic {
+    grid-template-columns: repeat(var(--mosaic-tablet-columns, 15), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--mosaic-tablet-rows, 8), minmax(0, 1fr));
+    grid-template-areas: var(--mosaic-tablet-areas);
+    aspect-ratio: 1.9;
+  }
+}
+
+@media (min-width: 64rem) {
+  .mosaic {
+    grid-template-columns: repeat(var(--mosaic-desktop-columns, 19), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--mosaic-desktop-rows, 8), minmax(0, 1fr));
+    grid-template-areas: var(--mosaic-desktop-areas);
+    aspect-ratio: 2.4;
+  }
+}
