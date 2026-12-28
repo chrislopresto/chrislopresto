@@ -606,8 +606,8 @@
     drop-shadow(0px 0px 0 var(--site-color-gold));
   transition: filter 180ms ease;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .site-signoff svg:hover {
+@media (hover: hover) {
+  :root:not([data-motion='reduced']) .site-signoff svg:hover {
     filter: drop-shadow(-2px -1px 0 var(--site-color-turquoise)) drop-shadow(4px 3px 0 var(--site-color-pink))
       drop-shadow(1px 1px 0 var(--site-color-gold));
   }
@@ -691,12 +691,6 @@
 }
 .footer-appearance-panel {
   padding-top: var(--site-spacing-md);
-}
-@media (prefers-reduced-motion: reduce) {
-  .footer-appearance-chevron,
-  .site-signoff svg {
-    transition: none;
-  }
 }
 @media (min-width: 48rem) {
   .site-menu-popup {

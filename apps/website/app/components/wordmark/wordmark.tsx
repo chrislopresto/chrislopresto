@@ -6,19 +6,24 @@ export type WordmarkProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   as?: 'span' | 'h1' | 'h2';
   variant?: WordmarkVariant;
   layout?: 'inline' | 'stacked';
-  discColor?: 'orange' | 'ink';
+  discColor?: 'palette' | 'orange' | 'ink';
 };
 
 export function Wordmark({
   as: Element = 'span',
   variant = 'flat',
   layout = 'inline',
-  discColor = 'orange',
+  discColor = 'palette',
   className = '',
   style,
   ...props
 }: WordmarkProps) {
   const geometry = wordmarkGeometry[variant];
+  const discColors = {
+    palette: `var(--site-wordmark-disc, ${primitiveColors.orange})`,
+    orange: primitiveColors.orange,
+    ink: 'currentColor',
+  } as const;
   const variables = {
     '--brand-disc-scale': wordmarkDiscScale,
     '--brand-left': geometry.left,
@@ -27,7 +32,7 @@ export function Wordmark({
     '--brand-cyan': primitiveColors.turquoise,
     '--brand-pink': primitiveColors.pink,
     '--brand-gold': primitiveColors.gold,
-    '--brand-disc': discColor === 'ink' ? 'currentColor' : 'var(--site-accent)',
+    '--brand-disc': discColors[discColor],
     ...style,
   } as CSSProperties;
 

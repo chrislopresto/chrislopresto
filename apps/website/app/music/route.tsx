@@ -24,7 +24,10 @@ export function meta({ data }: Route.MetaArgs) {
     { property: 'og:image:type', content: 'image/jpeg' },
     { property: 'og:image:width', content: '1200' },
     { property: 'og:image:height', content: '630' },
-    { property: 'og:image:alt', content: 'Chris LoPresto wordmark, Music, and a photograph of Chris at a grand piano' },
+    {
+      property: 'og:image:alt',
+      content: 'Chris LoPresto wordmark, Music, and Chris playing a Yamaha keyboard onstage',
+    },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: title },
     { name: 'twitter:description', content: description },
