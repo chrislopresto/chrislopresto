@@ -670,7 +670,7 @@ try {
         `${id} must have one dot-matrix illustration`,
       );
     }
-    assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 6);
+    assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 7);
     const videoWidths = await page
       .locator('#performances button[aria-label^="Play:"]')
       .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
@@ -682,7 +682,25 @@ try {
     assert.equal(await page.locator('#recordings iframe').count(), 6);
     assert.equal(await page.locator('#recordings .music-record-disc').count(), 6);
     assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
-    assert.equal(await page.locator('#performances .music-timeline-event').count(), 8);
+    assert.equal(await page.locator('#performances .music-timeline-event').count(), 7);
+    assert.equal(await page.locator('#performance-cbs-morning').count(), 0);
+    assert.equal(
+      await page.locator('#performance-x-factor').getByRole('button', { name: 'Play: X Factor / US Season 1' }).count(),
+      1,
+    );
+    assert.equal(await page.locator('#performance-x-factor .music-performance-stills').count(), 0);
+    assert.equal(await page.locator('#photos img[src*="chris-lopresto-x-factor"]').count(), 1);
+    const timelineIndex = page.locator('.music-timeline-index');
+    for (const [id, label] of [
+      ['letterman', 'Late Show with David Letterman'],
+      ['kimmel', 'Jimmy Kimmel Live!'],
+      ['rockwood', 'Hugo · Rockwood Music Hall'],
+      ['mekong', 'Hugo · Music video shoot'],
+      ['stephanie-white', 'Session - Rockwood Music Hall'],
+    ]) {
+      assert.equal(await timelineIndex.locator(`a[href="#performance-${id}"] span`).innerText(), label);
+    }
+    assert.doesNotMatch(await timelineIndex.innerText(), /broadcast|episode date|residency/i);
     assert.equal(await page.locator('#performance-mtv-asia time').getAttribute('datetime'), '2010-09-04');
     assert.equal(await page.locator('#performance-mekong time').getAttribute('datetime'), '2010');
     assert.equal(await page.locator('#performance-stephanie-white time').getAttribute('datetime'), '2010-08');
@@ -692,7 +710,7 @@ try {
         .evaluateAll((elements) => elements.map((el) => getComputedStyle(el).whiteSpace)),
       ['nowrap', 'nowrap'],
     );
-    for (const id of ['cbs-morning', 'x-factor', 'mtv-asia']) {
+    for (const id of ['mtv-asia']) {
       const still = page.locator(`#performance-${id} .music-performance-stills img`).first();
       await still.scrollIntoViewIfNeeded();
       await page.waitForFunction(
@@ -700,7 +718,6 @@ try {
         id,
       );
     }
-    await page.locator('#performance-cbs-morning .music-performance-logo img').waitFor();
 
     assert.ok((await page.locator('#photos img').count()) >= 9, 'Original photo gallery preserved');
     assert.doesNotMatch(
@@ -898,6 +915,12 @@ try {
     assert.match(
       await page.locator(`iframe[title="${videoTitle}"]`).getAttribute('src'),
       /^https:\/\/www\.youtube-nocookie\.com\/embed\//,
+    );
+    const xFactorTitle = 'X Factor / US Season 1';
+    await page.getByRole('button', { name: `Play: ${xFactorTitle}`, exact: true }).click();
+    assert.match(
+      await page.locator(`iframe[title="${xFactorTitle}"]`).getAttribute('src'),
+      /^https:\/\/www\.youtube-nocookie\.com\/embed\/gygo52rk_n8\?/,
     );
     await assertNoOverflow(page, '/music player facades', width);
     console.log(`Music route, shared shell, three appearances and media-facade URLs passed at ${width}px.`);
