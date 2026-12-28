@@ -1,6 +1,13 @@
 import { href } from 'react-router';
 import { RiTwitterXFill, RiGithubFill, RiLinkedinBoxFill, RiBlueskyFill } from '@remixicon/react';
 import type { DotIconName } from '../dot-icon/dot-icon';
+import {
+  homeCategories,
+  homeBioCategories,
+  thoughtsCategories,
+  type CategoryItem,
+} from '../category-navigation/category-navigation';
+import { musicCategories } from '../../music/music-navigation';
 export type PageItem = {
   label: string;
   path: string;
@@ -45,6 +52,55 @@ export const pages: PageItem[] = [
     keywords: ['components', 'design system'],
     external: true,
   },
+];
+
+export type SectionItem = PageItem & {
+  sectionId: string;
+  parentLabel: string;
+  sectionLabel: string;
+};
+
+// Labels carry their page context, so neither the homepage Music preview nor
+// Contact on the music page competes with its standalone page.
+function categoryCommands(
+  path: string,
+  parentLabel: string,
+  categories: readonly CategoryItem[],
+  aliases: Record<string, string[]>,
+): SectionItem[] {
+  return categories.map(({ id, label, icon }) => ({
+    label: `${parentLabel} / ${label}`,
+    parentLabel,
+    sectionLabel: label,
+    path,
+    sectionId: id,
+    icon,
+    keywords: [`${parentLabel} / ${label}`, ...parentLabel.split(' / '), label, ...(aliases[id] ?? [])],
+  }));
+}
+export const sections: SectionItem[] = [
+  ...categoryCommands(href('/'), 'Home', homeCategories, {
+    bio: ['about', 'biography', 'about Chris'],
+    music: ['music preview', 'musician', 'session'],
+    'good-things': ['favorites', 'appreciate', 'good things preview'],
+    thoughts: ['writing', 'talks', 'thoughts preview'],
+  }),
+  ...categoryCommands(href('/'), 'Home / Bio', homeBioCategories, {
+    software: ['engineering', 'career', 'tech', 'computer science', 'software bio'],
+    'bio-music': ['musician', 'piano', 'keyboardist', 'music bio'],
+    misc: ['misc', 'personal', 'family', 'fun facts', 'miscellaneous bio'],
+  }),
+  ...categoryCommands(href('/music'), 'Music', musicCategories, {
+    performances: ['shows', 'gigs', 'live', 'television', 'TV', 'video', 'timeline'],
+    recordings: ['albums', 'tracks', 'sessions', 'Spotify', 'Apple Music', 'discography'],
+    gear: ['instruments', 'keyboard', 'synth', 'piano', 'rig', 'equipment'],
+    photos: ['photography', 'pictures', 'gallery'],
+    contact: ['booking', 'email', 'gig triangle', 'get in touch'],
+  }),
+  ...categoryCommands(href('/thoughts'), 'Thoughts', thoughtsCategories, {
+    talks: ['presentations', 'conferences', 'slides', 'transcripts', 'speaking'],
+    articles: ['writing', 'posts', 'blog', 'coming soon'],
+  }),
 ];
 
 export type ColorModeValue = 'light' | 'dark' | 'system';
