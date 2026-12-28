@@ -2,7 +2,7 @@ import { DEFAULT_PALETTE, paletteIds, type Palette } from '../styles/palette';
 
 const siteOrigin = 'https://chrislopresto.com';
 export const shareVersion = 'v3';
-const shareVersionFor = (image: string) => (image === 'home' || image === 'thoughts' ? 'v4' : shareVersion);
+const shareVersionFor = (image: string) => (image === 'home' || image === 'thoughts' ? 'v5' : shareVersion);
 
 export function shareImagePath(image: string, palette: Palette = DEFAULT_PALETTE) {
   return '/sharing/' + image + '-' + shareVersionFor(image) + '-' + palette + '.jpg';

@@ -66,7 +66,7 @@ for (const [path, art] of routes) {
       return matches[0].content;
     };
     const image = new URL(
-      '/sharing/' + art + (art === 'home' || art === 'thoughts' ? '-v4-' : '-v3-') + palette + '.jpg',
+      '/sharing/' + art + (art === 'home' || art === 'thoughts' ? '-v5-' : '-v3-') + palette + '.jpg',
       base,
     ).href;
     const canonical = new URL(path, production).href;
