@@ -162,8 +162,14 @@
     grid-row: span 1;
   }
 
-  .mosaic-item:nth-child(5n + 1):last-child,
+  .mosaic-item:nth-child(5n + 1):nth-last-child(3),
+  .mosaic-item:nth-child(5n + 2):nth-last-child(2),
   .mosaic-item:nth-child(5n + 3):last-child {
+    grid-column: span 4;
+    grid-row: span 1;
+  }
+
+  .mosaic-item:nth-child(5n + 1):last-child {
     grid-column: span 12;
     grid-row: span 2;
   }

@@ -15,6 +15,43 @@ export const meta: MetaFunction = () => {
 
 const allTags = [...new Set(things.flatMap((t) => t.tags))].sort();
 
+// The print composition interleaves categories and shapes; the index retains the collection order.
+const mosaicOrder = [
+  'NOMOS Ahoi Neomatik Siren Blue',
+  'El Yucateco Green Chile Habanero Hot Sauce',
+  'Lochby Pocket Notebooks (Dot Grid)',
+  'Arturia MiniFreak 49',
+  'Adidas Samba OG',
+  'Withnail and I',
+  'New York Mets',
+  'Yamaha YC88',
+  'YETI tumblers',
+  'Raycast',
+  'Depeche Mode',
+  'Café du Monde coffee and chicory',
+  'Tactile Turn Slim Switch Pen',
+  'New York Times Crossword',
+  'Breitling Superocean',
+  'Trakke Bannoch Pro Backpack',
+  'Negroni',
+  'Subaru Impreza hatchback',
+  'Readwise',
+  'Timex x Snoopy Space Traveler',
+  'Shigeru Kawai SK-3 Grand Piano',
+  'Chemex',
+  'Obsidian',
+  'Raspberry Pi',
+  'Monty Python',
+  '1963 Seiko Seikomatic Self Dater',
+  'KEF speakers',
+  'Miles Davis — Kind of Blue',
+  'Things 3',
+  'Old Fashioned',
+  'WiiM Amp',
+  'Timex Marlin Automatic Snoopy Edition',
+  'Cloudflare',
+];
+
 function descriptionFor(thing: Thing) {
   return typeof thing.description === 'function' ? thing.description() : thing.description;
 }
@@ -134,6 +171,14 @@ export default function Things() {
           .includes(normalizedQuery)),
   );
 
+  const mosaicThings = [...filteredThings].sort((a, b) => {
+    const position = (thing: Thing) => {
+      const index = mosaicOrder.indexOf(thing.name);
+      return index === -1 ? mosaicOrder.length : index;
+    };
+    return position(a) - position(b);
+  });
+
   function updateParams(update: (params: URLSearchParams) => void) {
     setSearchParams(
       (previous) => {
@@ -249,7 +294,7 @@ export default function Things() {
         </div>
       ) : view === 'mosaic' ? (
         <Mosaic className="things-gallery" aria-label="Good Things mosaic" role="list">
-          {filteredThings.map((thing, index) => (
+          {mosaicThings.map((thing, index) => (
             <Mosaic.Item
               key={thing.name}
               name={thing.name}
