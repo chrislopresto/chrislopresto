@@ -13,7 +13,14 @@ type MosaicItemProps = {
 function Item({ name, image, category, index, onClick }: MosaicItemProps) {
   return (
     <li className="mosaic-item things-gallery-item" data-tag={category}>
-      <button className="mosaic-tile" type="button" aria-label={name} title={name} aria-haspopup="dialog" onClick={onClick}>
+      <button
+        className="mosaic-tile"
+        type="button"
+        aria-label={name}
+        title={name}
+        aria-haspopup="dialog"
+        onClick={onClick}
+      >
         <img src={image} alt="" loading={index < 20 ? 'eager' : 'lazy'} decoding="async" />
       </button>
     </li>

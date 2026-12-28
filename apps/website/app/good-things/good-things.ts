@@ -771,19 +771,20 @@ export const things: Thing[] = [
   {
     id: 'phantom-tollbooth',
     name: 'The Phantom Tollbooth',
-    description: 'Norton Juster\'s playful journey through words and ideas.',
+    description: "Norton Juster's playful journey through words and ideas.",
     image: phantomTollbooth,
     link: 'https://www.penguinrandomhouse.com/books/89124/the-phantom-tollbooth-by-norton-juster-illustrated-by-jules-feiffer/9780394820378/',
     tags: ['books'],
     imageCredit: {
       author: 'Norton Juster / Jules Feiffer / Random House',
-      source: 'https://www.penguinrandomhouse.com/books/89124/the-phantom-tollbooth-by-norton-juster-illustrated-by-jules-feiffer/9780394820378/',
+      source:
+        'https://www.penguinrandomhouse.com/books/89124/the-phantom-tollbooth-by-norton-juster-illustrated-by-jules-feiffer/9780394820378/',
     },
   },
   {
     id: 'lincoln-highway',
     name: 'The Lincoln Highway',
-    description: 'Amor Towles\'s sprawling American road novel.',
+    description: "Amor Towles's sprawling American road novel.",
     image: lincolnHighway,
     link: 'https://www.penguinrandomhouse.com/books/549384/the-lincoln-highway-by-amor-towles/9780735222366/',
     tags: ['books'],
@@ -844,7 +845,7 @@ export const things: Thing[] = [
   {
     id: 'baseball-100',
     name: 'The Baseball 100',
-    description: 'Joe Posnanski\'s portrait of baseball through its great players.',
+    description: "Joe Posnanski's portrait of baseball through its great players.",
     image: baseball100,
     link: 'https://www.simonandschuster.com/books/The-Baseball-100/Joe-Posnanski/9781982180591',
     tags: ['books'],
@@ -862,7 +863,8 @@ export const things: Thing[] = [
     tags: ['books'],
     imageCredit: {
       author: 'Richard Rumelt / Crown',
-      source: 'https://www.penguinrandomhouse.com/books/208668/good-strategy-bad-strategy-by-richard-rumelt/9780307886231/',
+      source:
+        'https://www.penguinrandomhouse.com/books/208668/good-strategy-bad-strategy-by-richard-rumelt/9780307886231/',
     },
   },
   {

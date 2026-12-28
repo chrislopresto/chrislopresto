@@ -132,7 +132,9 @@ for (const [engine, launcher] of [
       await dialog.waitFor();
       await page.mouse.click(2, 2);
       await dialog.waitFor({ state: 'hidden' });
-      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Shigeru Kawai SK-3 Grand Piano');
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute('aria-label') === 'Shigeru Kawai SK-3 Grand Piano',
+      );
 
       const watches = page.getByRole('button', { name: 'watches', exact: true });
       await watches.click();
@@ -194,13 +196,21 @@ for (const [engine, launcher] of [
       await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
       await page.getByRole('button', { name: 'tech', exact: true }).click();
       await page.waitForURL(/tags=tech/);
-      await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="tech"]').length === 5 && document.querySelectorAll('.mosaic-item').length === 5);
+      await page.waitForFunction(
+        () =>
+          document.querySelectorAll('.mosaic-item[data-tag="tech"]').length === 5 &&
+          document.querySelectorAll('.mosaic-item').length === 5,
+      );
       assert.equal(await mosaic.getByRole('button').count(), 5);
       await page.getByRole('button', { name: 'all', exact: true }).click();
       await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
       await page.getByRole('button', { name: 'books', exact: true }).click();
       await page.waitForURL(/tags=books/);
-      await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="books"]').length === 13 && document.querySelectorAll('.mosaic-item').length === 13);
+      await page.waitForFunction(
+        () =>
+          document.querySelectorAll('.mosaic-item[data-tag="books"]').length === 13 &&
+          document.querySelectorAll('.mosaic-item').length === 13,
+      );
       assert.equal(await mosaic.getByRole('button').count(), 13);
       await page.getByRole('button', { name: 'all', exact: true }).click();
       await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
@@ -214,14 +224,19 @@ for (const [engine, launcher] of [
       colorScheme: 'light',
     });
     const animatedPage = await animatedContext.newPage();
-    await animatedPage.route('**/*', (route) => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
+    await animatedPage.route('**/*', (route) =>
+      route.request().url().startsWith(base) ? route.continue() : route.abort(),
+    );
     await animatedPage.goto(base + '/good-things');
     await animatedPage.waitForFunction(() => document.documentElement.dataset.themeReady === 'true');
     const animatedTile = animatedPage.getByRole('button', { name: 'Björk', exact: true });
     await animatedTile.click();
     const animatedDialog = animatedPage.getByRole('dialog', { name: 'Björk' });
     await animatedDialog.waitFor();
-    assert.match(await animatedDialog.evaluate((element) => getComputedStyle(element).animationName), /thing-detail-in/);
+    assert.match(
+      await animatedDialog.evaluate((element) => getComputedStyle(element).animationName),
+      /thing-detail-in/,
+    );
     await animatedDialog.getByRole('button', { name: 'Close details' }).click();
     await animatedDialog.waitFor({ state: 'hidden' });
     await animatedPage.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Björk');

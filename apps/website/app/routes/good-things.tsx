@@ -147,7 +147,13 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
         const element = dialog.current;
         if (!element || event.target !== element) return;
         const rect = element.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        )
+          dismiss();
       }}
     >
       <div className="thing-detail-header">
