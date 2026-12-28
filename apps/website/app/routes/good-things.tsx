@@ -1,8 +1,11 @@
+import { useEffect, useRef, useState } from 'react';
 import type { MetaFunction } from 'react-router';
 import { useSearchParams } from 'react-router';
 import { Page } from '../components/page/page';
 import { FilterList } from '../components/filter-list/filter-list';
+import { Mosaic } from '../components/mosaic/mosaic';
 import { things } from '../good-things/good-things';
+import type { Thing } from '../good-things/good-things';
 import { externalLinkProps } from '../utilities/link';
 import '../styles/good-things.css';
 
@@ -12,37 +15,119 @@ export const meta: MetaFunction = () => {
 
 const allTags = [...new Set(things.flatMap((t) => t.tags))].sort();
 
+function descriptionFor(thing: Thing) {
+  return typeof thing.description === 'function' ? thing.description() : thing.description;
+}
+
+function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element?.open) element?.showModal();
+    closeButton.current?.focus({ preventScroll: true });
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      className="thing-detail"
+      data-tag={thing.tags[0]}
+      aria-labelledby="thing-detail-title"
+      aria-describedby="thing-detail-description"
+      onClose={onClose}
+    >
+      <div className="thing-detail-header">
+        <p className="thing-category">{thing.tags.join(' · ')}</p>
+        <button ref={closeButton} type="button" onClick={() => dialog.current?.close()} className="thing-detail-close" aria-label="Close details">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div className="thing-detail-body">
+        <div className="thing-detail-image">
+          <img src={thing.image} alt={thing.name} />
+        </div>
+        <div className="thing-detail-copy">
+          <h2 id="thing-detail-title" className="thing-title">
+            {thing.name}
+          </h2>
+          <p id="thing-detail-description" className="thing-description">
+            {descriptionFor(thing)}
+          </p>
+          {thing.link && (
+            <a href={thing.link} {...externalLinkProps} className="thing-link" aria-label={`Learn more about ${thing.name}`}>
+              Learn more <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 export default function Things() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTags = searchParams.get('tags')?.split(',').filter(Boolean) ?? [];
+  const query = searchParams.get('q') ?? '';
+  const view = searchParams.get('view') === 'list' ? 'list' : 'mosaic';
+  const [selected, setSelected] = useState<Thing | null>(null);
+  const returnFocus = useRef<HTMLButtonElement | null>(null);
+  const normalizedQuery = query.trim().toLowerCase();
 
-  const filteredThings =
-    activeTags.length > 0 ? things.filter((t) => t.tags.some((tag) => activeTags.includes(tag))) : things;
+  const filteredThings = things.filter(
+    (thing) =>
+      (!activeTags.length || thing.tags.some((tag) => activeTags.includes(tag))) &&
+      (!normalizedQuery ||
+        [thing.name, descriptionFor(thing), ...thing.tags].join(' ').toLowerCase().includes(normalizedQuery)),
+  );
 
-  function toggleTag(tag: string) {
+  function updateParams(update: (params: URLSearchParams) => void) {
     setSearchParams(
-      (prev) => {
-        const current = prev.get('tags')?.split(',').filter(Boolean) ?? [];
-        const next = current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag];
-        if (next.length === 0) {
-          prev.delete('tags');
-        } else {
-          prev.set('tags', next.join(','));
-        }
-        return prev;
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        update(next);
+        return next;
       },
       { replace: true, preventScrollReset: true },
     );
   }
 
+  function toggleTag(tag: string) {
+    updateParams((params) => {
+      const current = params.get('tags')?.split(',').filter(Boolean) ?? [];
+      const next = current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag];
+      if (next.length) params.set('tags', next.join(','));
+      else params.delete('tags');
+    });
+  }
+
   function clearTags() {
-    setSearchParams(
-      (prev) => {
-        prev.delete('tags');
-        return prev;
-      },
-      { replace: true, preventScrollReset: true },
-    );
+    updateParams((params) => params.delete('tags'));
+  }
+
+  function clearFilters() {
+    updateParams((params) => {
+      params.delete('tags');
+      params.delete('q');
+    });
+  }
+
+  function chooseView(next: 'mosaic' | 'list') {
+    updateParams((params) => {
+      if (next === 'list') params.set('view', 'list');
+      else params.delete('view');
+    });
+  }
+
+  function showDetail(thing: Thing, trigger: HTMLButtonElement) {
+    returnFocus.current = trigger;
+    setSelected(thing);
+  }
+
+  function closeDetail() {
+    setSelected(null);
+    requestAnimationFrame(() => returnFocus.current?.focus({ preventScroll: true }));
   }
 
   return (
@@ -50,46 +135,96 @@ export default function Things() {
       <Page.Header title="Good Things">
         <p>A few good things I appreciate in life.</p>
       </Page.Header>
-      <FilterList className="things-filters" aria-label="Filter good things">
-        <FilterList.Item data-tag="all" pressed={activeTags.length === 0} onClick={clearTags}>
-          all
-        </FilterList.Item>
-        {allTags.map((tag) => (
-          <FilterList.Item key={tag} data-tag={tag} pressed={activeTags.includes(tag)} onClick={() => toggleTag(tag)}>
-            {tag}
+      <div className="things-tools">
+        <FilterList className="things-filters" aria-label="Filter good things">
+          <FilterList.Item data-tag="all" pressed={activeTags.length === 0} onClick={clearTags}>
+            all
           </FilterList.Item>
-        ))}
-      </FilterList>
-      <p className="things-status" role="status">
-        {filteredThings.length} {filteredThings.length === 1 ? 'thing' : 'things'}
-      </p>
+          {allTags.map((tag) => (
+            <FilterList.Item key={tag} data-tag={tag} pressed={activeTags.includes(tag)} onClick={() => toggleTag(tag)}>
+              {tag}
+            </FilterList.Item>
+          ))}
+        </FilterList>
+        <div className="things-view-tools">
+          <label className="things-search">
+            <span className="things-visually-hidden">Search good things</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <circle cx="10.5" cy="10.5" r="5.5" />
+              <path d="m15 15 4.5 4.5" />
+            </svg>
+            <input
+              type="search"
+              placeholder="Find a thing…"
+              value={query}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                updateParams((params) => {
+                  if (value) params.set('q', value);
+                  else params.delete('q');
+                });
+              }}
+            />
+          </label>
+          <FilterList className="things-view-toggle" aria-label="Good Things view">
+            <FilterList.Item pressed={view === 'mosaic'} onClick={() => chooseView('mosaic')}>
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M2 2h8v10H2zM12 2h6v4h-6zM12 8h6v4h-6zM2 14h6v4H2zM10 14h8v4h-8z" />
+              </svg>
+              Mosaic
+            </FilterList.Item>
+            <FilterList.Item pressed={view === 'list'} onClick={() => chooseView('list')}>
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M2 3h3v3H2zM7 3h11v3H7zM2 8h3v3H2zM7 8h11v3H7zM2 13h3v3H2zM7 13h11v3H7z" />
+              </svg>
+              List
+            </FilterList.Item>
+          </FilterList>
+        </div>
+      </div>
+      <div className="things-caption">
+        <p className="things-status" role="status">
+          {filteredThings.length} {filteredThings.length === 1 ? 'thing' : 'things'}
+        </p>
+        <p>{view === 'mosaic' ? 'Select any picture to explore' : 'Select a title to explore'}</p>
+      </div>
       {filteredThings.length === 0 ? (
         <div className="things-empty">
           <p>No matching things.</p>
-          <button type="button" onClick={clearTags}>
+          <button type="button" onClick={clearFilters}>
             Show all
           </button>
         </div>
+      ) : view === 'mosaic' ? (
+        <Mosaic className="things-gallery" aria-label="Good Things mosaic" role="list">
+          {filteredThings.map((thing, index) => (
+            <Mosaic.Item
+              key={thing.name}
+              name={thing.name}
+              image={thing.image}
+              category={thing.tags[0]}
+              index={index}
+              onClick={(event) => showDetail(thing, event.currentTarget)}
+            />
+          ))}
+        </Mosaic>
       ) : (
-        <ul className="things-gallery">
+        <ul className="things-list" aria-label="Good Things list" role="list">
           {filteredThings.map((thing) => (
-            <li key={thing.name} className="things-gallery-item" data-tag={thing.tags[0]}>
-              <div className="thing-print">
-                <img src={thing.image} alt={thing.name} loading="lazy" decoding="async" />
+            <li key={thing.name} className="thing-list-item" data-tag={thing.tags[0]}>
+              <div className="thing-list-thumbnail">
+                <img src={thing.image} alt="" loading="lazy" decoding="async" />
               </div>
-              <div className="thing-caption">
+              <div className="thing-list-copy">
                 <p className="thing-category">{thing.tags.join(' · ')}</p>
-                <h2 className="thing-title">{thing.name}</h2>
-                <p className="thing-description">
-                  {typeof thing.description === 'function' ? thing.description() : thing.description}
-                </p>
+                <h2 className="thing-title">
+                  <button type="button" aria-haspopup="dialog" onClick={(event) => showDetail(thing, event.currentTarget)}>
+                    {thing.name}
+                  </button>
+                </h2>
+                <p className="thing-description">{descriptionFor(thing)}</p>
                 {thing.link && (
-                  <a
-                    href={thing.link}
-                    {...externalLinkProps}
-                    className="thing-link"
-                    aria-label={`Learn more about ${thing.name}`}
-                  >
+                  <a href={thing.link} {...externalLinkProps} className="thing-link" aria-label={`Learn more about ${thing.name}`}>
                     Learn more <span aria-hidden="true">↗</span>
                   </a>
                 )}
@@ -98,6 +233,7 @@ export default function Things() {
           ))}
         </ul>
       )}
+      {selected && <ThingDetail thing={selected} onClose={closeDetail} />}
     </Page>
   );
 }

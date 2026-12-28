@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium, webkit } from 'playwright';
+
+const base = process.argv[2];
+assert.ok(base, 'Worker URL is required');
+const output = process.env.RESPONSIVE_SCREENSHOT_DIR;
+if (output) await mkdir(output, { recursive: true });
+
+const widths = [320, 375, 390, 768, 1280];
+
+async function noOverflow(page, label) {
+  const bounds = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]);
+  assert.ok(bounds[1] <= bounds[0] + 1, `${label} overflow: ${bounds.join(' / ')}`);
+}
+
+async function screenshot(page, name, fullPage = false) {
+  if (!output) return;
+  await page.screenshot({ path: `${output}/${name}.png`, animations: 'disabled', fullPage });
+}
+
+async function allImages(page) {
+  const images = page.locator('.mosaic img');
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate((element) => element.decode());
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+async function checkAppearance(page, engine) {
+  const footer = page.locator('footer');
+  await footer.getByRole('button', { name: 'Appearance settings' }).click();
+  const colorMode = footer.getByRole('group', { name: 'Color mode' });
+  await colorMode.waitFor();
+  await footer.getByRole('button', { name: 'Reduced motion', exact: true }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.motion === 'reduced');
+  for (const [label, palette] of [
+    ['Teal + Pink palette', 'teal'],
+    ['Turquoise + Mint palette', 'turquoise'],
+    ['Sage + Gold palette', 'sage'],
+    ['Black + White palette', 'blackwhite'],
+  ]) {
+    await footer.getByRole('button', { name: label, exact: true }).click();
+    await page.waitForFunction((name) => document.documentElement.dataset.palette === name, palette);
+    for (const [modeLabel, mode] of [['Light mode', 'light'], ['Dark mode', 'dark']]) {
+      await colorMode.getByRole('button', { name: modeLabel, exact: true }).click();
+      await page.waitForFunction((value) => document.documentElement.dataset.colorMode === value, mode);
+      await noOverflow(page, `${engine} ${palette} ${mode}`);
+      const tile = page.getByRole('button', { name: 'NOMOS Ahoi Neomatik Siren Blue', exact: true });
+      await tile.click();
+      const dialog = page.getByRole('dialog', { name: 'NOMOS Ahoi Neomatik Siren Blue' });
+      await dialog.waitFor();
+      const size = await dialog.boundingBox();
+      assert.ok(size.width <= 390 && size.height <= 844, 'Details fit phone viewport');
+      await dialog.getByRole('button', { name: 'Close details' }).click();
+      await dialog.waitFor({ state: 'hidden' });
+    }
+  }
+  await colorMode.getByRole('button', { name: 'Match system color mode' }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.colorMode === 'light');
+  await footer.getByRole('button', { name: 'Appearance settings' }).click();
+}
+
+for (const [engine, launcher] of [['chromium', chromium], ['webkit', webkit]]) {
+  const browser = await launcher.launch({ headless: true });
+  try {
+    for (const width of widths) {
+      const context = await browser.newContext({
+        viewport: { width, height: width < 500 ? 844 : 900 },
+        reducedMotion: 'reduce',
+        colorScheme: 'light',
+      });
+      const page = await context.newPage();
+      await page.route('**/*', (route) => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
+      await page.goto(base + '/good-things');
+      await page.waitForFunction(() => document.documentElement.dataset.themeReady === 'true');
+      await page.evaluate(() => document.fonts.ready);
+      const mosaic = page.getByRole('list', { name: 'Good Things mosaic' });
+      await mosaic.waitFor();
+      const count = await mosaic.getByRole('button').count();
+      assert.ok(count >= 17);
+      await noOverflow(page, `${engine} mosaic ${width}`);
+      const hitAreas = await mosaic.getByRole('button').evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const bounds = button.getBoundingClientRect();
+          return [bounds.width, bounds.height];
+        }),
+      );
+      assert.ok(hitAreas.every(([w, h]) => w >= 44 && h >= 44), 'All pictures have touch-sized targets');
+      assert.ok(new Set(hitAreas.map(([w, h]) => `${w}|${h}`)).size > 1, 'Mosaic has multiple tile proportions');
+      if (width === 390 || width === 1280) {
+        await allImages(page);
+        await screenshot(page, `good-things-${engine}-${width}-mosaic`, true);
+      }
+
+      const tile = mosaic.getByRole('button', { name: 'Shigeru Kawai SK-3 Grand Piano', exact: true });
+      await tile.focus();
+      await tile.press('Enter');
+      const dialog = page.getByRole('dialog', { name: 'Shigeru Kawai SK-3 Grand Piano' });
+      await dialog.waitFor();
+      assert.equal(await dialog.getByRole('img').count(), 1);
+      await dialog.getByRole('img').evaluate((image) => image.decode());
+      await dialog.getByText('Sounds (and looks) absolutely beautiful.').waitFor();
+      await dialog.getByRole('link', { name: 'Learn more about Shigeru Kawai SK-3 Grand Piano' }).waitFor();
+      await noOverflow(page, `${engine} details ${width}`);
+      const bounds = await dialog.boundingBox();
+      assert.ok(bounds.width <= width && bounds.height <= (width < 500 ? 844 : 900), 'Dialog fits viewport');
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Close details');
+      if (width === 390 || width === 1280) await screenshot(page, `good-things-${engine}-${width}-detail`);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Shigeru Kawai SK-3 Grand Piano');
+
+      const watches = page.getByRole('button', { name: 'watches', exact: true });
+      await watches.click();
+      await page.waitForURL(/tags=watches/);
+      assert.ok((await mosaic.getByRole('button').count()) >= 5);
+      await page.getByRole('button', { name: 'food', exact: true }).click();
+      await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="food"]').length > 0);
+      await page.getByRole('button', { name: 'all', exact: true }).click();
+      await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
+      await page.getByRole('button', { name: 'List', exact: true }).click();
+      await page.waitForURL(/view=list/);
+      const list = page.getByRole('list', { name: 'Good Things list' });
+      await list.waitFor();
+      assert.equal(await list.getByRole('listitem').count(), count);
+      await noOverflow(page, `${engine} list ${width}`);
+      if (width === 390 || width === 1280) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await screenshot(page, `good-things-${engine}-${width}-list`);
+      }
+      await list.getByRole('button', { name: 'NOMOS Ahoi Neomatik Siren Blue', exact: true }).click();
+      const listDialog = page.getByRole('dialog', { name: 'NOMOS Ahoi Neomatik Siren Blue' });
+      await listDialog.waitFor();
+      await listDialog.getByRole('button', { name: 'Close details' }).click();
+      await listDialog.waitFor({ state: 'hidden' });
+      const search = page.getByRole('searchbox', { name: 'Search good things' });
+      await search.fill('snoopy');
+      await page.waitForURL(/q=snoopy/);
+      const snoopyCount = await list.getByRole('listitem').count();
+      assert.ok(snoopyCount >= 2);
+      await page.getByRole('button', { name: 'Mosaic', exact: true }).click();
+      await mosaic.waitFor();
+      assert.equal(await mosaic.getByRole('button').count(), snoopyCount);
+      assert.match(page.url(), /q=snoopy/);
+      await search.fill('not-a-real-thing-123');
+      await page.getByText('No matching things.').waitFor();
+      await page.getByRole('button', { name: 'Show all', exact: true }).click();
+      await mosaic.waitFor();
+      assert.equal(await mosaic.getByRole('button').count(), count);
+      if (width === 390) await checkAppearance(page, engine);
+      await context.close();
+      console.log(`Good Things mosaic/list/details passed ${engine} at ${width}px`);
+    }
+  } finally {
+    await browser.close();
+  }
+}

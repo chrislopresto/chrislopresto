@@ -1,0 +1,170 @@
+/* Contiguous color plates, not separate cards. Five-piece desktop and
+   three-piece phone runs fill row bands in reading (and tab) order. */
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: clamp(5.25rem, 23vw, 8.75rem);
+  grid-auto-flow: row;
+  gap: 2px;
+  list-style: none;
+  padding: 2px;
+  margin: 0;
+  background: var(--site-ink);
+  border: 1px solid var(--site-ink);
+}
+
+.mosaic-item {
+  min-width: 0;
+  min-height: 0;
+}
+
+.mosaic-item[data-tag] {
+  --mosaic-color: var(--thing-color, var(--site-highlight));
+  --mosaic-paper: var(--thing-paper, var(--site-color-white));
+  --mosaic-ink: var(--thing-ink, var(--site-color-black));
+}
+
+.mosaic-tile {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(0.25rem, 1vw, 0.8rem);
+  overflow: hidden;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 36%, var(--mosaic-paper, var(--site-color-white)));
+  color: var(--mosaic-ink, var(--site-color-black));
+  border: 0;
+}
+
+.mosaic-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, currentColor 0.65px, transparent 0.85px);
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+  opacity: 0.13;
+}
+
+.mosaic-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Registration numbers tie the pieces together like a lithographic plate. */
+.mosaic-number {
+  position: absolute;
+  z-index: 1;
+  top: 0.3rem;
+  left: 0.35rem;
+  padding-inline: 0.16rem;
+  background: var(--mosaic-paper, var(--site-color-white));
+  color: var(--mosaic-ink, var(--site-color-black));
+  font: 650 0.625rem/1.5 ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+
+.mosaic-title {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  padding: 0.35rem;
+  background: var(--mosaic-ink, var(--site-color-black));
+  color: var(--mosaic-paper, var(--site-color-white));
+  font-size: var(--site-type-micro);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-align: left;
+  opacity: 0;
+}
+
+.mosaic-tile:focus-visible {
+  outline: 3px solid var(--mosaic-ink, var(--site-color-black));
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 8px var(--mosaic-paper, var(--site-color-white));
+}
+
+.mosaic-tile:focus-visible .mosaic-title {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .mosaic-tile:hover .mosaic-title {
+    opacity: 1;
+  }
+
+  .mosaic-tile:hover img {
+    filter: contrast(1.04);
+  }
+}
+
+@media (max-width: 39.999rem) {
+  .mosaic-item {
+    grid-column: span 2;
+  }
+
+  .mosaic-item:nth-child(3n + 1) {
+    grid-column: span 4;
+    grid-row: span 2;
+  }
+
+  .mosaic-item:nth-child(3n + 1):nth-last-child(2),
+  .mosaic-item:nth-child(3n + 2):last-child {
+    grid-column: span 3;
+    grid-row: span 1;
+  }
+
+  .mosaic-item:nth-child(3n + 1):last-child {
+    grid-column: span 6;
+    grid-row: span 2;
+  }
+}
+
+@media (min-width: 40rem) {
+  .mosaic {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: clamp(7rem, 13vw, 10rem);
+  }
+
+  .mosaic-item:nth-child(5n + 1) {
+    grid-column: span 5;
+    grid-row: span 2;
+  }
+
+  .mosaic-item:nth-child(5n + 2),
+  .mosaic-item:nth-child(5n + 4) {
+    grid-column: span 4;
+  }
+
+  .mosaic-item:nth-child(5n + 3),
+  .mosaic-item:nth-child(5n + 5) {
+    grid-column: span 3;
+  }
+
+  /* An incomplete final band still fills the whole width. */
+  .mosaic-item:nth-child(5n + 1):nth-last-child(-n + 4),
+  .mosaic-item:nth-child(5n + 2):nth-last-child(-n + 3),
+  .mosaic-item:nth-child(5n + 3):nth-last-child(-n + 2),
+  .mosaic-item:nth-child(5n + 4):last-child {
+    grid-column: span 6;
+    grid-row: span 1;
+  }
+
+  .mosaic-item:nth-child(5n + 1):last-child,
+  .mosaic-item:nth-child(5n + 3):last-child {
+    grid-column: span 12;
+    grid-row: span 2;
+  }
+}
