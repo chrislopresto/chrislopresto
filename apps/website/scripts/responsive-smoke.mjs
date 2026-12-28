@@ -793,6 +793,9 @@ try {
     const page = await context.newPage();
     await page.goto(base + '/music');
     await checkLoaded(page);
+    const hero = page.locator('.music-hero');
+    assert.doesNotMatch(await hero.innerText(), /Piano, synths|Rock, jazz/);
+    assert.equal(await hero.locator('h1').evaluate((el) => el.getBoundingClientRect().width), 1);
     const image = page.locator('.music-stage-portrait img');
     await page.waitForFunction(() => document.querySelector('.music-stage-portrait img')?.naturalWidth > 0);
     assert.match(

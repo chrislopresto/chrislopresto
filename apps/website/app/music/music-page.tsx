@@ -420,16 +420,12 @@ export function MusicPage() {
         <div className="music-hero-copy">
           <div className="music-hero-heading">
             <div>
-              <h1 id="music-title">Music</h1>
+              <h1 id="music-title" className="music-hero-accessible-title">Music</h1>
               <p className="music-hero-credential">
                 <span>Session musician ·</span> <span>keyboards / vocals</span>
               </p>
             </div>
             <MusicDotArt kind="keyboard" />
-          </div>
-          <div className="music-secondary-info">
-            <p>Piano, synths, guitars, bass, flute</p>
-            <p>Rock, jazz, singer/songwriter</p>
           </div>
         </div>
         <figure className="music-stage-portrait">
