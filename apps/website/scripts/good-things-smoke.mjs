@@ -125,6 +125,41 @@ for (const [engine, launcher] of [
         await screenshot(page, `good-things-${engine}-${width}-mosaic`, true);
       }
 
+      const tiles = mosaic.getByRole('button');
+      assert.equal(await tiles.evaluateAll((buttons) => buttons.filter((button) => button.tabIndex === 0).length), 1);
+      const centerIndex = await tiles.evaluateAll((buttons) => {
+        const outer = buttons[0].closest('.mosaic').getBoundingClientRect();
+        const centerX = (outer.left + outer.right) / 2;
+        const centerY = (outer.top + outer.bottom) / 2;
+        return buttons
+          .map((button, index) => ({ index, rect: button.getBoundingClientRect() }))
+          .filter(({ rect }) => rect.left > outer.left + 12 && rect.right < outer.right - 12 && rect.top > outer.top + 12 && rect.bottom < outer.bottom - 12)
+          .sort((a, b) =>
+            Math.hypot((a.rect.left + a.rect.right) / 2 - centerX, (a.rect.top + a.rect.bottom) / 2 - centerY) -
+            Math.hypot((b.rect.left + b.rect.right) / 2 - centerX, (b.rect.top + b.rect.bottom) / 2 - centerY),
+          )[0]?.index;
+      });
+      assert.ok(centerIndex !== undefined, 'A central tile has neighbors');
+      const centerTile = tiles.nth(centerIndex);
+      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+        await centerTile.focus();
+        const before = await centerTile.boundingBox();
+        await page.keyboard.press(key);
+        const focused = await page.evaluate(() => {
+          const tile = document.activeElement;
+          const rect = tile.getBoundingClientRect();
+          return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, name: tile.getAttribute('aria-label'), tabIndex: tile.tabIndex };
+        });
+        assert.notEqual(focused.name, await centerTile.getAttribute('aria-label'), `${key} moves focus`);
+        if (key === 'ArrowLeft') assert.ok(focused.x + focused.width <= before.x + 1);
+        if (key === 'ArrowRight') assert.ok(focused.x >= before.x + before.width - 1);
+        if (key === 'ArrowUp') assert.ok(focused.y + focused.height <= before.y + 1);
+        if (key === 'ArrowDown') assert.ok(focused.y >= before.y + before.height - 1);
+        assert.equal(focused.tabIndex, 0);
+      }
+      assert.equal(await tiles.evaluateAll((buttons) => buttons.filter((button) => button.tabIndex === 0).length), 1);
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => !!document.activeElement.closest('.mosaic')), false, 'Tab exits the mosaic');
       const tile = mosaic.getByRole('button', { name: 'Shigeru Kawai SK-3 Grand Piano', exact: true });
       await tile.focus();
       await tile.press('Enter');

@@ -614,3 +614,14 @@ html[data-motion='reduced'] .thing-detail::backdrop {
     scroll-behavior: auto;
   }
 }
+
+
+.things-keyboard-hint {
+  display: none;
+}
+
+@media (min-width: 40rem) and (hover: hover) {
+  .things-keyboard-hint {
+    display: inline;
+  }
+}

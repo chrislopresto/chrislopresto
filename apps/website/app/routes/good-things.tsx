@@ -421,8 +421,16 @@ export default function Things() {
         <p className="things-status" role="status">
           {filteredThings.length} {filteredThings.length === 1 ? 'thing' : 'things'}
         </p>
-        <p>{view === 'mosaic' ? 'Select any picture to explore' : 'Select a title to explore'}</p>
+        <p>
+          {view === 'mosaic' ? 'Select any picture to explore' : 'Select a title to explore'}
+          {view === 'mosaic' && <span className="things-keyboard-hint"> · Arrow keys to move</span>}
+        </p>
       </div>
+      {view === 'mosaic' && (
+        <p id="mosaic-keyboard-instructions" className="things-visually-hidden">
+          Use the arrow keys to move between pictures, Home or End to jump to the first or last picture, and Enter or Space to open details. Tab leaves the mosaic.
+        </p>
+      )}
       {filteredThings.length === 0 ? (
         <div className="things-empty">
           <p>No matching things.</p>
@@ -431,7 +439,7 @@ export default function Things() {
           </button>
         </div>
       ) : view === 'mosaic' ? (
-        <Mosaic className="things-gallery" aria-label="Good Things mosaic" role="list">
+        <Mosaic className="things-gallery" aria-label="Good Things mosaic" aria-describedby="mosaic-keyboard-instructions" role="list">
           {mosaicThings.map((thing, index) => (
             <Mosaic.Item
               key={thing.id}
@@ -441,6 +449,7 @@ export default function Things() {
               index={index}
               position={thing.mosaicCrop?.position ?? (thing.tags.includes('books') ? '50% 34%' : undefined)}
               zoom={thing.mosaicCrop?.zoom}
+              selected={selected?.id === thing.id}
               onClick={(event) => showDetail(thing, event.currentTarget)}
             />
           ))}

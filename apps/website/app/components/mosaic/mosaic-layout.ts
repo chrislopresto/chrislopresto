@@ -64,3 +64,47 @@ export function calculateMosaicLayout(count: number, ratio: number, density: num
   const areas = cells.map((row) => `"${row.join(' ')}"`).join(' ');
   return { columns, rows, rectangles, areas };
 }
+
+
+export type MosaicDirection = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown';
+type MosaicBounds = { left: number; right: number; top: number; bottom: number };
+
+/** Prefer a tile sharing the requested edge, followed by the nearest
+ * plausible tile in that direction. Use actual viewport geometry rather
+ * than row counts, since this composition has variable rectangular spans. */
+export function findMosaicNeighbor(rectangles: MosaicBounds[], currentIndex: number, direction: MosaicDirection) {
+  const current = rectangles[currentIndex];
+  if (!current) return -1;
+  const horizontal = direction === 'ArrowLeft' || direction === 'ArrowRight';
+  const forward = direction === 'ArrowRight' || direction === 'ArrowDown';
+  const secondaryCenter = horizontal ? (current.top + current.bottom) / 2 : (current.left + current.right) / 2;
+  let best = -1;
+  let bestScore = Infinity;
+
+  rectangles.forEach((candidate, index) => {
+    if (index === currentIndex) return;
+    const primaryGap = horizontal
+      ? forward
+        ? candidate.left - current.right
+        : current.left - candidate.right
+      : forward
+        ? candidate.top - current.bottom
+        : current.top - candidate.bottom;
+    if (primaryGap < -1) return;
+
+    const candidateCenter = horizontal
+      ? (candidate.top + candidate.bottom) / 2
+      : (candidate.left + candidate.right) / 2;
+    const perpendicularGap = horizontal
+      ? Math.max(0, Math.max(current.top, candidate.top) - Math.min(current.bottom, candidate.bottom))
+      : Math.max(0, Math.max(current.left, candidate.left) - Math.min(current.right, candidate.right));
+    const score = Math.max(0, primaryGap) + perpendicularGap * 4 + Math.abs(candidateCenter - secondaryCenter) * 0.25;
+
+    if (score < bestScore) {
+      best = index;
+      bestScore = score;
+    }
+  });
+
+  return best;
+}

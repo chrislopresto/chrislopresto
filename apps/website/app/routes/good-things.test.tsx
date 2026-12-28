@@ -185,4 +185,37 @@ describe('Good Things mosaic and text index', () => {
     await expect.poll(() => search.value).toBe('1984');
     expect(screen.getByRole('button', { name: 'books', pressed: true })).toBeTruthy();
   });
+  it('moves spatially by arrow keys with one roving Tab stop and restores the activated picture', async () => {
+    await page.viewport(390, 844);
+    renderThings();
+    const mosaic = screen.getByRole('list', { name: 'Good Things mosaic' });
+    const tiles = within(mosaic).getAllByRole('button');
+    expect(tiles.filter((tile) => tile.tabIndex === 0)).toHaveLength(1);
+    const bounds = mosaic.getBoundingClientRect();
+    const center = tiles.find((tile) => {
+      const rect = tile.getBoundingClientRect();
+      return rect.left > bounds.left + 24 && rect.right < bounds.right - 24 &&
+        rect.top > bounds.top + 24 && rect.bottom < bounds.bottom - 24;
+    })!;
+    expect(center).toBeTruthy();
+    center.focus();
+    await expect.poll(() => center.tabIndex).toBe(0);
+    const before = center.getBoundingClientRect();
+    await userEvent.keyboard('{ArrowRight}');
+    const active = document.activeElement as HTMLButtonElement;
+    expect(active).not.toBe(center);
+    expect(active.getBoundingClientRect().left).toBeGreaterThanOrEqual(before.right - 1);
+    expect(tiles.filter((tile) => tile.tabIndex === 0)).toHaveLength(1);
+    await userEvent.keyboard('{End}');
+    expect(document.activeElement).toBe(tiles.at(-1));
+    await userEvent.keyboard('{Home}');
+    expect(document.activeElement).toBe(tiles[0]);
+    const label = tiles[0].getAttribute('aria-label')!;
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('dialog', { name: label });
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => document.activeElement).toBe(tiles[0]);
+    await userEvent.keyboard('{Tab}');
+    expect(mosaic.contains(document.activeElement)).toBe(false);
+  });
 });

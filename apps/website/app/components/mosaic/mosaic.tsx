@@ -1,6 +1,7 @@
-import { Children } from 'react';
-import type { CSSProperties, HTMLAttributes, MouseEventHandler } from 'react';
-import { calculateMosaicLayout } from './mosaic-layout';
+import { Children, createContext, useContext, useMemo, useState } from 'react';
+import type { CSSProperties, HTMLAttributes, KeyboardEvent, MouseEventHandler } from 'react';
+import { calculateMosaicLayout, findMosaicNeighbor } from './mosaic-layout';
+import type { MosaicDirection } from './mosaic-layout';
 import './mosaic.css';
 
 type MosaicItemProps = {
@@ -10,10 +11,29 @@ type MosaicItemProps = {
   index: number;
   position?: string;
   zoom?: number;
+  selected?: boolean;
   onClick: MouseEventHandler<HTMLButtonElement>;
 };
 
-function Item({ name, image, category, index, position, zoom, onClick }: MosaicItemProps) {
+const MosaicNavigation = createContext<{ activeIndex: number; setActiveIndex: (index: number) => void } | undefined>(undefined);
+
+function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+  const mosaic = event.currentTarget.closest('.mosaic');
+  if (!mosaic) return;
+  event.preventDefault();
+  const tiles = [...mosaic.querySelectorAll<HTMLButtonElement>('.mosaic-tile')];
+  const current = tiles.indexOf(event.currentTarget);
+  const next = event.key === 'Home'
+    ? 0
+    : event.key === 'End'
+      ? tiles.length - 1
+      : findMosaicNeighbor(tiles.map((tile) => tile.getBoundingClientRect()), current, event.key as MosaicDirection);
+  if (next >= 0) tiles[next]?.focus();
+}
+
+function Item({ name, image, category, index, position, zoom, selected, onClick }: MosaicItemProps) {
+  const navigation = useContext(MosaicNavigation);
   const crop = { '--mosaic-crop-position': position, '--mosaic-crop-zoom': zoom } as CSSProperties;
   return (
     <li className="mosaic-item things-gallery-item" data-tag={category} style={{ gridArea: `tile${index}` }}>
@@ -23,7 +43,15 @@ function Item({ name, image, category, index, position, zoom, onClick }: MosaicI
         aria-label={name}
         title={name}
         aria-haspopup="dialog"
-        onClick={onClick}
+        data-selected={selected || undefined}
+        tabIndex={navigation && navigation.activeIndex !== index ? -1 : 0}
+        onFocus={() => navigation?.setActiveIndex(index)}
+        onKeyDown={moveFocus}
+        onClick={(event) => {
+          navigation?.setActiveIndex(index);
+          event.currentTarget.focus({ preventScroll: true });
+          onClick(event);
+        }}
       >
         <img src={image} alt="" style={crop} loading={index < 20 ? 'eager' : 'lazy'} decoding="async" />
       </button>
@@ -33,9 +61,10 @@ function Item({ name, image, category, index, position, zoom, onClick }: MosaicI
 
 function MosaicRoot({ className = '', children, style, ...props }: HTMLAttributes<HTMLUListElement>) {
   const count = Math.max(1, Children.count(children));
-  const mobile = calculateMosaicLayout(count, 1.4, 1.2);
-  const tablet = calculateMosaicLayout(count, 1.9, 1.6);
-  const desktop = calculateMosaicLayout(count, 2.4, 2);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const mobile = useMemo(() => calculateMosaicLayout(count, 1.4, 1.2), [count]);
+  const tablet = useMemo(() => calculateMosaicLayout(count, 1.9, 1.6), [count]);
+  const desktop = useMemo(() => calculateMosaicLayout(count, 2.4, 2), [count]);
   const sizing = {
     ...style,
     '--mosaic-mobile-columns': mobile.columns,
@@ -50,9 +79,11 @@ function MosaicRoot({ className = '', children, style, ...props }: HTMLAttribute
   } as CSSProperties;
 
   return (
-    <ul className={`mosaic ${className}`} data-density={count <= 4 ? 'sparse' : 'compact'} style={sizing} {...props}>
-      {children}
-    </ul>
+    <MosaicNavigation.Provider value={{ activeIndex: activeIndex < count ? activeIndex : 0, setActiveIndex }}>
+      <ul className={`mosaic ${className}`} data-density={count <= 4 ? 'sparse' : 'compact'} style={sizing} {...props}>
+        {children}
+      </ul>
+    </MosaicNavigation.Provider>
   );
 }
 
