@@ -1113,21 +1113,30 @@
 }
 .system-shape-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
   gap: var(--site-spacing-md);
 }
 .system-shape-grid > div {
+  min-width: 0;
   display: grid;
   gap: var(--site-spacing-xs);
+}
+.system-shape-grid code {
+  overflow-wrap: anywhere;
 }
 .system-shape-grid > div > span {
   color: var(--site-muted);
   font-size: var(--site-type-small);
 }
 .system-shape {
+  min-width: 0;
+  max-width: 100%;
   background: var(--site-surface);
   border: 1px solid var(--site-ink);
   min-height: 3rem;
+}
+.foundation-aspect-preview {
+  min-height: 0;
 }
 .system-print-sample {
   margin-right: 9px;

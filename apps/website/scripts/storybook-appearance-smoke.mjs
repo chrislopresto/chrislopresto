@@ -120,6 +120,19 @@ for (const type of [chromium, webkit]) {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.locator('html[data-motion="on"]').waitFor({ state: 'attached' });
 
+    // Foundation diagrams and named tokens may never expand a narrow preview.
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(iframeUrl(docsId, 'dark', 'sage', 'docs', 'reduced'));
+      await page.locator('.system-scales').waitFor();
+      const sizes = await page.evaluate(() => ({
+        width: document.documentElement.clientWidth,
+        scroll: document.documentElement.scrollWidth,
+      }));
+      assert.ok(sizes.scroll <= sizes.width + 1, `Foundation docs overflow at ${width}px: ${JSON.stringify(sizes)}`);
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
+
     // Site hooks in an interactive story must not override toolbar globals or
     // mutate the real site's saved preference.
     await page.evaluate(() => {

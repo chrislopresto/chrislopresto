@@ -342,7 +342,10 @@ function SizingDetails() {
       <div className="system-shape-grid">
         {aspectRatioKeys.map((key) => (
           <div key={key}>
-            <div className="system-shape" style={{ aspectRatio: tokenValue('aspectRatios', key), width: '100%' }} />
+            <div
+              className="system-shape foundation-aspect-preview"
+              style={{ aspectRatio: tokenValue('aspectRatios', key), width: '100%' }}
+            />
             <code>aspectRatios.{key}</code>
             <span>{tokenValue('aspectRatios', key)}</span>
           </div>
