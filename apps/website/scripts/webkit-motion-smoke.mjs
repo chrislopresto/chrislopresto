@@ -209,9 +209,12 @@ async function run(engine, browser, viewport, fallback = false, highDensity = fa
     await drawer.getByRole('button', { name: 'Dark mode' }).click();
     await page.waitForFunction(() => document.documentElement.dataset.colorMode === 'dark');
     if (!fallback) await waitNative(page, themeCount + 1);
-    else await page.waitForFunction(() => document.getAnimations().every((a) =>
-      a.effect?.getComputedTiming().iterations === Infinity || a.playState !== 'running',
-    ));
+    else
+      await page.waitForFunction(() =>
+        document
+          .getAnimations()
+          .every((a) => a.effect?.getComputedTiming().iterations === Infinity || a.playState !== 'running'),
+      );
     const dark = await settledState(page);
     assert.notEqual(dark.drawerBackground, light.drawerBackground, 'Drawer follows color mode');
     assertStableShell(light, dark);
@@ -225,9 +228,11 @@ async function run(engine, browser, viewport, fallback = false, highDensity = fa
 
     await drawer.getByRole('button', { name: 'Sage + Gold palette' }).click();
     await page.waitForFunction(() => document.documentElement.dataset.palette === 'sage');
-    await page.waitForFunction(() => document.getAnimations().every((a) =>
-      a.effect?.getComputedTiming().iterations === Infinity || a.playState !== 'running',
-    ));
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .every((a) => a.effect?.getComputedTiming().iterations === Infinity || a.playState !== 'running'),
+    );
     const palette = await settledState(page);
     assert.notEqual(palette.background, dark.background, 'Palette choice updates actual colors');
     assertStableShell(dark, palette);
@@ -251,8 +256,14 @@ async function run(engine, browser, viewport, fallback = false, highDensity = fa
     assert.equal((await events(page)).length, reducedCount);
     assert.equal(await historyIndex(page), reducedOverviewIndex + 1);
     await direct(page, bodyLink, 'good-things', false);
-    console.log(engine + ' navigation/theme behavior passed at ' + viewport.width + 'px' +
-      (fallback ? ' (unsupported fallback)' : highDensity ? ' (DPR2)' : '') + '.');
+    console.log(
+      engine +
+        ' navigation/theme behavior passed at ' +
+        viewport.width +
+        'px' +
+        (fallback ? ' (unsupported fallback)' : highDensity ? ' (DPR2)' : '') +
+        '.',
+    );
   } finally {
     await context.close();
   }

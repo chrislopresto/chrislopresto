@@ -203,7 +203,7 @@ async function choose(page, scope, name) {
 // full appearance/content/navigation matrix only at representative layouts.
 // Scheduled/manual full runs and local default retain the exhaustive checks.
 async function quickGeometry(page, width) {
-  await page.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.abort());
+  await page.route('**/*', (route) => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
   for (const [path, heading] of [
     ['/', 'Home'],
     ['/music', 'Music'],
@@ -265,7 +265,14 @@ try {
       await signature.scrollIntoViewIfNeeded();
       const signatureBefore = await signature.boundingBox();
       await signature.hover();
-      await signature.evaluate((el) => Promise.all(el.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)));
+      await signature.evaluate((el) =>
+        Promise.all(
+          el
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+            .map((a) => a.finished),
+        ),
+      );
       assertStable(signatureBefore, await signature.boundingBox(), 'Signature hover');
       await page.mouse.move(0, 0);
     }
@@ -1546,9 +1553,7 @@ async function runSharedChecks() {
     'Search-param filters do not trigger an additional page animation',
   );
   await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('#main-content')).opacity === '1');
-  console.log(
-    'Route behavior passed: drawer, direct wordmark/body links, System, On, Reduced, hashes and filters.',
-  );
+  console.log('Route behavior passed: drawer, direct wordmark/body links, System, On, Reduced, hashes and filters.');
   await motionContext.close();
   const legacyBioContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await legacyBioContext.addInitScript(() => localStorage.setItem('@chrislopresto/website/bioPerson', '"third"'));

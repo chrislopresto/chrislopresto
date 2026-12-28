@@ -282,11 +282,7 @@ async function run(engine, browser, viewport) {
     'Old viewport captures held palette while new viewport contains committed destination',
   );
   assert.equal(pageEntry.to, '/contact');
-  assert.equal(
-    pageEntry.y,
-    0,
-    'Native capture after Router restores top scroll: ' + JSON.stringify(pageEntry),
-  );
+  assert.equal(pageEntry.y, 0, 'Native capture after Router restores top scroll: ' + JSON.stringify(pageEntry));
   assert.equal(await historyIndex(page), beforePage + 1);
   assert.equal(await page.evaluate(() => window.__commandViewTransitions.length), beforeNative + 1);
   assert.equal(await page.locator('#main-content').evaluate((element) => getComputedStyle(element).opacity), '1');
