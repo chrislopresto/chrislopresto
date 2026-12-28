@@ -412,8 +412,14 @@ try {
         const voiceBounds = await voice.boundingBox();
         const headerBounds = await voice.locator('..').boundingBox();
         assert.ok(voiceBounds.width <= width - 16, 'Bio voice control fits the viewport');
-        assert.ok(Math.abs(voiceBounds.x + voiceBounds.width - headerBounds.x - headerBounds.width) <= 1, 'Bio voice is right justified');
-        for (const radio of [voice.getByRole('radio', { name: '1st person' }), voice.getByRole('radio', { name: '3rd person' })]) {
+        assert.ok(
+          Math.abs(voiceBounds.x + voiceBounds.width - headerBounds.x - headerBounds.width) <= 1,
+          'Bio voice is right justified',
+        );
+        for (const radio of [
+          voice.getByRole('radio', { name: '1st person' }),
+          voice.getByRole('radio', { name: '3rd person' }),
+        ]) {
           const bounds = await radio.boundingBox();
           assert.ok(bounds.width >= 44 && bounds.height >= 44, 'Bio radio touch target is at least 44px');
           const faceHeight = await radio.evaluate((el) => el.nextElementSibling.getBoundingClientRect().height);
@@ -422,7 +428,11 @@ try {
       }
       const captureBios = async (voice) => {
         if (![320, 390, 1280].includes(width) || palette !== 'turquoise' || mode !== 'light') return;
-        for (const [section, panel] of [['software', software], ['music', music], ['misc', misc]]) {
+        for (const [section, panel] of [
+          ['software', software],
+          ['music', music],
+          ['misc', misc],
+        ]) {
           await panel.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
           await page.waitForFunction(
             () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
@@ -435,20 +445,27 @@ try {
       await firstPeople[0].focus();
       await page.keyboard.press('ArrowRight');
       assert.ok(await thirdPeople[0].isChecked(), 'ArrowRight switches only the software bio');
-      assert.ok(await firstPeople[1].isChecked() && await firstPeople[2].isChecked(), 'Music and misc retain first person');
+      assert.ok(
+        (await firstPeople[1].isChecked()) && (await firstPeople[2].isChecked()),
+        'Music and misc retain first person',
+      );
       assert.match(await software.innerText(), /Chris is currently VP, Platform & AI Engineering at Betterment/);
       assert.match(await music.innerText(), /I am a piano player/);
       assert.match(await misc.innerText(), /I grew up as an oldest child/);
       await thirdPeople[1].click();
-      assert.ok(await thirdPeople[0].isChecked() && await thirdPeople[1].isChecked(), 'Music changes without affecting software');
+      assert.ok(
+        (await thirdPeople[0].isChecked()) && (await thirdPeople[1].isChecked()),
+        'Music changes without affecting software',
+      );
       assert.ok(await firstPeople[2].isChecked(), 'Misc is still first person');
       assert.match(await music.innerText(), /Chris is a piano player/);
       if (width === 390 && palette === 'turquoise' && mode === 'light') {
         await page.reload();
-        await page.waitForFunction(() =>
-          document.querySelector('input[name="bio-person-software"][value="third"]')?.checked &&
-          document.querySelector('input[name="bio-person-music"][value="third"]')?.checked &&
-          document.querySelector('input[name="bio-person-misc"][value="first"]')?.checked,
+        await page.waitForFunction(
+          () =>
+            document.querySelector('input[name="bio-person-software"][value="third"]')?.checked &&
+            document.querySelector('input[name="bio-person-music"][value="third"]')?.checked &&
+            document.querySelector('input[name="bio-person-misc"][value="first"]')?.checked,
         );
         assert.match(await software.innerText(), /Chris is currently VP/);
         assert.match(await music.innerText(), /Chris is a piano player/);
@@ -493,7 +510,10 @@ try {
       await thirdPeople[2].blur();
       await captureBios('third');
       await firstPeople[0].click();
-      assert.ok(await firstPeople[0].isChecked() && await thirdPeople[1].isChecked() && await thirdPeople[2].isChecked(), 'Software can independently return to first person');
+      assert.ok(
+        (await firstPeople[0].isChecked()) && (await thirdPeople[1].isChecked()) && (await thirdPeople[2].isChecked()),
+        'Software can independently return to first person',
+      );
       await firstPeople[1].click();
       await firstPeople[2].click();
       for (const radio of firstPeople) assert.ok(await radio.isChecked(), 'Touch or mouse restores first person');
@@ -1193,16 +1213,19 @@ try {
   await legacyBioContext.addInitScript(() => localStorage.setItem('@chrislopresto/website/bioPerson', '"third"'));
   const legacyBioPage = await legacyBioContext.newPage();
   await legacyBioPage.goto(base + '/#bio');
-  await legacyBioPage.waitForFunction(() =>
-    [...document.querySelectorAll('input[name^="bio-person-"][value="third"]')].filter((el) => el.checked).length === 3,
+  await legacyBioPage.waitForFunction(
+    () =>
+      [...document.querySelectorAll('input[name^="bio-person-"][value="third"]')].filter((el) => el.checked).length ===
+      3,
   );
   const legacySoftware = legacyBioPage.getByRole('group', { name: 'Software bio voice' });
   await legacySoftware.getByRole('radio', { name: '1st person' }).click();
   await legacyBioPage.reload();
-  await legacyBioPage.waitForFunction(() =>
-    document.querySelector('input[name="bio-person-software"][value="first"]')?.checked &&
-    document.querySelector('input[name="bio-person-music"][value="third"]')?.checked &&
-    document.querySelector('input[name="bio-person-misc"][value="third"]')?.checked,
+  await legacyBioPage.waitForFunction(
+    () =>
+      document.querySelector('input[name="bio-person-software"][value="first"]')?.checked &&
+      document.querySelector('input[name="bio-person-music"][value="third"]')?.checked &&
+      document.querySelector('input[name="bio-person-misc"][value="third"]')?.checked,
   );
   await legacyBioContext.close();
   console.log('Legacy bio preference migration and independent voice persistence passed.');

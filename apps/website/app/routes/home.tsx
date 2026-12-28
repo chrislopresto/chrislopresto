@@ -145,7 +145,8 @@ export default function Index() {
             <section className="home-bio-content" id="software" aria-labelledby="home-software-heading">
               <div className="home-bio-header">
                 <h3 id="home-software-heading">
-                  <DotIcon name="system" size={21} />Software…
+                  <DotIcon name="system" size={21} />
+                  Software…
                 </h3>
                 <BioPersonControl
                   section="software"
@@ -156,23 +157,24 @@ export default function Index() {
               </div>
               <BioMark kind="software" />
               <p>
-                {softwareFirst ? 'I am' : 'Chris is'} an engineering leader with experience building teams and inspiring change.{' '}
-                {softwareFirst ? 'I have' : 'He has'} a track record of accelerating product development while leveling up
-                engineering and design orgs. Over the course of {softwareFirst ? 'my career, I have' : 'his career, Chris has'}{' '}
-                played with Patriot Missile System schematics, been CTO of a venture-funded startup, given conference
-                talks, and accrued several stories.
+                {softwareFirst ? 'I am' : 'Chris is'} an engineering leader with experience building teams and inspiring
+                change. {softwareFirst ? 'I have' : 'He has'} a track record of accelerating product development while
+                leveling up engineering and design orgs. Over the course of{' '}
+                {softwareFirst ? 'my career, I have' : 'his career, Chris has'} played with Patriot Missile System
+                schematics, been CTO of a venture-funded startup, given conference talks, and accrued several stories.
               </p>
               <p>
                 {softwareFirst ? 'I am' : 'Chris is'} currently VP, Platform &amp; AI Engineering at{' '}
-                <a href="https://www.betterment.com/">Betterment</a>. {softwareFirst ? 'I have' : 'He has'} a degree in Computer
-                Science from <a href="https://www.rutgers.edu/">Rutgers University</a>.
+                <a href="https://www.betterment.com/">Betterment</a>. {softwareFirst ? 'I have' : 'He has'} a degree in
+                Computer Science from <a href="https://www.rutgers.edu/">Rutgers University</a>.
               </p>
             </section>
 
             <section className="home-bio-content" id="bio-music" aria-labelledby="home-bio-music-heading">
               <div className="home-bio-header">
                 <h3 id="home-bio-music-heading">
-                  <DotIcon name="keyboard" size={21} />Music…
+                  <DotIcon name="keyboard" size={21} />
+                  Music…
                 </h3>
                 <BioPersonControl
                   section="music"
@@ -182,7 +184,9 @@ export default function Index() {
                 />
               </div>
               <BioMark kind="music" />
-              <p>{musicFirst ? 'I am' : 'Chris is'} a piano player, keyboardist, vocalist, and multi-instrumentalist.</p>
+              <p>
+                {musicFirst ? 'I am' : 'Chris is'} a piano player, keyboardist, vocalist, and multi-instrumentalist.
+              </p>
               <p>
                 {musicFirst ? 'I have' : 'Chris has'} performed at iconic venues<sup>1</sup> and dive bars
                 <sup>2</sup> around the world
@@ -210,7 +214,8 @@ export default function Index() {
             <section className="home-bio-content" id="misc" aria-labelledby="home-misc-heading">
               <div className="home-bio-header">
                 <h3 id="home-misc-heading">
-                  <DotIcon name="playingCard" size={21} />Miscellaneous…
+                  <DotIcon name="playingCard" size={21} />
+                  Miscellaneous…
                 </h3>
                 <BioPersonControl
                   section="misc"
@@ -221,13 +226,13 @@ export default function Index() {
               </div>
               <BioMark kind="misc" />
               <p>
-                {miscFirst ? 'I grew' : 'Chris grew'} up as an oldest child in <a href="https://delaware.gov/">Delaware</a>,
-                the oldest state. {miscFirst ? 'I live' : 'He lives'} within striking distance of New York City with{' '}
-                {miscFirst ? 'my' : 'his'} wife, daughter, and dog.
+                {miscFirst ? 'I grew' : 'Chris grew'} up as an oldest child in{' '}
+                <a href="https://delaware.gov/">Delaware</a>, the oldest state. {miscFirst ? 'I live' : 'He lives'}{' '}
+                within striking distance of New York City with {miscFirst ? 'my' : 'his'} wife, daughter, and dog.
               </p>
               <p>
-                {miscFirst ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a private
-                elevator with a pope
+                {miscFirst ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a
+                private elevator with a pope
                 <sup>4</sup>. {miscFirst ? 'I am' : 'He is'} always game to debate which is better, cake or pie
                 <sup>5</sup>.
               </p>
