@@ -114,6 +114,8 @@ async function probe(page, kind) {
         newOpacity: getComputedStyle(root, newPseudo).opacity,
         newTransform,
         netX: translateX(newTransform) + translateX(windowTransform),
+        windowX: translateX(windowTransform),
+        viewportWidth: innerWidth,
         windowClip: theme ? getComputedStyle(root, '::view-transition-group(site-theme-after)').overflow : null,
       });
       if (entries.length < 240) requestAnimationFrame(record);
@@ -160,9 +162,19 @@ async function finish(page) {
 function assertCompositor(samples, name, requireIntermediate = true) {
   const frames = samples.filter((s) => s.animation === name);
   assert.ok(
-    new Set(frames.map((s) => s.nativeTime)).size >= (requireIntermediate ? 3 : 2),
-    'Native compositor visibly progressed: ' + JSON.stringify(frames),
+    new Set(frames.map((s) => s.nativeTime)).size >= 2,
+    'Native compositor progressed: ' + JSON.stringify(frames),
   );
+  // Frame-rate is hardware/runner dependent. Require a sampled *actual
+  // intermediate visual value*, not an arbitrary number of rAF callbacks.
+  if (requireIntermediate) {
+    const intermediate = frames.some((sample) =>
+      name === 'site-route-reveal'
+        ? Number(sample.newOpacity) > 0.01 && Number(sample.newOpacity) < 0.99
+        : sample.windowX > 1 && sample.windowX < sample.viewportWidth - 1,
+    );
+    assert.ok(intermediate, 'Native compositor visibly interpolated: ' + JSON.stringify(frames));
+  }
   for (let i = 1; i < frames.length; i++)
     assert.ok(frames[i].nativeTime >= frames[i - 1].nativeTime, 'One continuous animation');
   if (!requireIntermediate)
@@ -171,9 +183,8 @@ function assertCompositor(samples, name, requireIntermediate = true) {
         ' high-density observed frame times: ' +
         [...new Set(frames.map((sample) => sample.nativeTime))].join(', '),
     );
-  const opacity = frames.map((s) => s.oldOpacity).filter(Boolean);
   assert.ok(
-    opacity.every((v) => Number(v) >= 0.99),
+    frames.every((sample) => Number(sample.oldOpacity) >= 0.99),
     'Old viewport stays opaque during reveal',
   );
 }
@@ -307,7 +318,7 @@ async function run(engine, browser, viewport, fallback = false, highDensity = fa
     assertCompositor(dark, 'site-theme-reveal', requireIntermediate);
     const themeFrames = dark.filter((sample) => sample.animation === 'site-theme-reveal');
     assert.ok(
-      new Set(themeFrames.map((sample) => sample.newTransform)).size >= (requireIntermediate ? 3 : 2),
+      new Set(themeFrames.map((sample) => sample.newTransform)).size >= 2,
       'The native theme reveal moves its clip viewport',
     );
     assert.ok(
