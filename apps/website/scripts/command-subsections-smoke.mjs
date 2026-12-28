@@ -223,7 +223,10 @@ async function run(engine, browser, viewport) {
     const original = document.startViewTransition;
     if (typeof original !== 'function') return;
     document.startViewTransition = function (...args) {
-      const entry = { dialogAtStart: !!document.querySelector('[cmdk-dialog]') };
+      const entry = {
+        dialogAtStart: !!document.querySelector('[cmdk-dialog]'),
+        handoffAtStart: !!document.querySelector('[data-command-handoff]'),
+      };
       window.__commandViewTransitions.push(entry);
       const transition = original.apply(this, args);
       transition.ready.then(
@@ -231,6 +234,7 @@ async function run(engine, browser, viewport) {
           Object.assign(entry, {
             ready: true,
             dialogAtReady: !!document.querySelector('[cmdk-dialog]'),
+            handoffAtReady: !!document.querySelector('[data-command-handoff]'),
             to: location.pathname,
             hash: location.hash,
             y: scrollY,
@@ -332,9 +336,20 @@ async function run(engine, browser, viewport) {
   await page.waitForFunction(() => document.activeElement?.id === 'main-content');
   const topFrames = await endProbe(page);
   const pageEntry = await page.evaluate(() => window.__commandViewTransitions.at(-1));
-  assert.ok(pageEntry.dialogAtStart && pageEntry.ready && !pageEntry.dialogAtReady);
+  assert.ok(
+    !pageEntry.dialogAtStart &&
+      pageEntry.handoffAtStart &&
+      pageEntry.ready &&
+      !pageEntry.dialogAtReady &&
+      !pageEntry.handoffAtReady,
+    'Old viewport captures held palette while new viewport contains committed destination',
+  );
   assert.equal(pageEntry.to, '/contact');
-  assert.equal(pageEntry.y, 0);
+  assert.equal(
+    pageEntry.y,
+    0,
+    'Native capture after Router restores top scroll: ' + JSON.stringify({ pageEntry, topFrames }),
+  );
   assert.equal(await historyIndex(page), beforePage + 1);
   assert.equal(await page.evaluate(() => window.__commandViewTransitions.length), beforeNative + 1);
   assert.ok(topFrames.every((sample) => sample.opacity >= 0.99));

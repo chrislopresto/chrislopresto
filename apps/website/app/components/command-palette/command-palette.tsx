@@ -1,7 +1,6 @@
 import '../../styles/site-navigation.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Command } from 'cmdk';
-import { flushSync } from 'react-dom';
 import { DotIcon } from '../dot-icon/dot-icon';
 import { useNavigate, useLocation } from 'react-router';
 import { css } from '../../../styled-system/css';
@@ -159,46 +158,19 @@ export function CommandPalette({
   const location = useLocation();
   const pendingNavigation = useRef<NavigationTarget | null>(null);
   const pendingArrival = useRef<NavigationTarget | null>(null);
-  const nativeNavigation = useRef(false);
   const handoff = useRef<HTMLElement | null>(null);
+  const nativeHandoff = useRef(false);
   const selectDestination = (target: NavigationTarget) => {
-    if (nativeNavigation.current) return;
     onNavigate?.();
     const crossPage = window.location.pathname !== target.path;
-    if (
-      crossPage &&
-      !target.sectionId &&
-      document.documentElement.dataset.motion === 'on' &&
-      typeof document.startViewTransition === 'function'
-    ) {
-      // Capture the still-open command palette with its source page. Closing
-      // the dialog and committing the new route happen in the same native
-      // transition, without painting the uncovered old page in between.
-      nativeNavigation.current = true;
-      const transition = document.startViewTransition(async () => {
-        flushSync(() => setOpen(false));
-        // Radix releases focus/scroll lock in its unmount cleanup. Give that
-        // cleanup a task before Router's synchronous scroll restoration.
-        await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
-        pendingArrival.current = target;
-        await navigate(target.path + (target.sectionId ? `#${target.sectionId}` : ''), { flushSync: true });
-      });
-      // A viewport resize or another browser transition can skip capture.
-      // The update callback still runs; never start a second navigation.
-      void transition.ready.catch(() => {});
-      void transition.finished
-        .finally(() => {
-          nativeNavigation.current = false;
-        })
-        .catch(() => {});
-      return;
-    }
-    if (crossPage && target.sectionId && document.documentElement.dataset.motion === 'on') {
-      // WebKit defers hash scrolling until after native capture. Retain a
-      // noninteractive visual copy of the palette while the real dialog
-      // unmounts and unlocks scrolling, then reveal the committed anchor.
+    if (crossPage && document.documentElement.dataset.motion === 'on') {
+      // Preserve the last palette paint while the real dialog unlocks
+      // scrolling. Top-level routes can then use Router's same native
+      // transition as body links; hashes need the quick drawer-like reveal
+      // because WebKit postpones anchor scrolling during native captures.
       handoff.current?.remove();
       handoff.current = captureCommandHandoff();
+      nativeHandoff.current = !target.sectionId && typeof document.startViewTransition === 'function';
     }
     pendingNavigation.current = target;
     setOpen(false);
@@ -227,7 +199,9 @@ export function CommandPalette({
           }
         }
         pendingArrival.current = destination;
-        void navigate(destination.path + (destination.sectionId ? `#${destination.sectionId}` : ''));
+        void navigate(destination.path + (destination.sectionId ? `#${destination.sectionId}` : ''), {
+          viewTransition: nativeHandoff.current,
+        });
       });
     });
     return () => {
@@ -235,6 +209,17 @@ export function CommandPalette({
       cancelAnimationFrame(secondFrame);
     };
   }, [open, navigate]);
+
+  useLayoutEffect(() => {
+    const destination = pendingArrival.current;
+    if (!destination || open || location.pathname !== destination.path || !nativeHandoff.current) return;
+    // Router has captured the opaque old viewport before committing the
+    // destination. Remove the visual copy in the commit itself, so the
+    // native new viewport never includes a palette.
+    handoff.current?.remove();
+    handoff.current = null;
+    nativeHandoff.current = false;
+  }, [open, location.key, location.pathname]);
 
   useEffect(() => {
     const destination = pendingArrival.current;
