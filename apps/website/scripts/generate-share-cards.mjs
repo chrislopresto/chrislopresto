@@ -76,7 +76,10 @@ const brand = () =>
 function image(path, attrs = '') {
   return '<img src="' + dataUrl(path) + '" alt="" ' + attrs + '>';
 }
-const homePortrait = 'music/images/chris-lopresto-headshot.jpg';
+// The portrait art is provided separately from Chris's original upload.
+// Set SHARE_PORTRAIT_SOURCE to render a supplied original with the deterministic dot sampler.
+const portraitSource = process.env.SHARE_PORTRAIT_SOURCE;
+const homePortrait = portraitSource ?? 'images/home-share-headshot-dot-matrix.webp';
 const musicPhoto = 'music/images/music-stage-panorama.webp';
 const railsPhoto = 'images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
 const emberPhoto = 'images/chris-lopresto-speaking-at-ember-conf-2016.jpg';
@@ -180,12 +183,14 @@ const cards = [
   {
     name: 'home',
     mode: 'light',
-    body:
+    body: () =>
       '<main class="card home"><div class="header">' +
       brand() +
       '<p>Engineering leader. Musician.</p></div><div class="portrait">' +
-      image(homePortrait, 'class="portrait-source"') +
-      '<svg class="portrait-dot-matrix" viewBox="0 0 48 52" aria-hidden="true"></svg>' +
+      (portraitSource
+        ? image(homePortrait, 'class="portrait-source"') +
+          '<svg class="portrait-dot-matrix" viewBox="0 0 48 52" aria-hidden="true"></svg>'
+        : image(homePortrait, 'class="portrait-art"')) +
       '</div></main>',
   },
   {
@@ -243,14 +248,16 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  const selected = process.env.SHARE_CARDS?.split(',').map((name) => name.trim());
   for (const { name, mode, body } of cards) {
+    if (selected && !selected.includes(name)) continue;
     await page.setContent(
       '<!DOCTYPE html><html data-mode="' +
         mode +
         '"><head><meta charset="utf-8"><style>' +
         css +
         '</style></head><body>' +
-        body +
+        (typeof body === 'function' ? body() : body) +
         '</body></html>',
     );
     await page.evaluate(async () => {
