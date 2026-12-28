@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname, extname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -11,7 +11,7 @@ import { calculateMosaicLayout } from '../app/components/mosaic/mosaic-layout.ts
 const scripts = dirname(fileURLToPath(import.meta.url));
 const app = join(scripts, '../app');
 const destination = join(app, '../public/sharing');
-const version = 'v2';
+const version = 'v3';
 mkdirSync(destination, { recursive: true });
 const read = (path) => readFileSync(join(app, path), 'utf8');
 const dataUrl = (path) => {
@@ -32,10 +32,11 @@ const primitiveSource = paletteSource.match(/const primitiveColors = \{([\s\S]*?
 const primitiveColors = Object.fromEntries(
   [...primitiveSource.matchAll(/(\w+): '(#[\dA-Fa-f]+)'/g)].map(([, key, color]) => [key, color]),
 );
-const turquoise = paletteSource.match(/  turquoise: \{([\s\S]*?)\n  sage: \{/)[1];
+const paletteIds = ['teal', 'turquoise', 'sage', 'blackwhite'];
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
-function palette(mode) {
-  const tokens = turquoise.match(new RegExp(mode + ': \\{([\\s\\S]*?)\\n    \\}'))[1];
+function palette(id, mode) {
+  const block = paletteSource.match(new RegExp("\\n {2}" + id + ": \\{([\\s\\S]*?)\\n {2}\\},"))[1];
+  const tokens = block.match(new RegExp(mode + ': \\{([\\s\\S]*?)\\n    \\}'))[1];
   return Object.entries(primitiveColors)
     .map(([key, color]) => '--site-color-' + kebab(key) + ': ' + color)
     .concat(
@@ -76,11 +77,13 @@ const brand = () =>
 function image(path, attrs = '') {
   return '<img src="' + dataUrl(path) + '" alt="" ' + attrs + '>';
 }
-// The uploaded original need not be published. HEADSHOT_PATH optionally points
-// to the private source to generate a reusable, derived vector dot portrait.
-const portraitSource = process.env.HEADSHOT_PATH;
-const portraitAsset = 'images/home-share-headshot-dot-matrix.svg';
-const homePortrait = portraitSource ?? portraitAsset;
+// Compose the approved transparent portraits into the same palette background.
+const portraits = {
+  teal: '../public/press-kit/chris-lopresto-registration-silhouette.png',
+  turquoise: '../public/press-kit/chris-lopresto-teal-mint-headshot.png',
+  sage: '../public/press-kit/chris-lopresto-sage-gold-headshot.png',
+  blackwhite: '../public/press-kit/chris-lopresto-transparent-headshot.png',
+};
 const musicPhoto = 'music/images/music-stage-panorama.webp';
 const railsPhoto = 'images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
 const emberPhoto = 'images/chris-lopresto-speaking-at-ember-conf-2016.jpg';
@@ -161,8 +164,9 @@ const css = [
   '@font-face {font-family: Space; src:url("' +
     dataUrl('fonts/SpaceGrotesk-Variable.woff2') +
     '");font-weight:300 700;}',
-  ':root[data-mode="light"]{' + palette('light') + ';}',
-  ':root[data-mode="dark"]{' + palette('dark') + ';}',
+  ...paletteIds.flatMap((id) =>
+    ['light', 'dark'].map((mode) => ':root[data-palette="' + id + '"][data-mode="' + mode + '"]{' + palette(id, mode) + ';}'),
+  ),
   wordmarkCss,
   mosaicCss,
   categoryCss,
@@ -181,18 +185,22 @@ const talkCard = (title, event, photo, slide) =>
   image(photo) +
   image(slide, 'class="slide"') +
   '</div></main>';
+// The contact values are already public on the hydrated Contact page. Read
+// those same published component parts rather than duplicating contact data.
+const contactSource = read('music/content.ts').split('export const contactParts: ContactParts = ')[1];
+const contactField = (name) => contactSource.match(new RegExp(name + ": '([^']+)'"))[1];
+const email = contactField('user') + '@' + contactField('domain') + '.' + contactField('tld');
+const phone = '(' + contactField('area') + ') ' + contactField('prefix') + '-' + contactField('line');
+
 const cards = [
   {
     name: 'home',
     mode: 'light',
-    body: () =>
+    body: (id) =>
       '<main class="card home"><div class="header">' +
       brand() +
-      '<p>Engineering leader. Musician.</p></div><div class="portrait">' +
-      (portraitSource
-        ? image(homePortrait, 'class="portrait-source"') +
-          '<svg class="portrait-dot-matrix" viewBox="0 0 48 52" aria-hidden="true"></svg>'
-        : image(homePortrait, 'class="portrait-art"')) +
+      '<p>Engineering leader.<br>Musician.</p></div><div class="portrait">' +
+      image(portraits[id], 'class="portrait-art"') +
       '</div></main>',
   },
   {
@@ -228,9 +236,10 @@ const cards = [
     body:
       '<main class="card contact"><div class="header">' +
       brand() +
-      '<h1>Contact</h1></div><div class="graphic">' +
-      dotIcon('envelope', 250) +
-      '</div><p class="caption">Humans only. Please no bots.</p></main>',
+      '<h1>Contact</h1><div class="details"><span>Mail</span><p>' + email +
+      '</p><span>Telephone</span><p>' + phone + '</p></div></div><div class="graphic"><div class="human">' +
+      dotIcon('human', 100) + '<span>Humans only.</span></div><div class="robot"><div class="robot-icon">' +
+      dotIcon('robot', 100) + '</div><span>Please no bots.</span></div></div></main>',
   },
   {
     name: 'rails-conf',
@@ -251,74 +260,22 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   const selected = process.env.SHARE_CARDS?.split(',').map((name) => name.trim());
+  for (const id of paletteIds) {
   for (const { name, mode, body } of cards) {
     if (selected && !selected.includes(name)) continue;
     await page.setContent(
-      '<!DOCTYPE html><html data-mode="' +
+      '<!DOCTYPE html><html data-palette="' + id + '" data-mode="' +
         mode +
         '"><head><meta charset="utf-8"><style>' +
         css +
         '</style></head><body>' +
-        (typeof body === 'function' ? body() : body) +
+        (typeof body === 'function' ? body(id) : body) +
         '</body></html>',
     );
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all([...document.images].map((img) => img.decode()));
-      // The homepage portrait is a real dot matrix sampled from Chris's existing
-      // black-and-white headshot, not a synthetic portrait. Variable-radius ink
-      // dots preserve shadows, aviators, and the highlights at small preview sizes.
-      const source = document.querySelector('.portrait-source');
-      const dots = document.querySelector('.portrait-dot-matrix');
-      if (source && dots) {
-        const canvas = document.createElement('canvas');
-        canvas.width = 48;
-        canvas.height = 52;
-        const ctx = canvas.getContext('2d');
-        const cropWidth = Math.min(source.naturalWidth * 0.9, (source.naturalHeight * 0.95 * 48) / 52);
-        const cropHeight = (cropWidth * 52) / 48;
-        ctx.drawImage(
-          source,
-          (source.naturalWidth - cropWidth) * 0.5,
-          (source.naturalHeight - cropHeight) * 0.3,
-          cropWidth,
-          cropHeight,
-          0,
-          0,
-          48,
-          52,
-        );
-        const { data } = ctx.getImageData(0, 0, 48, 52);
-        for (let y = 0; y < 52; y++) {
-          for (let x = 0; x < 48; x++) {
-            const i = 4 * (y * 48 + x);
-            const luminance = (data[i] * 0.2126 + data[i + 1] * 0.7152 + data[i + 2] * 0.0722) / 255;
-            const ink = Math.max(0, Math.min(1, (0.95 - luminance) * 1.15));
-            const radius = 0.48 * Math.sqrt(ink);
-            if (radius < 0.1) continue;
-            const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            dot.setAttribute('cx', String(x + 0.5));
-            dot.setAttribute('cy', String(y + 0.5));
-            dot.setAttribute('r', radius.toFixed(3));
-            dots.append(dot);
-          }
-        }
-      }
     });
-    if (name === 'home' && portraitSource) {
-      const derivedPortrait = await page.evaluate(() => {
-        const dots = document.querySelector('.portrait-dot-matrix');
-        const color = getComputedStyle(dots).color;
-        return (
-          '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="52" viewBox="0 0 48 52" fill="' +
-          color +
-          '">' +
-          dots.innerHTML +
-          '</svg>\n'
-        );
-      });
-      writeFileSync(join(app, portraitAsset), derivedPortrait);
-    }
     const geometry = await page.evaluate(() => {
       const brand = document.querySelector('.brand-wordmark').getBoundingClientRect();
       return {
@@ -333,9 +290,10 @@ try {
     assert.ok(geometry.brandLeft >= 0 && geometry.brandRight <= 1200, 'Wordmark must fit');
     assert.equal(geometry.width, 1200);
     assert.equal(geometry.height, 630);
-    const file = join(destination, name + '-' + version + '.jpg');
+    const file = join(destination, name + '-' + version + '-' + id + '.jpg');
     await page.screenshot({ path: file, type: 'jpeg', quality: 90, animations: 'disabled' });
     console.log(file);
+  }
   }
 } finally {
   await browser.close();
