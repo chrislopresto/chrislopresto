@@ -133,16 +133,16 @@ export default function Index() {
               </h3>
               <BioMark kind="software" />
               <p>
-                {first ? 'I am' : 'Chris is'} currently VP, Platform &amp; AI Engineering at{' '}
-                <a href="https://www.betterment.com/">Betterment</a>. {first ? 'I have' : 'He has'} a degree in Computer
-                Science from <a href="https://www.rutgers.edu/">Rutgers University</a>.
-              </p>
-              <p>
                 {first ? 'I am' : 'Chris is'} an engineering leader with experience building teams and inspiring change.{' '}
                 {first ? 'I have' : 'He has'} a track record of accelerating product development while leveling up
                 engineering and design orgs. Over the course of {first ? 'my career, I have' : 'his career, Chris has'}{' '}
                 played with Patriot Missile System schematics, been CTO of a venture-funded startup, given conference
                 talks, and accrued several stories.
+              </p>
+              <p>
+                {first ? 'I am' : 'Chris is'} currently VP, Platform &amp; AI Engineering at{' '}
+                <a href="https://www.betterment.com/">Betterment</a>. {first ? 'I have' : 'He has'} a degree in Computer
+                Science from <a href="https://www.rutgers.edu/">Rutgers University</a>.
               </p>
             </section>
 
@@ -151,18 +151,18 @@ export default function Index() {
                 <DotIcon name="keyboard" size={21} />A music bio
               </h3>
               <BioMark kind="music" />
-              <p>
-                {first ? 'I am' : 'Chris is'} a piano player, keyboardist, vocalist, and multi-instrumentalist.{' '}
-                {first ? 'I have' : 'He has'} a degree in Jazz Performance (piano) from the{' '}
-                <a href="https://www.masongross.rutgers.edu/">Mason Gross School of the Arts</a> at{' '}
-                <a href="https://www.rutgers.edu/">Rutgers University</a>.
-              </p>
+              <p>{first ? 'I am' : 'Chris is'} a piano player, keyboardist, vocalist, and multi-instrumentalist.</p>
               <p>
                 {first ? 'I have' : 'Chris has'} performed at iconic venues<sup>1</sup> and dive bars
                 <sup>2</sup> around the world
                 <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo.{' '}
                 {first ? 'I have' : 'Chris has'} performed on Late Show with David Letterman, Jimmy Kimmel Live!, X
                 Factor, and morning shows that film far too early.
+              </p>
+              <p>
+                {first ? 'I have' : 'He has'} a degree in Jazz Performance (piano) from the{' '}
+                <a href="https://www.masongross.rutgers.edu/">Mason Gross School of the Arts</a> at{' '}
+                <a href="https://www.rutgers.edu/">Rutgers University</a>.
               </p>
               <div className="home-bio-footnotes">
                 <hr />
@@ -183,8 +183,8 @@ export default function Index() {
               <BioMark kind="misc" />
               <p>
                 {first ? 'I live' : 'Chris lives'} within striking distance of New York City with {first ? 'my' : 'his'}{' '}
-                wife, daughter, and dog. {first ? 'I grew' : 'He grew'} up as an oldest child in Delaware, the oldest
-                state.
+                wife, daughter, and dog. {first ? 'I grew' : 'He grew'} up as an oldest child in{' '}
+                <a href="https://delaware.gov/">Delaware</a>, the oldest state.
               </p>
               <p>
                 {first ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a private

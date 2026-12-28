@@ -363,6 +363,11 @@ try {
       const misc = page.locator('#bio #misc');
       assert.match(await software.innerText(), /I am currently VP, Platform & AI Engineering at Betterment/);
       assert.match(await software.innerText(), /I have a degree in Computer Science from Rutgers University/);
+      assert.match(
+        await software.locator(':scope > p').last().innerText(),
+        /I am currently VP, Platform & AI Engineering/,
+      );
+      assert.match(await music.locator(':scope > p').last().innerText(), /I have a degree in Jazz Performance/);
       assert.match(await music.innerText(), /I am a piano player, keyboardist, vocalist, and multi-instrumentalist/);
       assert.match(
         await music.innerText(),
@@ -373,6 +378,10 @@ try {
         /I live within striking distance of New York City with my wife, daughter, and dog/,
       );
       assert.match(await misc.innerText(), /I grew up as an oldest child in Delaware, the oldest state/);
+      assert.equal(
+        await misc.getByRole('link', { name: 'Delaware', exact: true }).getAttribute('href'),
+        'https://delaware.gov/',
+      );
       assert.match(await misc.innerText(), /Neither of us was pope at the time/);
       assert.doesNotMatch(await page.locator('.home-about-intro').innerText(), /Delaware|Rutgers|degrees|daughter/);
       assert.equal(
@@ -410,6 +419,11 @@ try {
       assert.match(await software.innerText(), /Chris is currently VP, Platform & AI Engineering at Betterment/);
       assert.match(await software.innerText(), /He has a degree in Computer Science from Rutgers University/);
       assert.match(
+        await software.locator(':scope > p').last().innerText(),
+        /Chris is currently VP, Platform & AI Engineering/,
+      );
+      assert.match(await music.locator(':scope > p').last().innerText(), /He has a degree in Jazz Performance/);
+      assert.match(
         await music.innerText(),
         /Chris is a piano player, keyboardist, vocalist, and multi-instrumentalist/,
       );
@@ -419,6 +433,10 @@ try {
         /Chris lives within striking distance of New York City with his wife, daughter, and dog/,
       );
       assert.match(await misc.innerText(), /He grew up as an oldest child in Delaware, the oldest state/);
+      assert.equal(
+        await misc.getByRole('link', { name: 'Delaware', exact: true }).getAttribute('href'),
+        'https://delaware.gov/',
+      );
       assert.match(await misc.innerText(), /Neither of them was pope at the time/);
       assert.match(
         await page.locator('.home-about-intro').innerText(),
