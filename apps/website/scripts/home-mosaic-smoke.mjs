@@ -5,6 +5,7 @@ import { chromium, webkit } from 'playwright';
 const base = process.argv[2];
 assert.ok(base, 'Worker URL is required');
 const output = process.env.RESPONSIVE_SCREENSHOT_DIR;
+const full = (process.env.SMOKE_PROFILE ?? 'full') === 'full';
 if (output) await mkdir(output, { recursive: true });
 const galleries = [
   ['music', 'Music highlights', 10, 'Explore Music'],
@@ -28,6 +29,7 @@ for (const [engineName, engine, widths] of [
         await page.goto(base + '/');
         await page.locator('.home-mosaic').first().waitFor();
         await page.evaluate(() => document.fonts.ready);
+        const representative = engineName === 'webkit' || width === 1280;
         for (const [id, name, count, linkName] of galleries) {
           const section = page.locator(`.home-primary-section#${id}`);
           const mosaic = section.getByRole('list', { name, exact: true });
@@ -66,6 +68,7 @@ for (const [engineName, engine, widths] of [
           );
           assert.ok(bounds.width <= width, 'Mosaic stays within viewport');
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+          if (!full && !representative) continue;
           // The same proxy and spatial controls are used by full-sized Good Things.
           await mosaic.focus();
           await page.waitForFunction(
@@ -134,6 +137,10 @@ for (const [engineName, engine, widths] of [
               animations: 'disabled',
             });
           }
+        }
+        if (!full && !representative) {
+          console.log(`Homepage mosaic bounds and 23 images passed ${engineName} at ${width}px.`);
+          continue;
         }
         const music = page.getByRole('list', { name: 'Music highlights' });
 
