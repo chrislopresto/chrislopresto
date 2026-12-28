@@ -11,7 +11,7 @@ import { calculateMosaicLayout } from '../app/components/mosaic/mosaic-layout.ts
 const scripts = dirname(fileURLToPath(import.meta.url));
 const app = join(scripts, '../app');
 const destination = join(app, '../public/sharing');
-const version = 'v3';
+const versionFor = (name) => (name === 'home' || name === 'thoughts' ? 'v4' : 'v3');
 mkdirSync(destination, { recursive: true });
 const read = (path) => readFileSync(join(app, path), 'utf8');
 const dataUrl = (path) => {
@@ -77,13 +77,9 @@ const brand = () =>
 function image(path, attrs = '') {
   return '<img src="' + dataUrl(path) + '" alt="" ' + attrs + '>';
 }
-// Compose the approved transparent portraits into the same palette background.
-const portraits = {
-  teal: '../public/press-kit/chris-lopresto-registration-silhouette.png',
-  turquoise: '../public/press-kit/chris-lopresto-teal-mint-headshot.png',
-  sage: '../public/press-kit/chris-lopresto-sage-gold-headshot.png',
-  blackwhite: '../public/press-kit/chris-lopresto-transparent-headshot.png',
-};
+// A user-approved, minimally treated portrait, composited behind the same
+// palette paper on both Home and Thoughts. Asset path supplied after approval.
+const portrait = 'images/share-natural-headshot.jpg';
 const musicPhoto = 'music/images/music-stage-panorama.webp';
 const railsPhoto = 'images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
 const emberPhoto = 'images/chris-lopresto-speaking-at-ember-conf-2016.jpg';
@@ -194,16 +190,16 @@ const contactField = (name) => contactSource.match(new RegExp(name + ": '([^']+)
 const email = contactField('user') + '@' + contactField('domain') + '.' + contactField('tld');
 const phone = '(' + contactField('area') + ') ' + contactField('prefix') + '-' + contactField('line');
 
+const portraitCard = (kind, tagline) =>
+  '<main class="card portrait-card ' + kind + '"><div class="header">' + brand() +
+  '<p>' + tagline + '</p></div><div class="portrait">' +
+  image(portrait, 'class="portrait-art"') + '</div></main>';
+
 const cards = [
   {
     name: 'home',
     mode: 'light',
-    body: (id) =>
-      '<main class="card home"><div class="header">' +
-      brand() +
-      '<p>Engineering leader.<br>Musician.</p></div><div class="portrait">' +
-      image(portraits[id], 'class="portrait-art"') +
-      '</div></main>',
+    body: () => portraitCard('home', 'Engineering leader.<br>Musician.'),
   },
   {
     name: 'music',
@@ -223,14 +219,7 @@ const cards = [
   {
     name: 'thoughts',
     mode: 'light',
-    body:
-      '<main class="card talks">' +
-      titleHeader('Thoughts') +
-      '<div class="composition">' +
-      image(railsPhoto, 'class="primary"') +
-      image(emberPhoto) +
-      image(emberSlide, 'class="slide"') +
-      '</div></main>',
+    body: () => portraitCard('thoughts', 'Deep thoughts... allegedly'),
   },
   {
     name: 'contact',
@@ -299,7 +288,7 @@ try {
       assert.ok(geometry.brandLeft >= 0 && geometry.brandRight <= 1200, 'Wordmark must fit');
       assert.equal(geometry.width, 1200);
       assert.equal(geometry.height, 630);
-      const file = join(destination, name + '-' + version + '-' + id + '.jpg');
+      const file = join(destination, name + '-' + versionFor(name) + '-' + id + '.jpg');
       await page.screenshot({ path: file, type: 'jpeg', quality: 90, animations: 'disabled' });
       console.log(file);
     }

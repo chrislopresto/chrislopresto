@@ -254,10 +254,10 @@ body {
   transform: rotate(-45deg);
 }
 
-.home {
+.portrait-card {
   background: radial-gradient(ellipse at 78% 52%, var(--site-surface), var(--site-background) 72%);
 }
-.home .header {
+.portrait-card .header {
   top: 83px;
   right: auto;
   gap: 22px;
@@ -265,13 +265,13 @@ body {
   top: 50%;
   transform: translateY(-50%);
 }
-.home .header p {
+.portrait-card .header p {
   font-size: 45px;
   line-height: 1.13;
   font-weight: 600;
   letter-spacing: -0.035em;
 }
-.home .portrait {
+.portrait-card .portrait {
   position: absolute;
   right: 22px;
   top: 40px;
@@ -286,3 +286,11 @@ body {
   object-fit: contain;
   object-position: center bottom;
 }
+
+.portrait-card .portrait-art {
+  object-fit: contain;
+  object-position: center;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+.thoughts.portrait-card .header p { max-width: 540px; }
