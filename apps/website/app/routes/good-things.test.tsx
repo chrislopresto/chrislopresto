@@ -57,21 +57,31 @@ describe('Good Things mosaic and text index', () => {
     expect(tiles).toHaveLength(things.length);
     expect(getComputedStyle(list).gridTemplateColumns.split(' ')).toHaveLength(columns);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width + 1);
-    expect(tiles.every((tile) => {
-      const rect = tile.getBoundingClientRect();
-      return rect.width >= 44 && rect.height >= 44;
-    })).toBe(true);
+    expect(
+      tiles.every((tile) => {
+        const rect = tile.getBoundingClientRect();
+        return rect.width >= 44 && rect.height >= 44;
+      }),
+    ).toBe(true);
     const filterGroup = screen.getByRole('group', { name: 'Filter good things' });
-    expect(within(filterGroup).getAllByRole('button').every((filter) => filter.getBoundingClientRect().height >= 44)).toBe(true);
+    expect(
+      within(filterGroup)
+        .getAllByRole('button')
+        .every((filter) => filter.getBoundingClientRect().height >= 44),
+    ).toBe(true);
   });
 
   it('keeps category controls synchronized with the URL and supports multiple selections', async () => {
     await page.viewport(390, 844);
     const router = renderThings('/good-things?tags=watches');
     expect(screen.getByRole('button', { name: 'watches', pressed: true })).toBeTruthy();
-    expect(within(screen.getByRole('list')).getAllByRole('button')).toHaveLength(things.filter((thing) => thing.tags.includes('watches')).length);
+    expect(within(screen.getByRole('list')).getAllByRole('button')).toHaveLength(
+      things.filter((thing) => thing.tags.includes('watches')).length,
+    );
     await userEvent.click(screen.getByRole('button', { name: 'food' }));
-    await expect.poll(() => within(screen.getByRole('list')).getAllByRole('button').length).toBe(things.filter((thing) => thing.tags.some((tag) => ['watches', 'food'].includes(tag))).length);
+    await expect
+      .poll(() => within(screen.getByRole('list')).getAllByRole('button').length)
+      .toBe(things.filter((thing) => thing.tags.some((tag) => ['watches', 'food'].includes(tag))).length);
     expect(router.state.location.search).toMatch(/tags=watches%2Cfood/);
     await userEvent.click(screen.getByRole('button', { name: 'all' }));
     await expect.poll(() => within(screen.getByRole('list')).getAllByRole('button').length).toBe(things.length);
@@ -97,10 +107,14 @@ describe('Good Things mosaic and text index', () => {
   it('preserves search and tags through both views and can reset empty results', async () => {
     const router = renderThings('/good-things?tags=watches&view=list&q=snoopy');
     expect(screen.getByRole('button', { name: 'List', pressed: true })).toBeTruthy();
-    expect(within(screen.getByRole('list', { name: 'Good Things list' })).getAllByRole('listitem')).toHaveLength(things.filter((thing) => thing.tags.includes('watches') && thing.name.toLowerCase().includes('snoopy')).length);
+    expect(within(screen.getByRole('list', { name: 'Good Things list' })).getAllByRole('listitem')).toHaveLength(
+      things.filter((thing) => thing.tags.includes('watches') && thing.name.toLowerCase().includes('snoopy')).length,
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Mosaic' }));
     expect(router.state.location.search).toContain('q=snoopy');
-    expect(within(screen.getByRole('list', { name: 'Good Things mosaic' })).getAllByRole('button')).toHaveLength(things.filter((thing) => thing.tags.includes('watches') && thing.name.toLowerCase().includes('snoopy')).length);
+    expect(within(screen.getByRole('list', { name: 'Good Things mosaic' })).getAllByRole('button')).toHaveLength(
+      things.filter((thing) => thing.tags.includes('watches') && thing.name.toLowerCase().includes('snoopy')).length,
+    );
     const search = screen.getByRole('searchbox', { name: 'Search good things' });
     await userEvent.fill(search, 'nothing matches this');
     await screen.findByText('No matching things.');

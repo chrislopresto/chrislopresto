@@ -40,7 +40,13 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
     >
       <div className="thing-detail-header">
         <p className="thing-category">{thing.tags.join(' · ')}</p>
-        <button ref={closeButton} type="button" onClick={() => dialog.current?.close()} className="thing-detail-close" aria-label="Close details">
+        <button
+          ref={closeButton}
+          type="button"
+          onClick={() => dialog.current?.close()}
+          className="thing-detail-close"
+          aria-label="Close details"
+        >
           <span aria-hidden="true">×</span>
         </button>
       </div>
@@ -56,7 +62,12 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
             {descriptionFor(thing)}
           </p>
           {thing.link && (
-            <a href={thing.link} {...externalLinkProps} className="thing-link" aria-label={`Learn more about ${thing.name}`}>
+            <a
+              href={thing.link}
+              {...externalLinkProps}
+              className="thing-link"
+              aria-label={`Learn more about ${thing.name}`}
+            >
               Learn more <span aria-hidden="true">↗</span>
             </a>
           )}
@@ -218,13 +229,22 @@ export default function Things() {
               <div className="thing-list-copy">
                 <p className="thing-category">{thing.tags.join(' · ')}</p>
                 <h2 className="thing-title">
-                  <button type="button" aria-haspopup="dialog" onClick={(event) => showDetail(thing, event.currentTarget)}>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={(event) => showDetail(thing, event.currentTarget)}
+                  >
                     {thing.name}
                   </button>
                 </h2>
                 <p className="thing-description">{descriptionFor(thing)}</p>
                 {thing.link && (
-                  <a href={thing.link} {...externalLinkProps} className="thing-link" aria-label={`Learn more about ${thing.name}`}>
+                  <a
+                    href={thing.link}
+                    {...externalLinkProps}
+                    className="thing-link"
+                    aria-label={`Learn more about ${thing.name}`}
+                  >
                     Learn more <span aria-hidden="true">↗</span>
                   </a>
                 )}

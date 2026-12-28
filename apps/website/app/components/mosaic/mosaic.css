@@ -36,7 +36,11 @@
   padding: clamp(0.25rem, 1vw, 0.8rem);
   overflow: hidden;
   cursor: pointer;
-  background: color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 36%, var(--mosaic-paper, var(--site-color-white)));
+  background: color-mix(
+    in srgb,
+    var(--mosaic-color, var(--site-highlight)) 36%,
+    var(--mosaic-paper, var(--site-color-white))
+  );
   color: var(--mosaic-ink, var(--site-color-black));
   border: 0;
 }
@@ -72,7 +76,9 @@
   padding-inline: 0.16rem;
   background: var(--mosaic-paper, var(--site-color-white));
   color: var(--mosaic-ink, var(--site-color-black));
-  font: 650 0.625rem/1.5 ui-monospace, monospace;
+  font:
+    650 0.625rem/1.5 ui-monospace,
+    monospace;
   letter-spacing: 0.04em;
 }
 

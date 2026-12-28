@@ -10,7 +10,10 @@ if (output) await mkdir(output, { recursive: true });
 const widths = [320, 375, 390, 768, 1280];
 
 async function noOverflow(page, label) {
-  const bounds = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]);
+  const bounds = await page.evaluate(() => [
+    document.documentElement.clientWidth,
+    document.documentElement.scrollWidth,
+  ]);
   assert.ok(bounds[1] <= bounds[0] + 1, `${label} overflow: ${bounds.join(' / ')}`);
 }
 
@@ -43,7 +46,10 @@ async function checkAppearance(page, engine) {
   ]) {
     await footer.getByRole('button', { name: label, exact: true }).click();
     await page.waitForFunction((name) => document.documentElement.dataset.palette === name, palette);
-    for (const [modeLabel, mode] of [['Light mode', 'light'], ['Dark mode', 'dark']]) {
+    for (const [modeLabel, mode] of [
+      ['Light mode', 'light'],
+      ['Dark mode', 'dark'],
+    ]) {
       await colorMode.getByRole('button', { name: modeLabel, exact: true }).click();
       await page.waitForFunction((value) => document.documentElement.dataset.colorMode === value, mode);
       await noOverflow(page, `${engine} ${palette} ${mode}`);
@@ -62,7 +68,10 @@ async function checkAppearance(page, engine) {
   await footer.getByRole('button', { name: 'Appearance settings' }).click();
 }
 
-for (const [engine, launcher] of [['chromium', chromium], ['webkit', webkit]]) {
+for (const [engine, launcher] of [
+  ['chromium', chromium],
+  ['webkit', webkit],
+]) {
   const browser = await launcher.launch({ headless: true });
   try {
     for (const width of widths) {
@@ -87,7 +96,10 @@ for (const [engine, launcher] of [['chromium', chromium], ['webkit', webkit]]) {
           return [bounds.width, bounds.height];
         }),
       );
-      assert.ok(hitAreas.every(([w, h]) => w >= 44 && h >= 44), 'All pictures have touch-sized targets');
+      assert.ok(
+        hitAreas.every(([w, h]) => w >= 44 && h >= 44),
+        'All pictures have touch-sized targets',
+      );
       assert.ok(new Set(hitAreas.map(([w, h]) => `${w}|${h}`)).size > 1, 'Mosaic has multiple tile proportions');
       if (width === 390 || width === 1280) {
         await allImages(page);
@@ -110,7 +122,9 @@ for (const [engine, launcher] of [['chromium', chromium], ['webkit', webkit]]) {
       if (width === 390 || width === 1280) await screenshot(page, `good-things-${engine}-${width}-detail`);
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
-      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Shigeru Kawai SK-3 Grand Piano');
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute('aria-label') === 'Shigeru Kawai SK-3 Grand Piano',
+      );
 
       const watches = page.getByRole('button', { name: 'watches', exact: true });
       await watches.click();

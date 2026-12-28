@@ -36,7 +36,12 @@ function InteractivePrint() {
       <dialog className="thing-detail" ref={dialog} aria-label="Selected item">
         <div className="thing-detail-header">
           <p>{selection}</p>
-          <button type="button" className="thing-detail-close" aria-label="Close details" onClick={() => dialog.current?.close()}>
+          <button
+            type="button"
+            className="thing-detail-close"
+            aria-label="Close details"
+            onClick={() => dialog.current?.close()}
+          >
             ×
           </button>
         </div>

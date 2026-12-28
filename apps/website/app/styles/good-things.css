@@ -207,7 +207,9 @@
   align-items: baseline;
   gap: 0.4rem;
   margin-block: var(--site-spacing-sm) var(--site-spacing-xs);
-  font: 550 var(--site-type-micro)/1.3 ui-monospace, monospace;
+  font:
+    550 var(--site-type-micro)/1.3 ui-monospace,
+    monospace;
   color: var(--site-muted);
 }
 
