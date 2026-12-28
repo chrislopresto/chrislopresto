@@ -8,7 +8,7 @@
   aspect-ratio: 1.4;
   width: 100%;
   position: relative;
-  z-index: 0;
+  z-index: var(--site-layer-base);
   gap: 0;
   list-style: none;
   padding: 0;
@@ -70,7 +70,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: var(--site-layer-local);
   background-image: radial-gradient(
     circle,
     color-mix(in srgb, var(--site-color-black) 29%, transparent) 0.7px,
@@ -101,7 +101,7 @@
 .mosaic-tile[data-selected='true'] {
   outline: 1px solid var(--mosaic-ink, var(--site-color-black));
   outline-offset: -1px;
-  z-index: 3;
+  z-index: var(--site-layer-focus);
 }
 
 .mosaic-tile:focus-visible::after,

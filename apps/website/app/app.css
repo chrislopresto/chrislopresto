@@ -1113,21 +1113,30 @@
 }
 .system-shape-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
   gap: var(--site-spacing-md);
 }
 .system-shape-grid > div {
+  min-width: 0;
   display: grid;
   gap: var(--site-spacing-xs);
+}
+.system-shape-grid code {
+  overflow-wrap: anywhere;
 }
 .system-shape-grid > div > span {
   color: var(--site-muted);
   font-size: var(--site-type-small);
 }
 .system-shape {
+  min-width: 0;
+  max-width: 100%;
   background: var(--site-surface);
   border: 1px solid var(--site-ink);
   min-height: 3rem;
+}
+.foundation-aspect-preview {
+  min-height: 0;
 }
 .system-print-sample {
   margin-right: 9px;
@@ -1174,4 +1183,148 @@
 .system-role-samples code {
   color: var(--site-muted);
   overflow-wrap: anywhere;
+}
+
+/* Shared foundational specimens, used by the site and Storybook docs. */
+.system-scales[data-scale-section]:not([data-scale-section='overview']) > section:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-top: 0;
+}
+.foundation-disclosure {
+  margin-block-start: var(--site-spacing-xl);
+  border-block-start: 1px solid var(--site-rule);
+  padding-block-start: var(--site-spacing-md);
+}
+.foundation-disclosure > summary {
+  cursor: pointer;
+  color: var(--site-link);
+  font-weight: 600;
+}
+.foundation-size-bar,
+.foundation-width-scale span {
+  display: block;
+  max-width: 100%;
+  height: 0.75rem;
+  background: var(--site-highlight);
+  margin-block-start: var(--site-spacing-xs);
+  border: 1px solid var(--site-rule);
+}
+.foundation-width-scale {
+  display: grid;
+  gap: var(--site-spacing-md);
+}
+.foundation-color-family {
+  margin-block: var(--site-spacing-md);
+}
+.foundation-color-family dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: var(--site-spacing-xs);
+  font-size: var(--site-type-micro);
+}
+.foundation-color-family dt span {
+  display: block;
+  height: 2.5rem;
+  border: 1px solid var(--site-rule);
+}
+.foundation-color-family dd,
+.system-shape-grid > div > span {
+  overflow-wrap: anywhere;
+}
+.foundation-motion-button {
+  border: 1px solid var(--site-rule);
+  border-radius: var(--site-radius-control);
+  color: var(--site-ink);
+  background: var(--site-surface);
+  padding: var(--site-spacing-sm) var(--site-spacing-md);
+}
+.foundation-motion-list {
+  display: grid;
+  gap: var(--site-spacing-sm);
+  margin-block: var(--site-spacing-md);
+}
+.foundation-motion-list > div {
+  display: grid;
+  gap: var(--site-spacing-xs);
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr);
+  align-items: center;
+}
+.foundation-motion-track {
+  height: 1rem;
+  background: var(--site-surface);
+  position: relative;
+  border-radius: var(--site-radius-round);
+}
+.foundation-motion-track span {
+  position: absolute;
+  left: var(--position);
+  width: 1rem;
+  height: 1rem;
+  background: var(--site-accent);
+  border-radius: 50%;
+  transition: left var(--duration) var(--site-motion-easing);
+}
+[data-motion='reduced'] .foundation-motion-track span {
+  transition: none;
+}
+.foundation-stack {
+  isolation: isolate;
+  display: grid;
+  max-width: 24rem;
+  padding-block: var(--site-spacing-md);
+}
+.foundation-stack > div {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--site-spacing-sm);
+  padding: var(--site-spacing-sm) var(--site-spacing-md);
+  background: var(--site-surface);
+  border: 1px solid var(--site-rule);
+  border-left: 3px solid var(--site-accent);
+}
+
+.system-shape-grid--specimens {
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--site-spacing-xl) var(--site-spacing-lg);
+}
+.system-shape-grid--specimens > div {
+  align-content: start;
+  gap: var(--site-spacing-xs);
+}
+.system-shape-grid--specimens .system-shape {
+  min-height: 4rem;
+  margin-block-end: var(--site-spacing-xs);
+}
+.system-shape-grid--specimens strong {
+  font-weight: 650;
+}
+.system-shape-grid--specimens code {
+  color: var(--site-muted);
+  line-height: 1.45;
+}
+.system-registration-specimen {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--site-spacing-xl);
+}
+.system-registration-specimen .system-print-sample {
+  min-height: 4rem;
+  margin-block-end: 12px;
+}
+.system-registration-specimen > div:last-child {
+  min-width: 0;
+  display: grid;
+  gap: var(--site-spacing-xs);
+}
+@media (max-width: 32rem) {
+  .system-registration-specimen {
+    grid-template-columns: 1fr;
+    gap: var(--site-spacing-md);
+  }
+  .system-registration-specimen .system-print-sample {
+    max-width: 12rem;
+  }
 }

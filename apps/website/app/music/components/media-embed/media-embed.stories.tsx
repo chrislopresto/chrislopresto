@@ -30,7 +30,8 @@ const cardVideo: VideoContent = {
 };
 
 const meta: Meta<typeof VideoFacade> = {
-  title: 'Music/MediaEmbed',
+  title: 'Patterns & Music/Music/Media Embed',
+  id: 'music-mediaembed',
   component: VideoFacade,
   decorators: [
     (Story) => (

@@ -7,7 +7,9 @@ import { withRouter, reactRouterParameters } from 'storybook-addon-remix-react-r
 type StoryComponent = React.ComponentProps<typeof MobileNav>;
 
 const meta: Meta<StoryComponent> = {
-  title: 'Components/MobileNav',
+  title: 'Navigation/Responsive Drawer',
+  id: 'components-mobilenav',
+  component: MobileNav,
   argTypes: {
     defaultOpen: {
       control: { type: 'boolean' },

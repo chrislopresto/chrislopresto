@@ -6,7 +6,9 @@ import { musicRootCss } from '../../theme';
 import { css } from '../../../../styled-system/css';
 
 const meta: Meta<typeof ObfuscatedContact> = {
-  title: 'Music/ObfuscatedContact',
+  title: 'Patterns & Music/Music/Obfuscated Contact',
+  id: 'music-obfuscatedcontact',
+  tags: ['autodocs'],
   component: ObfuscatedContact,
   render: (props) => (
     <div className={css(musicRootCss, { padding: '2rem' })}>

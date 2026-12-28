@@ -9,7 +9,10 @@ import { chromaticModes as modes } from '../../../.storybook/color-modes';
 type StoryComponent = React.ComponentProps<typeof Heading> & { demoText?: string; color?: string };
 
 const meta: Meta<StoryComponent> = {
-  title: 'Components/Heading',
+  title: 'Primitives & Layout/Heading',
+  id: 'components-heading',
+  component: Heading,
+  tags: ['autodocs'],
   argTypes: {
     variant: {
       options: headingCss.variantMap.variant,

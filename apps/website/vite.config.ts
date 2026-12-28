@@ -2,7 +2,7 @@ import { cloudflareDevProxy } from '@react-router/dev/vite/cloudflare';
 import { reactRouter } from '@react-router/dev/vite';
 import { defineConfig } from 'vite';
 import mdx from '@mdx-js/rollup';
-const isStorybook = process.argv[1]?.includes('storybook');
+const isStorybook = (process.argv[1] ?? '').split(/[\\/]/).includes('storybook');
 
 export default defineConfig({
   // Storybook 11 copies Vite's public directory, but its output already lives inside it.
@@ -19,7 +19,7 @@ export default defineConfig({
     },
   },
   plugins: [
-    { enforce: 'pre', ...mdx() },
+    { enforce: 'pre', ...mdx({ exclude: /\.docs\.mdx$/ }) },
     cloudflareDevProxy({
       getLoadContext({ context }) {
         return { cloudflare: context.cloudflare };

@@ -7,7 +7,8 @@ import { TextScaleShowcase } from './text-scale-showcase';
 type StoryComponent = { demoText?: string };
 
 const meta: Meta<StoryComponent> = {
-  title: 'Scales/Text',
+  title: 'Primitives & Layout/Typography Playground',
+  id: 'scales-text',
   component: TextScaleShowcase,
   argTypes: {
     demoText: {

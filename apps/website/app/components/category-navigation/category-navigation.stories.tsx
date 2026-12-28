@@ -5,7 +5,8 @@ import { musicCategories } from '../../music/music-navigation';
 import '../../styles/site-navigation.css';
 
 const meta = {
-  title: 'Components/Category Navigation',
+  title: 'Navigation/Category Navigation',
+  id: 'components-category-navigation',
   component: CategoryNavigation,
   tags: ['autodocs'],
   decorators: [

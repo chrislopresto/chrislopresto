@@ -6,6 +6,7 @@
     "app/styles/palette.ts",
     "app/styles/color-mode.ts",
     "app/styles/appearance-preview-context.ts",
+    "app/styles/motion-preference.ts",
     "theme/system-scales.ts",
     ".storybook/main.ts",
     ".storybook/modes.ts"

@@ -56,6 +56,18 @@ export const motionScale = {
   easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)',
 } as const;
 
+/** Shared stacking contexts; local art layers are intentionally scoped to their parent. */
+export const layerScale = {
+  base: '0',
+  local: '1',
+  raised: '2',
+  focus: '3',
+  sticky: '10',
+  overlay: '100',
+  panel: '101',
+  skipLink: '110',
+} as const;
+
 export const printScale = {
   offset: '3px',
 } as const;
@@ -88,6 +100,7 @@ export const systemScaleGroups = {
   border: borderScale,
   layout: layoutScale,
   motion: motionScale,
+  layer: layerScale,
 } as const;
 
 export const systemScaleStylesheet = `:root { ${Object.entries(systemScaleGroups)
