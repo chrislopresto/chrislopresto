@@ -14,7 +14,7 @@ describe('GearRoster', () => {
     const items = gear.flatMap((group) => group.items);
     expect(items).toHaveLength(12);
     for (const item of items) {
-      const link = screen.getByRole('link', { name: item.name, exact: true });
+      const link = screen.getByRole('link', { name: item.name });
       expect(link.getAttribute('href')).toBe(item.url);
       const image = link.querySelector('img')!;
       expect(image.getAttribute('src')).toBe(item.image);
