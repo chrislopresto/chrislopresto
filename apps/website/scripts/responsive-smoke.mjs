@@ -13,6 +13,21 @@ async function screenshot(page, name) {
   if (output) await page.screenshot({ path: `${output}/${name}.png`, animations: 'disabled' });
 }
 
+async function waitForSectionScroll(page) {
+  await page.waitForFunction(() => !document.documentElement.dataset.sectionJump);
+}
+
+async function waitForDrawerEntrance(page) {
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('.site-menu-popup[data-open]');
+    return (
+      panel &&
+      !panel.hasAttribute('data-starting-style') &&
+      panel.getAnimations().every((a) => a.playState !== 'running')
+    );
+  });
+}
+
 async function assertNoOverflow(page, route, width) {
   const dimensions = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
@@ -78,7 +93,7 @@ async function assertShareMetadata(page, path, imageName) {
 async function assertHeader(page, label) {
   const header = page.locator('.site-global-header');
   await page.waitForFunction(
-    (expected) => document.querySelector('.site-global-header .site-page-title')?.innerText === expected,
+    (label) => document.querySelector('.site-global-header .site-page-title')?.textContent.trim() === label,
     label,
   );
   assert.equal(await header.locator('.site-page-title').innerText(), label);
@@ -265,6 +280,7 @@ try {
       await drawer.getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret' }).waitFor();
       await drawer.getByRole('link', { name: 'Storybook', exact: true }).waitFor();
       await drawer.getByRole('link', { name: 'Bluesky', exact: true }).waitFor();
+      await waitForDrawerEntrance(page);
       const during = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
       before.forEach((box, i) => assertStable(box, during[i], `Open drawer ${width}px ${visibleElements[i]}`));
       if (width < 768) {
@@ -314,6 +330,7 @@ try {
         await jump.focus();
         await page.keyboard.press('Enter');
         await page.waitForURL(`**/#${id}`);
+        await waitForSectionScroll(page);
         await page.waitForFunction(
           (id) => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === id,
           id,
@@ -357,6 +374,7 @@ try {
       await bioJump.focus();
       await page.keyboard.press('Enter');
       await page.waitForURL('**/#bio');
+      await waitForSectionScroll(page);
       await page.waitForFunction(
         () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
       );
@@ -612,6 +630,7 @@ try {
         .getByRole('link', { name: 'Bio', exact: true })
         .click();
       await page.waitForURL('**/#bio');
+      await waitForSectionScroll(page);
       await page.goBack();
       await page.waitForURL('**/#music');
       await page.goForward();
@@ -755,6 +774,7 @@ try {
       await jump.focus();
       await page.keyboard.press('Enter');
       await page.waitForURL(`**/music#${id}`);
+      await waitForSectionScroll(page);
       await page.waitForFunction((sectionId) => {
         const header = document.querySelector('.site-header-stack');
         const section = document.getElementById(sectionId);
@@ -811,8 +831,15 @@ try {
     const pauseBounds = await pause.boundingBox();
     assert.ok(pauseBounds.width >= 43 && pauseBounds.height >= 43, 'EQ control retains touch target');
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationDuration), '2.25s');
-    await pause.click();
+    await pause.focus();
+    await page.keyboard.press('Space');
+    const resume = page.getByRole('button', { name: 'Resume animation' });
+    await resume.waitFor();
+    const focusStyle = await resume.evaluate((el) => getComputedStyle(el).outlineStyle);
+    assert.equal(focusStyle, 'solid', 'Keyboard activation retains a visible focus ring');
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationPlayState), 'paused');
+    if (width === 390 && output)
+      await page.locator('.gig-eq').screenshot({ path: `${output}/gig-triangle-play-390.png`, animations: 'disabled' });
     await page.getByRole('button', { name: 'Resume animation' }).click();
     assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationPlayState), 'running');
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -843,6 +870,7 @@ try {
       await musicMenu.click();
       const musicDrawer = page.getByRole('dialog');
       await musicDrawer.locator('a[href="/music"]').waitFor();
+      await waitForDrawerEntrance(page);
       assert.equal(
         await musicDrawer
           .locator('.site-menu-header .music-current-section, .site-menu-header .music-page-title')
@@ -884,6 +912,7 @@ try {
         await page.waitForTimeout(180);
         await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ block: 'start' }));
         await page.waitForURL(`**/music#${id}`);
+        await waitForSectionScroll(page);
         await page.waitForFunction(
           (id) => document.querySelector('.music-current-section')?.getAttribute('data-music-section') === id,
           id,
@@ -955,6 +984,7 @@ try {
       await jump.focus();
       await page.keyboard.press('Enter');
       await page.waitForURL(`**/thoughts#${id}`);
+      await waitForSectionScroll(page);
       await page.waitForFunction(
         (id) => document.querySelector('.thoughts-current-section')?.getAttribute('data-thoughts-section') === id,
         id,
@@ -1143,6 +1173,11 @@ try {
   assert.equal(await animation(equalizer), 'none');
   await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
   const motionDrawer = motionPage.getByRole('dialog');
+  assert.equal(
+    await motionDrawer.evaluate((el) => getComputedStyle(el).transitionDuration),
+    '0s',
+    'OS-reduced mode suppresses drawer entrance',
+  );
   const motionGroup = motionDrawer.getByRole('group', { name: 'Motion preference' });
   assert.equal(
     await motionGroup.getByRole('button', { name: 'Match system motion preference' }).getAttribute('aria-pressed'),
@@ -1156,12 +1191,30 @@ try {
   assert.equal(await animation(keyboardLight), 'keyboard-note');
   assert.equal(await animation(equalizer), 'gig-eq-level');
   assert.equal(await keyboardLight.evaluate((el) => getComputedStyle(el).animationIterationCount), 'infinite');
+  await motionPage.evaluate(() => {
+    window.__drawerPaints = [];
+    const record = () => {
+      const panel = document.querySelector('.site-menu-popup');
+      if (panel) window.__drawerPaints.push(panel.getBoundingClientRect().left);
+      if (window.__drawerPaints.length < 120) requestAnimationFrame(record);
+    };
+    record();
+  });
+  await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
+  await motionDrawer.waitFor();
+  await waitForDrawerEntrance(motionPage);
+  assert.equal(await motionDrawer.evaluate((el) => getComputedStyle(el).transitionDuration), '0.28s');
+  const drawerPaints = await motionPage.evaluate(() => window.__drawerPaints);
+  assert.ok(drawerPaints.some((x) => x > 50) && drawerPaints.some((x) => x < 1), 'Drawer actually slides in');
+  await motionDrawer.getByRole('button', { name: 'Close navigation menu' }).click();
+  await motionDrawer.waitFor({ state: 'hidden' });
 
   await motionPage.reload();
   await waitForMotion('on');
   assert.equal(await animation(keyboardLight), 'keyboard-note');
   const motionFooter = motionPage.locator('footer');
   await footerAppearance(motionFooter, true);
+  assert.equal(await animation(motionFooter.locator('.footer-appearance-panel')), 'site-panel-enter');
   const footerMotionGroup = motionFooter.getByRole('group', { name: 'Motion preference' });
   assert.equal(await footerMotionGroup.getByRole('button', { name: 'Motion on' }).getAttribute('aria-pressed'), 'true');
   await choose(motionPage, footerMotionGroup, 'Reduced motion');
@@ -1177,6 +1230,12 @@ try {
   await waitForMotion('reduced');
   assert.equal(await animation(keyboardLight), 'none');
   console.log('Motion preferences passed: drawer, footer, command palette, reload, OS changes and override.');
+
+  // Verify the raised disc button in every palette and both appearance modes.
+  await footerAppearance(motionFooter, true);
+  await choose(motionPage, motionFooter, 'Motion on');
+  await waitForMotion('on');
+  await footerAppearance(motionFooter, false);
 
   // Exercise every wordmark disc color through the same visible appearance controls
   // used by visitors. Verify the palette token actually paints the wordmark.
@@ -1198,19 +1257,349 @@ try {
       [palette, mode],
     );
     const header = motionPage.locator('.site-global-header');
-    assert.equal(
-      await header.locator('.brand-wordmark-disc').evaluate((el) => getComputedStyle(el).backgroundColor),
+    await motionPage.waitForFunction(
+      (color) =>
+        getComputedStyle(document.querySelector('.site-global-header .brand-wordmark-disc')).backgroundColor === color,
       expected,
     );
     await footerAppearance(motionFooter, false);
     await motionPage.evaluate(() => window.scrollTo(0, 0));
     if (output) await header.screenshot({ path: `${output}/wordmark-palette-${palette}-${mode}.png` });
+    const disc = motionPage.getByRole('button', { name: 'Pause animation' });
+    await disc.scrollIntoViewIfNeeded();
+    await motionPage.mouse.move(0, 0);
+    const discStyle = await disc.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const luminance = (rgb) => {
+        const channels = rgb
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map((n) => Number(n) / 255);
+        const linear = channels.map((n) => (n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4)));
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+      };
+      const luminances = [style.backgroundColor, style.color].map(luminance).sort((a, b) => a - b);
+      return {
+        contrast: (luminances[1] + 0.05) / (luminances[0] + 0.05),
+        background: style.backgroundColor,
+        shadow: style.boxShadow,
+        width: el.getBoundingClientRect().width,
+        height: el.getBoundingClientRect().height,
+      };
+    });
+    assert.equal(discStyle.background, 'rgb(251, 118, 40)');
+    assert.ok(discStyle.contrast >= 4.5, `Play/pause glyph contrast in ${palette} ${mode}`);
+    assert.match(discStyle.shadow, /rgb\(48, 198, 196\)/);
+    assert.match(discStyle.shadow, /rgb\(238, 139, 182\)/);
+    assert.match(discStyle.shadow, /rgb\(230, 179, 65\)/);
+    assert.ok(discStyle.width >= 43 && discStyle.height >= 43);
+    if (output)
+      await motionPage.locator('.gig-eq').screenshot({
+        path: `${output}/gig-triangle-pause-${palette}-${mode}.png`,
+        animations: 'disabled',
+      });
   }
-  console.log('All eight palette-specific wordmark disc colors passed.');
-  await motionContext.close();
+  console.log('All eight palette-specific wordmark colors and gig controls passed.');
 
-  // Visitors who chose third person before controls split retain that voice until
-  // they choose an independent preference for each section.
+  // Observe native, router-coordinated view transitions rather than live
+  // DOM opacity or timing-dependent animation calls.
+  await motionPage.evaluate(() => {
+    window.__sitePageTransitions = [];
+    const original = document.startViewTransition;
+    assertNative();
+    function assertNative() {
+      if (typeof original !== 'function') throw new Error('Chromium must support same-document view transitions');
+    }
+    document.startViewTransition = function (...args) {
+      const event = { from: location.pathname, ready: false, finished: false };
+      window.__sitePageTransitions.push(event);
+      const transition = original.apply(this, args);
+      transition.ready.then(
+        () => {
+          event.ready = true;
+          event.to = location.pathname;
+          event.scroll = window.scrollY;
+        },
+        () => {
+          event.skipped = true;
+        },
+      );
+      transition.finished.then(
+        () => {
+          event.finished = true;
+        },
+        () => {
+          event.finished = true;
+        },
+      );
+      return transition;
+    };
+  });
+  const transitionEvents = () => motionPage.evaluate(() => window.__sitePageTransitions);
+  // Sample rendered geometry and computed opacity on animation frames across
+  // the *entire* navigation (including loader/commit and drawer close).
+  // This catches exposed old content, a nearly-transparent paint, a jump
+  // from opaque to translucent after commit, and a second entrance fade.
+  async function startPaintProbe() {
+    await motionPage.evaluate(() => {
+      const samples = [];
+      window.__routePaints = samples;
+      const record = () => {
+        if (window.__routePaints !== samples) return;
+        const main = document.querySelector('#main-content');
+        const drawer = document.querySelector('.site-menu-popup');
+        const rect = drawer?.getBoundingClientRect();
+        const width = rect ? Math.max(0, Math.min(innerWidth, rect.right) - Math.max(0, rect.left)) : 0;
+        samples.push({
+          path: location.pathname,
+          page: document.querySelector('.site-global-header .site-page-title')?.dataset.pageId,
+          opacity: main ? Number(getComputedStyle(main).opacity) : 0,
+          drawerWidth: width,
+          drawerDuration: drawer ? getComputedStyle(drawer).transitionDuration : null,
+          scrollY: window.scrollY,
+          native: document.getAnimations().find((a) => a.animationName === 'site-route-reveal')?.currentTime ?? null,
+          oldOpacity: getComputedStyle(document.documentElement, '::view-transition-old(root)').opacity,
+          newOpacity: getComputedStyle(document.documentElement, '::view-transition-new(root)').opacity,
+          t: performance.now(),
+        });
+        if (samples.length < 240) requestAnimationFrame(record);
+      };
+      record();
+    });
+  }
+  async function finishPaintProbe() {
+    await motionPage.waitForTimeout(250);
+    return motionPage.evaluate(() => {
+      const samples = window.__routePaints;
+      window.__routePaints = null;
+      return samples;
+    });
+  }
+  async function openSettledDrawer() {
+    await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
+    await motionDrawer.waitFor();
+    await motionPage.waitForFunction(() => {
+      const drawer = document.querySelector('.site-menu-popup');
+      if (!drawer) return false;
+      const rect = drawer.getBoundingClientRect();
+      return Math.abs(rect.right - innerWidth) <= 1 && getComputedStyle(drawer).opacity === '1';
+    });
+  }
+  async function assertDrawerHandoff(from, to) {
+    const samples = await finishPaintProbe();
+    const old = samples.filter((sample) => sample.page === from);
+    const next = samples.filter((sample) => sample.page === to);
+    assert.ok(old.length && next.length, 'Sample both sides of the route commit');
+    const full = old[0].drawerWidth;
+    assert.ok(full > 300, 'Drawer covers the mobile viewport at selection');
+    assert.ok(
+      old.every((sample) => sample.drawerWidth >= full - 2),
+      'No old route revealed before commit',
+    );
+    assert.ok(next[0].drawerWidth >= full - 2, 'Destination commits beneath the covered drawer');
+    assert.ok(
+      next.some((sample) => sample.drawerWidth > 3 && sample.drawerWidth < full - 3),
+      'Destination is revealed progressively',
+    );
+    assert.ok(
+      next.some((sample) => sample.drawerDuration === '0.16s'),
+      'Selection uses the fast exit, not X dismissal',
+    );
+    assert.ok(
+      samples.every((sample) => sample.opacity >= 0.99),
+      'A drawer handoff has no second fade or blank paint',
+    );
+    assert.equal(next.at(-1).drawerWidth, 0, 'Drawer finishes closing');
+  }
+  async function assertDirectPagePaint(from, to, eventCount) {
+    await motionPage.waitForFunction(
+      (count) => window.__sitePageTransitions.length === count && window.__sitePageTransitions.at(-1).finished,
+      eventCount,
+    );
+    const samples = await finishPaintProbe();
+    const previous = samples.filter((sample) => sample.page === from);
+    const next = samples.filter((sample) => sample.page === to);
+    assert.ok(previous.length && next.length >= 3, 'Capture both sides of the native route transition');
+    assert.ok(
+      samples.every((sample) => sample.opacity >= 0.99),
+      'Live page is never faded or blank',
+    );
+    const event = (await transitionEvents()).at(-1);
+    assert.equal(event.ready, true, 'Native snapshot compositor was ready');
+    assert.equal(event.to, to === 'home' ? '/' : '/' + to, 'Snapshot is of committed destination');
+    assert.equal(event.scroll, 0, 'Destination scroll is restored before new snapshot');
+    const frames = next.filter((sample) => sample.native !== null);
+    assert.ok(
+      new Set(frames.map((sample) => sample.native)).size >= 3,
+      'Native compositor progresses across actual frames',
+    );
+    assert.ok(
+      frames.every((sample) => Number(sample.oldOpacity) >= 0.99),
+      'Old opaque viewport remains until handoff',
+    );
+    for (let index = 1; index < frames.length; index++) {
+      assert.ok(frames[index].native >= frames[index - 1].native, 'No repeated or restarted animation');
+    }
+  }
+  async function navigateFromPalette(label, path) {
+    await motionPage.keyboard.press('Control+k');
+    await motionPage.getByPlaceholder('Type a command or search...').fill(label);
+    await motionPage.getByRole('option', { name: label, exact: true }).click();
+    await motionPage.waitForURL(base + path);
+    await assertHeader(motionPage, label);
+  }
+  await footerAppearance(motionFooter, true);
+  await choose(motionPage, motionFooter, 'Match system motion preference');
+  await waitForMotion('reduced');
+  await footerAppearance(motionFooter, false);
+  await navigateFromPalette('Contact', '/contact');
+  assert.deepEqual(await transitionEvents(), [], 'System-reduced motion skips route animation');
+  await footerAppearance(motionFooter, true);
+  await choose(motionPage, motionFooter, 'Motion on');
+  await waitForMotion('on');
+  await footerAppearance(motionFooter, false);
+  await motionPage.keyboard.press('Control+k');
+  await motionPage.getByPlaceholder('Type a command or search...').waitFor();
+  assert.equal(await animation(motionPage.locator('.site-command-content')), 'site-panel-enter');
+  await motionPage.keyboard.press('Escape');
+  await motionPage.getByPlaceholder('Type a command or search...').waitFor({ state: 'hidden' });
+  await openSettledDrawer();
+  assert.equal(await motionDrawer.evaluate((el) => getComputedStyle(el).transitionDuration), '0.28s');
+  await motionDrawer.getByRole('button', { name: 'Close navigation menu' }).click();
+  await motionDrawer.waitFor({ state: 'hidden' });
+  await openSettledDrawer();
+  await motionDrawer.locator('a[href="/music"]').scrollIntoViewIfNeeded();
+  await startPaintProbe();
+  await motionDrawer.locator('a[href="/music"]').click();
+  await motionPage.waitForURL(base + '/music');
+  await assertHeader(motionPage, 'Music');
+  await motionDrawer.waitFor({ state: 'hidden' });
+  await assertDrawerHandoff('contact', 'music');
+  assert.deepEqual(await transitionEvents(), [], 'Menu selection uses one coordinated reveal');
+  await motionPage.waitForFunction(() => window.scrollY === 0);
+  const motionCategory = motionPage.getByRole('navigation', { name: 'Music sections' });
+  // Sample real scroll positions in Chromium, not just the CSS property.
+  // Start recording at the user click so Playwright's automatic scrolling
+  // before clicking the offscreen navigation does not pollute the samples.
+  async function startScrollProbe() {
+    await motionPage.evaluate(() => {
+      const samples = [];
+      window.__sectionScrollSamples = samples;
+      const record = () => {
+        if (window.__sectionScrollSamples !== samples) return;
+        samples.push({
+          y: window.scrollY,
+          hash: location.hash,
+          t: performance.now(),
+          active: Boolean(document.documentElement.dataset.sectionJump),
+        });
+        if (samples.length < 600) requestAnimationFrame(record);
+      };
+      record();
+    });
+  }
+  async function assertSmoothScroll(hash) {
+    await motionPage.waitForURL(`**/music${hash}`);
+    await waitForSectionScroll(motionPage);
+    const samples = await motionPage.evaluate(() => window.__sectionScrollSamples);
+    const active = samples.filter((sample) => sample.active);
+    assert.ok(active.length >= 3, 'Requested section flight is active');
+    const first = active[0].y;
+    const last = await motionPage.evaluate(() => window.scrollY);
+    assert.ok(Math.abs(last - first) > 150, 'Section navigation actually moves the page');
+    const between = active.filter(({ y }) => y > Math.min(first, last) + 5 && y < Math.max(first, last) - 5);
+    assert.ok(new Set(between.map(({ y }) => y)).size >= 3, 'Section navigation visibly progresses across frames');
+    assert.ok(active.at(-1).t - active[0].t >= 500, 'Section flight is unhurried');
+    const early = active[Math.floor(active.length / 5)];
+    const middle = active[Math.floor(active.length / 2)];
+    const late = active[Math.floor((active.length * 4) / 5)];
+    assert.ok(Math.abs(middle.y - early.y) > Math.abs(early.y - active[0].y), 'Section flight eases in');
+    assert.ok(Math.abs(late.y - middle.y) > Math.abs(active.at(-1).y - late.y), 'Section flight eases out');
+  }
+  const gearLink = motionCategory.getByRole('link', { name: 'Gear', exact: true });
+  await gearLink.scrollIntoViewIfNeeded();
+  await startScrollProbe();
+  await gearLink.click();
+  await assertSmoothScroll('#gear');
+  await assertBreadcrumb(motionPage, [['Music', '/music']], 'Gear');
+  await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
+  await motionDrawer.getByRole('link', { name: 'Performances', exact: true }).scrollIntoViewIfNeeded();
+  await startScrollProbe();
+  await motionDrawer.getByRole('link', { name: 'Performances', exact: true }).click();
+  await assertSmoothScroll('#performances');
+  await assertBreadcrumb(motionPage, [['Music', '/music']], 'Performances');
+  await startScrollProbe();
+  await motionPage.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Music' }).click();
+  await motionPage.waitForURL(base + '/music');
+  await motionPage.waitForFunction(() => window.scrollY === 0 && !document.documentElement.dataset.sectionJump);
+  const overviewSamples = await motionPage.evaluate(() => window.__sectionScrollSamples);
+  assert.ok(new Set(overviewSamples.map(({ y }) => y)).size >= 3, 'Breadcrumb returns smoothly to overview');
+  assert.equal((await transitionEvents()).length, 0, 'Hash jumps never trigger the page transition');
+
+  // The header wordmark and a real link from the Home body must also enter
+  // smoothly, without the menu path's reveal or a blank paint.
+  await startPaintProbe();
+  await motionPage.locator('.site-global-header .site-home-link').click();
+  await motionPage.waitForURL(base + '/');
+  await assertHeader(motionPage, 'Home');
+  await assertDirectPagePaint('music', 'home', 1);
+  const bodyLink = motionPage.locator('main a.home-section-link[href="/music"]');
+  await bodyLink.scrollIntoViewIfNeeded();
+  await startPaintProbe();
+  await bodyLink.click();
+  await motionPage.waitForURL(base + '/music');
+  await assertHeader(motionPage, 'Music');
+  await assertDirectPagePaint('home', 'music', 2);
+  await motionPage.waitForFunction(() => window.scrollY === 0);
+
+  await footerAppearance(motionFooter, true);
+  await choose(motionPage, motionFooter, 'Reduced motion');
+  await waitForMotion('reduced');
+  await motionPage.emulateMedia({ reducedMotion: 'no-preference' });
+  await footerAppearance(motionFooter, false);
+  await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
+  await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).click();
+  await motionPage.waitForURL('**/music#gear');
+  await assertBreadcrumb(motionPage, [['Music', '/music']], 'Gear');
+  assert.equal(await motionPage.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
+  assert.equal(await motionPage.evaluate(() => document.documentElement.dataset.sectionJump), undefined);
+  await navigateFromPalette('Contact', '/contact');
+  assert.equal((await transitionEvents()).length, 2, 'Explicit Reduced overrides OS animation preference');
+  await footerAppearance(motionFooter, true);
+  await choose(motionPage, motionFooter, 'Match system motion preference');
+  await waitForMotion('on');
+  await footerAppearance(motionFooter, false);
+  // A cross-route category selection also lands at the correct hash before
+  // the drawer moves, rather than revealing an old scroll position and then
+  // jumping to its destination.
+  await openSettledDrawer();
+  await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).scrollIntoViewIfNeeded();
+  await startPaintProbe();
+  await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).click();
+  await motionPage.waitForURL('**/music#gear');
+  await assertHeader(motionPage, 'Music');
+  await motionDrawer.waitFor({ state: 'hidden' });
+  await assertDrawerHandoff('contact', 'music');
+  await assertBreadcrumb(motionPage, [['Music', '/music']], 'Gear');
+  await motionPage.waitForFunction(() => {
+    const dock = document.querySelector('.site-category-dock');
+    const target = document.getElementById('gear');
+    return dock && target && Math.abs(target.getBoundingClientRect().top - dock.getBoundingClientRect().bottom) < 32;
+  });
+  assert.equal((await transitionEvents()).length, 2, 'Cross-page hash reveals the destination without a second fade');
+  await navigateFromPalette('Good Things', '/good-things');
+  const filter = motionPage.getByRole('button', { name: 'watches', exact: true });
+  await filter.click();
+  assert.equal(
+    (await transitionEvents()).length,
+    2,
+    'Search-param filters and command overlay do not trigger page animation',
+  );
+  await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('#main-content')).opacity === '1');
+  console.log(
+    'Route motion passed: coordinated drawer paint, direct wordmark/body link paints, System, On, Reduced, hashes and filters.',
+  );
+  await motionContext.close();
   const legacyBioContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await legacyBioContext.addInitScript(() => localStorage.setItem('@chrislopresto/website/bioPerson', '"third"'));
   const legacyBioPage = await legacyBioContext.newPage();

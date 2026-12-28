@@ -3,6 +3,7 @@ import { withThemeByDataAttribute } from '@storybook/addon-themes';
 import './storybook-preview.css';
 import '../app/app.css';
 import '../app/styles/motion-preference.css';
+import '../app/styles/site-motion.css';
 import '../app/fonts';
 import { paletteStylesheet } from '../app/styles/palette';
 import { systemScaleStylesheet } from '../theme/system-scales';

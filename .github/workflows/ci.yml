@@ -22,8 +22,8 @@ jobs:
           mise exec -- node --version
           mise exec -- pnpm --version
           mise exec -- pnpm --filter @chrislopresto/website exec wrangler --version
-      - name: Install Playwright Chromium and system dependencies
-        run: mise exec -- pnpm --filter @chrislopresto/website exec playwright install --with-deps chromium
+      - name: Install Playwright Chromium, WebKit and system dependencies
+        run: mise exec -- pnpm --filter @chrislopresto/website exec playwright install --with-deps chromium webkit
       - name: Validate and build workspace
         run: mise run ci
       - name: Validate Workers build without deploying

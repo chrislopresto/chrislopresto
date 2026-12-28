@@ -3,6 +3,7 @@ import {
   borderScale,
   fontScale,
   layoutScale,
+  motionScale,
   leadingScale,
   printScale,
   radiusScale,
@@ -210,6 +211,23 @@ export function SystemScales() {
             <span>{printScale.offset} per step</span>
           </div>
         </div>
+      </section>
+      <section aria-labelledby="system-motion">
+        <h2 id="system-motion">Motion</h2>
+        <dl className="system-layout-scale">
+          {Object.entries(motionScale).map(([name, value]) => (
+            <div key={name}>
+              <dt>
+                <code>motion.{name}</code>
+              </dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>
+          System, Reduced or On. Direct page changes use a brief, readable fade. Menu navigation reveals the committed
+          destination in one quick motion. Deliberate section jumps ease between anchors when motion is on.
+        </p>
       </section>
       <section aria-labelledby="system-layout">
         <h2 id="system-layout">Layout</h2>

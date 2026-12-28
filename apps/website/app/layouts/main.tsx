@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useColorMode } from '../styles/color-mode';
+import { SiteNavLink as NavLink } from '../styles/page-transition';
 import { palettes, usePalette } from '../styles/palette';
 import type { MetaFunction } from 'react-router';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { AppearanceDisclosure } from '../components/appearance-controls';
 import { CommandPalette } from '../components/command-palette/command-palette';
 import { pages, socials } from '../components/command-palette/command-palette-items';
@@ -14,6 +15,7 @@ import {
   CategoryIndicator,
   type BreadcrumbAncestor,
   homeCategories,
+  requestCategoryJump,
   thoughtsCategories,
   type CategoryItem,
   type CategoryPage,
@@ -21,6 +23,7 @@ import {
 import { isMusicSectionId, musicCategories, MusicSectionIndicator } from '../music/music-navigation';
 import { MobileNav, type MobileNavSearchOrigin } from '../components/nav/mobile-nav';
 import '../styles/site-navigation.css';
+import '../styles/site-motion.css';
 
 export const meta: MetaFunction = () => {
   return [
@@ -189,13 +192,17 @@ export function Main() {
   const header = (
     <header className="site-header site-global-header">
       <div className="site-header-identity">
-        {home ? (
-          <Wordmark as="h1" variant="name-registration" className="site-header-mark" />
-        ) : (
-          <NavLink to="/" aria-label="Chris LoPresto, home" className="site-home-link">
-            <Wordmark variant="name-registration" className="site-header-mark" />
-          </NavLink>
-        )}
+        <NavLink
+          to="/"
+          aria-label="Chris LoPresto, home"
+          className="site-home-link"
+          onClick={(event) => {
+            if (!home || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (requestCategoryJump('overview', event.detail === 0, true)) event.preventDefault();
+          }}
+        >
+          <Wordmark as={home ? 'h1' : 'span'} variant="name-registration" className="site-header-mark" />
+        </NavLink>
         <span className={`site-page-title${music ? ' music-page-title' : ''}`} data-page-id={page.id}>
           <DotIcon name={page.icon} size={24} />
           <span>{page.label}</span>
@@ -227,9 +234,12 @@ export function Main() {
       <a className="site-skip-link" href="#main-content">
         Skip to main content
       </a>
-      {categoryPage && categoryItem ? (
-        <div className="site-header-stack">
-          {header}
+      {/* The header and modal keep their identity during every route commit.
+          The drawer can reveal the destination instead of unmounting as the
+          category/detail breadcrumb changes. */}
+      <div className="site-header-stack">
+        {header}
+        {categoryPage && categoryItem ? (
           <div
             className={`site-category-dock ${categoryPage === 'music' ? 'music-section-dock' : `${categoryPage}-category-dock`}`}
             aria-hidden={activeCategory === 'overview' ? true : undefined}
@@ -240,10 +250,7 @@ export function Main() {
               <CategoryIndicator page={categoryPage} item={categoryItem} />
             )}
           </div>
-        </div>
-      ) : detail ? (
-        <div className="site-header-stack">
-          {header}
+        ) : detail ? (
           <div className="site-category-dock site-detail-dock">
             <BreadcrumbNavigation ancestors={detail.ancestors} current="page" currentLabel={detail.label}>
               <span className="site-current-category">
@@ -259,10 +266,8 @@ export function Main() {
               </span>
             </BreadcrumbNavigation>
           </div>
-        </div>
-      ) : (
-        header
-      )}
+        ) : null}
+      </div>
       <main id="main-content" className="site-main" tabIndex={-1}>
         <Outlet />
       </main>

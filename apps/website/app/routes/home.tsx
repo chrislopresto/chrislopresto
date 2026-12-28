@@ -1,5 +1,5 @@
 import type { Route } from './+types/home';
-import { Link } from 'react-router';
+import { SiteLink as Link } from '../styles/page-transition';
 import { useRef } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';

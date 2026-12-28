@@ -1,5 +1,5 @@
 import type { MetaFunction } from 'react-router';
-import { Link as ReactRouterLink } from 'react-router';
+import { SiteLink as ReactRouterLink } from '../../../styles/page-transition';
 import { Page } from '../../../components/page/page';
 import { Heading } from '../../../components/heading/heading';
 import { css } from '../../../../styled-system/css';
