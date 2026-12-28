@@ -131,7 +131,10 @@ async function chooseSection(
     );
     assert.equal(entry.to, path);
     assert.equal(entry.hash, '#' + anchor);
-    assert.ok(Math.abs(entry.y - (await scrollY(page))) < 2, 'Snapshot captures final restored scroll');
+    assert.ok(
+      Math.abs(entry.y - (await scrollY(page))) < 2,
+      'Snapshot captures final restored scroll: ' + JSON.stringify({ entry, finalY: await scrollY(page), samples }),
+    );
     const frames = samples.filter((sample) => sample.animating);
     assert.ok(
       frames.every((sample) => Number(sample.oldOpacity) >= 0.99),

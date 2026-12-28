@@ -149,6 +149,19 @@ export function CommandPalette({
         await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
         pendingArrival.current = target;
         await navigate(target.path + (target.sectionId ? `#${target.sectionId}` : ''), { flushSync: true });
+        // Let the destination's measured category/header geometry and
+        // scroll restoration settle before the browser captures the viewport.
+        // Some engines suspend rAF while capturing; the bounded timer keeps
+        // the native transition live without waiting for a paint.
+        await new Promise<void>((resolve) => {
+          const timer = window.setTimeout(resolve, 40);
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              window.clearTimeout(timer);
+              resolve();
+            });
+          });
+        });
       });
       // A viewport resize or another browser transition can skip capture.
       // The update callback still runs; never start a second navigation.
