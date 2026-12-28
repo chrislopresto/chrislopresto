@@ -417,7 +417,7 @@ export const things: Thing[] = [
   {
     id: 'crescent-lake',
     name: 'Crescent Lake, Wolfeboro, NH',
-    description: 'A quiet corner of New Hampshire\'s Lakes Region.',
+    description: "A quiet corner of New Hampshire's Lakes Region.",
     image: crescentLake,
     link: 'https://wentworthwatershed.org/land-owned-by-the-association/crescent-lake/',
     tags: ['places'],
@@ -466,7 +466,8 @@ export const things: Thing[] = [
     tags: ['music'],
     imageCredit: {
       author: 'Raph_PH',
-      source: 'https://commons.wikimedia.org/wiki/File:Tears_For_Fears_-_Royal_Albert_Hall_-_Friday_27th_October_2017_TearsFearsRAH271017-51_(24183230928).jpg',
+      source:
+        'https://commons.wikimedia.org/wiki/File:Tears_For_Fears_-_Royal_Albert_Hall_-_Friday_27th_October_2017_TearsFearsRAH271017-51_(24183230928).jpg',
       license: 'CC BY 2.0',
       licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
       note: 'Resized and converted to WebP.',
@@ -641,7 +642,8 @@ export const things: Thing[] = [
     link: 'https://www.umusicpub.com/us/artists/the-smiths',
     tags: ['music'],
     imageCredit: {
-      author: 'Caligvla (Morrissey, CC BY 2.5), University of Salford Press Office (Johnny Marr, CC BY 2.0), luciane gomes (Andy Rourke, CC BY 2.0), Themaskedrhino (Mike Joyce, CC BY-SA 4.0); crops by AmaryllisGardener, January and FlaviusFerry; collage by PawełMM',
+      author:
+        'Caligvla (Morrissey, CC BY 2.5), University of Salford Press Office (Johnny Marr, CC BY 2.0), luciane gomes (Andy Rourke, CC BY 2.0), Themaskedrhino (Mike Joyce, CC BY-SA 4.0); crops by AmaryllisGardener, January and FlaviusFerry; collage by PawełMM',
       source: 'https://commons.wikimedia.org/wiki/File:Smiths_rockband_collage.jpg',
       license: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
@@ -695,49 +697,53 @@ export const things: Thing[] = [
   {
     id: '1984',
     name: '1984',
-    description: 'George Orwell\'s enduring dystopian novel.',
+    description: "George Orwell's enduring dystopian novel.",
     image: nineteenEightyFour,
     link: 'https://www.penguinrandomhouse.com/books/326569/1984-by-george-orwell-with-a-foreword-by-thomas-pynchon/9780452284234/',
     tags: ['books'],
     imageCredit: {
       author: 'Penguin Random House',
-      source: 'https://www.penguinrandomhouse.com/books/326569/1984-by-george-orwell-with-a-foreword-by-thomas-pynchon/9780452284234/',
+      source:
+        'https://www.penguinrandomhouse.com/books/326569/1984-by-george-orwell-with-a-foreword-by-thomas-pynchon/9780452284234/',
     },
   },
   {
     id: 'oh-crap-potty-training',
     name: 'Oh Crap! Potty Training',
-    description: 'I\'ll share my highlights with any interested parents!',
+    description: "I'll share my highlights with any interested parents!",
     image: ohCrapPottyTraining,
     link: 'https://www.simonandschuster.com/books/Oh-Crap!-Potty-Training/Jamie-Glowacki/Oh-Crap-Parenting/9781668050019',
     tags: ['books'],
     imageCredit: {
       author: 'Simon & Schuster',
-      source: 'https://www.simonandschuster.com/books/Oh-Crap!-Potty-Training/Jamie-Glowacki/Oh-Crap-Parenting/9781668050019',
+      source:
+        'https://www.simonandschuster.com/books/Oh-Crap!-Potty-Training/Jamie-Glowacki/Oh-Crap-Parenting/9781668050019',
     },
   },
   {
     id: 'beatles-bob-spitz',
     name: 'The Beatles by Bob Spitz',
-    description: 'A deep dive into the band\'s story.',
+    description: "A deep dive into the band's story.",
     image: beatlesBobSpitz,
     link: 'https://www.hachettebookgroup.com/titles/bob-spitz/the-beatles/9780316031677/?lens=little-brown-and-company',
     tags: ['books'],
     imageCredit: {
       author: 'Little, Brown / Hachette',
-      source: 'https://www.hachettebookgroup.com/titles/bob-spitz/the-beatles/9780316031677/?lens=little-brown-and-company',
+      source:
+        'https://www.hachettebookgroup.com/titles/bob-spitz/the-beatles/9780316031677/?lens=little-brown-and-company',
     },
   },
   {
     id: 'hitchhikers-guide',
     name: 'The Hitchhiker’s Guide to the Galaxy',
-    description: 'My all-time favorite book. I had DON\'T PANIC embroidered in my wedding suit.',
+    description: "My all-time favorite book. I had DON'T PANIC embroidered in my wedding suit.",
     image: hitchhikersGuide,
     link: 'https://www.penguinrandomhouse.com/books/670/the-hitchhikers-guide-to-the-galaxy-the-illustrated-edition-by-douglas-adams/9780345391803/',
     tags: ['books'],
     imageCredit: {
       author: 'Penguin Random House',
-      source: 'https://www.penguinrandomhouse.com/books/670/the-hitchhikers-guide-to-the-galaxy-the-illustrated-edition-by-douglas-adams/9780345391803/',
+      source:
+        'https://www.penguinrandomhouse.com/books/670/the-hitchhikers-guide-to-the-galaxy-the-illustrated-edition-by-douglas-adams/9780345391803/',
     },
   },
   {

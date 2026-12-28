@@ -501,7 +501,6 @@
   list-style: disc;
 }
 
-
 .good-things-page [data-tag='books'] {
   --thing-color: color-mix(in srgb, var(--site-color-mint) 52%, var(--site-color-gold));
   --thing-registration: var(--site-color-sage);

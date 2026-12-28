@@ -198,7 +198,13 @@ export default function Things() {
       (!activeTags.length || thing.tags.some((tag) => activeTags.includes(tag))) &&
       (!normalizedQuery ||
         normalizeSearch(
-          [thing.name, descriptionFor(thing), ...thing.tags, ...(thing.recipe?.ingredients ?? []), thing.recipe?.method].join(' '),
+          [
+            thing.name,
+            descriptionFor(thing),
+            ...thing.tags,
+            ...(thing.recipe?.ingredients ?? []),
+            thing.recipe?.method,
+          ].join(' '),
         ).includes(normalizedQuery)),
   );
 
