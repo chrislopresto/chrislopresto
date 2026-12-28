@@ -18,14 +18,7 @@ const emberPath = '/thoughts/living-style-guide-driven-development';
 const railsAlt = 'Chris LoPresto speaking at RailsConf 2018 and a slide from the Betterment rebranding talk';
 const emberAlt = 'Chris LoPresto speaking at EmberConf 2016 and a slide about living style guides';
 
-function talkPages(
-  path: string,
-  title: string,
-  event: string,
-  description: string,
-  image: string,
-  imageAlt: string,
-) {
+function talkPages(path: string, title: string, event: string, description: string, image: string, imageAlt: string) {
   return {
     overview: {
       path,

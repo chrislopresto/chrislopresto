@@ -46,7 +46,10 @@ try {
       assert.match(await softwareBio.locator('p').innerText(), /^I am VP/);
       await softwareBio.getByRole('button', { name: 'Copy software bio' }).click();
       await softwareBio.getByText('Copied.', { exact: true }).waitFor();
-      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await softwareBio.locator('p').innerText());
+      assert.equal(
+        await page.evaluate(() => navigator.clipboard.readText()),
+        await softwareBio.locator('p').innerText(),
+      );
 
       await page.getByRole('button', { name: 'Open navigation menu' }).click();
       const drawer = page.getByRole('dialog');

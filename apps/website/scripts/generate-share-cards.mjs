@@ -116,7 +116,7 @@ const mosaicStyle =
 const mosaic = () =>
   '<ul class="mosaic mosaic-palette" data-density="compact" style=\'' +
   mosaicStyle +
-  '\'>' +
+  "'>" +
   things
     .map(([file, tag, position = '50% 50%', zoom = 1], index) => {
       return (
@@ -158,7 +158,9 @@ function dotIcon(name, size) {
 
 const css = [
   '@font-face {font-family: Marvin; src:url("' + dataUrl('fonts/MarvinVisionsBig-Bold.woff2') + '");font-weight:700;}',
-  '@font-face {font-family: Space; src:url("' + dataUrl('fonts/SpaceGrotesk-Variable.woff2') + '");font-weight:300 700;}',
+  '@font-face {font-family: Space; src:url("' +
+    dataUrl('fonts/SpaceGrotesk-Variable.woff2') +
+    '");font-weight:300 700;}',
   ':root[data-mode="light"]{' + palette('light') + ';}',
   ':root[data-mode="dark"]{' + palette('dark') + ';}',
   wordmarkCss,
@@ -167,8 +169,7 @@ const css = [
   readFileSync(join(scripts, 'share-card-layout.css'), 'utf8'),
 ].join('\n');
 
-const titleHeader = (title) =>
-  '<div class="header small">' + brand() + '<h1>' + title + '</h1></div>';
+const titleHeader = (title) => '<div class="header small">' + brand() + '<h1>' + title + '</h1></div>';
 const talkCard = (title, event, photo, slide) =>
   '<main class="card talk"><div class="header">' +
   brand() +
@@ -274,8 +275,8 @@ try {
         canvas.width = 48;
         canvas.height = 52;
         const ctx = canvas.getContext('2d');
-        const cropWidth = Math.min(source.naturalWidth * 0.90, source.naturalHeight * 0.95 * 48 / 52);
-        const cropHeight = cropWidth * 52 / 48;
+        const cropWidth = Math.min(source.naturalWidth * 0.9, (source.naturalHeight * 0.95 * 48) / 52);
+        const cropHeight = (cropWidth * 52) / 48;
         ctx.drawImage(
           source,
           (source.naturalWidth - cropWidth) * 0.5,
@@ -294,7 +295,7 @@ try {
             const luminance = (data[i] * 0.2126 + data[i + 1] * 0.7152 + data[i + 2] * 0.0722) / 255;
             const ink = Math.max(0, Math.min(1, (0.95 - luminance) * 1.15));
             const radius = 0.48 * Math.sqrt(ink);
-            if (radius < 0.10) continue;
+            if (radius < 0.1) continue;
             const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             dot.setAttribute('cx', String(x + 0.5));
             dot.setAttribute('cy', String(y + 0.5));
@@ -308,8 +309,13 @@ try {
       const derivedPortrait = await page.evaluate(() => {
         const dots = document.querySelector('.portrait-dot-matrix');
         const color = getComputedStyle(dots).color;
-        return '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="52" viewBox="0 0 48 52" fill="' +
-          color + '">' + dots.innerHTML + '</svg>\n';
+        return (
+          '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="52" viewBox="0 0 48 52" fill="' +
+          color +
+          '">' +
+          dots.innerHTML +
+          '</svg>\n'
+        );
       });
       writeFileSync(join(app, portraitAsset), derivedPortrait);
     }

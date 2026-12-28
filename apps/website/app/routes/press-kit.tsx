@@ -246,7 +246,11 @@ function PhotoGroup({ title, description, photos }: { title: string; description
                 Download {photo.format} <span aria-hidden="true">↓</span>
               </a>
               {photo.additionalDownload && (
-                <a href={photo.additionalDownload.source} className="press-action" download={photo.additionalDownload.filename}>
+                <a
+                  href={photo.additionalDownload.source}
+                  className="press-action"
+                  download={photo.additionalDownload.filename}
+                >
                   Download {photo.additionalDownload.format} <span aria-hidden="true">↓</span>
                 </a>
               )}
@@ -270,9 +274,21 @@ export default function PressKit() {
         <h2 className="page-section-title" id="press-photos">
           Photos &amp; artwork
         </h2>
-        <PhotoGroup title="Finished portraits" description="Ready-to-use images with a complete background." photos={photos.filter((photo) => photo.format === 'JPEG')} />
-        <PhotoGroup title="Transparent portraits" description="Full-resolution PNGs with no background. The muted backgrounds shown below are previews only." photos={photos.filter((photo) => photo.format === 'PNG')} />
-        <PhotoGroup title="Dot-matrix portraits" description="Four palettes, each with a transparent vector SVG and high-resolution PNG." photos={photos.filter((photo) => photo.format === 'SVG')} />
+        <PhotoGroup
+          title="Finished portraits"
+          description="Ready-to-use images with a complete background."
+          photos={photos.filter((photo) => photo.format === 'JPEG')}
+        />
+        <PhotoGroup
+          title="Transparent portraits"
+          description="Full-resolution PNGs with no background. The muted backgrounds shown below are previews only."
+          photos={photos.filter((photo) => photo.format === 'PNG')}
+        />
+        <PhotoGroup
+          title="Dot-matrix portraits"
+          description="Four palettes, each with a transparent vector SVG and high-resolution PNG."
+          photos={photos.filter((photo) => photo.format === 'SVG')}
+        />
         <PhotoGroup title="Performance photography" photos={photos.filter((photo) => photo.format === 'WebP')} />
       </Page.Section>
 
