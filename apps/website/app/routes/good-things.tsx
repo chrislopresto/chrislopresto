@@ -220,6 +220,8 @@ export default function Things() {
           ))}
         </Mosaic>
       ) : (
+        // Safari drops list semantics when CSS removes markers.
+        // eslint-disable-next-line jsx-a11y/no-redundant-roles
         <ul className="things-list" aria-label="Good Things list" role="list">
           {filteredThings.map((thing) => (
             <li key={thing.name} className="thing-list-item" data-tag={thing.tags[0]}>

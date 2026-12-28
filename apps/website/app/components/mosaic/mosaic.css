@@ -5,12 +5,14 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-auto-rows: clamp(5.25rem, 23vw, 8.75rem);
   grid-auto-flow: row;
-  gap: 2px;
+  position: relative;
+  isolation: isolate;
+  gap: 0;
   list-style: none;
-  padding: 2px;
+  padding: 0;
   margin: 0;
-  background: var(--site-ink);
-  border: 1px solid var(--site-ink);
+  background: var(--site-surface);
+  border: 2px solid var(--site-ink);
 }
 
 .mosaic-item {
@@ -33,7 +35,7 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  padding: clamp(0.25rem, 1vw, 0.8rem);
+  padding: clamp(0.15rem, 0.65vw, 0.5rem);
   overflow: hidden;
   cursor: pointer;
   background: color-mix(
@@ -45,15 +47,16 @@
   border: 0;
 }
 
-.mosaic-tile::after {
+.mosaic::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(circle, currentColor 0.65px, transparent 0.85px);
+  z-index: 1;
+  background-image: radial-gradient(circle, var(--site-color-black) 0.65px, transparent 0.85px);
   background-size: 4px 4px;
   mix-blend-mode: multiply;
-  opacity: 0.13;
+  opacity: 0.12;
 }
 
 .mosaic-tile img {
@@ -65,21 +68,6 @@
   object-fit: contain;
   mix-blend-mode: multiply;
   pointer-events: none;
-}
-
-/* Registration numbers tie the pieces together like a lithographic plate. */
-.mosaic-number {
-  position: absolute;
-  z-index: 1;
-  top: 0.3rem;
-  left: 0.35rem;
-  padding-inline: 0.16rem;
-  background: var(--mosaic-paper, var(--site-color-white));
-  color: var(--mosaic-ink, var(--site-color-black));
-  font:
-    650 0.625rem/1.5 ui-monospace,
-    monospace;
-  letter-spacing: 0.04em;
 }
 
 .mosaic-title {
@@ -121,7 +109,8 @@
     grid-column: span 2;
   }
 
-  .mosaic-item:nth-child(3n + 1) {
+  .mosaic-item:nth-child(6n + 1),
+  .mosaic-item:nth-child(6n + 5) {
     grid-column: span 4;
     grid-row: span 2;
   }
@@ -144,18 +133,23 @@
     grid-auto-rows: clamp(7rem, 13vw, 10rem);
   }
 
-  .mosaic-item:nth-child(5n + 1) {
+  .mosaic-item:nth-child(10n + 1),
+  .mosaic-item:nth-child(10n + 8) {
     grid-column: span 5;
     grid-row: span 2;
   }
 
-  .mosaic-item:nth-child(5n + 2),
-  .mosaic-item:nth-child(5n + 4) {
+  .mosaic-item:nth-child(10n + 2),
+  .mosaic-item:nth-child(10n + 4),
+  .mosaic-item:nth-child(10n + 6),
+  .mosaic-item:nth-child(10n + 9) {
     grid-column: span 4;
   }
 
-  .mosaic-item:nth-child(5n + 3),
-  .mosaic-item:nth-child(5n + 5) {
+  .mosaic-item:nth-child(10n + 3),
+  .mosaic-item:nth-child(10n + 5),
+  .mosaic-item:nth-child(10n + 7),
+  .mosaic-item:nth-child(10n + 10) {
     grid-column: span 3;
   }
 

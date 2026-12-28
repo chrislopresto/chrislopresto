@@ -164,6 +164,7 @@
 .things-view-toggle {
   display: flex;
   flex: 0 0 auto;
+  margin: 0;
   padding: 2px;
   gap: 2px;
   background: var(--site-surface);
