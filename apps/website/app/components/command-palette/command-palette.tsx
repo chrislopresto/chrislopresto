@@ -113,14 +113,15 @@ function captureCommandHandoff() {
   visual.dataset.commandHandoff = 'waiting';
   visual.setAttribute('aria-hidden', 'true');
   visual.inert = true;
-  visual.append(overlay.cloneNode(true), content.cloneNode(true));
+  visual.appendChild(overlay.cloneNode(true));
+  visual.appendChild(content.cloneNode(true));
   const copiedList = visual.querySelector<HTMLElement>('[cmdk-list]');
   for (const element of visual.querySelectorAll('*')) {
     for (const attribute of [...element.attributes]) {
       if (['id', 'role', 'tabindex', 'placeholder'].includes(attribute.name)) element.removeAttribute(attribute.name);
     }
   }
-  document.body.append(visual);
+  document.body.appendChild(visual);
   const list = content.querySelector<HTMLElement>('[cmdk-list]');
   if (list && copiedList) copiedList.scrollTop = list.scrollTop;
   visual.addEventListener('animationend', (event) => {
