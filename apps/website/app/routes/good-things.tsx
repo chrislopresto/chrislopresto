@@ -5,6 +5,8 @@ import { useNavigationType, useSearchParams } from 'react-router';
 import { Page } from '../components/page/page';
 import { FilterList } from '../components/filter-list/filter-list';
 import { Mosaic } from '../components/mosaic/mosaic';
+import { useMosaicSelection } from '../components/mosaic/mosaic-detail';
+import { descriptionFor, ThingDetail } from '../good-things/thing-detail';
 import { mosaicImageFor, things } from '../good-things/good-things';
 import type { Thing } from '../good-things/good-things';
 import { externalLinkProps } from '../utilities/link';
@@ -95,156 +97,6 @@ function normalizeSearch(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
-function descriptionFor(thing: Thing) {
-  return typeof thing.description === 'function' ? thing.description() : thing.description;
-}
-
-function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
-  const [closing, setClosing] = useState(false);
-  const closingRef = useRef(false);
-  const closeTimer = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element?.open) element?.showModal();
-    closeButton.current?.focus({ preventScroll: true });
-    return () => window.clearTimeout(closeTimer.current);
-  }, []);
-
-  function closeNow() {
-    window.clearTimeout(closeTimer.current);
-    dialog.current?.close();
-  }
-
-  function dismiss() {
-    if (!dialog.current?.open || closingRef.current) return;
-    const motion = document.documentElement.dataset.motion;
-    if (motion === 'reduced' || (motion !== 'on' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-      closeNow();
-      return;
-    }
-    closingRef.current = true;
-    setClosing(true);
-    closeTimer.current = window.setTimeout(closeNow, 220);
-  }
-
-  return (
-    // Native dialog backdrop click supplements Escape and the Close button.
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
-    <dialog
-      ref={dialog}
-      className="thing-detail"
-      data-tag={thing.tags[0]}
-      aria-labelledby="thing-detail-title"
-      aria-describedby="thing-detail-description"
-      data-closing={closing}
-      onClose={onClose}
-      onCancel={(event) => {
-        event.preventDefault();
-        dismiss();
-      }}
-      onAnimationEnd={(event) => {
-        if (
-          event.target === dialog.current &&
-          event.animationName === 'thing-detail-out' &&
-          !event.pseudoElement &&
-          closingRef.current
-        )
-          closeNow();
-      }}
-      onClick={(event) => {
-        const element = dialog.current;
-        if (!element || event.target !== element) return;
-        const rect = element.getBoundingClientRect();
-        if (
-          event.clientX < rect.left ||
-          event.clientX > rect.right ||
-          event.clientY < rect.top ||
-          event.clientY > rect.bottom
-        )
-          dismiss();
-      }}
-    >
-      <div className="thing-detail-header">
-        <p className="thing-category">{thing.tags.join(' · ')}</p>
-        <button
-          ref={closeButton}
-          type="button"
-          onClick={dismiss}
-          className="thing-detail-close"
-          aria-label="Close details"
-        >
-          <span aria-hidden="true">×</span>
-        </button>
-      </div>
-      <div className="thing-detail-body">
-        <figure className="thing-detail-media">
-          <div className="thing-detail-image">
-            <img src={thing.image} alt={thing.name} />
-          </div>
-          {thing.imageCredit && (
-            <figcaption className="thing-image-credit">
-              Image:{' '}
-              {thing.imageCredit.source ? (
-                <a href={thing.imageCredit.source} {...externalLinkProps}>
-                  {thing.imageCredit.author}
-                </a>
-              ) : (
-                thing.imageCredit.author
-              )}
-              {thing.imageCredit.license && (
-                <>
-                  {' '}
-                  ·{' '}
-                  {thing.imageCredit.licenseUrl ? (
-                    <a href={thing.imageCredit.licenseUrl} {...externalLinkProps}>
-                      {thing.imageCredit.license}
-                    </a>
-                  ) : (
-                    thing.imageCredit.license
-                  )}
-                </>
-              )}
-              {thing.imageCredit.note && <> · {thing.imageCredit.note}</>}
-            </figcaption>
-          )}
-        </figure>
-        <div className="thing-detail-copy">
-          <h2 id="thing-detail-title" className="thing-title">
-            {thing.name}
-          </h2>
-          <p id="thing-detail-description" className="thing-description">
-            {descriptionFor(thing)}
-          </p>
-          {thing.recipe && (
-            <section className="thing-recipe" aria-label="My recipe">
-              <h3>My recipe</h3>
-              <ul>
-                {thing.recipe.ingredients.map((ingredient) => (
-                  <li key={ingredient}>{ingredient}</li>
-                ))}
-              </ul>
-              <p>{thing.recipe.method}</p>
-            </section>
-          )}
-          {thing.link && (
-            <a
-              href={thing.link}
-              {...externalLinkProps}
-              className="thing-link"
-              aria-label={thing.linkText ? `${thing.linkText} — ${thing.name}` : `Learn more about ${thing.name}`}
-            >
-              {thing.linkText ?? 'Learn more'} <span aria-hidden="true">↗</span>
-            </a>
-          )}
-        </div>
-      </div>
-    </dialog>
-  );
-}
-
 export default function Things() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigationType = useNavigationType();
@@ -270,8 +122,7 @@ export default function Things() {
   const activeTags = activeTagKey.split(',').filter(Boolean);
   const query = params.get('q') ?? '';
   const view = params.get('view') === 'list' ? 'list' : 'mosaic';
-  const [selected, setSelected] = useState<Thing | null>(null);
-  const returnFocus = useRef<HTMLButtonElement | null>(null);
+  const { selected, showDetail, closeDetail } = useMosaicSelection<Thing>();
   const toolsRef = useRef<HTMLDivElement>(null);
   const [viewFocusWithin, setViewFocusWithin] = useState(false);
   const normalizedQuery = normalizeSearch(query.trim());
@@ -368,23 +219,8 @@ export default function Things() {
     });
   }
 
-  function showDetail(thing: Thing, trigger: HTMLButtonElement) {
-    returnFocus.current = trigger;
-    setSelected(thing);
-  }
-
-  function closeDetail() {
-    setSelected(null);
-    // Native dialog normally restores focus. Only supply a fallback if focus is left in the closed dialog or page body.
-    // Do not steal focus back from a control the visitor has already moved to.
-    const active = document.activeElement;
-    if (!active || active === document.body || active.closest('.thing-detail')) {
-      returnFocus.current?.focus({ preventScroll: true });
-    }
-  }
-
   return (
-    <Page className="good-things-page">
+    <Page className="good-things-page mosaic-palette">
       <Page.Header title="Good Things">
         <p>A few good things I appreciate in life.</p>
       </Page.Header>

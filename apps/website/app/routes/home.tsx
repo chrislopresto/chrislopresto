@@ -9,12 +9,7 @@ import {
   useCategorySection,
 } from '../components/category-navigation/category-navigation';
 import chrisLouiseSpin from '../images/chris-louise-spin.jpg';
-import musicPhoto from '../music/images/chris-lopresto-stage-rig.jpg';
-import nomosPhoto from '../images/good-things/nomos-ahoi-neomatik-siren-blue.webp';
-import hotSaucePhoto from '../images/good-things/el-yucateco-green-chile-habanero.png';
-import sambaPhoto from '../images/good-things/adidas-samba-og.jpg';
-import railsConfPhoto from '../images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
-import emberConfPhoto from '../images/chris-lopresto-speaking-at-ember-conf-2016.jpg';
+import { HomeMosaic } from '../home/home-mosaic';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import { BioMark } from '../components/bio-mark/bio-mark';
 import { Select } from '../components/select/select';
@@ -247,29 +242,13 @@ export default function Index() {
             <DotIcon name={homeCategories[1].icon} size={30} />
             Music
           </h2>
-          <div className="home-music-preview">
-            <img
-              src={musicPhoto}
-              alt="Chris LoPresto at the keys under red stage lighting"
-              loading="lazy"
-              decoding="async"
-            />
-            <ul>
-              <li>
-                <Link to="/music#performances">
-                  Hugo — Bread and Butter<span>Late Show with David Letterman</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/music#recordings">
-                  Lena Hall — Somebody<span>Piano</span>
-                </Link>
-              </li>
-            </ul>
+          <HomeMosaic section="music" />
+          <div className="home-section-more">
+            <p>See performances, recordings, gear, and photos.</p>
+            <Link to="/music" className="home-action-link">
+              Explore Music <span aria-hidden="true">→</span>
+            </Link>
           </div>
-          <Link to="/music" className="home-section-link">
-            Music page <span aria-hidden="true">→</span>
-          </Link>
         </section>
 
         <section className="home-primary-section" id="good-things" aria-labelledby="home-good-things-heading">
@@ -278,23 +257,13 @@ export default function Index() {
             Good Things
           </h2>
           <p>A few good things I appreciate in life.</p>
-          <ul className="home-things-preview">
-            {[
-              { image: nomosPhoto, name: 'NOMOS Ahoi Neomatik Siren Blue' },
-              { image: hotSaucePhoto, name: 'El Yucateco Green Chile Habanero' },
-              { image: sambaPhoto, name: 'Adidas Samba OG' },
-            ].map(({ image, name }) => (
-              <li key={name}>
-                <div className="home-thing-image">
-                  <img src={image} alt="" loading="lazy" decoding="async" />
-                </div>
-                <span>{name}</span>
-              </li>
-            ))}
-          </ul>
-          <Link to="/good-things" className="home-section-link">
-            All Good Things <span aria-hidden="true">→</span>
-          </Link>
+          <HomeMosaic section="good-things" />
+          <div className="home-section-more">
+            <p>Browse the wider collection by category or search.</p>
+            <Link to="/good-things" className="home-action-link">
+              All Good Things <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </section>
 
         <section className="home-primary-section" id="thoughts" aria-labelledby="home-thoughts-heading">
@@ -302,23 +271,13 @@ export default function Index() {
             <DotIcon name={homeCategories[3].icon} size={30} />
             Thoughts
           </h2>
-          <div className="home-talks-preview">
-            <Link to="/thoughts/hot-swapping-our-rails-front-end-in-secret">
-              <img src={railsConfPhoto} alt="" loading="lazy" decoding="async" />
-              <span>
-                Hot Swapping Our Rails Front End in Secret<small>RailsConf 2018</small>
-              </span>
-            </Link>
-            <Link to="/thoughts/living-style-guide-driven-development">
-              <img src={emberConfPhoto} alt="" loading="lazy" decoding="async" />
-              <span>
-                Living Style Guide Driven Development<small>EmberConf 2016</small>
-              </span>
+          <HomeMosaic section="thoughts" />
+          <div className="home-section-more">
+            <p>Explore the talks, slides, and transcripts.</p>
+            <Link to="/thoughts" className="home-action-link">
+              All Thoughts <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <Link to="/thoughts" className="home-section-link">
-            All Thoughts <span aria-hidden="true">→</span>
-          </Link>
         </section>
       </div>
     </div>

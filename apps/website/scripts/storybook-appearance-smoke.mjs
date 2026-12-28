@@ -15,6 +15,22 @@ const palettes = {
 const storyId = 'components-heading--showcase';
 const docsId = 'foundations-system-scales--docs';
 
+// Storybook 11's server-side TypeScript docgen is part of the deployed output.
+const manifestResponse = await fetch(base + '/storybook/manifests/components.json');
+assert.equal(manifestResponse.status, 200);
+const manifest = await manifestResponse.json();
+assert.equal(manifest.meta.docgen, 'react-component-meta');
+for (const [id, prop] of [
+  ['components-heading', 'variant'],
+  ['components-reveal-js-slide-deck', 'slug'],
+  ['scales-text', 'demoText'],
+]) {
+  const response = await fetch(base + `/storybook/services/core/docgen/${id}.json`);
+  assert.equal(response.status, 200);
+  const metadata = (await response.json()).components[id];
+  assert.ok(metadata.reactComponentMeta?.props?.[prop], `TypeScript metadata for ${id}.${prop}`);
+}
+
 function iframeUrl(id, mode, palette, viewMode = 'story') {
   return base + `/storybook/iframe.html?id=${id}&viewMode=${viewMode}&globals=colorMode:${mode};palette:${palette}`;
 }
@@ -99,23 +115,24 @@ for (const type of [chromium, webkit]) {
     const frame = page.frameLocator('#storybook-preview-iframe');
     await assertAppearance(frame, 'light', 'turquoise', palettes.turquoise.light);
     await page.getByRole('button', { name: /Light, dark or the system preference/ }).click();
-    await page.getByText('Dark', { exact: true }).last().click();
+    await page.getByRole('option', { name: 'Dark', exact: true }).click();
     await assertAppearance(frame, 'dark', 'turquoise', palettes.turquoise.dark);
     await page.getByRole('button', { name: /Site color scheme/ }).click();
-    await page.getByText('Sage + Gold', { exact: true }).last().click();
+    await page.getByRole('option', { name: 'Sage + Gold', exact: true }).click();
     await assertAppearance(frame, 'dark', 'sage', palettes.sage.dark);
     await screenshot(page, 'storybook-toolbar-' + type.name());
     await page.waitForURL(/globals=.*colorMode(?::|%3A)dark.*palette(?::|%3A)sage/);
     const colorGlobals = new URL(page.url()).searchParams.get('globals');
     assert.match(colorGlobals ?? '', /colorMode:dark/);
     assert.match(colorGlobals ?? '', /palette:sage/);
-    await page.getByRole('button', { name: 'System Scales', exact: true }).click();
+    await page.getByRole('button', { name: 'Expand System Scales', exact: true }).click();
+    await page.getByRole('row', { name: 'Docs', exact: true }).getByText('Docs', { exact: true }).click();
     await page.waitForURL(/path=\/docs\/foundations-system-scales--docs/);
     await assertAppearance(frame, 'dark', 'sage', palettes.sage.dark);
     await frame.locator('.system-scales').waitFor();
     await screenshot(page, 'storybook-docs-appearance-' + type.name());
     await page.getByRole('button', { name: /Site color scheme/ }).click();
-    await page.getByText('Teal + Pink', { exact: true }).last().click();
+    await page.getByRole('option', { name: 'Teal + Pink', exact: true }).click();
     await assertAppearance(frame, 'dark', 'teal', palettes.teal.dark);
     console.log(
       `${type.name()} Storybook appearance: 8 canvas and docs combinations, live system mode, toolbar and isolated preferences passed.`,
