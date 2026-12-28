@@ -7,6 +7,8 @@ export const musicSections = [
   { id: 'performances', label: 'Performances', art: 'broadcast' },
   { id: 'recordings', label: 'Recordings', art: 'record' },
   { id: 'gear', label: 'Gear', art: 'gear' },
+  { id: 'technology', label: 'Technology', art: 'technology' },
+  { id: 'background', label: 'Background', art: 'background' },
   { id: 'photos', label: 'Photos', art: 'camera' },
   { id: 'contact', label: 'Contact', art: 'contact' },
 ] as const satisfies ReadonlyArray<{ id: string; label: string; art: MusicMarkKind }>;
@@ -32,6 +34,8 @@ const compactMarks = {
   broadcast: 'television',
   camera: 'camera',
   gear: 'pedal',
+  technology: 'mixer',
+  background: 'graduation',
   contact: 'envelope',
 } as const satisfies Record<MusicMarkKind, DotIconName>;
 

@@ -94,6 +94,8 @@ export const sections: SectionItem[] = [
     performances: ['shows', 'gigs', 'live', 'television', 'TV', 'video', 'timeline'],
     recordings: ['albums', 'tracks', 'sessions', 'Spotify', 'Apple Music', 'discography'],
     gear: ['instruments', 'keyboard', 'synth', 'piano', 'rig', 'equipment'],
+    technology: ['software', 'show computers', 'mixing', 'Logic', 'MainStage', 'Ableton', 'Pro Tools'],
+    background: ['education', 'experience', 'Rutgers', 'Mason Gross', 'degrees'],
     photos: ['photography', 'pictures', 'gallery'],
     contact: ['booking', 'email', 'gig triangle', 'get in touch'],
   }),

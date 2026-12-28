@@ -4,7 +4,17 @@ import { css } from '../../../../styled-system/css';
 import { musicRootCss } from '../../theme';
 import '../../music.css';
 
-const kinds: MusicMarkKind[] = ['keyboard', 'broadcast', 'record', 'gear', 'camera', 'contact', 'cassette'];
+const kinds: MusicMarkKind[] = [
+  'keyboard',
+  'broadcast',
+  'record',
+  'gear',
+  'technology',
+  'background',
+  'camera',
+  'contact',
+  'cassette',
+];
 
 const meta = {
   title: 'Primitives & Layout/Brand & Art/Music Dot Art',

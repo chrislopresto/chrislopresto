@@ -711,8 +711,7 @@ try {
       await page.mouse.wheel(0, -Math.ceil(distance));
       await page.waitForFunction(
         () =>
-          window.scrollY <= 1 &&
-          document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
+          window.scrollY <= 1 && document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
       );
       await page.waitForURL('**/');
     }
@@ -758,7 +757,7 @@ try {
     await page.locator('.site-global-header .brand-wordmark').waitFor();
     await page.locator('main .music-dot-art').first().waitFor();
     assert.equal(await page.locator('main').count(), 1, 'Music should use the shared main landmark');
-    for (const section of ['Performances', 'Recordings', 'Gear', 'Photos', 'Contact']) {
+    for (const section of ['Performances', 'Recordings', 'Gear', 'Technology', 'Background', 'Photos', 'Contact']) {
       await page.getByRole('heading', { name: section, exact: true }).waitFor();
     }
     const sectionNav = page.getByRole('navigation', { name: 'Music sections' });
@@ -772,6 +771,8 @@ try {
       ['Performances', 'performances'],
       ['Recordings', 'recordings'],
       ['Gear', 'gear'],
+      ['Technology', 'technology'],
+      ['Background', 'background'],
       ['Photos', 'photos'],
       ['Contact', 'contact'],
     ];
@@ -851,12 +852,39 @@ try {
       /CLP-0732|Side [AB]\b|On tape|On air|On record|Date unconfirmed|Also play|Genres/i,
     );
     const gearSection = page.locator('#gear');
-    for (const instrument of ['Yamaha YC88', 'Arturia MiniFreak 49']) {
-      await gearSection.getByRole('link', { name: instrument, exact: true }).waitFor();
+    await gearSection.getByText('Guitar', { exact: true }).waitFor();
+    assert.equal(await gearSection.getByRole('heading', { name: 'Technology' }).count(), 0);
+    assert.equal(await gearSection.getByRole('heading', { name: 'Background' }).count(), 0);
+    assert.equal(await page.locator('#technology .music-tech-list li').count(), 3);
+    assert.equal(await page.locator('#background .music-degrees li').count(), 2);
+    assert.equal(await page.locator('#technology [data-dot-icon="mixer"]').count(), 1);
+    assert.equal(await page.locator('#background [data-dot-icon="graduation"]').count(), 1);
+    const gearRoster = gearSection.locator('.music-gear-roster');
+    assert.equal(await gearRoster.locator('.music-gear-group').count(), 5);
+    assert.equal(await gearRoster.locator('.music-gear-art').count(), 5);
+    assert.equal(await gearRoster.locator('.music-gear-instrument').count(), 12);
+    for (const instrument of [
+      'Shigeru Kawai SK-3',
+      'Yamaha YC88',
+      'Arturia MiniFreak 49',
+      'Nord Electro 4',
+      'Lakland DJ-4',
+      'Taylor 614ce',
+      'Nord Lead 4',
+      'Roland A-90EX',
+      'Korg D1',
+      'Akai Advance 61 controller',
+      'M-Audio Axiom Pro 61',
+      'Yamaha MOTIF XS8',
+    ]) {
+      const link = gearRoster.getByRole('link', { name: instrument, exact: true });
+      await link.waitFor();
+      assert.match(await link.getAttribute('href'), /^https:\/\//);
+      const thumbnail = link.locator('img');
+      assert.ok(await thumbnail.getAttribute('src'), `Missing thumbnail for ${instrument}`);
     }
-    for (const instrument of ['Roland A-90EX', 'Korg D1', 'Akai Advance 61']) {
-      await gearSection.getByRole('link', { name: new RegExp(instrument, 'i') }).waitFor();
-    }
+    assert.equal(await gearRoster.locator('[data-gear-art="past-keyboards"] .music-gear-instrument').count(), 6);
+    await assertNoOverflow(page, '/music#gear', width);
     assert.equal(await gearSection.getByText('Assorted iPad synths', { exact: true }).count(), 0);
     for (const [label, id] of sections) {
       const jump = sectionNav.getByRole('link', { name: label, exact: true });
@@ -1248,6 +1276,45 @@ async function runSharedChecks() {
     }
     await screenshot(page, `music-hero-${width}x${height}`);
     console.log(`Music hero art direction passed at ${width}×${height}.`);
+    if ([320, 390, 768, 1440].includes(width)) {
+      await page.goto(base + '/music#gear');
+      const gearSection = page.locator('#gear');
+      const thumbnails = gearSection.locator('.music-gear-thumbnail img');
+      assert.equal(await thumbnails.count(), 12);
+      await thumbnails.evaluateAll(async (images) => {
+        for (const image of images) image.loading = 'eager';
+        await Promise.all(images.map((image) => image.decode()));
+      });
+      assert.ok(
+        await thumbnails.evaluateAll((images) =>
+          images.every((image) => image.naturalWidth > 0 && Math.max(image.naturalWidth, image.naturalHeight) <= 420),
+        ),
+      );
+      assert.ok(
+        await gearSection.locator('.music-gear-roster').evaluate((roster) => {
+          const rows = [...roster.querySelectorAll('.music-gear-instrument')].map((row) => row.getBoundingClientRect());
+          return rows.every((row, index) => index === 0 || row.top >= rows[index - 1].bottom - 1);
+        }),
+        'Gear must remain a single stacked list at every width',
+      );
+      assert.ok(
+        await gearSection.locator('.music-gear-thumbnail').evaluateAll((mounts) =>
+          mounts.every((mount) => {
+            const style = getComputedStyle(mount);
+            return (
+              style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+              style.boxShadow === 'none' &&
+              style.borderTopWidth === '0px'
+            );
+          }),
+        ),
+        'Gear art should not have rectangular mounts',
+      );
+      await assertNoOverflow(page, '/music gear', width);
+      if (output)
+        await gearSection.screenshot({ path: `${output}/music-gear-${width}x${height}.png`, animations: 'disabled' });
+      console.log(`Music gear twelve optimized, linked thumbnails passed at ${width}×${height}.`);
+    }
     await context.close();
   }
   const motionContext = await browser.newContext({

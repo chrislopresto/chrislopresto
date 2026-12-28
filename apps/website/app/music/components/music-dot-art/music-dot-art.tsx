@@ -1,6 +1,15 @@
 import './music-dot-art.css';
 
-export type MusicMarkKind = 'keyboard' | 'cassette' | 'record' | 'broadcast' | 'camera' | 'gear' | 'contact';
+export type MusicMarkKind =
+  | 'keyboard'
+  | 'cassette'
+  | 'record'
+  | 'broadcast'
+  | 'camera'
+  | 'gear'
+  | 'contact'
+  | 'technology'
+  | 'background';
 
 type Ink = 'ink' | 'accent' | 'highlight';
 
@@ -157,6 +166,40 @@ const symbols: Record<Exclude<MusicMarkKind, 'keyboard'>, string[]> = {
     '...###############...',
     '.....................',
   ],
+  technology: [
+    '...............',
+    '..###########..',
+    '..#.........#..',
+    '..#.#..#..#.#..',
+    '..#.##.#..#.#..',
+    '..#.++.++.#.#..',
+    '..#.#..++.#.#..',
+    '..#.#..#..#.#..',
+    '..#.#..#..###..',
+    '..#.#..#..###..',
+    '..#.#..#..#.#..',
+    '..#.........#..',
+    '..###########..',
+    '...............',
+    '...............',
+  ],
+  background: [
+    '...............',
+    '.......#.......',
+    '.....#####.....',
+    '...#########...',
+    '.#############.',
+    '...++++++++#...',
+    '.....++++#..#..',
+    '....#..#..#.#..',
+    '....#.....#.#..',
+    '....##...##.#..',
+    '.....#####..#..',
+    '............#..',
+    '...........###.',
+    '...............',
+    '...............',
+  ],
   contact: [
     '.....................',
     '..#################..',
@@ -209,6 +252,8 @@ const labels: Record<MusicMarkKind, string> = {
   record: 'Dot-matrix vinyl record',
   broadcast: 'Dot-matrix retro cathode-ray television with antenna and controls',
   gear: 'Dot-matrix effects pedal',
+  technology: 'Dot-matrix mixing console',
+  background: 'Dot-matrix graduation cap',
   contact: 'Dot-matrix envelope',
   camera: 'Dot-matrix camera',
 };

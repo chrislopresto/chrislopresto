@@ -176,8 +176,7 @@
 }
 .music-performance h3,
 .music-track-heading h3,
-.music-track-heading h4,
-.music-gear-grid h3 {
+.music-track-heading h4 {
   font-size: var(--site-type-body);
   font-weight: 720;
   line-height: 1.25;
@@ -290,42 +289,14 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.music-gear-grid {
-  display: grid;
-  gap: var(--site-spacing-lg);
-  grid-template-columns: minmax(0, 1fr);
-}
-.music-gear-grid h3 {
-  margin-bottom: var(--site-spacing-sm);
-}
-.music-gear-list {
-  margin: 0;
-}
-.music-gear-list > div {
-  padding-block: var(--site-spacing-sm);
-  border-top: 1px solid var(--site-rule);
-}
-.music-gear-list dt {
-  font-size: var(--site-type-small);
-  color: var(--site-muted);
-  font-weight: 650;
-  margin-bottom: var(--site-spacing-xxs);
-}
-.music-gear-list dd {
-  margin: 0;
-}
-.music-gear-list ul,
 .music-tech-list {
   padding: 0;
   margin: 0;
   list-style: none;
 }
-.music-gear-list li,
 .music-tech-list li {
   font-size: var(--site-type-body);
   margin-bottom: var(--site-spacing-xs);
-}
-.music-tech-list li {
   padding-block: var(--site-spacing-sm);
   border-top: 1px solid var(--site-rule);
 }
@@ -444,7 +415,6 @@
   .music-dot-art--keyboard {
     width: clamp(7rem, 18vw, 14rem);
   }
-  .music-gear-grid,
   .music-contact-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
