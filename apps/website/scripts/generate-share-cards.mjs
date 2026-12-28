@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync, mkdirSync } from 'node:fs';
-import { dirname, extname, join } from 'node:path';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, extname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { calculateMosaicLayout } from '../app/components/mosaic/mosaic-layout.ts';
@@ -24,7 +24,7 @@ const dataUrl = (path) => {
     '.woff2': 'font/woff2',
   }[extname(path)];
   assert.ok(mime, 'Unsupported asset: ' + path);
-  return 'data:' + mime + ';base64,' + readFileSync(join(app, path)).toString('base64');
+  return 'data:' + mime + ';base64,' + readFileSync(isAbsolute(path) ? path : join(app, path)).toString('base64');
 };
 
 const paletteSource = read('styles/palette.ts');
@@ -76,10 +76,11 @@ const brand = () =>
 function image(path, attrs = '') {
   return '<img src="' + dataUrl(path) + '" alt="" ' + attrs + '>';
 }
-// The portrait art is provided separately from Chris's original upload.
-// Set SHARE_PORTRAIT_SOURCE to render a supplied original with the deterministic dot sampler.
-const portraitSource = process.env.SHARE_PORTRAIT_SOURCE;
-const homePortrait = portraitSource ?? 'images/home-share-headshot-dot-matrix.webp';
+// The uploaded original need not be published. HEADSHOT_PATH optionally points
+// to the private source to generate a reusable, derived vector dot portrait.
+const portraitSource = process.env.HEADSHOT_PATH;
+const portraitAsset = 'images/home-share-headshot-dot-matrix.svg';
+const homePortrait = portraitSource ?? portraitAsset;
 const musicPhoto = 'music/images/music-stage-panorama.webp';
 const railsPhoto = 'images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
 const emberPhoto = 'images/chris-lopresto-speaking-at-ember-conf-2016.jpg';
@@ -273,15 +274,18 @@ try {
         canvas.width = 48;
         canvas.height = 52;
         const ctx = canvas.getContext('2d');
-        const cropWidth = source.naturalWidth * 0.83;
+        const cropWidth = Math.min(source.naturalWidth * 0.90, source.naturalHeight * 0.95 * 48 / 52);
         const cropHeight = cropWidth * 52 / 48;
         ctx.drawImage(
           source,
-          source.naturalWidth * 0.10,
-          source.naturalHeight * 0.015,
+          (source.naturalWidth - cropWidth) * 0.5,
+          (source.naturalHeight - cropHeight) * 0.3,
           cropWidth,
           cropHeight,
-          0, 0, 48, 52,
+          0,
+          0,
+          48,
+          52,
         );
         const { data } = ctx.getImageData(0, 0, 48, 52);
         for (let y = 0; y < 52; y++) {
@@ -300,6 +304,15 @@ try {
         }
       }
     });
+    if (name === 'home' && portraitSource) {
+      const derivedPortrait = await page.evaluate(() => {
+        const dots = document.querySelector('.portrait-dot-matrix');
+        const color = getComputedStyle(dots).color;
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="52" viewBox="0 0 48 52" fill="' +
+          color + '">' + dots.innerHTML + '</svg>\n';
+      });
+      writeFileSync(join(app, portraitAsset), derivedPortrait);
+    }
     const geometry = await page.evaluate(() => {
       const brand = document.querySelector('.brand-wordmark').getBoundingClientRect();
       return {
