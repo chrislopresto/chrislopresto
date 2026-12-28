@@ -34,13 +34,23 @@ try {
           const image = element.querySelector('img').getBoundingClientRect();
           const heading = element.querySelector('h4').getBoundingClientRect();
           return {
-            contained: image.top >= box.top - 1 && image.left >= box.left - 1 && image.bottom <= box.bottom + 1 && image.right <= box.right + 1,
+            contained:
+              image.top >= box.top - 1 &&
+              image.left >= box.left - 1 &&
+              image.bottom <= box.bottom + 1 &&
+              image.right <= box.right + 1,
             separated: heading.top >= box.bottom - 1,
           };
         });
-        assert.ok(bounds.contained && bounds.separated, 'Portrait stays inside its slot and above heading at ' + width + 'px');
+        assert.ok(
+          bounds.contained && bounds.separated,
+          'Portrait stays inside its slot and above heading at ' + width + 'px',
+        );
         if (screenshots && (await asset.getByRole('heading', { name: 'Framed headshot', exact: true }).count())) {
-          await asset.screenshot({ path: screenshots + '/press-framed-headshot-' + width + '.png', animations: 'disabled' });
+          await asset.screenshot({
+            path: screenshots + '/press-framed-headshot-' + width + '.png',
+            animations: 'disabled',
+          });
         }
         for (const link of await asset.getByRole('link', { name: /^Download/ }).all()) {
           assert.ok(await link.getAttribute('download'));
