@@ -66,6 +66,14 @@ async function probe(page, kind) {
       const native = animations.find(
         (a) => a.animationName === 'site-route-reveal' || a.animationName === 'site-theme-reveal',
       );
+      const theme = native?.animationName === 'site-theme-reveal';
+      const oldPseudo = theme ? '::view-transition-old(site-theme-before)' : '::view-transition-old(root)';
+      const newPseudo = theme ? '::view-transition-new(site-theme-after)' : '::view-transition-new(root)';
+      const newTransform = getComputedStyle(root, newPseudo).transform;
+      const windowTransform = theme
+        ? getComputedStyle(root, '::view-transition-group(site-theme-after)').transform
+        : 'none';
+      const translateX = (transform) => (transform && transform !== 'none' ? new DOMMatrix(transform).m41 : 0);
       entries.push({
         path: location.pathname,
         page: header.querySelector('[data-page-id]').dataset.pageId,
@@ -81,9 +89,11 @@ async function probe(page, kind) {
         drawerBg: popup ? getComputedStyle(popup).backgroundColor : null,
         animation: native?.animationName ?? null,
         nativeTime: native?.currentTime ?? null,
-        oldOpacity: getComputedStyle(root, '::view-transition-old(root)').opacity,
-        newOpacity: getComputedStyle(root, '::view-transition-new(root)').opacity,
-        newClip: getComputedStyle(root, '::view-transition-new(root)').clipPath,
+        oldOpacity: getComputedStyle(root, oldPseudo).opacity,
+        newOpacity: getComputedStyle(root, newPseudo).opacity,
+        newTransform,
+        netX: translateX(newTransform) + translateX(windowTransform),
+        windowClip: theme ? getComputedStyle(root, '::view-transition-group(site-theme-after)').overflow : null,
       });
       if (entries.length < 240) requestAnimationFrame(record);
     };
@@ -237,6 +247,8 @@ async function run(engine, browser, viewport, fallback = false) {
   for (let i = 1; i < overview.length; i++)
     assert.ok(overview[i].scroll <= overview[i - 1].scroll + 2, 'Overview scroll never reverses or restarts');
 
+  await bio.click();
+  await page.waitForFunction(() => !document.documentElement.dataset.sectionJump && window.scrollY > 100);
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
   const drawer = page.locator('.site-menu-popup');
   await drawer.waitFor();
@@ -259,8 +271,19 @@ async function run(engine, browser, viewport, fallback = false) {
     assert.ok(entry.ready);
     assert.equal(entry.mode, 'dark');
     assertCompositor(dark, 'site-theme-reveal');
-    const clips = dark.filter((sample) => sample.animation === 'site-theme-reveal').map((sample) => sample.newClip);
-    assert.ok(new Set(clips).size >= 3, 'The native wipe changes clip geometry without cross-fading ink');
+    const themeFrames = dark.filter((sample) => sample.animation === 'site-theme-reveal');
+    assert.ok(
+      new Set(themeFrames.map((sample) => sample.newTransform)).size >= 3,
+      'The native theme reveal moves its clip viewport',
+    );
+    assert.ok(
+      themeFrames.every((sample) => Math.abs(sample.netX) < 3),
+      'Inverse transforms keep the snapshot text fixed',
+    );
+    assert.ok(
+      themeFrames.every((sample) => sample.windowClip === 'hidden'),
+      'Moving snapshot viewport clips inverse-translated bitmap',
+    );
   } else {
     assert.equal((await events(page)).length, themeCount);
     assert.ok(new Set(dark.map((s) => s.disc)).size >= 3, 'Unsupported engine preserves accent motion');
@@ -270,6 +293,10 @@ async function run(engine, browser, viewport, fallback = false) {
     'Readable ink throughout mode switch',
   );
   assertNoLiveFade(dark);
+  assert.ok(
+    dark.every((sample) => Math.abs(sample.scroll - dark[0].scroll) < 2),
+    'Theme reveal does not move current scroll',
+  );
 
   await probe(page, 'theme');
   await drawer.getByRole('button', { name: 'Sage + Gold palette' }).click();

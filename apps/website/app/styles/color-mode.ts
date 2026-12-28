@@ -68,9 +68,12 @@ export function useColorMode(): UseColorModeResult {
         commit();
         return;
       }
-      root.dataset.themeViewTransition = 'true';
+      root.dataset.themeViewTransition = 'old';
       try {
-        const transition = document.startViewTransition(() => flushSync(commit));
+        const transition = document.startViewTransition(() => {
+          root.dataset.themeViewTransition = 'new';
+          flushSync(commit);
+        });
         activeThemeTransition = transition;
         void transition.ready.catch(() => undefined);
         void transition.finished

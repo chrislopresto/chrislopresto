@@ -157,30 +157,61 @@
   }
 }
 
-/* A polarity change is a wipe of two complete, legible themes; never tween
-   light ink through the same luminance as the paper. Registered palette
-   transitions still apply to same-polarity palette changes. */
+/* Separate the complete old/new theme images into two compositor groups.
+   A moving rectangular viewport clips the new image while its inverse
+   transform holds text and the page chrome in their original positions.
+   Unlike a complex animated clip-path, both movements are transforms. */
 :root[data-theme-view-transition] {
   transition: none !important;
 }
-:root[data-motion='on'][data-theme-view-transition]::view-transition-group(root) {
-  animation-duration: var(--site-motion-themeReveal, 260ms);
+:root[data-theme-view-transition='old'] {
+  view-transition-name: site-theme-before;
 }
-:root[data-motion='on'][data-theme-view-transition]::view-transition-new(root) {
-  animation: site-theme-reveal var(--site-motion-themeReveal, 260ms) var(--site-motion-pageEasing, ease-out) both;
+:root[data-theme-view-transition='new'] {
+  view-transition-name: site-theme-after;
+}
+:root[data-motion='on']::view-transition-group(site-theme-before),
+:root[data-motion='on']::view-transition-old(site-theme-before) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-motion='on']::view-transition-group(site-theme-before) {
+  z-index: 0;
+}
+:root[data-motion='on']::view-transition-group(site-theme-after) {
+  z-index: 1;
+  overflow: hidden;
+  animation: site-theme-window var(--site-motion-themeReveal, 240ms) ease-in-out both;
+  will-change: transform;
+}
+:root[data-motion='on']::view-transition-new(site-theme-after) {
+  animation: site-theme-reveal var(--site-motion-themeReveal, 240ms) ease-in-out both;
+  mix-blend-mode: normal;
+  will-change: transform;
+}
+@keyframes site-theme-window {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
 }
 @keyframes site-theme-reveal {
   from {
-    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-100%, 0, 0);
   }
   to {
-    clip-path: inset(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 :root[data-motion='reduced']::view-transition-group(root),
-:root[data-motion='reduced']::view-transition-new(root) {
+:root[data-motion='reduced']::view-transition-new(root),
+:root[data-motion='reduced']::view-transition-group(site-theme-after),
+:root[data-motion='reduced']::view-transition-new(site-theme-after) {
   animation: none !important;
 }
-:root[data-motion='reduced']::view-transition-old(root) {
+:root[data-motion='reduced']::view-transition-old(root),
+:root[data-motion='reduced']::view-transition-old(site-theme-before) {
   display: none;
 }
