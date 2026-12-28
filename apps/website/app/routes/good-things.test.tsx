@@ -191,7 +191,8 @@ describe('Good Things mosaic and text index', () => {
     renderThings();
     const mosaic = screen.getByRole('list', { name: 'Good Things mosaic' });
     const tiles = within(mosaic).getAllByRole('button');
-    expect(tiles.filter((tile) => tile.tabIndex === 0)).toHaveLength(1);
+    expect(mosaic.tabIndex).toBe(0);
+    expect(tiles.filter((tile) => tile.tabIndex === 0)).toHaveLength(0);
     const bounds = mosaic.getBoundingClientRect();
     const center = tiles.find((tile) => {
       const rect = tile.getBoundingClientRect();
@@ -204,13 +205,14 @@ describe('Good Things mosaic and text index', () => {
     })!;
     expect(center).toBeTruthy();
     center.focus();
-    await expect.poll(() => center.tabIndex).toBe(0);
+    await expect.poll(() => center.getAttribute('data-mosaic-active')).toBe('true');
+    expect(mosaic.tabIndex).toBe(-1);
     const before = center.getBoundingClientRect();
     await userEvent.keyboard('{ArrowRight}');
     const active = document.activeElement as HTMLButtonElement;
     expect(active).not.toBe(center);
     expect(active.getBoundingClientRect().left).toBeGreaterThanOrEqual(before.right - 1);
-    expect(tiles.filter((tile) => tile.tabIndex === 0)).toHaveLength(1);
+    expect(tiles.filter((tile) => tile.getAttribute('data-mosaic-active') === 'true')).toHaveLength(1);
     await userEvent.keyboard('{End}');
     expect(document.activeElement).toBe(tiles.at(-1));
     await userEvent.keyboard('{Home}');
@@ -228,21 +230,39 @@ describe('Good Things mosaic and text index', () => {
     const mosaic = screen.getByRole('list', { name: 'Good Things mosaic' });
     const retained = within(mosaic).getByRole('button', { name: 'Breitling Superocean' });
     retained.focus();
-    await expect.poll(() => retained.tabIndex).toBe(0);
+    await expect.poll(() => retained.getAttribute('data-mosaic-active')).toBe('true');
     await userEvent.click(screen.getByRole('button', { name: 'watches', exact: true }));
     await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(5);
-    expect(retained.tabIndex).toBe(0);
+    expect(retained.getAttribute('data-mosaic-active')).toBe('true');
     await userEvent.click(screen.getByRole('button', { name: 'all', exact: true }));
     await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(things.length);
-    expect(retained.tabIndex).toBe(0);
+    expect(retained.getAttribute('data-mosaic-active')).toBe('true');
     await userEvent.click(screen.getByRole('button', { name: 'books', exact: true }));
     await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(13);
     const firstVisible = within(mosaic).getAllByRole('button')[0];
-    expect(firstVisible.tabIndex).toBe(0);
+    expect(firstVisible.getAttribute('data-mosaic-active')).toBe('true');
     expect(
       within(mosaic)
         .getAllByRole('button')
-        .filter((button) => button.tabIndex === 0),
+        .filter((button) => button.getAttribute('data-mosaic-active') === 'true'),
     ).toHaveLength(1);
+  });
+  it('enters the view selector and composition by sequential Tab and reverses without trapping focus', async () => {
+    renderThings();
+    await userEvent.click(screen.getByRole('searchbox', { name: 'Search good things' }));
+    await userEvent.keyboard('{Tab}');
+    await expect.poll(() => document.activeElement).toBe(screen.getByRole('button', { name: 'Mosaic', exact: true }));
+    await userEvent.keyboard('{ArrowRight}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'List', exact: true }));
+    await userEvent.keyboard(' ');
+    await screen.findByRole('list', { name: 'Good Things list' });
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Mosaic', exact: true }));
+    await userEvent.keyboard('{Enter}');
+    const mosaic = await screen.findByRole('list', { name: 'Good Things mosaic' });
+    await userEvent.keyboard('{Tab}');
+    await expect.poll(() => mosaic.contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    await expect.poll(() => document.activeElement).toBe(screen.getByRole('button', { name: 'Mosaic', exact: true }));
   });
 });

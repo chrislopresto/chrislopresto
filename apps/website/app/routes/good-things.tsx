@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import type { MetaFunction } from 'react-router';
 import { useNavigationType, useSearchParams } from 'react-router';
 import { Page } from '../components/page/page';
@@ -272,6 +273,7 @@ export default function Things() {
   const [selected, setSelected] = useState<Thing | null>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const toolsRef = useRef<HTMLDivElement>(null);
+  const [viewFocusWithin, setViewFocusWithin] = useState(false);
   const normalizedQuery = normalizeSearch(query.trim());
 
   // Reveal the most recently selected tag in the mobile tray without moving the page.
@@ -343,6 +345,18 @@ export default function Things() {
     });
   }
 
+  function moveViewFocus(event: KeyboardEvent<HTMLButtonElement>) {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const group = event.currentTarget.closest('.things-view-toggle');
+    const buttons = [...(group?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+    const index = buttons.indexOf(event.currentTarget);
+    if (!buttons.length || index < 0) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 :
+      (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next]?.focus();
+  }
+
   function chooseView(next: 'mosaic' | 'list') {
     updateParams((params) => {
       if (next === 'list') params.set('view', 'list');
@@ -401,14 +415,43 @@ export default function Things() {
               }}
             />
           </label>
-          <FilterList className="things-view-toggle" aria-label="Good Things view">
-            <FilterList.Item pressed={view === 'mosaic'} onClick={() => chooseView('mosaic')}>
+          <FilterList
+            className="things-view-toggle"
+            aria-label="Good Things view"
+            tabIndex={viewFocusWithin ? -1 : 0}
+            onFocus={(event) => {
+              setViewFocusWithin(true);
+              if (event.target === event.currentTarget) {
+                event.currentTarget.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+              }
+            }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setViewFocusWithin(false);
+            }}
+          >
+            <FilterList.Item
+              pressed={view === 'mosaic'}
+              tabIndex={-1}
+              onKeyDown={moveViewFocus}
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                chooseView('mosaic');
+              }}
+            >
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M2 2h8v10H2zM12 2h6v4h-6zM12 8h6v4h-6zM2 14h6v4H2zM10 14h8v4h-8z" />
               </svg>
               Mosaic
             </FilterList.Item>
-            <FilterList.Item pressed={view === 'list'} onClick={() => chooseView('list')}>
+            <FilterList.Item
+              pressed={view === 'list'}
+              tabIndex={-1}
+              onKeyDown={moveViewFocus}
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                chooseView('list');
+              }}
+            >
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M2 3h3v3H2zM7 3h11v3H7zM2 8h3v3H2zM7 8h11v3H7zM2 13h3v3H2zM7 13h11v3H7z" />
               </svg>

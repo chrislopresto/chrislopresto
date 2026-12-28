@@ -125,8 +125,27 @@ for (const [engine, launcher] of [
         await screenshot(page, `good-things-${engine}-${width}-mosaic`, true);
       }
 
+      assert.equal(await mosaic.getAttribute('tabindex'), '0');
+      const precedingSearch = page.getByRole('searchbox', { name: 'Search good things' });
+      await precedingSearch.click();
+      await page.keyboard.press('Tab');
+      await page.waitForFunction(() => document.activeElement.closest('.things-view-toggle') && document.activeElement.textContent.includes('Mosaic'));
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => document.activeElement.closest('.things-view-toggle') && document.activeElement.textContent.includes('List'));
+      await page.keyboard.press('Space');
+      await page.getByRole('list', { name: 'Good Things list' }).waitFor();
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForFunction(() => document.activeElement.textContent.includes('Mosaic'));
+      await page.keyboard.press('Enter');
+      await mosaic.waitFor();
+      await page.keyboard.press('Tab');
+      await page.waitForFunction(() => document.activeElement.matches('.mosaic-tile'));
+      await page.keyboard.press('Shift+Tab');
+      await page.waitForFunction(() => document.activeElement.closest('.things-view-toggle') && document.activeElement.textContent.includes('Mosaic'));
+      await page.keyboard.press('Tab');
+      await page.waitForFunction(() => document.activeElement.matches('.mosaic-tile'));
       const tiles = mosaic.getByRole('button');
-      assert.equal(await tiles.evaluateAll((buttons) => buttons.filter((button) => button.tabIndex === 0).length), 1);
+      assert.equal(await tiles.evaluateAll((buttons) => buttons.filter((button) => button.dataset.mosaicActive === 'true').length), 1);
       const centerIndex = await tiles.evaluateAll((buttons) => {
         const outer = buttons[0].closest('.mosaic').getBoundingClientRect();
         const centerX = (outer.left + outer.right) / 2;
@@ -161,7 +180,7 @@ for (const [engine, launcher] of [
             width: rect.width,
             height: rect.height,
             name: tile.getAttribute('aria-label'),
-            tabIndex: tile.tabIndex,
+            active: tile.dataset.mosaicActive,
           };
         });
         assert.notEqual(focused.name, await centerTile.getAttribute('aria-label'), `${key} moves focus`);
@@ -169,15 +188,17 @@ for (const [engine, launcher] of [
         if (key === 'ArrowRight') assert.ok(focused.x >= before.x + before.width - 1);
         if (key === 'ArrowUp') assert.ok(focused.y + focused.height <= before.y + 1);
         if (key === 'ArrowDown') assert.ok(focused.y >= before.y + before.height - 1);
-        assert.equal(focused.tabIndex, 0);
+        assert.equal(focused.active, 'true');
       }
-      assert.equal(await tiles.evaluateAll((buttons) => buttons.filter((button) => button.tabIndex === 0).length), 1);
+      assert.equal(await tiles.evaluateAll((buttons) => buttons.filter((button) => button.dataset.mosaicActive === 'true').length), 1);
       await page.keyboard.press('Tab');
       assert.equal(
         await page.evaluate(() => !!document.activeElement.closest('.mosaic')),
         false,
         'Tab exits the mosaic',
       );
+      await page.keyboard.press('Shift+Tab');
+      await page.waitForFunction(() => document.activeElement.matches('.mosaic-tile'));
       const tile = mosaic.getByRole('button', { name: 'Shigeru Kawai SK-3 Grand Piano', exact: true });
       await tile.focus();
       await tile.press('Enter');

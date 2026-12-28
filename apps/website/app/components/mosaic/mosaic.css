@@ -58,8 +58,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 56%, transparent);
-  background: color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 72%, transparent);
+  background: color-mix(in srgb, var(--mosaic-color, var(--site-highlight)) 28%, transparent);
   mix-blend-mode: multiply;
 }
 
@@ -85,7 +85,7 @@
   object-position: var(--mosaic-crop-position, 50% 50%);
   transform: scale(var(--mosaic-crop-zoom, 1));
   transform-origin: var(--mosaic-crop-position, 50% 50%);
-  filter: contrast(1.12) saturate(1.12);
+  filter: contrast(1.13) saturate(0.96);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -114,7 +114,7 @@
 
 @media (hover: hover) {
   .mosaic-tile:hover img {
-    filter: contrast(1.16) saturate(1.12);
+    filter: contrast(1.16) saturate(1.03);
   }
 }
 

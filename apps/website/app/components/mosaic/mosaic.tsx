@@ -53,7 +53,8 @@ function Item({ name, itemId, image, category, index, position, zoom, selected, 
         title={name}
         aria-haspopup="dialog"
         data-selected={selected || undefined}
-        tabIndex={navigation && navigation.activeId !== focusId ? -1 : 0}
+        data-mosaic-active={navigation?.activeId === focusId || undefined}
+        tabIndex={navigation ? -1 : 0}
         onFocus={() => navigation?.setActiveId(focusId)}
         onKeyDown={moveFocus}
         onClick={(event) => {
@@ -68,12 +69,13 @@ function Item({ name, itemId, image, category, index, position, zoom, selected, 
   );
 }
 
-function MosaicRoot({ className = '', children, style, ...props }: HTMLAttributes<HTMLUListElement>) {
+function MosaicRoot({ className = '', children, style, onFocus, onBlur, ...props }: HTMLAttributes<HTMLUListElement>) {
   const count = Math.max(1, Children.count(children));
   const ids = Children.toArray(children).flatMap((child) =>
     isValidElement<MosaicItemProps>(child) ? [child.props.itemId ?? child.props.name] : [],
   );
   const [activeId, setActiveId] = useState<string | undefined>(undefined);
+  const [focusWithin, setFocusWithin] = useState(false);
   const visibleActiveId = activeId && ids.includes(activeId) ? activeId : ids[0];
   if (activeId !== undefined && activeId !== visibleActiveId) setActiveId(visibleActiveId);
   const mobile = useMemo(() => calculateMosaicLayout(count, 1.4, 1.2), [count]);
@@ -94,7 +96,27 @@ function MosaicRoot({ className = '', children, style, ...props }: HTMLAttribute
 
   return (
     <MosaicNavigation.Provider value={{ activeId: visibleActiveId, setActiveId }}>
-      <ul className={`mosaic ${className}`} data-density={count <= 4 ? 'sparse' : 'compact'} style={sizing} {...props}>
+      <ul
+        className={`mosaic ${className}`}
+        data-density={count <= 4 ? 'sparse' : 'compact'}
+        style={sizing}
+        {...props}
+        tabIndex={focusWithin ? -1 : 0}
+        onFocus={(event) => {
+          onFocus?.(event);
+          if (event.defaultPrevented) return;
+          setFocusWithin(true);
+          // Safari can skip native buttons in its default sequential Tab mode.
+          // A single list entry proxy forwards real focus to the remembered picture.
+          if (event.target === event.currentTarget) {
+            event.currentTarget.querySelector<HTMLButtonElement>('[data-mosaic-active="true"]')?.focus({ preventScroll: true });
+          }
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          if (!event.currentTarget.contains(event.relatedTarget)) setFocusWithin(false);
+        }}
+      >
         {children}
       </ul>
     </MosaicNavigation.Provider>
