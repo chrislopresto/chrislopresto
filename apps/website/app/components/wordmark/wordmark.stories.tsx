@@ -5,7 +5,10 @@ const meta: Meta<typeof Wordmark> = {
   title: 'Components/Wordmark',
   component: Wordmark,
   tags: ['autodocs'],
-  args: { variant: 'flat', layout: 'inline', discColor: 'orange' },
+  args: { variant: 'flat', layout: 'inline', discColor: 'palette' },
+  argTypes: {
+    discColor: { description: 'Follows the active palette by default. Orange and ink are explicit overrides.' },
+  },
 };
 
 export default meta;
@@ -18,3 +21,4 @@ export const Hero: Story = {
   args: { variant: 'name-registration', layout: 'stacked', style: { fontSize: 'clamp(3rem, 10vw, 7rem)' } },
 };
 export const MatchText: Story = { args: { variant: 'flat', discColor: 'ink' } };
+export const SignatureOrange: Story = { args: { discColor: 'orange' } };

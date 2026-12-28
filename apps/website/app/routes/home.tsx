@@ -44,11 +44,11 @@ export function meta({ data }: Route.MetaArgs) {
   ];
 }
 
-export function loader({ context, request }: Route.LoaderArgs) {
-  return { message: context.cloudflare.env.VALUE_FROM_CLOUDFLARE, shareOrigin: new URL(request.url).origin };
+export function loader({ request }: Route.LoaderArgs) {
+  return { shareOrigin: new URL(request.url).origin };
 }
 
-export default function Index({ loaderData }: Route.ComponentProps) {
+export default function Index() {
   const pageRef = useRef<HTMLDivElement>(null);
   const activeSection = useCategorySection({
     page: 'home',
@@ -70,7 +70,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
         <p>
           I am a software engineering leader and musician. I live within striking distance of New York City with my
           wife, daughter, and dog. I grew up as an oldest child in Delaware, the oldest state. I have degrees in Jazz
-          Performance (piano) and Computer Science. {loaderData.message}
+          Performance (piano) and Computer Science.
         </p>
       </section>
 

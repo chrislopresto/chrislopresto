@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_PALETTE, PALETTE_KEY, paletteIds, palettes, usePalette } from './palette';
+import { DEFAULT_PALETTE, PALETTE_KEY, paletteDeclaration, paletteIds, palettes, usePalette } from './palette';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => <Provider>{children}</Provider>;
 
@@ -42,6 +42,19 @@ describe('site palettes', () => {
     localStorage.setItem(PALETTE_KEY, JSON.stringify('turquoise'));
     const { result } = renderHook(() => usePalette(), { wrapper });
     expect(result.current.palette).toBe('turquoise');
+  });
+
+  it('gives the wordmark a distinct, contrast-safe disc color in every palette and mode', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      expect(new Set(paletteIds.map((palette) => palettes[palette][mode].wordmarkDisc)).size).toBe(paletteIds.length);
+
+      for (const palette of paletteIds) {
+        const { wordmarkDisc, background, surface } = palettes[palette][mode];
+        expect(contrast(wordmarkDisc, background)).toBeGreaterThanOrEqual(3);
+        expect(contrast(wordmarkDisc, surface)).toBeGreaterThanOrEqual(3);
+        expect(paletteDeclaration(palette, mode)).toContain(`--site-wordmark-disc: ${wordmarkDisc};`);
+      }
+    }
   });
 
   it('maintains AA normal-text contrast in all eight palette and color mode combinations', () => {
