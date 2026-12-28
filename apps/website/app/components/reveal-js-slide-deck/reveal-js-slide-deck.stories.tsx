@@ -6,6 +6,7 @@ type StoryComponent = React.ComponentProps<typeof RevealJsSlideDeck>;
 
 const meta: Meta<StoryComponent> = {
   title: 'Components/Reveal JS Slide Deck',
+  component: RevealJsSlideDeck,
   parameters: {
     layout: 'fullscreen',
   },
