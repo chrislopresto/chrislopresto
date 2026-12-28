@@ -265,12 +265,30 @@ export default function Things() {
   }
 
   const params = new URLSearchParams(pending ?? committedParams);
-  const activeTags = params.get('tags')?.split(',').filter(Boolean) ?? [];
+  const activeTagKey = params.get('tags') ?? '';
+  const activeTags = activeTagKey.split(',').filter(Boolean);
   const query = params.get('q') ?? '';
   const view = params.get('view') === 'list' ? 'list' : 'mosaic';
   const [selected, setSelected] = useState<Thing | null>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
+  const toolsRef = useRef<HTMLDivElement>(null);
   const normalizedQuery = normalizeSearch(query.trim());
+
+  // Reveal the most recently selected tag in the mobile tray without moving the page.
+  useEffect(() => {
+    const tray = toolsRef.current?.querySelector<HTMLElement>('.things-filters');
+    if (!tray || tray.scrollWidth <= tray.clientWidth) return;
+    const tag = activeTagKey.split(',').filter(Boolean).at(-1) ?? 'all';
+    const button = [...tray.querySelectorAll<HTMLButtonElement>('[data-tag]')].find((item) => item.dataset.tag === tag);
+    if (!button) return;
+    const trayBounds = tray.getBoundingClientRect();
+    const buttonBounds = button.getBoundingClientRect();
+    if (buttonBounds.left < trayBounds.left) {
+      tray.scrollBy({ left: buttonBounds.left - trayBounds.left - 4, behavior: 'auto' });
+    } else if (buttonBounds.right > trayBounds.right) {
+      tray.scrollBy({ left: buttonBounds.right - trayBounds.right + 4, behavior: 'auto' });
+    }
+  }, [activeTagKey]);
 
   const filteredThings = things.filter(
     (thing) =>
@@ -352,7 +370,7 @@ export default function Things() {
       <Page.Header title="Good Things">
         <p>A few good things I appreciate in life.</p>
       </Page.Header>
-      <div className="things-tools">
+      <div className="things-tools" ref={toolsRef}>
         <FilterList className="things-filters" aria-label="Filter good things">
           <FilterList.Item data-tag="all" pressed={activeTags.length === 0} onClick={clearTags}>
             all

@@ -588,3 +588,30 @@ html[data-motion='reduced'] .thing-detail::backdrop {
     animation: none;
   }
 }
+
+
+/* Keep the poster above the fold on narrow screens. Two accessible rows of
+   chips scroll within their own tray, not the page; the visible partial next
+   column and thin scrollbar suggest additional categories. */
+@media (max-width: 39.999rem) {
+  .things-tools {
+    min-width: 0;
+  }
+
+  .good-things-page .things-filters {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: max-content;
+    justify-content: start;
+    align-items: center;
+    overflow-x: auto;
+    max-width: 100%;
+    min-width: 0;
+    padding: 2px 4px 5px 1px;
+    scrollbar-width: thin;
+    scroll-padding-inline: 4px;
+    overscroll-behavior-inline: contain;
+    scroll-behavior: auto;
+  }
+}
