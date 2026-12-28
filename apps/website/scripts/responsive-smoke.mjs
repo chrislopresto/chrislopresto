@@ -81,7 +81,10 @@ async function assertShareMetadata(page, path, imageName) {
 
 async function assertHeader(page, label) {
   const header = page.locator('.site-global-header');
-  await header.locator('.site-page-title').waitFor();
+  await page.waitForFunction(
+    (label) => document.querySelector('.site-global-header .site-page-title')?.textContent.trim() === label,
+    label,
+  );
   assert.equal(await header.locator('.site-page-title').innerText(), label);
   assert.equal(await header.locator('.site-desktop-nav, .site-command-trigger').count(), 0);
   await header.getByRole('button', { name: 'Open navigation menu' }).waitFor();
