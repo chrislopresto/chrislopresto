@@ -77,8 +77,12 @@ function BioPersonControl({
         value={value}
         onChange={(event) => onChange(event.target.value === 'third' ? 'third' : 'first')}
       >
-        <option value="first" aria-label="1st person">1st</option>
-        <option value="third" aria-label="3rd person">3rd</option>
+        <option value="first" aria-label="1st person">
+          1st
+        </option>
+        <option value="third" aria-label="3rd person">
+          3rd
+        </option>
       </Select>
       <span aria-hidden="true">person</span>
     </span>

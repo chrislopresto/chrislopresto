@@ -446,7 +446,7 @@ try {
       await page.keyboard.press('ArrowDown');
       assert.ok((await voices[0].inputValue()) === 'third', 'ArrowDown switches only the software bio');
       assert.ok(
-        ((await voices[1].inputValue()) === 'first') && ((await voices[2].inputValue()) === 'first'),
+        (await voices[1].inputValue()) === 'first' && (await voices[2].inputValue()) === 'first',
         'Music and misc retain first person',
       );
       assert.match(await software.innerText(), /Chris is currently VP, Platform & AI Engineering at Betterment/);
@@ -454,7 +454,7 @@ try {
       assert.match(await misc.innerText(), /I grew up as an oldest child/);
       await voices[1].selectOption('third');
       assert.ok(
-        ((await voices[0].inputValue()) === 'third') && ((await voices[1].inputValue()) === 'third'),
+        (await voices[0].inputValue()) === 'third' && (await voices[1].inputValue()) === 'third',
         'Music changes without affecting software',
       );
       assert.ok((await voices[2].inputValue()) === 'first', 'Misc is still first person');
@@ -511,7 +511,9 @@ try {
       await captureBios('third');
       await voices[0].selectOption('first');
       assert.ok(
-        ((await voices[0].inputValue()) === 'first') && ((await voices[1].inputValue()) === 'third') && ((await voices[2].inputValue()) === 'third'),
+        (await voices[0].inputValue()) === 'first' &&
+          (await voices[1].inputValue()) === 'third' &&
+          (await voices[2].inputValue()) === 'third',
         'Software can independently return to first person',
       );
       await voices[1].selectOption('first');
