@@ -16,7 +16,9 @@ type MosaicItemProps = {
   onClick: MouseEventHandler<HTMLButtonElement>;
 };
 
-const MosaicNavigation = createContext<{ activeId: string | undefined; setActiveId: (id: string) => void } | undefined>(undefined);
+const MosaicNavigation = createContext<{ activeId: string | undefined; setActiveId: (id: string) => void } | undefined>(
+  undefined,
+);
 
 function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;

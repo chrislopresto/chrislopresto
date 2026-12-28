@@ -239,6 +239,10 @@ describe('Good Things mosaic and text index', () => {
     await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(13);
     const firstVisible = within(mosaic).getAllByRole('button')[0];
     expect(firstVisible.tabIndex).toBe(0);
-    expect(within(mosaic).getAllByRole('button').filter((button) => button.tabIndex === 0)).toHaveLength(1);
+    expect(
+      within(mosaic)
+        .getAllByRole('button')
+        .filter((button) => button.tabIndex === 0),
+    ).toHaveLength(1);
   });
 });
