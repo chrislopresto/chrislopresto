@@ -90,7 +90,10 @@ try {
       await page.getByRole('heading', { name: 'Portrait tuner', exact: true }).waitFor();
       assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow, noimageindex');
       const preview = page.locator('.portrait-tuner-preview');
-      assert.equal(await page.getByRole('button', { name: 'Selected treatment', exact: true }).getAttribute('aria-pressed'), 'true');
+      assert.equal(
+        await page.getByRole('button', { name: 'Selected treatment', exact: true }).getAttribute('aria-pressed'),
+        'true',
+      );
       assert.equal(await preview.getAttribute('data-palette'), 'turquoise');
       await page.getByRole('combobox', { name: 'Preview palette' }).selectOption('sage');
       await page.getByRole('combobox', { name: 'Card', exact: true }).selectOption('thoughts');
