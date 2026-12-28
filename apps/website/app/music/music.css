@@ -27,11 +27,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Crop the actual photograph above the foreground mixer. */
-  object-position: 50% 39%;
-}
-.music-stage-portrait[data-retouched='true'] img {
-  object-position: 50% 62%;
+  object-position: center;
 }
 .music-hero-heading {
   display: flex;
@@ -435,12 +431,6 @@
   }
   .music-stage-portrait {
     aspect-ratio: 16 / 10;
-  }
-  .music-stage-portrait img {
-    object-position: 50% 39%;
-  }
-  .music-stage-portrait[data-retouched='true'] img {
-    object-position: 50% 62%;
   }
   .music-hero-heading {
     flex-wrap: wrap;

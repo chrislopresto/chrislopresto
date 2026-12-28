@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
 import { css } from '../../styled-system/css';
 import { musicRootCss } from './theme';
 import {
@@ -26,8 +25,7 @@ import { MusicDotArt } from './components/music-dot-art/music-dot-art';
 import { musicCategories, musicSectionFromHash } from './music-navigation';
 import { CategoryNavigation, useCategorySection } from '../components/category-navigation/category-navigation';
 import { DotIcon } from '../components/dot-icon/dot-icon';
-import stageOriginalPhoto from './images/music-stage-original.webp';
-import stageRetouchedPhoto from './images/music-stage-retouch.webp';
+import stagePhoto from './images/music-stage-muted-cropped.webp';
 import studioSoloPhoto from './images/chris-lopresto-studio-solo.jpg';
 import lettermanRigPhoto from './images/chris-lopresto-letterman-rig.jpg';
 import salvagePhoto from './images/chris-lopresto-salvage.jpg';
@@ -348,9 +346,6 @@ function PerformanceCollection({ items, active }: { items: Performance[]; active
 }
 
 export function MusicPage() {
-  const [searchParams] = useSearchParams();
-  // Preview comparison: the unaltered photo is the default.
-  const retouchedHero = searchParams.get('hero') === 'retouched';
   const [service, setService] = useState<StreamingService>('spotify');
   const [activePerformance, setActivePerformance] = useState<string | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -436,12 +431,12 @@ export function MusicPage() {
             <p>Rock, jazz, singer/songwriter</p>
           </div>
         </div>
-        <figure className="music-stage-portrait" data-retouched={retouchedHero}>
+        <figure className="music-stage-portrait">
           <img
-            src={retouchedHero ? stageRetouchedPhoto : stageOriginalPhoto}
-            alt="Chris LoPresto playing a Yamaha keyboard on a blue-lit stage with strings of warm lights"
-            width={retouchedHero ? 1122 : 1412}
-            height={retouchedHero ? 1402 : 1920}
+            src={stagePhoto}
+            alt="Chris LoPresto playing a Yamaha keyboard onstage beside strings of lights"
+            width={1600}
+            height={1000}
             fetchPriority="high"
           />
         </figure>
