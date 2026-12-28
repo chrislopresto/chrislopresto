@@ -27,7 +27,7 @@ jobs:
         run: mise exec -- node scripts/generate-share-cards.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: share-natural-portrait-artwork
-          path: apps/website/public/sharing/*-v4-*.jpg
+          name: share-printed-portrait-artwork
+          path: apps/website/public/sharing/*-v5-*.jpg
           if-no-files-found: error
           retention-days: 2

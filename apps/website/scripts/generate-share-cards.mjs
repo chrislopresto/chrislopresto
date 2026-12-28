@@ -11,7 +11,7 @@ import { calculateMosaicLayout } from '../app/components/mosaic/mosaic-layout.ts
 const scripts = dirname(fileURLToPath(import.meta.url));
 const app = join(scripts, '../app');
 const destination = join(app, '../public/sharing');
-const versionFor = (name) => (name === 'home' || name === 'thoughts' ? 'v4' : 'v3');
+const versionFor = (name) => (name === 'home' || name === 'thoughts' ? 'v5' : 'v3');
 mkdirSync(destination, { recursive: true });
 const read = (path) => readFileSync(join(app, path), 'utf8');
 const dataUrl = (path) => {
@@ -193,7 +193,7 @@ const phone = '(' + contactField('area') + ') ' + contactField('prefix') + '-' +
 const portraitCard = (kind, tagline) =>
   '<main class="card portrait-card ' + kind + '"><div class="header">' + brand() +
   '<p>' + tagline + '</p></div><div class="portrait">' +
-  image(portrait, 'class="portrait-art"') + '</div></main>';
+  image(portrait, 'class="portrait-art"') + image(portrait, 'class="portrait-texture"') + '</div></main>';
 
 const cards = [
   {
