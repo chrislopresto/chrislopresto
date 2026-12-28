@@ -15,6 +15,11 @@
 :root[data-motion='on'] .site-menu-popup:is([data-starting-style], [data-ending-style]) {
   transform: translateX(100%);
 }
+/* Selection has one quick reveal; X/Escape/outside dismissal keeps the
+   normal drawer motion. The destination is already committed underneath. */
+:root[data-motion='on'] :is(.site-menu-popup, .site-menu-backdrop)[data-navigation-close] {
+  transition-duration: var(--site-motion-routeHandoff, 160ms);
+}
 :root[data-motion='on'] .site-menu-popup[data-swiping],
 :root[data-motion='on'] .site-menu-backdrop[data-swiping] {
   transition-duration: 0ms;

@@ -230,9 +230,12 @@ export function Main() {
       <a className="site-skip-link" href="#main-content">
         Skip to main content
       </a>
-      {categoryPage && categoryItem ? (
-        <div className="site-header-stack">
-          {header}
+      {/* The header and modal keep their identity during every route commit.
+          The drawer can reveal the destination instead of unmounting as the
+          category/detail breadcrumb changes. */}
+      <div className="site-header-stack">
+        {header}
+        {categoryPage && categoryItem ? (
           <div
             className={`site-category-dock ${categoryPage === 'music' ? 'music-section-dock' : `${categoryPage}-category-dock`}`}
             aria-hidden={activeCategory === 'overview' ? true : undefined}
@@ -243,10 +246,7 @@ export function Main() {
               <CategoryIndicator page={categoryPage} item={categoryItem} />
             )}
           </div>
-        </div>
-      ) : detail ? (
-        <div className="site-header-stack">
-          {header}
+        ) : detail ? (
           <div className="site-category-dock site-detail-dock">
             <BreadcrumbNavigation ancestors={detail.ancestors} current="page" currentLabel={detail.label}>
               <span className="site-current-category">
@@ -262,10 +262,8 @@ export function Main() {
               </span>
             </BreadcrumbNavigation>
           </div>
-        </div>
-      ) : (
-        header
-      )}
+        ) : null}
+      </div>
       <main ref={mainRef} id="main-content" className="site-main" tabIndex={-1}>
         <Outlet />
       </main>

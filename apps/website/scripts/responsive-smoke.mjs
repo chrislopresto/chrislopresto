@@ -1132,7 +1132,6 @@ try {
   // site's named Web Animation in this browser so even a fast fade is counted.
   await motionPage.evaluate(() => {
     window.__sitePageTransitions = [];
-    window.__sitePagePaints = [];
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (keyframes, options) {
       const result = animate.call(this, keyframes, options);
@@ -1142,18 +1141,94 @@ try {
           duration: options.duration,
           keyframes,
         });
-        const samples = [];
-        window.__sitePagePaints.push(samples);
-        const sample = () => {
-          samples.push(Number(getComputedStyle(this).opacity));
-          if (result.playState === 'running' || result.pending) requestAnimationFrame(sample);
-        };
-        requestAnimationFrame(sample);
       }
       return result;
     };
   });
   const transitionEvents = () => motionPage.evaluate(() => window.__sitePageTransitions);
+  // Sample rendered geometry and computed opacity on animation frames across
+  // the *entire* navigation (including loader/commit and drawer close).
+  // This catches exposed old content, a nearly-transparent paint, a jump
+  // from opaque to translucent after commit, and a second entrance fade.
+  async function startPaintProbe() {
+    await motionPage.evaluate(() => {
+      const samples = [];
+      window.__routePaints = samples;
+      const record = () => {
+        if (window.__routePaints !== samples) return;
+        const main = document.querySelector('#main-content');
+        const drawer = document.querySelector('.site-menu-popup');
+        const rect = drawer?.getBoundingClientRect();
+        const width = rect ? Math.max(0, Math.min(innerWidth, rect.right) - Math.max(0, rect.left)) : 0;
+        samples.push({
+          path: location.pathname,
+          page: document.querySelector('.site-global-header .site-page-title')?.dataset.pageId,
+          opacity: main ? Number(getComputedStyle(main).opacity) : 0,
+          drawerWidth: width,
+          drawerDuration: drawer ? getComputedStyle(drawer).transitionDuration : null,
+          scrollY: window.scrollY,
+          t: performance.now(),
+        });
+        if (samples.length < 240) requestAnimationFrame(record);
+      };
+      record();
+    });
+  }
+  async function finishPaintProbe() {
+    await motionPage.waitForTimeout(250);
+    return motionPage.evaluate(() => {
+      const samples = window.__routePaints;
+      window.__routePaints = null;
+      return samples;
+    });
+  }
+  async function openSettledDrawer() {
+    await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
+    await motionDrawer.waitFor();
+    await motionPage.waitForFunction(() => {
+      const drawer = document.querySelector('.site-menu-popup');
+      if (!drawer) return false;
+      const rect = drawer.getBoundingClientRect();
+      return Math.abs(rect.right - innerWidth) <= 1 && getComputedStyle(drawer).opacity === '1';
+    });
+  }
+  async function assertDrawerHandoff(from, to) {
+    const samples = await finishPaintProbe();
+    const old = samples.filter((sample) => sample.page === from);
+    const next = samples.filter((sample) => sample.page === to);
+    assert.ok(old.length && next.length, 'Sample both sides of the route commit');
+    const full = old[0].drawerWidth;
+    assert.ok(full > 300, 'Drawer covers the mobile viewport at selection');
+    assert.ok(old.every((sample) => sample.drawerWidth >= full - 2), 'No old route revealed before commit');
+    assert.ok(next[0].drawerWidth >= full - 2, 'Destination commits beneath the covered drawer');
+    assert.ok(
+      next.some((sample) => sample.drawerWidth > 3 && sample.drawerWidth < full - 3),
+      'Destination is revealed progressively',
+    );
+    assert.ok(
+      next.some((sample) => sample.drawerDuration === '0.16s'),
+      'Selection uses the fast exit, not X dismissal',
+    );
+    assert.ok(samples.every((sample) => sample.opacity >= 0.99), 'A drawer handoff has no second fade or blank paint');
+    assert.equal(next.at(-1).drawerWidth, 0, 'Drawer finishes closing');
+  }
+  async function assertDirectPagePaint(from, to, eventCount) {
+    await motionPage.waitForFunction((count) => window.__sitePageTransitions.length === count, eventCount);
+    const samples = await finishPaintProbe();
+    const previous = samples.filter((sample) => sample.page === from);
+    const next = samples.filter((sample) => sample.page === to);
+    assert.ok(previous.length && next.length >= 3, 'Capture the actual direct-navigation frames');
+    assert.ok(samples.every((sample) => sample.opacity >= 0.87), 'No near-background or missing-content paint');
+    assert.ok(previous.every((sample) => sample.opacity >= 0.99), 'Keep the old page fully readable until commit');
+    assert.ok(next.some((sample) => sample.opacity < 0.97), 'The direct route has a visible entrance');
+    assert.ok(next.at(-1).opacity >= 0.99, 'The direct route settles fully opaque');
+    for (let index = 1; index < next.length; index++) {
+      assert.ok(next[index].opacity + 0.015 >= next[index - 1].opacity, 'No repeated opacity flash after commit');
+    }
+    const event = (await transitionEvents()).at(-1);
+    assert.equal(event.duration, 220);
+    assert.deepEqual(event.keyframes, [{ opacity: 0.88 }, { opacity: 1 }]);
+  }
   async function navigateFromPalette(label, path) {
     await motionPage.keyboard.press('Control+k');
     await motionPage.getByPlaceholder('Type a command or search...').fill(label);
@@ -1176,19 +1251,20 @@ try {
   assert.equal(await animation(motionPage.locator('.site-command-content')), 'site-panel-enter');
   await motionPage.keyboard.press('Escape');
   await motionPage.getByPlaceholder('Type a command or search...').waitFor({ state: 'hidden' });
-  await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
-  await motionDrawer.locator('a[href="/music"]').click();
+  await openSettledDrawer();
+  assert.equal(await motionDrawer.evaluate((el) => getComputedStyle(el).transitionDuration), '0.28s');
+  await motionDrawer.getByRole('button', { name: 'Close navigation menu' }).click();
   await motionDrawer.waitFor({ state: 'hidden' });
+  await openSettledDrawer();
+  await motionDrawer.locator('a[href="/music"]').scrollIntoViewIfNeeded();
+  await startPaintProbe();
+  await motionDrawer.locator('a[href="/music"]').click();
   await motionPage.waitForURL(base + '/music');
   await assertHeader(motionPage, 'Music');
-  await motionPage.waitForFunction(() => window.__sitePageTransitions.length === 1);
-  assert.deepEqual(await transitionEvents(), [
-    { path: '/music', duration: 360, keyframes: [{ opacity: 0.12 }, { opacity: 1 }] },
-  ]);
-  await motionPage.waitForFunction(() => {
-    const samples = window.__sitePagePaints[0];
-    return samples?.some((value) => value < 0.6) && samples.some((value) => value > 0.9);
-  });
+  await motionDrawer.waitFor({ state: 'hidden' });
+  await assertDrawerHandoff('contact', 'music');
+  assert.deepEqual(await transitionEvents(), [], 'Menu selection uses one coordinated reveal');
+  await motionPage.waitForFunction(() => window.scrollY === 0);
   const motionCategory = motionPage.getByRole('navigation', { name: 'Music sections' });
   // Sample real scroll positions in Chromium, not just the CSS property.
   // Start recording at the user click so Playwright's automatic scrolling
@@ -1246,7 +1322,24 @@ try {
   await motionPage.waitForFunction(() => window.scrollY === 0 && !document.documentElement.dataset.sectionJump);
   const overviewSamples = await motionPage.evaluate(() => window.__sectionScrollSamples);
   assert.ok(new Set(overviewSamples.map(({ y }) => y)).size >= 3, 'Breadcrumb returns smoothly to overview');
-  assert.equal((await transitionEvents()).length, 1, 'Hash jumps never trigger the page transition');
+  assert.equal((await transitionEvents()).length, 0, 'Hash jumps never trigger the page transition');
+
+  // The header wordmark and a real link from the Home body must also enter
+  // smoothly, without the menu path's reveal or a blank paint.
+  await startPaintProbe();
+  await motionPage.locator('.site-global-header .site-home-link').click();
+  await motionPage.waitForURL(base + '/');
+  await assertHeader(motionPage, 'Home');
+  await assertDirectPagePaint('music', 'home', 1);
+  const bodyLink = motionPage.locator('main a.home-section-link[href="/music"]');
+  await bodyLink.scrollIntoViewIfNeeded();
+  await startPaintProbe();
+  await bodyLink.click();
+  await motionPage.waitForURL(base + '/music');
+  await assertHeader(motionPage, 'Music');
+  await assertDirectPagePaint('home', 'music', 2);
+  await motionPage.waitForFunction(() => window.scrollY === 0);
+
   await footerAppearance(motionFooter, true);
   await choose(motionPage, motionFooter, 'Reduced motion');
   await waitForMotion('reduced');
@@ -1259,18 +1352,38 @@ try {
   assert.equal(await motionPage.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
   assert.equal(await motionPage.evaluate(() => document.documentElement.dataset.sectionJump), undefined);
   await navigateFromPalette('Contact', '/contact');
-  assert.equal((await transitionEvents()).length, 1, 'Explicit Reduced overrides OS animation preference');
+  assert.equal((await transitionEvents()).length, 2, 'Explicit Reduced overrides OS animation preference');
   await footerAppearance(motionFooter, true);
   await choose(motionPage, motionFooter, 'Match system motion preference');
   await waitForMotion('on');
   await footerAppearance(motionFooter, false);
+  // A cross-route category selection also lands at the correct hash before
+  // the drawer moves, rather than revealing an old scroll position and then
+  // jumping to its destination.
+  await openSettledDrawer();
+  await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).scrollIntoViewIfNeeded();
+  await startPaintProbe();
+  await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).click();
+  await motionPage.waitForURL('**/music#gear');
+  await assertHeader(motionPage, 'Music');
+  await motionDrawer.waitFor({ state: 'hidden' });
+  await assertDrawerHandoff('contact', 'music');
+  await assertBreadcrumb(motionPage, [['Music', '/music']], 'Gear');
+  await motionPage.waitForFunction(() => {
+    const dock = document.querySelector('.site-category-dock');
+    const target = document.getElementById('gear');
+    return dock && target && Math.abs(target.getBoundingClientRect().top - dock.getBoundingClientRect().bottom) < 32;
+  });
+  assert.equal((await transitionEvents()).length, 2, 'Cross-page hash reveals the destination without a second fade');
   await navigateFromPalette('Good Things', '/good-things');
-  await motionPage.waitForFunction(() => window.__sitePageTransitions.length === 2);
+  await motionPage.waitForFunction(() => window.__sitePageTransitions.length === 3);
   const filter = motionPage.getByRole('button', { name: 'watches', exact: true });
   await filter.click();
-  assert.equal((await transitionEvents()).length, 2, 'Search-param filters do not trigger page animation');
+  assert.equal((await transitionEvents()).length, 3, 'Search-param filters do not trigger page animation');
   await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('#main-content')).opacity === '1');
-  console.log('Route motion passed: System, On, Reduced, same-page hashes and filters.');
+  console.log(
+    'Route motion passed: coordinated drawer paint, direct wordmark/body link paints, System, On, Reduced, hashes and filters.',
+  );
   await motionContext.close();
 } finally {
   await browser.close();

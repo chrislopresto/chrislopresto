@@ -46,9 +46,10 @@ export const motionScale = {
   standard: '160ms',
   panel: '240ms',
   drawer: '280ms',
+  routeHandoff: '160ms',
   sectionMin: '580ms',
   sectionMax: '900ms',
-  page: '360ms',
+  page: '220ms',
   pageEasing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
   easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)',
 } as const;

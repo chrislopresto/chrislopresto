@@ -1,5 +1,5 @@
 import '../../styles/site-navigation.css';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { Drawer } from '@base-ui/react/drawer';
 import { DotIcon } from '../dot-icon/dot-icon';
@@ -60,54 +60,125 @@ export function MobileNav({
   const [open, setOpen] = useState(defaultOpen);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const pendingSearch = useRef(false);
-  const pendingHome = useRef(false);
-  const pendingPage = useRef<string | null>(null);
-  const pendingCategory = useRef<{ page: CategoryPage; id: string; path: string } | null>(null);
+  const pendingPage = useRef<{ path: string; focus: boolean } | null>(null);
+  const pendingCategory = useRef<{ id: string; focus: boolean } | null>(null);
+  const [navigationClose, setNavigationClose] = useState(false);
+  const [handoff, setHandoff] = useState<{
+    fromKey: string;
+    pathname: string;
+    hash: string;
+    focus: boolean;
+  } | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const scrollBeforeOpen = useRef<{ scrollX: number; scrollY: number } | null>(null);
+  const routeReady =
+    handoff !== null && location.key !== handoff.fromKey && location.pathname === handoff.pathname;
+
+  const selectPage = (pathname: string, hash = '', focus = false) => {
+    if (pathname === location.pathname) {
+      // Same-page section jumps start only after the modal focus/scroll lock
+      // is gone. They keep the existing deliberate, eased anchor motion.
+      if (hash) pendingCategory.current = { id: hash.slice(1), focus };
+      else pendingPage.current = { path: pathname, focus };
+      setNavigationClose(true);
+      setOpen(false);
+      return;
+    }
+
+    // Keep the drawer covering the old route while React Router loads and
+    // commits the new one. The reveal itself is the only entrance transition.
+    document.documentElement.dataset.drawerRouteHandoff = 'true';
+    setNavigationClose(true);
+    setHandoff({ fromKey: location.key, pathname, hash, focus });
+    void navigate(`${pathname}${hash}`);
+  };
+
+  useEffect(() => {
+    if (!routeReady || !handoff) return;
+    // The new route is mounted. A temporary trap-focus modal releases body
+    // scroll locking while keeping keyboard focus inside the still-solid
+    // drawer. Give the lock cleanup and header measurement a paint before
+    // aligning the destination, then reveal it with the short close.
+    let secondFrame = 0;
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        const target = document.getElementById(handoff.hash.slice(1));
+        if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        setOpen(false);
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [routeReady, handoff]);
+
+  useEffect(
+    () => () => {
+      delete document.documentElement.dataset.drawerRouteHandoff;
+    },
+    [],
+  );
 
   return (
     <div className={`site-menu ${css(cssProp)}`}>
       <Drawer.Root
         open={open}
+        modal={routeReady ? 'trap-focus' : true}
         onOpenChange={(nextOpen) => {
           if (nextOpen) {
             scrollBeforeOpen.current = { scrollX: window.scrollX, scrollY: window.scrollY };
           }
+          // Explicit dismissal is not navigation. Preserve its ordinary exit.
+          setNavigationClose(false);
+          setHandoff(null);
+          delete document.documentElement.dataset.drawerRouteHandoff;
           setOpen(nextOpen);
         }}
         onOpenChangeComplete={(nextOpen) => {
           if (nextOpen) return;
-          if (pendingHome.current) {
-            pendingHome.current = false;
-            window.requestAnimationFrame(() => {
-              navigate('/');
-              if (location.pathname === '/') {
-                window.requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
-              }
-            });
+          setNavigationClose(false);
+          const destination = handoff;
+          setHandoff(null);
+          delete document.documentElement.dataset.drawerRouteHandoff;
+          if (destination) {
+            // Router commits while covered, then restores position before the
+            // reveal. Keyboard-initiated route navigation can now enter content.
+            if (destination.focus) {
+              window.requestAnimationFrame(() => {
+                const target =
+                  document.getElementById(destination.hash.slice(1)) ?? document.getElementById('main-content');
+                if (!target) return;
+                const hadTabIndex = target.hasAttribute('tabindex');
+                if (!hadTabIndex) target.setAttribute('tabindex', '-1');
+                target.focus({ preventScroll: true });
+                if (!hadTabIndex)
+                  target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+              });
+            }
             return;
           }
           if (pendingPage.current) {
-            const path = pendingPage.current;
+            const { path, focus } = pendingPage.current;
             pendingPage.current = null;
-            window.requestAnimationFrame(() => navigate(path));
+            window.requestAnimationFrame(() => {
+              if (categoryLinks[path] && requestCategoryJump('overview', focus)) return;
+              if (window.location.hash) void navigate(path);
+              else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            });
             return;
           }
-          const destination = pendingCategory.current;
-          if (destination) {
+          const category = pendingCategory.current;
+          if (category) {
             pendingCategory.current = null;
             window.requestAnimationFrame(() => {
-              if (location.pathname === destination.path) {
-                if (requestCategoryJump(destination.id)) return;
-                if (window.location.hash === `#${destination.id}`) {
-                  document.getElementById(destination.id)?.scrollIntoView({ block: 'start' });
-                } else {
-                  window.location.hash = destination.id;
-                }
+              if (requestCategoryJump(category.id, category.focus)) return;
+              if (window.location.hash === `#${category.id}`) {
+                document.getElementById(category.id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
               } else {
-                navigate(`${destination.path}#${destination.id}`);
+                window.location.hash = category.id;
               }
             });
             return;
@@ -134,8 +205,8 @@ export function MobileNav({
           <DotIcon name="menu" size={24} />
         </Drawer.Trigger>
         <Drawer.Portal>
-          <Drawer.Backdrop className="site-menu-backdrop" />
-          <Drawer.Popup className="site-menu-popup">
+          <Drawer.Backdrop className="site-menu-backdrop" data-navigation-close={navigationClose ? '' : undefined} />
+          <Drawer.Popup className="site-menu-popup" data-navigation-close={navigationClose ? '' : undefined}>
             <div className="site-menu-header">
               <div className="site-header-identity">
                 <Drawer.Title className="site-menu-title">
@@ -146,8 +217,7 @@ export function MobileNav({
                     onClick={(event) => {
                       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                       event.preventDefault();
-                      pendingHome.current = true;
-                      setOpen(false);
+                      selectPage('/', '', event.detail === 0);
                     }}
                   >
                     <Wordmark variant="name-registration" className="site-header-mark" />
@@ -198,8 +268,7 @@ export function MobileNav({
                               if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
                                 return;
                               event.preventDefault();
-                              pendingPage.current = page.path;
-                              setOpen(false);
+                              selectPage(page.path, '', event.detail === 0);
                             }}
                           >
                             {link}
@@ -229,12 +298,7 @@ export function MobileNav({
                                     )
                                       return;
                                     event.preventDefault();
-                                    pendingCategory.current = {
-                                      page: categoryLinks[page.path].page,
-                                      path: page.path,
-                                      id: section.id,
-                                    };
-                                    setOpen(false);
+                                    selectPage(page.path, `#${section.id}`, event.detail === 0);
                                   }}
                                 >
                                   <span className="site-menu-category-art">
@@ -263,8 +327,7 @@ export function MobileNav({
                                     )
                                       return;
                                     event.preventDefault();
-                                    pendingPage.current = child.path;
-                                    setOpen(false);
+                                    selectPage(child.path, '', event.detail === 0);
                                   }}
                                 >
                                   <DotIcon name={child.icon} size={ICON_SIZE} />
