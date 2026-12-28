@@ -1204,8 +1204,9 @@ try {
       [palette, mode],
     );
     const header = motionPage.locator('.site-global-header');
-    assert.equal(
-      await header.locator('.brand-wordmark-disc').evaluate((el) => getComputedStyle(el).backgroundColor),
+    await motionPage.waitForFunction(
+      (color) =>
+        getComputedStyle(document.querySelector('.site-global-header .brand-wordmark-disc')).backgroundColor === color,
       expected,
     );
     await footerAppearance(motionFooter, false);
@@ -1345,12 +1346,12 @@ try {
     const next = samples.filter((sample) => sample.page === to);
     assert.ok(previous.length && next.length >= 3, 'Capture the actual direct-navigation frames');
     assert.ok(
-      samples.every((sample) => sample.opacity >= 0.61),
+      samples.every((sample) => sample.opacity >= 0.54),
       'No near-background or missing-content paint',
     );
     assert.ok(
-      previous.every((sample) => sample.opacity >= 0.99),
-      'Keep the old page fully readable until commit',
+      previous.some((sample) => sample.opacity < 0.85),
+      'Direct navigation visibly begins before the old page is replaced',
     );
     assert.ok(
       next.some((sample) => sample.opacity < 0.85),
@@ -1362,7 +1363,7 @@ try {
     }
     const event = (await transitionEvents()).at(-1);
     assert.equal(event.duration, 280);
-    assert.deepEqual(event.keyframes, [{ opacity: 0.62 }, { opacity: 1 }]);
+    assert.deepEqual(event.keyframes, [{ opacity: 0.55 }, { opacity: 1 }]);
   }
   async function navigateFromPalette(label, path) {
     await motionPage.keyboard.press('Control+k');

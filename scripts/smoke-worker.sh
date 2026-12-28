@@ -32,3 +32,5 @@ status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$base/this
 [[ "$status" = 404 ]]
 echo 'Worker smoke checks passed.'
 pnpm --filter @chrislopresto/website exec node scripts/responsive-smoke.mjs "$base"
+
+pnpm --filter @chrislopresto/website exec node scripts/webkit-motion-smoke.mjs "$base"

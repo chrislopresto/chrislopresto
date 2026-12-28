@@ -110,3 +110,24 @@
       5px 5px 0 var(--site-color-pink);
   }
 }
+
+/* Keep the matched foreground/background pair instant at a polarity swap.
+   The registered disc and rules still animate. Prevent local hover colors
+   from lagging the page ink/paper; drawer geometry and exit remain intact. */
+:root[data-theme-change='mode']
+  :is(
+    .site-menu-icon,
+    .site-command-trigger,
+    .site-menu-search,
+    .site-menu-link,
+    .site-category-nav a,
+    .site-breadcrumb a,
+    .footer-socials a,
+    .footer-appearance-trigger,
+    .appearance-controls .mode-options button,
+    .appearance-controls .palette-options button,
+    .filter-list .filter-chip,
+    [cmdk-item]
+  ) {
+  transition-property: transform, opacity;
+}

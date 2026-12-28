@@ -166,7 +166,26 @@ export function paletteDeclaration(palette: Palette, mode: PaletteMode) {
     .join('');
 }
 
+// Typed and inherited semantic colors let the entire interface change
+// together, including SVG art and controls that reference the same tokens.
+const animatedColorProperties = Object.entries(palettes[DEFAULT_PALETTE].light).map(([key, hex]) => {
+  const name = key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
+  return { name: '--site-' + name, hex };
+});
+
 export const paletteStylesheet = [
+  ...animatedColorProperties.map(
+    ({ name, hex }) => `@property ${name} { syntax: "<color>"; inherits: true; initial-value: ${hex}; }`,
+  ),
+  // A palette change within one polarity can blend the paper and ink;
+  // light/dark swaps them atomically to avoid illegible mid-tone text.
+  `:root[data-theme-ready][data-motion="on"][data-theme-change="palette"] { transition: ${animatedColorProperties
+    .filter(({ name }) => !['--site-highlight', '--site-highlight-ink'].includes(name))
+    .map(({ name }) => `${name} var(--site-motion-theme, 200ms) ease-in-out`)
+    .join(', ')}; }`,
+  `:root[data-theme-ready][data-motion="on"][data-theme-change="mode"] {
+    transition: --site-wordmark-disc var(--site-motion-theme, 200ms) ease-in-out, --site-rule var(--site-motion-theme, 200ms) ease-in-out;
+  }`,
   `:root { ${Object.entries(primitiveColors)
     .map(([name, hex]) => `--site-color-${name}: ${hex};`)
     .join(' ')} }`,

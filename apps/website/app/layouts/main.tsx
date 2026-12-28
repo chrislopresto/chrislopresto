@@ -15,6 +15,7 @@ import {
   CategoryIndicator,
   type BreadcrumbAncestor,
   homeCategories,
+  requestCategoryJump,
   thoughtsCategories,
   type CategoryItem,
   type CategoryPage,
@@ -192,13 +193,17 @@ export function Main() {
   const header = (
     <header className="site-header site-global-header">
       <div className="site-header-identity">
-        {home ? (
-          <Wordmark as="h1" variant="name-registration" className="site-header-mark" />
-        ) : (
-          <NavLink to="/" aria-label="Chris LoPresto, home" className="site-home-link">
-            <Wordmark variant="name-registration" className="site-header-mark" />
-          </NavLink>
-        )}
+        <NavLink
+          to="/"
+          aria-label="Chris LoPresto, home"
+          className="site-home-link"
+          onClick={(event) => {
+            if (!home || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (requestCategoryJump('overview', event.detail === 0)) event.preventDefault();
+          }}
+        >
+          <Wordmark as={home ? 'h1' : 'span'} variant="name-registration" className="site-header-mark" />
+        </NavLink>
         <span className={`site-page-title${music ? ' music-page-title' : ''}`} data-page-id={page.id}>
           <DotIcon name={page.icon} size={24} />
           <span>{page.label}</span>
