@@ -8,7 +8,8 @@ import { Link } from '../../../components/link/link';
 import { externalLinkProps } from '../../../utilities/link';
 
 export const loader = shareLoader;
-export const meta: MetaFunction<typeof loader> = ({ data }) => shareMetadata('railsTalk', data?.shareOrigin, data?.sharePalette);
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  shareMetadata('railsTalk', data?.shareOrigin, data?.sharePalette);
 
 export default function Index() {
   return (

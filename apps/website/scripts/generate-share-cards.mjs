@@ -35,7 +35,7 @@ const primitiveColors = Object.fromEntries(
 const paletteIds = ['teal', 'turquoise', 'sage', 'blackwhite'];
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
 function palette(id, mode) {
-  const block = paletteSource.match(new RegExp("\\n {2}" + id + ": \\{([\\s\\S]*?)\\n {2}\\},"))[1];
+  const block = paletteSource.match(new RegExp('\\n {2}' + id + ': \\{([\\s\\S]*?)\\n {2}\\},'))[1];
   const tokens = block.match(new RegExp(mode + ': \\{([\\s\\S]*?)\\n    \\}'))[1];
   return Object.entries(primitiveColors)
     .map(([key, color]) => '--site-color-' + kebab(key) + ': ' + color)
@@ -165,7 +165,9 @@ const css = [
     dataUrl('fonts/SpaceGrotesk-Variable.woff2') +
     '");font-weight:300 700;}',
   ...paletteIds.flatMap((id) =>
-    ['light', 'dark'].map((mode) => ':root[data-palette="' + id + '"][data-mode="' + mode + '"]{' + palette(id, mode) + ';}'),
+    ['light', 'dark'].map(
+      (mode) => ':root[data-palette="' + id + '"][data-mode="' + mode + '"]{' + palette(id, mode) + ';}',
+    ),
   ),
   wordmarkCss,
   mosaicCss,
@@ -236,10 +238,15 @@ const cards = [
     body:
       '<main class="card contact"><div class="header">' +
       brand() +
-      '<h1>Contact</h1><div class="details"><span>Mail</span><p>' + email +
-      '</p><span>Telephone</span><p>' + phone + '</p></div></div><div class="graphic"><div class="human">' +
-      dotIcon('human', 100) + '<span>Humans only.</span></div><div class="robot"><div class="robot-icon">' +
-      dotIcon('robot', 100) + '</div><span>Please no bots.</span></div></div></main>',
+      '<h1>Contact</h1><div class="details"><span>Mail</span><p>' +
+      email +
+      '</p><span>Telephone</span><p>' +
+      phone +
+      '</p></div></div><div class="graphic"><div class="human">' +
+      dotIcon('human', 100) +
+      '<span>Humans only.</span></div><div class="robot"><div class="robot-icon">' +
+      dotIcon('robot', 100) +
+      '</div><span>Please no bots.</span></div></div></main>',
   },
   {
     name: 'rails-conf',
@@ -261,39 +268,41 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   const selected = process.env.SHARE_CARDS?.split(',').map((name) => name.trim());
   for (const id of paletteIds) {
-  for (const { name, mode, body } of cards) {
-    if (selected && !selected.includes(name)) continue;
-    await page.setContent(
-      '<!DOCTYPE html><html data-palette="' + id + '" data-mode="' +
-        mode +
-        '"><head><meta charset="utf-8"><style>' +
-        css +
-        '</style></head><body>' +
-        (typeof body === 'function' ? body(id) : body) +
-        '</body></html>',
-    );
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await Promise.all([...document.images].map((img) => img.decode()));
-    });
-    const geometry = await page.evaluate(() => {
-      const brand = document.querySelector('.brand-wordmark').getBoundingClientRect();
-      return {
-        fonts: document.fonts.check('700 62px Marvin'),
-        brandLeft: brand.left,
-        brandRight: brand.right,
-        width: document.documentElement.scrollWidth,
-        height: document.documentElement.scrollHeight,
-      };
-    });
-    assert.ok(geometry.fonts, 'Brand font must be loaded');
-    assert.ok(geometry.brandLeft >= 0 && geometry.brandRight <= 1200, 'Wordmark must fit');
-    assert.equal(geometry.width, 1200);
-    assert.equal(geometry.height, 630);
-    const file = join(destination, name + '-' + version + '-' + id + '.jpg');
-    await page.screenshot({ path: file, type: 'jpeg', quality: 90, animations: 'disabled' });
-    console.log(file);
-  }
+    for (const { name, mode, body } of cards) {
+      if (selected && !selected.includes(name)) continue;
+      await page.setContent(
+        '<!DOCTYPE html><html data-palette="' +
+          id +
+          '" data-mode="' +
+          mode +
+          '"><head><meta charset="utf-8"><style>' +
+          css +
+          '</style></head><body>' +
+          (typeof body === 'function' ? body(id) : body) +
+          '</body></html>',
+      );
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.images].map((img) => img.decode()));
+      });
+      const geometry = await page.evaluate(() => {
+        const brand = document.querySelector('.brand-wordmark').getBoundingClientRect();
+        return {
+          fonts: document.fonts.check('700 62px Marvin'),
+          brandLeft: brand.left,
+          brandRight: brand.right,
+          width: document.documentElement.scrollWidth,
+          height: document.documentElement.scrollHeight,
+        };
+      });
+      assert.ok(geometry.fonts, 'Brand font must be loaded');
+      assert.ok(geometry.brandLeft >= 0 && geometry.brandRight <= 1200, 'Wordmark must fit');
+      assert.equal(geometry.width, 1200);
+      assert.equal(geometry.height, 630);
+      const file = join(destination, name + '-' + version + '-' + id + '.jpg');
+      await page.screenshot({ path: file, type: 'jpeg', quality: 90, animations: 'disabled' });
+      console.log(file);
+    }
   }
 } finally {
   await browser.close();

@@ -164,4 +164,11 @@
   gap: var(--site-spacing-xs);
 }
 
-.press-share-palette { display: flex; align-items: center; flex-wrap: wrap; gap: var(--site-spacing-xs); margin-block: var(--site-spacing-md); font-weight: 650; }
+.press-share-palette {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--site-spacing-xs);
+  margin-block: var(--site-spacing-md);
+  font-weight: 650;
+}

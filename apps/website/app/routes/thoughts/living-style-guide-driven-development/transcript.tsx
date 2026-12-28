@@ -4,7 +4,8 @@ import Transcript from '../../../talks/living-style-guide-driven-development.tra
 import { TranscriptStyler } from '../../../components/transcript-styler/transcript-styler';
 
 export const loader = shareLoader;
-export const meta: MetaFunction<typeof loader> = ({ data }) => shareMetadata('emberTranscript', data?.shareOrigin, data?.sharePalette);
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  shareMetadata('emberTranscript', data?.shareOrigin, data?.sharePalette);
 
 export default function Index() {
   return (

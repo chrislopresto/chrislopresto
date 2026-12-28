@@ -5,7 +5,8 @@ import Transcript from '../../../talks/hot-swapping-our-rails-front-end-in-secre
 import { TranscriptStyler } from '../../../components/transcript-styler/transcript-styler';
 
 export const loader = shareLoader;
-export const meta: MetaFunction<typeof loader> = ({ data }) => shareMetadata('railsTranscript', data?.shareOrigin, data?.sharePalette);
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  shareMetadata('railsTranscript', data?.shareOrigin, data?.sharePalette);
 
 export default function Index() {
   return (

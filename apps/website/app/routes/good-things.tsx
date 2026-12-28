@@ -14,7 +14,8 @@ import { externalLinkProps } from '../utilities/link';
 import '../styles/good-things.css';
 
 export const loader = shareLoader;
-export const meta: MetaFunction<typeof loader> = ({ data }) => shareMetadata('goodThings', data?.shareOrigin, data?.sharePalette);
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  shareMetadata('goodThings', data?.shareOrigin, data?.sharePalette);
 
 const allTags = [...new Set(things.flatMap((t) => t.tags))].sort();
 

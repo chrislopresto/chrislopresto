@@ -53,41 +53,43 @@ async function checkImage(url) {
 
 for (const [path, art] of routes) {
   for (const requested of ['', 'teal', 'turquoise', 'sage', 'blackwhite', 'INVALID']) {
-  const palette = ['teal', 'turquoise', 'sage', 'blackwhite'].includes(requested) ? requested : 'turquoise';
-  const response = await fetch(base + path + (requested ? '?palette=' + requested : ''));
-  assert.ok(response.ok, path + ' should succeed');
-  const html = await response.text();
-  const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1];
-  assert.ok(head, 'Server-rendered metadata must be in the initial HTML head');
-  const metas = [...head.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
-  const meta = (key) => {
-    const matches = metas.filter((tag) => (tag.property ?? tag.name) === key);
-    assert.equal(matches.length, 1, path + ' should have one ' + key);
-    return matches[0].content;
-  };
-  const image = new URL('/sharing/' + art + '-v3-' + palette + '.jpg', base).href;
-  const canonical = new URL(path, production).href;
-  const socialUrl = ['teal', 'turquoise', 'sage', 'blackwhite'].includes(requested) ? canonical + '?palette=' + requested : canonical;
-  assert.equal(meta('og:url'), socialUrl);
-  assert.equal(meta('og:image'), image);
-  assert.equal(meta('og:image:type'), 'image/jpeg');
-  assert.equal(meta('og:image:width'), '1200');
-  assert.equal(meta('og:image:height'), '630');
-  assert.equal(meta('twitter:card'), 'summary_large_image');
-  assert.equal(meta('twitter:image'), image);
-  assert.equal(meta('twitter:image:alt'), meta('og:image:alt'));
-  assert.ok(meta('og:image:alt').length > 8);
-  assert.ok(meta('og:title').length > 4);
-  assert.ok(meta('og:description').length > 15);
-  assert.equal(meta('twitter:title'), meta('og:title'));
-  assert.equal(meta('twitter:description'), meta('og:description'));
-  assert.equal(meta('og:site_name'), 'Chris LoPresto');
-  assert.equal(meta('apple-mobile-web-app-title'), 'Chris LoPresto');
-  const links = [...head.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag));
-  assert.equal(links.find((tag) => tag.rel === 'canonical').href, canonical);
-  assert.equal(links.find((tag) => tag.rel === 'apple-touch-icon').href, '/apple-touch-icon.png?v=cl');
-  await checkImage(image);
-  console.log('Complete server-rendered share metadata: ' + path + ' (' + (requested || 'default') + ')');
+    const palette = ['teal', 'turquoise', 'sage', 'blackwhite'].includes(requested) ? requested : 'turquoise';
+    const response = await fetch(base + path + (requested ? '?palette=' + requested : ''));
+    assert.ok(response.ok, path + ' should succeed');
+    const html = await response.text();
+    const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1];
+    assert.ok(head, 'Server-rendered metadata must be in the initial HTML head');
+    const metas = [...head.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    const meta = (key) => {
+      const matches = metas.filter((tag) => (tag.property ?? tag.name) === key);
+      assert.equal(matches.length, 1, path + ' should have one ' + key);
+      return matches[0].content;
+    };
+    const image = new URL('/sharing/' + art + '-v3-' + palette + '.jpg', base).href;
+    const canonical = new URL(path, production).href;
+    const socialUrl = ['teal', 'turquoise', 'sage', 'blackwhite'].includes(requested)
+      ? canonical + '?palette=' + requested
+      : canonical;
+    assert.equal(meta('og:url'), socialUrl);
+    assert.equal(meta('og:image'), image);
+    assert.equal(meta('og:image:type'), 'image/jpeg');
+    assert.equal(meta('og:image:width'), '1200');
+    assert.equal(meta('og:image:height'), '630');
+    assert.equal(meta('twitter:card'), 'summary_large_image');
+    assert.equal(meta('twitter:image'), image);
+    assert.equal(meta('twitter:image:alt'), meta('og:image:alt'));
+    assert.ok(meta('og:image:alt').length > 8);
+    assert.ok(meta('og:title').length > 4);
+    assert.ok(meta('og:description').length > 15);
+    assert.equal(meta('twitter:title'), meta('og:title'));
+    assert.equal(meta('twitter:description'), meta('og:description'));
+    assert.equal(meta('og:site_name'), 'Chris LoPresto');
+    assert.equal(meta('apple-mobile-web-app-title'), 'Chris LoPresto');
+    const links = [...head.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    assert.equal(links.find((tag) => tag.rel === 'canonical').href, canonical);
+    assert.equal(links.find((tag) => tag.rel === 'apple-touch-icon').href, '/apple-touch-icon.png?v=cl');
+    await checkImage(image);
+    console.log('Complete server-rendered share metadata: ' + path + ' (' + (requested || 'default') + ')');
   }
 }
 

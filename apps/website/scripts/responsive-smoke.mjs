@@ -711,8 +711,7 @@ try {
       await page.mouse.wheel(0, -Math.ceil(distance));
       await page.waitForFunction(
         () =>
-          window.scrollY <= 1 &&
-          document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
+          window.scrollY <= 1 && document.querySelector('.home-category-dock')?.getAttribute('aria-hidden') === 'true',
       );
       await page.waitForURL('**/');
     }

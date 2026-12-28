@@ -31,7 +31,8 @@ try {
           const file = await page.request.get(new URL(await link.getAttribute('href'), base).href);
           assert.ok(file.ok());
           assert.match(file.headers()['content-type'], /^image\//);
-          if ((await link.getAttribute('href')).startsWith('/press-kit/')) assert.equal(file.headers()['x-robots-tag'], 'noindex');
+          if ((await link.getAttribute('href')).startsWith('/press-kit/'))
+            assert.equal(file.headers()['x-robots-tag'], 'noindex');
         }
       }
 
@@ -39,8 +40,18 @@ try {
       assert.equal(await page.locator('.press-link-item').count(), 5);
       const sharePalette = page.getByRole('combobox', { name: 'Share palette' });
       await sharePalette.selectOption('sage');
-      assert.equal(await page.locator('.press-link-item').first().locator('img').getAttribute('src'), '/sharing/home-v3-sage.jpg');
-      assert.equal(await page.locator('.press-link-item').first().getByRole('link', { name: /^https/ }).getAttribute('href'), 'https://chrislopresto.com/?palette=sage');
+      assert.equal(
+        await page.locator('.press-link-item').first().locator('img').getAttribute('src'),
+        '/sharing/home-v3-sage.jpg',
+      );
+      assert.equal(
+        await page
+          .locator('.press-link-item')
+          .first()
+          .getByRole('link', { name: /^https/ })
+          .getAttribute('href'),
+        'https://chrislopresto.com/?palette=sage',
+      );
       const software = page.getByRole('combobox', { name: 'Software bio voice' });
       const music = page.getByRole('combobox', { name: 'Music bio voice' });
       assert.equal(await software.inputValue(), 'third');

@@ -312,8 +312,16 @@ export default function PressKit() {
         <p>Choose the palette for the link preview, then copy the link or download the artwork.</p>
         <label className="press-share-palette">
           Share palette
-          <Select aria-label="Share palette" value={sharePalette} onChange={(event) => setSharePalette(event.target.value as Palette)}>
-            {Object.entries(palettes).map(([id, palette]) => <option key={id} value={id}>{palette.label}</option>)}
+          <Select
+            aria-label="Share palette"
+            value={sharePalette}
+            onChange={(event) => setSharePalette(event.target.value as Palette)}
+          >
+            {Object.entries(palettes).map(([id, palette]) => (
+              <option key={id} value={id}>
+                {palette.label}
+              </option>
+            ))}
           </Select>
         </label>
         <div className="press-link-list">

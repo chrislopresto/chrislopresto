@@ -18,7 +18,8 @@ import '../styles/thoughts.css';
 import railsConf2018Still from '../images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
 
 export const loader = shareLoader;
-export const meta: MetaFunction<typeof loader> = ({ data }) => shareMetadata('thoughts', data?.shareOrigin, data?.sharePalette);
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  shareMetadata('thoughts', data?.shareOrigin, data?.sharePalette);
 
 export default function Index() {
   const pageRef = useRef<HTMLDivElement>(null);
