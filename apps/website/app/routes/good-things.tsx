@@ -313,7 +313,12 @@ export default function Things() {
 
   function closeDetail() {
     setSelected(null);
-    requestAnimationFrame(() => returnFocus.current?.focus({ preventScroll: true }));
+    // Native dialog normally restores focus. Only supply a fallback if focus is left in the closed dialog or page body.
+    // Do not steal focus back from a control the visitor has already moved to.
+    const active = document.activeElement;
+    if (!active || active === document.body || active.closest('.thing-detail')) {
+      returnFocus.current?.focus({ preventScroll: true });
+    }
   }
 
   return (

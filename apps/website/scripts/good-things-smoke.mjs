@@ -199,7 +199,10 @@ for (const [engine, launcher] of [
       await noOverflow(page, `${engine} recipe ${width}`);
       if (width === 390 || width === 1440) await screenshot(page, `good-things-${engine}-${width}-recipe`);
       await recipeDialog.getByRole('button', { name: 'Close details' }).click();
+      await recipeDialog.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Negroni');
       await search.fill('');
+      assert.equal(await search.inputValue(), '');
       await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
       await page.getByRole('button', { name: 'tech', exact: true }).click();
       await page.waitForURL(/tags=tech/);
