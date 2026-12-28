@@ -2,6 +2,7 @@ import { Children, createContext, isValidElement, useContext, useMemo, useState 
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, MouseEventHandler } from 'react';
 import { calculateMosaicLayout, findMosaicNeighbor } from './mosaic-layout';
 import type { MosaicDirection } from './mosaic-layout';
+import { MosaicDetail } from './mosaic-detail';
 import './mosaic.css';
 
 type MosaicItemProps = {
@@ -125,4 +126,4 @@ function MosaicRoot({ className = '', children, style, onFocus, onBlur, ...props
   );
 }
 
-export const Mosaic = Object.assign(MosaicRoot, { Item });
+export const Mosaic = Object.assign(MosaicRoot, { Item, Detail: MosaicDetail });
