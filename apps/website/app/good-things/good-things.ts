@@ -16,12 +16,32 @@ import timexSnoopySpaceTraveler from '../images/good-things/timex-snoopy-space-t
 import timexMarlinSnoopy from '../images/good-things/timex-marlin-snoopy.jpg';
 import seikoSeikomaticSelfDater from '../images/good-things/seiko-seikomatic-self-dater.jpg';
 
+import yamahaYC88 from '../images/good-things/yamaha-yc88.webp';
+import arturiaMiniFreak from '../images/good-things/arturia-minifreak-49.webp';
+import kindOfBlue from '../images/good-things/miles-davis-kind-of-blue.webp';
+import wiimAmp from '../images/good-things/wiim-amp.webp';
+import kefSpeakers from '../images/good-things/kef-speakers.webp';
+import yetiTumblers from '../images/good-things/yeti-tumblers.webp';
+import subaruImpreza from '../images/good-things/subaru-impreza.webp';
+import cafeDuMonde from '../images/good-things/cafe-du-monde-coffee-chicory.jpg';
+import chemex from '../images/good-things/chemex-coffeemaker.jpg';
+import oldFashioned from '../images/good-things/old-fashioned.svg';
+import negroni from '../images/good-things/negroni.svg';
+import raycast from '../images/good-things/raycast.jpg';
+import things3 from '../images/good-things/things-3.png';
+import readwise from '../images/good-things/readwise.svg';
+import raspberryPi from '../images/good-things/raspberry-pi-5.jpg';
+import cloudflare from '../images/good-things/cloudflare.svg';
+
 export type Thing = {
   name: string;
   description: string | (() => string);
   image: string;
   link?: string;
   tags: string[];
+  linkText?: string;
+  recipe?: { ingredients: string[]; method: string };
+  imageCredit?: { author: string; source?: string; license?: string; licenseUrl?: string };
 };
 
 export const things: Thing[] = [
@@ -148,5 +168,129 @@ export const things: Thing[] = [
     image: seikoSeikomaticSelfDater,
     link: 'https://youtu.be/n7-RetY7fGo?si=GmN-oFn5MoSqzu2e',
     tags: ['watches'],
+  },
+  {
+    name: "Yamaha YC88",
+    description: "Piano feel, drawbar organs, and hands-on stage controls.",
+    image: yamahaYC88,
+    link: "https://usa.yamaha.com/musical-instruments/keyboards/products/stagekeyboards/yc/",
+    tags: ['music'],
+    imageCredit: {"author":"Yamaha","source":"https://usa.yamaha.com/musical-instruments/keyboards/products/stagekeyboards/yc/"},
+  },
+  {
+    name: "Arturia MiniFreak 49",
+    description: "Two digital sound engines, analog filtering, and an expressive keyboard.",
+    image: arturiaMiniFreak,
+    link: "https://www.arturia.com/products/hardware-synths/minifreak-49/overview",
+    tags: ['music'],
+    imageCredit: {"author":"Arturia","source":"https://www.arturia.com/products/hardware-synths/minifreak-49/overview"},
+  },
+  {
+    name: "Miles Davis — Kind of Blue",
+    description: "A jazz record worth coming back to.",
+    image: kindOfBlue,
+    link: "https://www.milesdavis.com/albums/kind-of-blue/",
+    tags: ['music'],
+    imageCredit: {"author":"Miles Davis official site","source":"https://www.milesdavis.com/albums/kind-of-blue/"},
+  },
+  {
+    name: "WiiM Amp",
+    description: "A little streaming amplifier for passive speakers.",
+    image: wiimAmp,
+    link: "https://www.wiimhome.com/wiimamp/",
+    tags: ['music'],
+    imageCredit: {"author":"WiiM","source":"https://wiim.com/en-gb/products/wiim-amp"},
+  },
+  {
+    name: "KEF speakers",
+    description: "Music sounds right at home.",
+    image: kefSpeakers,
+    link: "https://us.kef.com/collections/kef-speakers",
+    tags: ['music'],
+  },
+  {
+    name: "YETI tumblers",
+    description: "Ceramic-lined. Textured on the outside.",
+    image: yetiTumblers,
+    link: "https://www.yeti.com/drinkware/barware/21071508286.html",
+    tags: ['everyday'],
+    imageCredit: {"author":"YETI","source":"https://www.yeti.com/drinkware/barware/21071508286.html"},
+  },
+  {
+    name: "Subaru Impreza hatchback",
+    description: "The hatchback I adore.",
+    image: subaruImpreza,
+    link: "https://www.subaru.com/services/vehicles/pdf/trimComparison/2019/IMP",
+    tags: ['everyday'],
+  },
+  {
+    name: "Café du Monde coffee and chicory",
+    description: "My first coffee. I was a late bloomer.",
+    image: cafeDuMonde,
+    link: "https://shop.cafedumonde.com/product/coffee-beignets/cafe-du-monde-coffee-and-chicory/",
+    tags: ['food'],
+    imageCredit: {"author":"Jengod","source":"https://commons.wikimedia.org/wiki/File:Cafe_du_Monde_canned_coffee_chicory_blend.jpg","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0/"},
+  },
+  {
+    name: "Chemex",
+    description: "Pour-over, beautifully simple.",
+    image: chemex,
+    link: "https://chemexcoffeemaker.com/collections/classic-series",
+    tags: ['food'],
+    imageCredit: {"author":"Brooklyn Museum · Peter Schlumbohm","source":"https://commons.wikimedia.org/wiki/File:Peter_Schlumbohm._Coffee_Maker,_Designed_1941.jpg","license":"No known copyright restrictions"},
+  },
+  {
+    name: "Old Fashioned",
+    description: "Whiskey, bitters, sugar, and an orange twist.",
+    image: oldFashioned,
+    link: "https://iba-world.com/iba-cocktail/old-fashioned/",
+    tags: ['food'],
+  },
+  {
+    name: "Negroni",
+    description: "My version of the classic.",
+    image: negroni,
+    link: "https://youtu.be/lgy6vEX_hQg?t=92&is=4rx8PTNCY3JKyjeg",
+    tags: ['food'],
+    linkText: 'Anders Erickson',
+    recipe: { ingredients: ['1½ oz The Botanist gin', '1 oz Cocchi sweet vermouth', '¾ oz Campari'], method: 'Stir with ice, strain into a rocks glass over fresh ice, and finish with expressed orange peel.' },
+  },
+  {
+    name: "Raycast",
+    description: "A keyboard-first launcher and productivity toolkit.",
+    image: raycast,
+    link: "https://www.raycast.com/",
+    tags: ['tech'],
+    imageCredit: {"author":"Raycast","source":"https://www.raycast.com/press"},
+  },
+  {
+    name: "Things 3",
+    description: "A thoughtfully designed personal task manager.",
+    image: things3,
+    link: "https://culturedcode.com/things/",
+    tags: ['tech'],
+    imageCredit: {"author":"Cultured Code","source":"https://culturedcode.com/press/"},
+  },
+  {
+    name: "Readwise",
+    description: "Save highlights and revisit what you read.",
+    image: readwise,
+    link: "https://readwise.io/",
+    tags: ['tech'],
+  },
+  {
+    name: "Raspberry Pi",
+    description: "A remarkably capable single-board computer.",
+    image: raspberryPi,
+    link: "https://www.raspberrypi.com/products/raspberry-pi-5/",
+    tags: ['tech'],
+    imageCredit: {"author":"SparkFun Electronics (cropped)","source":"https://commons.wikimedia.org/wiki/File:23551-raspberry-pi-5.jpg","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0/"},
+  },
+  {
+    name: "Cloudflare",
+    description: "Tools for deploying, securing, and delivering websites.",
+    image: cloudflare,
+    link: "https://www.cloudflare.com/",
+    tags: ['tech'],
   },
 ];

@@ -122,4 +122,14 @@ describe('Good Things mosaic and text index', () => {
     await expect.poll(() => within(screen.getByRole('list')).getAllByRole('button').length).toBe(things.length);
     expect(router.state.location.search).toBe('');
   });
+  it('searches the approved recipe ingredients and shows the recipe and source', async () => {
+    renderThings('/good-things?q=Botanist');
+    expect(things).toHaveLength(33);
+    await userEvent.click(screen.getByRole('button', { name: 'Negroni' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Negroni' });
+    expect(within(dialog).getByText('1½ oz The Botanist gin')).toBeTruthy();
+    expect(within(dialog).getByRole('link', { name: 'Anders Erickson — Negroni' }).getAttribute('href')).toBe(
+      'https://youtu.be/lgy6vEX_hQg?t=92&is=4rx8PTNCY3JKyjeg',
+    );
+  });
 });

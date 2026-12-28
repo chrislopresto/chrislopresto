@@ -51,9 +51,17 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
         </button>
       </div>
       <div className="thing-detail-body">
-        <div className="thing-detail-image">
-          <img src={thing.image} alt={thing.name} />
-        </div>
+        <figure className="thing-detail-media">
+          <div className="thing-detail-image">
+            <img src={thing.image} alt={thing.name} />
+          </div>
+          {thing.imageCredit && (
+            <figcaption className="thing-image-credit">
+              Image: {thing.imageCredit.source ? <a href={thing.imageCredit.source} {...externalLinkProps}>{thing.imageCredit.author}</a> : thing.imageCredit.author}
+              {thing.imageCredit.license && <> · {thing.imageCredit.licenseUrl ? <a href={thing.imageCredit.licenseUrl} {...externalLinkProps}>{thing.imageCredit.license}</a> : thing.imageCredit.license}</>}
+            </figcaption>
+          )}
+        </figure>
         <div className="thing-detail-copy">
           <h2 id="thing-detail-title" className="thing-title">
             {thing.name}
@@ -61,14 +69,21 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
           <p id="thing-detail-description" className="thing-description">
             {descriptionFor(thing)}
           </p>
+          {thing.recipe && (
+            <section className="thing-recipe" aria-label="My recipe">
+              <h3>My recipe</h3>
+              <ul>{thing.recipe.ingredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}</ul>
+              <p>{thing.recipe.method}</p>
+            </section>
+          )}
           {thing.link && (
             <a
               href={thing.link}
               {...externalLinkProps}
               className="thing-link"
-              aria-label={`Learn more about ${thing.name}`}
+              aria-label={thing.linkText ? `${thing.linkText} — ${thing.name}` : `Learn more about ${thing.name}`}
             >
-              Learn more <span aria-hidden="true">↗</span>
+              {thing.linkText ?? 'Learn more'} <span aria-hidden="true">↗</span>
             </a>
           )}
         </div>
@@ -90,7 +105,7 @@ export default function Things() {
     (thing) =>
       (!activeTags.length || thing.tags.some((tag) => activeTags.includes(tag))) &&
       (!normalizedQuery ||
-        [thing.name, descriptionFor(thing), ...thing.tags].join(' ').toLowerCase().includes(normalizedQuery)),
+        [thing.name, descriptionFor(thing), ...thing.tags, ...(thing.recipe?.ingredients ?? []), thing.recipe?.method].join(' ').toLowerCase().includes(normalizedQuery)),
   );
 
   function updateParams(update: (params: URLSearchParams) => void) {
@@ -245,9 +260,9 @@ export default function Things() {
                     href={thing.link}
                     {...externalLinkProps}
                     className="thing-link"
-                    aria-label={`Learn more about ${thing.name}`}
+                    aria-label={thing.linkText ? `${thing.linkText} — ${thing.name}` : `Learn more about ${thing.name}`}
                   >
-                    Learn more <span aria-hidden="true">↗</span>
+                    {thing.linkText ?? 'Learn more'} <span aria-hidden="true">↗</span>
                   </a>
                 )}
               </div>

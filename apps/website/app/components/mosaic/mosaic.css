@@ -3,7 +3,7 @@
 .mosaic {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: clamp(5.25rem, 23vw, 8.75rem);
+  grid-auto-rows: clamp(5rem, 21vw, 8rem);
   grid-auto-flow: row;
   position: relative;
   isolation: isolate;
@@ -130,7 +130,7 @@
 @media (min-width: 40rem) {
   .mosaic {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-auto-rows: clamp(7rem, 13vw, 10rem);
+    grid-auto-rows: clamp(6.5rem, 11vw, 8.5rem);
   }
 
   .mosaic-item:nth-child(10n + 1),

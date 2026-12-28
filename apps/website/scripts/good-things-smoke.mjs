@@ -88,7 +88,7 @@ for (const [engine, launcher] of [
       const mosaic = page.getByRole('list', { name: 'Good Things mosaic' });
       await mosaic.waitFor();
       const count = await mosaic.getByRole('button').count();
-      assert.ok(count >= 17);
+      assert.equal(count, 33);
       await noOverflow(page, `${engine} mosaic ${width}`);
       const hitAreas = await mosaic.getByRole('button').evaluateAll((buttons) =>
         buttons.map((button) => {
@@ -163,6 +163,22 @@ for (const [engine, launcher] of [
       await page.getByRole('button', { name: 'Show all', exact: true }).click();
       await mosaic.waitFor();
       assert.equal(await mosaic.getByRole('button').count(), count);
+      await search.fill('Botanist');
+      await page.waitForURL(/q=Botanist/);
+      assert.equal(await mosaic.getByRole('button').count(), 1);
+      await mosaic.getByRole('button', { name: 'Negroni', exact: true }).click();
+      const recipeDialog = page.getByRole('dialog', { name: 'Negroni' });
+      await recipeDialog.getByText('1½ oz The Botanist gin').waitFor();
+      const recipeLink = recipeDialog.getByRole('link', { name: 'Anders Erickson — Negroni' });
+      assert.equal(await recipeLink.getAttribute('href'), 'https://youtu.be/lgy6vEX_hQg?t=92&is=4rx8PTNCY3JKyjeg');
+      await noOverflow(page, `${engine} recipe ${width}`);
+      if (width === 390 || width === 1280) await screenshot(page, `good-things-${engine}-${width}-recipe`);
+      await recipeDialog.getByRole('button', { name: 'Close details' }).click();
+      await search.fill('');
+      await page.getByRole('button', { name: 'tech', exact: true }).click();
+      await page.waitForURL(/tags=tech/);
+      assert.equal(await mosaic.getByRole('button').count(), 5);
+      await page.getByRole('button', { name: 'all', exact: true }).click();
       if (width === 390) await checkAppearance(page, engine);
       await context.close();
       console.log(`Good Things mosaic/list/details passed ${engine} at ${width}px`);
