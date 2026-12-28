@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import { paletteStylesheet } from '../styles/palette';
 import { systemScaleStylesheet } from '../../theme/system-scales';
 import { things } from '../good-things/good-things';
+import { calculateMosaicLayout } from '../components/mosaic/mosaic-layout';
 import Things from './good-things';
 import '../app.css';
 
@@ -42,14 +43,31 @@ function renderThings(path = '/good-things') {
 }
 
 describe('Good Things mosaic and text index', () => {
+  it('packs a bounded rectangle without gaps, overlap, or reordered top-left anchors', () => {
+    for (const count of [1, 4, 13, 69, 71, 100]) {
+      for (const [ratio, density] of [[1.4, 1.2], [1.9, 1.6], [2.4, 2]]) {
+        const layout = calculateMosaicLayout(count, ratio, density);
+        expect(layout.rectangles).toHaveLength(count);
+        const occupancy = new Uint8Array(layout.rows * layout.columns);
+        for (const rectangle of layout.rectangles) {
+          for (let y = rectangle.y; y < rectangle.y + rectangle.height; y++) {
+            for (let x = rectangle.x; x < rectangle.x + rectangle.width; x++) occupancy[y * layout.columns + x]++;
+          }
+        }
+        expect([...occupancy].every((cell) => cell === 1)).toBe(true);
+        expect(layout.areas.includes('.')).toBe(false);
+      }
+    }
+  });
+
   it.each([
-    [320, 10],
-    [375, 10],
-    [390, 10],
-    [430, 10],
-    [768, 12],
-    [1280, 14],
-    [1440, 14],
+    [320, 11],
+    [375, 11],
+    [390, 11],
+    [430, 11],
+    [768, 15],
+    [1280, 19],
+    [1440, 19],
   ])('fits %ipx with %i mosaic tracks without horizontal scrolling', async (width, columns) => {
     await page.viewport(width, 900);
     renderThings();
@@ -127,7 +145,7 @@ describe('Good Things mosaic and text index', () => {
   });
   it('searches the approved recipe ingredients and shows the recipe and source', async () => {
     renderThings('/good-things?q=Botanist');
-    expect(things).toHaveLength(69);
+    expect(things).toHaveLength(71);
     expect(new Set(things.map((thing) => thing.id)).size).toBe(things.length);
     await userEvent.click(screen.getByRole('button', { name: 'Negroni' }));
     const dialog = await screen.findByRole('dialog', { name: 'Negroni' });
@@ -141,5 +159,26 @@ describe('Good Things mosaic and text index', () => {
     expect(screen.getByRole('button', { name: 'Björk' })).toBeTruthy();
     await userEvent.fill(screen.getByRole('searchbox', { name: 'Search good things' }), 'bela fleck');
     await screen.findByRole('button', { name: 'Béla Fleck & the Flecktones' });
+  });
+  it('updates search immediately and synchronizes direct URLs and history navigation', async () => {
+    const router = renderThings('/good-things?tags=music&view=list&q=bj');
+    const search = screen.getByRole('searchbox', { name: 'Search good things' }) as HTMLInputElement;
+    expect(search.value).toBe('bj');
+    await userEvent.fill(search, 'bjork');
+    expect(search.value).toBe('bjork');
+    await screen.findByRole('button', { name: 'Björk' });
+    await userEvent.fill(search, '');
+    expect(search.value).toBe('');
+    await expect.poll(() => router.state.location.search).toBe('?tags=music&view=list');
+    await router.navigate('/good-things?tags=books&view=list&q=1984');
+    await expect.poll(() => search.value).toBe('1984');
+    await screen.findByRole('button', { name: '1984' });
+    await router.navigate(-1);
+    await expect.poll(() => search.value).toBe('');
+    expect(screen.getByRole('button', { name: 'music', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'List', pressed: true })).toBeTruthy();
+    await router.navigate(1);
+    await expect.poll(() => search.value).toBe('1984');
+    expect(screen.getByRole('button', { name: 'books', pressed: true })).toBeTruthy();
   });
 });

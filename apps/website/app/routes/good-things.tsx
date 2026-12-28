@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MetaFunction } from 'react-router';
-import { useSearchParams } from 'react-router';
+import { useNavigationType, useSearchParams } from 'react-router';
 import { Page } from '../components/page/page';
 import { FilterList } from '../components/filter-list/filter-list';
 import { Mosaic } from '../components/mosaic/mosaic';
@@ -20,12 +20,12 @@ const mosaicOrder = [
   'nomos-ahoi-neomatik-siren-blue',
   'el-yucateco-green-chile-habanero',
   'lochby-pocket-notebook',
-  'arturia-minifreak-49',
+  'crescent-lake',
   'adidas-samba-og',
   'phantom-tollbooth',
   'wall-e',
-  'new-york-mets',
-  'bjork',
+  'yamaha-yc88',
+  'spirited',
   'yeti-tumblers',
   'raycast',
   'subaru-impreza',
@@ -35,57 +35,59 @@ const mosaicOrder = [
   '1984',
   'sara-bareilles',
   'withnail-and-i',
-  'negroni',
+  'arturia-minifreak-49',
   'what-art-does',
-  'yamaha-yc88',
+  'readwise',
   'tears-for-fears',
-  'nyt-crossword',
+  'billy-joel',
   'the-beatles',
-  'tactile-turn-slim-switch-pen',
-  'crescent-lake',
-  'agents-of-good-roots',
+  'obsidian',
+  'negroni',
+  'good-strategy-bad-strategy',
   'politics-and-the-english-language',
   'breitling-superocean',
   'trakke-bannoch-pro',
   'bill-evans',
   'hitchhikers-guide',
-  'readwise',
+  'new-york-mets',
   'brad-mehldau',
   'simple-sabotage-field-manual',
   'shigeru-kawai-sk-3',
   'chemex-coffeemaker',
   'keith-jarrett',
-  'obsidian',
-  'spirited',
+  'tactile-turn-slim-switch-pen',
+  'bjork',
   'timex-snoopy-space-traveler',
   'miles-davis',
-  'almanack-of-naval-ravikant',
   'miles-davis-kind-of-blue',
+  'almanack-of-naval-ravikant',
   'raspberry-pi-5',
   'monty-python',
-  'depeche-mode',
+  'samsung-frame',
   'oh-crap-potty-training',
   'john-denver',
   'baseball-100',
-  'kef-speakers',
-  'bela-fleck-and-the-flecktones',
   'seiko-seikomatic-self-dater',
+  'bela-fleck-and-the-flecktones',
+  'kef-speakers',
   'mutemath',
-  'samsung-frame',
+  'depeche-mode',
   'beatles-bob-spitz',
   'radiohead',
-  'good-strategy-bad-strategy',
+  'agents-of-good-roots',
   'old-fashioned',
   'chris-thile',
   'wiim-amp',
   'timex-marlin-snoopy',
   'the-smiths',
-  'things-3',
+  'elton-john',
   'design-that-scales',
   'sting',
   'brahms-german-requiem',
   'cloudflare',
   'spinal-tap',
+  'nyt-crossword',
+  'things-3',
 ];
 
 function normalizeSearch(value: string) {
@@ -124,7 +126,7 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
     }
     closingRef.current = true;
     setClosing(true);
-    closeTimer.current = window.setTimeout(closeNow, 180);
+    closeTimer.current = window.setTimeout(closeNow, 220);
   }
 
   return (
@@ -143,7 +145,7 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
         dismiss();
       }}
       onAnimationEnd={(event) => {
-        if (event.target === dialog.current && closingRef.current) closeNow();
+        if (event.target === dialog.current && event.animationName === 'thing-detail-out' && !event.pseudoElement && closingRef.current) closeNow();
       }}
       onClick={(event) => {
         const element = dialog.current;
@@ -238,9 +240,24 @@ function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => void }) 
 
 export default function Things() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTags = searchParams.get('tags')?.split(',').filter(Boolean) ?? [];
-  const query = searchParams.get('q') ?? '';
-  const view = searchParams.get('view') === 'list' ? 'list' : 'mosaic';
+  const navigationType = useNavigationType();
+  const committedParams = searchParams.toString();
+  const [optimisticParams, setOptimisticParams] = useState<string | null>(null);
+  const pendingParams = useRef<string | null>(null);
+
+  // Router navigations can lag an input event. Keep controls immediate while
+  // the matching URL commits, and defer to external/back/forward navigation.
+  useEffect(() => {
+    if (navigationType !== 'REPLACE' || pendingParams.current === committedParams) {
+      pendingParams.current = null;
+      setOptimisticParams(null);
+    }
+  }, [committedParams, navigationType]);
+
+  const params = new URLSearchParams(optimisticParams ?? committedParams);
+  const activeTags = params.get('tags')?.split(',').filter(Boolean) ?? [];
+  const query = params.get('q') ?? '';
+  const view = params.get('view') === 'list' ? 'list' : 'mosaic';
   const [selected, setSelected] = useState<Thing | null>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const normalizedQuery = normalizeSearch(query.trim());
@@ -269,14 +286,14 @@ export default function Things() {
   });
 
   function updateParams(update: (params: URLSearchParams) => void) {
-    setSearchParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
-        update(next);
-        return next;
-      },
-      { replace: true, preventScrollReset: true },
-    );
+    const previous = pendingParams.current ?? committedParams;
+    const next = new URLSearchParams(previous);
+    update(next);
+    const value = next.toString();
+    if (value === previous) return;
+    pendingParams.current = value;
+    setOptimisticParams(value);
+    setSearchParams(next, { replace: true, preventScrollReset: true });
   }
 
   function toggleTag(tag: string) {

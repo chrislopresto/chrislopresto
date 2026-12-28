@@ -89,7 +89,7 @@ for (const [engine, launcher] of [
       const mosaic = page.getByRole('list', { name: 'Good Things mosaic' });
       await mosaic.waitFor();
       const count = await mosaic.getByRole('button').count();
-      assert.equal(count, 69);
+      assert.equal(count, 71);
       await noOverflow(page, `${engine} mosaic ${width}`);
       const hitAreas = await mosaic.getByRole('button').evaluateAll((buttons) =>
         buttons.map((button) => {
@@ -107,6 +107,7 @@ for (const [engine, launcher] of [
           .evaluateAll((images) => images.every((image) => getComputedStyle(image).objectFit === 'cover')),
         'Poster thumbnails crop tightly',
       );
+      assert.ok(new Set(hitAreas.map(([w, h]) => `${Math.round(w)}×${Math.round(h)}`)).size >= 3, 'The mosaic varies tile dimensions');
       const hero = await mosaic.boundingBox();
       assert.ok(hero.height <= 480, 'All things fit in one compact hero');
       if (width === 390 || width === 1440) {
@@ -181,7 +182,10 @@ for (const [engine, launcher] of [
       await page.getByRole('button', { name: 'Show all', exact: true }).click();
       await mosaic.waitFor();
       assert.equal(await mosaic.getByRole('button').count(), count);
+      await search.fill('bj');
+      assert.equal(await search.inputValue(), 'bj');
       await search.fill('bjork');
+      assert.equal(await search.inputValue(), 'bjork');
       await mosaic.getByRole('button', { name: 'Björk', exact: true }).waitFor();
       assert.equal(await mosaic.getByRole('button').count(), 1);
       await search.fill('bela fleck');
@@ -250,6 +254,15 @@ for (const [engine, launcher] of [
     await animatedDialog.getByRole('button', { name: 'Close details' }).click();
     await animatedDialog.waitFor({ state: 'hidden' });
     await animatedPage.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Björk');
+    await animatedPage.goto(base + '/good-things?tags=music&view=list&q=bjork');
+    await animatedPage.getByRole('button', { name: 'Björk', exact: true }).waitFor();
+    assert.equal(await animatedPage.getByRole('searchbox').inputValue(), 'bjork');
+    await animatedPage.goto(base + '/good-things?tags=books&view=list&q=1984');
+    await animatedPage.getByRole('button', { name: '1984', exact: true }).waitFor();
+    await animatedPage.goBack();
+    await animatedPage.getByRole('button', { name: 'Björk', exact: true }).waitFor();
+    await animatedPage.goForward();
+    await animatedPage.getByRole('button', { name: '1984', exact: true }).waitFor();
     await animatedContext.close();
   } finally {
     await browser.close();

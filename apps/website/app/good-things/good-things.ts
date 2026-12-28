@@ -25,11 +25,11 @@ import yetiTumblers from '../images/good-things/yeti-tumblers.webp';
 import subaruImpreza from '../images/good-things/subaru-impreza.webp';
 import cafeDuMonde from '../images/good-things/cafe-du-monde-coffee-chicory.jpg';
 import chemex from '../images/good-things/chemex-coffeemaker.jpg';
-import oldFashioned from '../images/good-things/old-fashioned.svg';
-import negroni from '../images/good-things/negroni.svg';
+import oldFashioned from '../images/good-things/old-fashioned.webp';
+import negroni from '../images/good-things/negroni.webp';
 import raycast from '../images/good-things/raycast.jpg';
 import things3 from '../images/good-things/things-3.png';
-import readwise from '../images/good-things/readwise.svg';
+import readwise from '../images/good-things/readwise.webp';
 import raspberryPi from '../images/good-things/raspberry-pi-5.jpg';
 import cloudflare from '../images/good-things/cloudflare.svg';
 
@@ -70,6 +70,9 @@ import navalAlmanack from '../images/good-things/almanack-of-naval-ravikant.webp
 import baseball100 from '../images/good-things/baseball-100.webp';
 import goodStrategy from '../images/good-things/good-strategy-bad-strategy.webp';
 import designScales from '../images/good-things/design-that-scales.webp';
+
+import billyJoel from '../images/good-things/billy-joel.webp';
+import eltonJohn from '../images/good-things/elton-john.webp';
 
 export type Thing = {
   id: string;
@@ -339,6 +342,13 @@ export const things: Thing[] = [
     image: oldFashioned,
     link: 'https://iba-world.com/iba-cocktail/old-fashioned/',
     tags: ['food'],
+    imageCredit: {
+      author: 'Erich Wagner (eventografie.de)',
+      source: 'https://commons.wikimedia.org/wiki/File:Whiskey_Old_Fashioned.jpg',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      note: 'Resized and converted to WebP; derivative photo remains CC BY-SA 4.0.',
+    },
   },
   {
     id: 'negroni',
@@ -352,6 +362,12 @@ export const things: Thing[] = [
     recipe: {
       ingredients: ['1½ oz The Botanist gin', '1 oz Cocchi sweet vermouth', '¾ oz Campari'],
       method: 'Stir with ice, strain into a rocks glass over fresh ice, and finish with expressed orange peel.',
+    },
+    imageCredit: {
+      author: 'Tommaso Ubezio / Unsplash',
+      source: 'https://unsplash.com/photos/a-negroni-cocktail-with-an-orange-slice-garnish-qpSoF5XcO9s',
+      license: 'Unsplash License',
+      licenseUrl: 'https://unsplash.com/license',
     },
   },
   {
@@ -375,11 +391,15 @@ export const things: Thing[] = [
   {
     id: 'readwise',
     name: 'Readwise',
-    mosaicCrop: { position: '50% 50%', zoom: 1.05 },
+    mosaicCrop: { position: '26% 50%' },
     description: 'Save highlights and revisit what you read.',
     image: readwise,
     link: 'https://readwise.io/',
     tags: ['tech'],
+    imageCredit: {
+      author: 'Readwise',
+      source: 'https://readwise.io/',
+    },
   },
   {
     id: 'raspberry-pi-5',
@@ -535,17 +555,13 @@ export const things: Thing[] = [
   {
     id: 'bjork',
     name: 'Björk',
-    mosaicCrop: { position: '50% 20%' },
     description: 'My all-time favorite.',
     image: bjork,
     link: 'https://www.bjork.com/',
     tags: ['music'],
     imageCredit: {
-      author: 'Paul Familetti',
-      source: 'https://commons.wikimedia.org/wiki/File:Bj%C3%B6rkCoachella.jpg',
-      license: 'CC BY 2.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
-      note: 'Resized and converted to WebP.',
+      author: 'Post album artwork / Björk official store',
+      source: 'https://shop.bjork.com/products/bjork-post',
     },
   },
   {
@@ -615,33 +631,25 @@ export const things: Thing[] = [
   {
     id: 'john-denver',
     name: 'John Denver',
-    mosaicCrop: { position: '50% 28%' },
     description: 'Songs full of warmth and open spaces.',
     image: johnDenver,
     link: 'https://johndenver.com/',
     tags: ['music'],
     imageCredit: {
-      author: 'John Mathew Smith / Kingkongphoto & www.celebrity-photos.com',
-      source: 'https://commons.wikimedia.org/wiki/File:John_Denver.jpg',
-      license: 'CC BY-SA 2.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
-      note: 'Resized and converted to WebP.',
+      author: 'John Denver official website',
+      source: 'https://johndenver.com/albums/rocky-mountain-high/',
     },
   },
   {
     id: 'bela-fleck-and-the-flecktones',
     name: 'Béla Fleck & the Flecktones',
-    mosaicCrop: { position: '48% 37%' },
     description: 'Banjo, bass, and genre-defying musicianship.',
     image: belaFleck,
     link: 'https://www.flecktones.com/',
     tags: ['music'],
     imageCredit: {
-      author: 'Carl Lender',
-      source: 'https://commons.wikimedia.org/wiki/File:B%C3%A9laFleckFlecktones.jpg',
-      license: 'CC BY-SA 3.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-      note: 'Resized and converted to WebP.',
+      author: 'Flight of the Cosmic Hippo album artwork / Béla Fleck official website',
+      source: 'https://www.belafleck.com/year/1991-best-contemporary-jazz-performance',
     },
   },
   {
@@ -684,12 +692,8 @@ export const things: Thing[] = [
     link: 'https://www.umusicpub.com/us/artists/the-smiths',
     tags: ['music'],
     imageCredit: {
-      author:
-        'Caligvla (Morrissey, CC BY 2.5), University of Salford Press Office (Johnny Marr, CC BY 2.0), luciane gomes (Andy Rourke, CC BY 2.0), Themaskedrhino (Mike Joyce, CC BY-SA 4.0); crops by AmaryllisGardener, January and FlaviusFerry; collage by PawełMM',
-      source: 'https://commons.wikimedia.org/wiki/File:Smiths_rockband_collage.jpg',
-      license: 'CC BY-SA 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-      note: 'Resized and converted to WebP.',
+      author: 'The Queen Is Dead album artwork / Rhino',
+      source: 'https://store.rhino.com/products/the-queen-is-dead-1lp',
     },
   },
   {
@@ -914,5 +918,23 @@ export const things: Thing[] = [
       author: 'Dan Mall / Rosenfeld Media',
       source: 'https://rosenfeldmedia.com/books/design-that-scales/',
     },
+  },
+  {
+    id: 'billy-joel',
+    name: 'Billy Joel',
+    description: 'Piano-driven songwriting.',
+    image: billyJoel,
+    link: 'https://www.billyjoel.com/',
+    tags: ['music'],
+    imageCredit: { author: 'The Stranger album artwork · Jim Haughton', source: 'https://www.billyjoel.com/music/stranger/' },
+  },
+  {
+    id: 'elton-john',
+    name: 'Elton John',
+    description: 'An extraordinary catalog of songs.',
+    image: eltonJohn,
+    link: 'https://www.eltonjohn.com/',
+    tags: ['music'],
+    imageCredit: { author: 'Goodbye Yellow Brick Road album artwork · Ian Beck', source: 'https://www.eltonjohn.com/stories/goodbye-yellow-brick-road-45' },
   },
 ];

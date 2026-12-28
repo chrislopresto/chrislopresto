@@ -1,5 +1,6 @@
 import { Children } from 'react';
 import type { CSSProperties, HTMLAttributes, MouseEventHandler } from 'react';
+import { calculateMosaicLayout } from './mosaic-layout';
 import './mosaic.css';
 
 type MosaicItemProps = {
@@ -15,7 +16,7 @@ type MosaicItemProps = {
 function Item({ name, image, category, index, position, zoom, onClick }: MosaicItemProps) {
   const crop = { '--mosaic-crop-position': position, '--mosaic-crop-zoom': zoom } as CSSProperties;
   return (
-    <li className="mosaic-item things-gallery-item" data-tag={category}>
+    <li className="mosaic-item things-gallery-item" data-tag={category} style={{ gridArea: `tile${index}` }}>
       <button
         className="mosaic-tile"
         type="button"
@@ -32,24 +33,20 @@ function Item({ name, image, category, index, position, zoom, onClick }: MosaicI
 
 function MosaicRoot({ className = '', children, style, ...props }: HTMLAttributes<HTMLUListElement>) {
   const count = Math.max(1, Children.count(children));
-  const grid = (ratio: number) => {
-    const columns = Math.ceil(Math.sqrt(count * ratio));
-    return [Math.min(count, columns), Math.ceil(count / columns)];
-  };
-  const [mobileColumns, mobileRows] = grid(1.4);
-  const [tabletColumns, tabletRows] = grid(1.9);
-  const [desktopColumns, desktopRows] = grid(2.7);
+  const mobile = calculateMosaicLayout(count, 1.4, 1.2);
+  const tablet = calculateMosaicLayout(count, 1.9, 1.6);
+  const desktop = calculateMosaicLayout(count, 2.4, 2);
   const sizing = {
     ...style,
-    '--mosaic-mobile-columns': mobileColumns,
-    '--mosaic-mobile-rows': mobileRows,
-    '--mosaic-mobile-last-span': mobileColumns * mobileRows - count + 1,
-    '--mosaic-tablet-columns': tabletColumns,
-    '--mosaic-tablet-rows': tabletRows,
-    '--mosaic-tablet-last-span': tabletColumns * tabletRows - count + 1,
-    '--mosaic-desktop-columns': desktopColumns,
-    '--mosaic-desktop-rows': desktopRows,
-    '--mosaic-desktop-last-span': desktopColumns * desktopRows - count + 1,
+    '--mosaic-mobile-columns': mobile.columns,
+    '--mosaic-mobile-rows': mobile.rows,
+    '--mosaic-mobile-areas': mobile.areas,
+    '--mosaic-tablet-columns': tablet.columns,
+    '--mosaic-tablet-rows': tablet.rows,
+    '--mosaic-tablet-areas': tablet.areas,
+    '--mosaic-desktop-columns': desktop.columns,
+    '--mosaic-desktop-rows': desktop.rows,
+    '--mosaic-desktop-areas': desktop.areas,
   } as CSSProperties;
 
   return (

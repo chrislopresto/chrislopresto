@@ -514,6 +514,8 @@
 /* The image detail opens like a closer view of the poster. Keep the dialog
    in the top layer during its short exit transition until focus can return. */
 .thing-detail[open] {
+  backface-visibility: hidden;
+  will-change: transform, opacity;
   animation: thing-detail-in 180ms ease-out both;
 }
 
@@ -521,12 +523,18 @@
   animation: thing-backdrop-in 180ms ease-out both;
 }
 
-.thing-detail[data-closing='true'] {
+.thing-detail[open][data-closing='true'] {
   animation: thing-detail-out 140ms ease-in both;
 }
 
-.thing-detail[data-closing='true']::backdrop {
+.thing-detail[open][data-closing='true']::backdrop {
   animation: thing-backdrop-out 140ms ease-in both;
+}
+
+.thing-detail[data-closing='true']:not([open]) {
+  opacity: 0;
+  visibility: hidden;
+  display: none;
 }
 
 @keyframes thing-detail-in {
