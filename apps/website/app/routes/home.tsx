@@ -182,10 +182,9 @@ export default function Index() {
               </h3>
               <BioMark kind="misc" />
               <p>
-                {first ? 'I grew' : 'Chris grew'} up as an oldest child in{' '}
-                <a href="https://delaware.gov/">Delaware</a>, the oldest state.{' '}
-                {first ? 'I live' : 'He lives'} within striking distance of New York City with {first ? 'my' : 'his'}{' '}
-                wife, daughter, and dog.
+                {first ? 'I grew' : 'Chris grew'} up as an oldest child in <a href="https://delaware.gov/">Delaware</a>,
+                the oldest state. {first ? 'I live' : 'He lives'} within striking distance of New York City with{' '}
+                {first ? 'my' : 'his'} wife, daughter, and dog.
               </p>
               <p>
                 {first ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a private
