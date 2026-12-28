@@ -772,6 +772,46 @@ try {
     }
     await context.close();
   }
+
+  // Art direction for the Music hero must remain readable from the narrowest
+  // phone to a wide desktop and switch to the panoramic asset only when docked
+  // desktop composition has enough room. Save a focused set of review images.
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1440, 900],
+  ]) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: 'light' });
+    await context.route(
+      /^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com|open\.spotify\.com|embed\.music\.apple\.com|w\.soundcloud\.com)\//,
+      (route) => route.abort(),
+    );
+    const page = await context.newPage();
+    await page.goto(base + '/music');
+    await checkLoaded(page);
+    const image = page.locator('.music-stage-portrait img');
+    await page.waitForFunction(() => document.querySelector('.music-stage-portrait img')?.naturalWidth > 0);
+    assert.match(
+      await image.evaluate((el) => el.currentSrc),
+      width >= 900 ? /music-stage-panorama-/ : /music-stage-muted-cropped-/,
+    );
+    await assertNoOverflow(page, '/music hero', width);
+    const photo = await geometry(page, '.music-stage-portrait');
+    const copy = await geometry(page, '.music-hero-copy');
+    if (width >= 900) {
+      assert.ok(copy.x + copy.width <= photo.x + photo.width * 0.4, 'Intro stays in the panorama’s negative space');
+      assert.ok(copy.y >= photo.y && copy.y + copy.height <= photo.y + photo.height, 'Intro fits inside photograph');
+    } else if (width < 768) {
+      assert.ok(copy.y + copy.height <= photo.y, 'Mobile text and image must not overlap');
+    } else {
+      assert.ok(copy.x + copy.width <= photo.x, 'Tablet text and image must not overlap');
+    }
+    await screenshot(page, `music-hero-${width}x${height}`);
+    console.log(`Music hero art direction passed at ${width}×${height}.`);
+    await context.close();
+  }
 } finally {
   await browser.close();
 }
