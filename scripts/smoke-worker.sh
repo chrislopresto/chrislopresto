@@ -31,6 +31,7 @@ curl --silent --show-error --fail "$base$asset" > /dev/null
 status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$base/this-route-does-not-exist")
 [[ "$status" = 404 ]]
 echo 'Worker smoke checks passed.'
+pnpm --filter @chrislopresto/website exec node scripts/storybook-appearance-smoke.mjs "$base"
 pnpm --filter @chrislopresto/website exec node scripts/command-subsections-smoke.mjs "$base"
 pnpm --filter @chrislopresto/website exec node scripts/webkit-motion-smoke.mjs "$base"
 pnpm --filter @chrislopresto/website exec node scripts/responsive-smoke.mjs "$base"

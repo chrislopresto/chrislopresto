@@ -4,7 +4,7 @@ import { Collapsible } from '@base-ui/react/collapsible';
 import { RiArrowDownSLine, RiCheckLine, RiPauseLine, RiPlayLine } from '@remixicon/react';
 import { DotIcon } from './dot-icon/dot-icon';
 import { motionPreferences, useMotionPreference, type MotionPreference } from '../styles/motion-preference';
-import { useColorMode } from '../styles/color-mode';
+import { colorModeLabels as modeLabels, useColorMode } from '../styles/color-mode';
 import { DEFAULT_PALETTE, paletteIds, palettes, primitiveColors, usePalette } from '../styles/palette';
 
 const subscribe = () => () => {};
@@ -18,7 +18,6 @@ const palettePairs = {
   blackwhite: [primitiveColors.black, primitiveColors.white],
 } as const;
 
-const modeLabels = { light: 'Light', dark: 'Dark', system: 'System' } as const;
 const modeIcons = { light: 'sun', dark: 'moon', system: 'system' } as const;
 
 const motionLabels = { system: 'System', reduced: 'Reduced', on: 'On' } as const;

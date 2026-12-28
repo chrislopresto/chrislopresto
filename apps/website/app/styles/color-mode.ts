@@ -1,15 +1,19 @@
 import { atomWithStorage, RESET } from 'jotai/utils';
 import { useAtom } from 'jotai';
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useContext, useEffect, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
+import { AppearancePreviewContext } from './appearance-preview-context';
 
-type ColorMode = 'light' | 'dark';
+export type ColorMode = 'light' | 'dark';
+export const colorModeLabels = { light: 'Light', dark: 'Dark', system: 'System' } as const;
+export type ColorModePreference = keyof typeof colorModeLabels;
+export const colorModePreferences = Object.keys(colorModeLabels) as ColorModePreference[];
 export const COLOR_MODE_KEY = '@chrislopresto/website/colorScheme';
 export const PREFERS_DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 
 export type UseColorModeResult = {
   colorMode: ColorMode;
-  preference: ColorMode | 'system';
+  preference: ColorModePreference;
   toggle: () => void;
   setLight: () => void;
   setDark: () => void;
@@ -39,16 +43,21 @@ let activeThemeTransition: ViewTransition | undefined;
 
 export function useColorMode(): UseColorModeResult {
   const [preferredColorMode, setPreferredColorMode] = useAtom(preferredColorModeAtom);
+  const preview = useContext(AppearancePreviewContext);
 
   const systemColorMode = useSyncExternalStore<ColorMode>(
     subscribeToSystemColorScheme,
     getSystemColorMode,
     getColorModeServerSnapshot,
   );
-  const resolvedColorMode = preferredColorMode ?? systemColorMode;
+  const resolvedColorMode = preview?.mode ?? preferredColorMode ?? systemColorMode;
 
   const applyPreference = useCallback(
     (preference: ColorMode | typeof RESET) => {
+      if (preview) {
+        preview.setMode(preference === RESET ? 'system' : preference);
+        return;
+      }
       const id = ++themeRequest;
       const root = document.documentElement;
       const nextMode = preference === RESET ? getSystemColorMode() : preference;
@@ -88,7 +97,7 @@ export function useColorMode(): UseColorModeResult {
         commit();
       }
     },
-    [setPreferredColorMode],
+    [preview, setPreferredColorMode],
   );
   const matchSystem = useCallback(() => applyPreference(RESET), [applyPreference]);
   const setLight = useCallback(() => applyPreference('light'), [applyPreference]);
@@ -99,12 +108,12 @@ export function useColorMode(): UseColorModeResult {
   );
 
   useEffect(() => {
-    if (resolvedColorMode) document.documentElement.setAttribute('data-color-mode', resolvedColorMode);
-  }, [resolvedColorMode]);
+    if (!preview && resolvedColorMode) document.documentElement.setAttribute('data-color-mode', resolvedColorMode);
+  }, [preview, resolvedColorMode]);
 
   return {
     colorMode: resolvedColorMode,
-    preference: preferredColorMode ?? 'system',
+    preference: preview?.preference ?? preferredColorMode ?? 'system',
     toggle,
     setLight,
     setDark,

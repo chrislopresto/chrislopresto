@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { chromium, webkit } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const base = process.argv[2] ?? 'http://127.0.0.1:8787';
+const screenshotDir = process.env.RESPONSIVE_SCREENSHOT_DIR;
+const palettes = {
+  teal: { light: '#FCF0F4', dark: '#103B39' },
+  turquoise: { light: '#E5F8F0', dark: '#0C3036' },
+  sage: { light: '#F0F3EA', dark: '#202D23' },
+  blackwhite: { light: '#FFFDF8', dark: '#121413' },
+};
+
+const storyId = 'components-heading--showcase';
+const docsId = 'foundations-system-scales--docs';
+
+function iframeUrl(id, mode, palette, viewMode = 'story') {
+  return base + `/storybook/iframe.html?id=${id}&viewMode=${viewMode}&globals=colorMode:${mode};palette:${palette}`;
+}
+
+async function assertAppearance(root, mode, palette, expectedBg) {
+  const html = root.locator('html');
+  await root.locator(`html[data-color-mode="${mode}"][data-palette="${palette}"]`).waitFor({ state: 'attached' });
+  const colors = await html.evaluate((el, hex) => {
+    const doc = el.ownerDocument;
+    const sample = doc.createElement('span');
+    sample.style.color = hex;
+    doc.body.append(sample);
+    const expected = doc.defaultView.getComputedStyle(sample).color;
+    sample.remove();
+    const computed = doc.defaultView.getComputedStyle(el);
+    return { expected, background: computed.backgroundColor, scheme: computed.colorScheme };
+  }, expectedBg);
+  assert.equal(colors.background, colors.expected, `${palette}/${mode} background`);
+  assert.equal(colors.scheme, mode);
+}
+
+async function screenshot(page, name) {
+  if (!screenshotDir) return;
+  await mkdir(screenshotDir, { recursive: true });
+  await page.screenshot({ path: join(screenshotDir, name + '.png') });
+}
+
+for (const type of [chromium, webkit]) {
+  const browser = await type.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    // Exercise actual preview CSS, not a duplicate Storybook theme.
+    for (const [palette, colors] of Object.entries(palettes)) {
+      for (const mode of ['light', 'dark']) {
+        await page.goto(iframeUrl(storyId, mode, palette));
+        await assertAppearance(page, mode, palette, colors[mode]);
+        await page.getByText('Recordings', { exact: true }).first().waitFor();
+        await page.goto(iframeUrl(docsId, mode, palette, 'docs'));
+        await page.locator('.system-scales').waitFor();
+        await assertAppearance(page, mode, palette, colors[mode]);
+        const docsColors = await page.locator('.system-scales').evaluate((el) => {
+          const win = el.ownerDocument.defaultView;
+          return {
+            actual: win.getComputedStyle(el).backgroundColor,
+            root: win.getComputedStyle(el.ownerDocument.documentElement).backgroundColor,
+          };
+        });
+        assert.equal(docsColors.actual, docsColors.root);
+      }
+    }
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(iframeUrl(docsId, 'system', 'teal', 'docs'));
+    await assertAppearance(page, 'light', 'teal', palettes.teal.light);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await assertAppearance(page, 'dark', 'teal', palettes.teal.dark);
+
+    // Site hooks in an interactive story must not override toolbar globals or
+    // mutate the real site's saved preference.
+    await page.evaluate(() => {
+      localStorage.setItem('@chrislopresto/website/colorScheme', JSON.stringify('light'));
+      localStorage.setItem('@chrislopresto/website/palette', JSON.stringify('blackwhite'));
+    });
+    await page.goto(iframeUrl('components-mobilenav--example', 'dark', 'sage'));
+    await assertAppearance(page, 'dark', 'sage', palettes.sage.dark);
+    await page.getByRole('button', { name: 'Dark mode', exact: true }).waitFor();
+    assert.equal(
+      await page.getByRole('button', { name: 'Dark mode', exact: true }).getAttribute('aria-pressed'),
+      'true',
+    );
+    assert.equal(
+      await page.getByRole('button', { name: 'Sage + Gold palette', exact: true }).getAttribute('aria-pressed'),
+      'true',
+    );
+    assert.equal(
+      await page.evaluate(() => JSON.parse(localStorage.getItem('@chrislopresto/website/palette'))),
+      'blackwhite',
+    );
+
+    // Manager toolbar controls must operate independently and persist on docs.
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(base + '/storybook/?path=/story/' + storyId);
+    const frame = page.frameLocator('#storybook-preview-iframe');
+    await assertAppearance(frame, 'light', 'turquoise', palettes.turquoise.light);
+    await page
+      .getByRole('button', { name: /^(Color mode|System)$/i })
+      .first()
+      .click();
+    await page.getByText('Dark', { exact: true }).last().click();
+    await assertAppearance(frame, 'dark', 'turquoise', palettes.turquoise.dark);
+    await page
+      .getByRole('button', { name: /^(Color palette|Turquoise \+ Mint)$/i })
+      .first()
+      .click();
+    await page.getByText('Sage + Gold', { exact: true }).last().click();
+    await assertAppearance(frame, 'dark', 'sage', palettes.sage.dark);
+    await screenshot(page, 'storybook-toolbar-' + type.name());
+    const colorGlobals = new URL(page.url()).searchParams.get('globals');
+    assert.match(colorGlobals ?? '', /colorMode:dark/);
+    assert.match(colorGlobals ?? '', /palette:sage/);
+    await page.goto(base + '/storybook/?path=/docs/' + docsId + '&globals=' + encodeURIComponent(colorGlobals));
+    await assertAppearance(frame, 'dark', 'sage', palettes.sage.dark);
+    await frame.locator('.system-scales').waitFor();
+    await screenshot(page, 'storybook-docs-appearance-' + type.name());
+    console.log(
+      `${type.name()} Storybook appearance: 8 canvas and docs combinations, live system mode, toolbar and isolated preferences passed.`,
+    );
+  } finally {
+    await browser.close();
+  }
+}
