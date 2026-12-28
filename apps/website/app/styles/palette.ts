@@ -1,6 +1,7 @@
 import { useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
+import { AppearancePreviewContext } from './appearance-preview-context';
 
 export const PALETTE_KEY = '@chrislopresto/website/palette';
 
@@ -203,11 +204,12 @@ const paletteAtom = atomWithStorage<Palette>(PALETTE_KEY, DEFAULT_PALETTE, undef
 
 export function usePalette() {
   const [stored, setPalette] = useAtom(paletteAtom);
-  const palette = paletteIds.includes(stored) ? stored : DEFAULT_PALETTE;
+  const preview = useContext(AppearancePreviewContext);
+  const palette = preview?.palette ?? (paletteIds.includes(stored) ? stored : DEFAULT_PALETTE);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-palette', palette);
-  }, [palette]);
+    if (!preview) document.documentElement.setAttribute('data-palette', palette);
+  }, [palette, preview]);
 
-  return { palette, setPalette };
+  return { palette, setPalette: preview?.setPalette ?? setPalette };
 }

@@ -1,5 +1,5 @@
 import type { Preview, Decorator } from '@storybook/react-vite';
-import { withThemeByDataAttribute } from '@storybook/addon-themes';
+import { createElement } from 'react';
 import './storybook-preview.css';
 import '../app/app.css';
 import '../app/styles/motion-preference.css';
@@ -7,7 +7,8 @@ import '../app/styles/site-motion.css';
 import '../app/fonts';
 import { paletteStylesheet } from '../app/styles/palette';
 import { systemScaleStylesheet } from '../theme/system-scales';
-import { storybookAddonThemes as themes } from './color-modes';
+import { appearanceGlobalTypes, initialAppearance, normalizeAppearance } from './color-modes';
+import { AppearanceBoundary, AppearanceDocsContainer } from './appearance';
 
 if (typeof document !== 'undefined' && !document.getElementById('site-system-tokens')) {
   const style = document.createElement('style');
@@ -17,7 +18,10 @@ if (typeof document !== 'undefined' && !document.getElementById('site-system-tok
 }
 
 const preview: Preview = {
+  globalTypes: appearanceGlobalTypes,
+  initialGlobals: initialAppearance,
   parameters: {
+    docs: { container: AppearanceDocsContainer },
     actions: { argTypesRegex: '^on[A-Z].*' },
     controls: {
       matchers: {
@@ -31,9 +35,9 @@ const preview: Preview = {
 export default preview;
 
 export const decorators: Decorator[] = [
-  withThemeByDataAttribute({
-    themes,
-    defaultTheme: 'light',
-    attributeName: 'data-color-mode',
-  }),
+  (Story, context) =>
+    createElement(AppearanceBoundary, {
+      appearance: normalizeAppearance(context.globals),
+      children: createElement(Story),
+    }),
 ];
