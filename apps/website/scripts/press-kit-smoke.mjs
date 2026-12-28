@@ -104,7 +104,9 @@ try {
       await page.waitForFunction(() => {
         const canvas = document.querySelector('.portrait-tuner-registration');
         const ctx = canvas?.getContext('2d');
-        return ctx && ctx.getImageData(0, 0, canvas.width, canvas.height).data.some((byte, i) => i % 4 === 3 && byte > 0);
+        return (
+          ctx && ctx.getImageData(0, 0, canvas.width, canvas.height).data.some((byte, i) => i % 4 === 3 && byte > 0)
+        );
       });
       await page.getByRole('slider', { name: /Contour smoothing/ }).press('End');
       await page.getByRole('button', { name: 'Copy settings' }).click();
@@ -119,7 +121,12 @@ try {
       await page.getByRole('combobox', { name: 'Preview palette' }).selectOption('turquoise');
       await page.getByRole('combobox', { name: 'Card', exact: true }).selectOption('home');
       await page.locator('.portrait-tuner-preview').scrollIntoViewIfNeeded();
-      if (screenshots) await page.screenshot({ path: screenshots + '/portrait-tuner-' + width + '.png', fullPage: true, animations: 'disabled' });
+      if (screenshots)
+        await page.screenshot({
+          path: screenshots + '/portrait-tuner-' + width + '.png',
+          fullPage: true,
+          animations: 'disabled',
+        });
       await page.getByRole('button', { name: 'Open navigation menu' }).click();
       const tunerDrawer = page.getByRole('dialog');
       await tunerDrawer.waitFor();

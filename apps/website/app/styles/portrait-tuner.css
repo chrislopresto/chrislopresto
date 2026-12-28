@@ -72,17 +72,22 @@
 .portrait-tuner-natural {
   mix-blend-mode: multiply;
   opacity: var(--portrait-detail);
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+  mask-image:
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
     linear-gradient(to bottom, transparent, #000 8%, #000);
   mask-composite: intersect;
 }
 .portrait-tuner-dots {
   mix-blend-mode: multiply;
   opacity: var(--portrait-ink);
-  mask-image: radial-gradient(circle, #000 var(--portrait-dot), transparent var(--portrait-dot-feather)),
+  mask-image:
+    radial-gradient(circle, #000 var(--portrait-dot), transparent var(--portrait-dot-feather)),
     linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
     linear-gradient(to bottom, transparent, #000 8%, #000);
-  mask-size: var(--portrait-grid) var(--portrait-grid), 100% 100%, 100% 100%;
+  mask-size:
+    var(--portrait-grid) var(--portrait-grid),
+    100% 100%,
+    100% 100%;
   mask-repeat: repeat, no-repeat, no-repeat;
   mask-composite: intersect;
 }
@@ -159,7 +164,10 @@
   justify-content: space-between;
   gap: var(--site-spacing-sm);
 }
-.portrait-tuner-range output { font-variant-numeric: tabular-nums; color: var(--site-muted); }
+.portrait-tuner-range output {
+  font-variant-numeric: tabular-nums;
+  color: var(--site-muted);
+}
 .portrait-tuner-range input {
   display: block;
   width: 100%;
@@ -170,12 +178,25 @@
   display: grid;
   gap: var(--site-spacing-xs);
 }
-.portrait-tuner-copy pre { overflow: auto; font-size: var(--site-type-small); }
-.portrait-tuner-copy [role='status'] { color: var(--site-muted); font-size: var(--site-type-small); }
+.portrait-tuner-copy pre {
+  overflow: auto;
+  font-size: var(--site-type-small);
+}
+.portrait-tuner-copy [role='status'] {
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+}
 @media (min-width: 34rem) {
-  .portrait-tuner-options { grid-template-columns: 1fr 1fr; }
+  .portrait-tuner-options {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 @media (min-width: 64rem) {
-  .portrait-tuner-layout { grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr); }
-  .portrait-tuner-preview-shell { position: sticky; top: 6.5rem; }
+  .portrait-tuner-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr);
+  }
+  .portrait-tuner-preview-shell {
+    position: sticky;
+    top: 6.5rem;
+  }
 }

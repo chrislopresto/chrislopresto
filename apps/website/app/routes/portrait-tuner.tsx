@@ -25,10 +25,50 @@ type Treatment = {
 };
 
 const presets = {
-  Natural: { detail: 100, ink: 0, spacing: 4, dotSize: 0.9, registration: 'off', offset: 6, registrationOpacity: 70, smoothing: 4, threshold: 237 },
-  'Subtle print': { detail: 96, ink: 34, spacing: 4, dotSize: 0.9, registration: 'off', offset: 6, registrationOpacity: 70, smoothing: 4, threshold: 237 },
-  'Coarse dots': { detail: 64, ink: 95, spacing: 7, dotSize: 2.2, registration: 'off', offset: 6, registrationOpacity: 70, smoothing: 4, threshold: 237 },
-  Registration: { detail: 82, ink: 70, spacing: 6, dotSize: 1.7, registration: 'color', offset: 7, registrationOpacity: 72, smoothing: 5, threshold: 237 },
+  Natural: {
+    detail: 100,
+    ink: 0,
+    spacing: 4,
+    dotSize: 0.9,
+    registration: 'off',
+    offset: 6,
+    registrationOpacity: 70,
+    smoothing: 4,
+    threshold: 237,
+  },
+  'Subtle print': {
+    detail: 96,
+    ink: 34,
+    spacing: 4,
+    dotSize: 0.9,
+    registration: 'off',
+    offset: 6,
+    registrationOpacity: 70,
+    smoothing: 4,
+    threshold: 237,
+  },
+  'Coarse dots': {
+    detail: 64,
+    ink: 95,
+    spacing: 7,
+    dotSize: 2.2,
+    registration: 'off',
+    offset: 6,
+    registrationOpacity: 70,
+    smoothing: 4,
+    threshold: 237,
+  },
+  Registration: {
+    detail: 82,
+    ink: 70,
+    spacing: 6,
+    dotSize: 1.7,
+    registration: 'color',
+    offset: 7,
+    registrationOpacity: 72,
+    smoothing: 5,
+    threshold: 237,
+  },
 } satisfies Record<string, Treatment>;
 
 const WIDTH = 275;
@@ -96,12 +136,21 @@ function silhouette(image: HTMLImageElement, threshold: number, smoothing: numbe
     const x1 = Math.min(WIDTH, x + radius + 1);
     const y0 = Math.max(0, y - radius);
     const y1 = Math.min(HEIGHT, y + radius + 1);
-    const sum = integral[y1 * stride + x1] - integral[y0 * stride + x1] - integral[y1 * stride + x0] + integral[y0 * stride + x0];
+    const sum =
+      integral[y1 * stride + x1] - integral[y0 * stride + x1] - integral[y1 * stride + x0] + integral[y0 * stride + x0];
     return sum / ((x1 - x0) * (y1 - y0)) > 0.51 ? 1 : 0;
   });
 }
 
-function RegistrationContour({ image, treatment, palette }: { image: HTMLImageElement | null; treatment: Treatment; palette: Palette }) {
+function RegistrationContour({
+  image,
+  treatment,
+  palette,
+}: {
+  image: HTMLImageElement | null;
+  treatment: Treatment;
+  palette: Palette;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const { registration, offset, registrationOpacity, smoothing, threshold } = treatment;
   useEffect(() => {
@@ -112,9 +161,10 @@ function RegistrationContour({ image, treatment, palette }: { image: HTMLImageEl
     const mask = silhouette(image, threshold, smoothing);
     const output = ctx.createImageData(WIDTH, HEIGHT);
     const step = Math.max(1, Math.round(offset / 2));
-    const colors = registration === 'color'
-      ? [primitiveColors.turquoise, primitiveColors.pink, primitiveColors.gold]
-      : [palettes[palette].light.ink];
+    const colors =
+      registration === 'color'
+        ? [primitiveColors.turquoise, primitiveColors.pink, primitiveColors.gold]
+        : [palettes[palette].light.ink];
     const rgb = colors.map((hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)));
     function present(x: number, y: number) {
       return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT && mask[y * WIDTH + x];
@@ -129,7 +179,7 @@ function RegistrationContour({ image, treatment, palette }: { image: HTMLImageEl
             color = rgb[0];
         } else {
           for (let layer = 0; layer < rgb.length; layer++) {
-            const distance = Math.max(1, Math.round(step * (layer + 1) / rgb.length));
+            const distance = Math.max(1, Math.round((step * (layer + 1)) / rgb.length));
             if (present(x - distance, y - distance)) {
               color = rgb[layer];
               break;
@@ -144,14 +194,45 @@ function RegistrationContour({ image, treatment, palette }: { image: HTMLImageEl
     }
     ctx.putImageData(output, 0, 0);
   }, [image, palette, registration, offset, registrationOpacity, smoothing, threshold]);
-  return <canvas aria-hidden="true" className="portrait-tuner-registration" ref={canvas} width={WIDTH} height={HEIGHT} />;
+  return (
+    <canvas aria-hidden="true" className="portrait-tuner-registration" ref={canvas} width={WIDTH} height={HEIGHT} />
+  );
 }
 
-function Range({ label, value, min, max, step = 1, suffix = '', onChange }: { label: string; value: number; min: number; max: number; step?: number; suffix?: string; onChange: (value: number) => void }) {
+function Range({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  suffix = '',
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  suffix?: string;
+  onChange: (value: number) => void;
+}) {
   return (
     <label className="portrait-tuner-range">
-      <span>{label}<output>{value}{suffix}</output></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+      <span>
+        {label}
+        <output>
+          {value}
+          {suffix}
+        </output>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
     </label>
   );
 }
@@ -169,7 +250,9 @@ export default function PortraitTuner() {
     const asset = new Image();
     asset.onload = () => setImage(asset);
     asset.src = portrait;
-    return () => { asset.onload = null; };
+    return () => {
+      asset.onload = null;
+    };
   }, []);
 
   const settings = { palette, page, ...treatment };
@@ -180,13 +263,16 @@ export default function PortraitTuner() {
     '--portrait-ink': treatment.ink / 100,
     '--portrait-grid': grid + 'cqw',
     '--portrait-dot': dot + 'cqw',
-    '--portrait-dot-feather': (dot + 0.0375) + 'cqw',
+    '--portrait-dot-feather': dot + 0.0375 + 'cqw',
   } as CSSProperties;
 
   return (
     <Page className="portrait-tuner">
       <Page.Header title="Portrait tuner">
-        <p>Fine-tune the print treatment directly on your original portrait. This is an unlisted design study. Anyone with its URL can access it.</p>
+        <p>
+          Fine-tune the print treatment directly on your original portrait. This is an unlisted design study. Anyone
+          with its URL can access it.
+        </p>
         <a href="/press-kit">Back to press kit</a>
       </Page.Header>
       <Page.Section aria-label="Live card preview" className="portrait-tuner-layout">
@@ -194,11 +280,25 @@ export default function PortraitTuner() {
           <div className="portrait-tuner-preview" data-palette={palette} data-color-mode="light" style={style}>
             <div className="portrait-tuner-preview-copy">
               <Wordmark variant="name-registration" />
-              <p>{page === 'home' ? <>Engineering leader.<br />Musician.</> : 'Deep thoughts... allegedly'}</p>
+              <p>
+                {page === 'home' ? (
+                  <>
+                    Engineering leader.
+                    <br />
+                    Musician.
+                  </>
+                ) : (
+                  'Deep thoughts... allegedly'
+                )}
+              </p>
             </div>
             <div className="portrait-tuner-subject">
               <RegistrationContour image={image} treatment={treatment} palette={palette} />
-              <img className="portrait-tuner-natural" src={portrait} alt="Original monochrome portrait of Chris LoPresto" />
+              <img
+                className="portrait-tuner-natural"
+                src={portrait}
+                alt="Original monochrome portrait of Chris LoPresto"
+              />
               <img className="portrait-tuner-dots" src={portrait} alt="" aria-hidden="true" />
             </div>
           </div>
@@ -206,48 +306,155 @@ export default function PortraitTuner() {
         </div>
         <div className="portrait-tuner-controls">
           <div className="portrait-tuner-options">
-            <label>Palette<Select value={palette} aria-label="Preview palette" onChange={(event) => setPalette(event.target.value as Palette)}>
-              {Object.entries(palettes).map(([id, value]) => <option key={id} value={id}>{value.label}</option>)}
-            </Select></label>
-            <label>Card<Select value={page} aria-label="Card" onChange={(event) => setPage(event.target.value as 'home' | 'thoughts')}>
-              <option value="home">Home</option><option value="thoughts">Thoughts</option>
-            </Select></label>
+            <label>
+              Palette
+              <Select
+                value={palette}
+                aria-label="Preview palette"
+                onChange={(event) => setPalette(event.target.value as Palette)}
+              >
+                {Object.entries(palettes).map(([id, value]) => (
+                  <option key={id} value={id}>
+                    {value.label}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label>
+              Card
+              <Select
+                value={page}
+                aria-label="Card"
+                onChange={(event) => setPage(event.target.value as 'home' | 'thoughts')}
+              >
+                <option value="home">Home</option>
+                <option value="thoughts">Thoughts</option>
+              </Select>
+            </label>
           </div>
           <fieldset>
             <legend>Presets</legend>
             <div className="portrait-tuner-presets">
               {Object.entries(presets).map(([name, values]) => (
-                <button type="button" key={name} className="portrait-tuner-button" aria-pressed={JSON.stringify(values) === JSON.stringify(treatment)} onClick={() => setTreatment(values)}>{name}</button>
+                <button
+                  type="button"
+                  key={name}
+                  className="portrait-tuner-button"
+                  aria-pressed={JSON.stringify(values) === JSON.stringify(treatment)}
+                  onClick={() => setTreatment(values)}
+                >
+                  {name}
+                </button>
               ))}
             </div>
           </fieldset>
           <fieldset>
             <legend>Photographic print</legend>
-            <Range label="Photo detail" value={treatment.detail} min={0} max={100} suffix="%" onChange={(value) => update('detail', value)} />
-            <Range label="Dot ink" value={treatment.ink} min={0} max={100} suffix="%" onChange={(value) => update('ink', value)} />
-            <Range label="Dot grid spacing" value={treatment.spacing} min={2} max={16} suffix=" px" onChange={(value) => update('spacing', value)} />
-            <Range label="Dot radius" value={treatment.dotSize} min={0.3} max={5} step={0.1} suffix=" px" onChange={(value) => update('dotSize', value)} />
+            <Range
+              label="Photo detail"
+              value={treatment.detail}
+              min={0}
+              max={100}
+              suffix="%"
+              onChange={(value) => update('detail', value)}
+            />
+            <Range
+              label="Dot ink"
+              value={treatment.ink}
+              min={0}
+              max={100}
+              suffix="%"
+              onChange={(value) => update('ink', value)}
+            />
+            <Range
+              label="Dot grid spacing"
+              value={treatment.spacing}
+              min={2}
+              max={16}
+              suffix=" px"
+              onChange={(value) => update('spacing', value)}
+            />
+            <Range
+              label="Dot radius"
+              value={treatment.dotSize}
+              min={0.3}
+              max={5}
+              step={0.1}
+              suffix=" px"
+              onChange={(value) => update('dotSize', value)}
+            />
           </fieldset>
           <fieldset>
             <legend>Contour registration</legend>
-            <label className="portrait-tuner-registration-select">Treatment<Select aria-label="Registration treatment" value={treatment.registration} onChange={(event) => update('registration', event.target.value as Treatment['registration'])}>
-              <option value="off">Off</option><option value="color">Color registration</option><option value="ink">Ink contour</option>
-            </Select></label>
-            {treatment.registration !== 'off' && <>
-              <Range label="Offset" value={treatment.offset} min={2} max={24} suffix=" px" onChange={(value) => update('offset', value)} />
-              <Range label="Registration opacity" value={treatment.registrationOpacity} min={10} max={100} suffix="%" onChange={(value) => update('registrationOpacity', value)} />
-              <Range label="Contour smoothing" value={treatment.smoothing} min={0} max={20} suffix=" px" onChange={(value) => update('smoothing', value)} />
-              <Range label="Paper threshold" value={treatment.threshold} min={190} max={250} onChange={(value) => update('threshold', value)} />
-            </>}
+            <label className="portrait-tuner-registration-select">
+              Treatment
+              <Select
+                aria-label="Registration treatment"
+                value={treatment.registration}
+                onChange={(event) => update('registration', event.target.value as Treatment['registration'])}
+              >
+                <option value="off">Off</option>
+                <option value="color">Color registration</option>
+                <option value="ink">Ink contour</option>
+              </Select>
+            </label>
+            {treatment.registration !== 'off' && (
+              <>
+                <Range
+                  label="Offset"
+                  value={treatment.offset}
+                  min={2}
+                  max={24}
+                  suffix=" px"
+                  onChange={(value) => update('offset', value)}
+                />
+                <Range
+                  label="Registration opacity"
+                  value={treatment.registrationOpacity}
+                  min={10}
+                  max={100}
+                  suffix="%"
+                  onChange={(value) => update('registrationOpacity', value)}
+                />
+                <Range
+                  label="Contour smoothing"
+                  value={treatment.smoothing}
+                  min={0}
+                  max={20}
+                  suffix=" px"
+                  onChange={(value) => update('smoothing', value)}
+                />
+                <Range
+                  label="Paper threshold"
+                  value={treatment.threshold}
+                  min={190}
+                  max={250}
+                  onChange={(value) => update('threshold', value)}
+                />
+              </>
+            )}
             <p>Higher smoothing rounds off fine hair spikes. The contour stays outside the photograph.</p>
           </fieldset>
           <div className="portrait-tuner-copy">
-            <button type="button" className="portrait-tuner-button" onClick={async () => {
-              try { await navigator.clipboard.writeText(JSON.stringify(settings, null, 2)); setStatus('Settings copied.'); }
-              catch { setStatus('Select the settings below and copy them.'); }
-            }}>Copy settings</button>
+            <button
+              type="button"
+              className="portrait-tuner-button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(JSON.stringify(settings, null, 2));
+                  setStatus('Settings copied.');
+                } catch {
+                  setStatus('Select the settings below and copy them.');
+                }
+              }}
+            >
+              Copy settings
+            </button>
             <span role="status">{status}</span>
-            <details><summary>View settings</summary><pre>{JSON.stringify(settings, null, 2)}</pre></details>
+            <details>
+              <summary>View settings</summary>
+              <pre>{JSON.stringify(settings, null, 2)}</pre>
+            </details>
           </div>
         </div>
       </Page.Section>
