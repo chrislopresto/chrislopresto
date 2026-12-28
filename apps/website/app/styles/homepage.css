@@ -77,6 +77,7 @@
     4px 4px 0 var(--site-color-pink);
 }
 .home-primary-section > h2,
+.home-bio-header h2,
 .home-bio-content h3 {
   display: flex;
   align-items: center;
@@ -85,17 +86,124 @@
   font-family: var(--site-font-heading);
   margin: 0 0 var(--site-spacing-sm);
 }
-.home-primary-section > h2 {
+.home-primary-section > h2,
+.home-bio-header h2 {
   font-size: clamp(1.7rem, 4vw, 2.3rem);
   font-weight: var(--site-weight-section);
   line-height: var(--site-leading-section);
   letter-spacing: var(--site-tracking-section);
 }
-.home-primary-section > h2 svg {
+.home-primary-section > h2 svg,
+.home-bio-header h2 svg {
   width: 1.85rem;
   height: 1.85rem;
   flex: 0 0 auto;
 }
+.home-bio-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--site-spacing-xs);
+  margin-bottom: var(--site-spacing-md);
+  max-width: 50rem;
+}
+
+.home-bio-header h2 {
+  margin: 0;
+}
+
+.home-bio-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+  white-space: nowrap;
+}
+
+.home-bio-person-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.home-bio-person-options {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--site-rule);
+  border-radius: var(--site-radius-control);
+  background: var(--site-background);
+}
+
+.home-bio-person-options label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.home-bio-person-options label + label {
+  border-left: 1px solid var(--site-rule);
+}
+
+.home-bio-person-options label:first-child span {
+  border-start-start-radius: var(--site-radius-control);
+  border-end-start-radius: var(--site-radius-control);
+}
+
+.home-bio-person-options label:last-child span {
+  border-start-end-radius: var(--site-radius-control);
+  border-end-end-radius: var(--site-radius-control);
+}
+
+.home-bio-person-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.home-bio-person-options label span {
+  display: grid;
+  place-items: center;
+  min-width: 3rem;
+  min-height: 2.75rem;
+  padding-inline: 0.35rem;
+  color: var(--site-muted);
+  font-weight: 600;
+}
+
+.home-bio-person-options input:checked + span {
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--site-accent);
+}
+
+.home-bio-person-options input:focus-visible + span {
+  outline: 2px solid var(--site-link);
+  outline-offset: 2px;
+}
+
+@media (min-width: 24rem) {
+  .home-bio-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}
+
 .home-bio-group {
   display: grid;
   gap: var(--site-spacing-lg);
@@ -123,6 +231,20 @@
 .home-primary-section > p {
   font-size: var(--site-type-body);
   line-height: 1.65;
+}
+
+.home-bio-content > p + p {
+  margin-top: var(--site-spacing-sm);
+}
+
+.home-bio-content p a {
+  color: var(--site-link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.home-bio-content p a:hover {
+  text-decoration-color: var(--site-accent);
 }
 
 .home-bio-footnotes {
