@@ -148,7 +148,7 @@ jobs:
       - name: Smoke-test Worker routes and selected browser suite
         env:
           RESPONSIVE_SCREENSHOT_DIR: ${{ runner.temp }}/responsive-screenshots
-          SMOKE_PROFILE: ${{ github.event_name == 'push' && 'critical' || 'full' }}
+          SMOKE_PROFILE: full
           SMOKE_SUITES: ${{ matrix.suites }}
           RESPONSIVE_SHARD: ${{ matrix.responsive_shard || 'all' }}
           MOTION_ENGINE: ${{ matrix.motion_engine || 'all' }}
