@@ -65,7 +65,6 @@ export function calculateMosaicLayout(count: number, ratio: number, density: num
   return { columns, rows, rectangles, areas };
 }
 
-
 export type MosaicDirection = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown';
 type MosaicBounds = { left: number; right: number; top: number; bottom: number };
 

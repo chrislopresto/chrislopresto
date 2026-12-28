@@ -15,7 +15,9 @@ type MosaicItemProps = {
   onClick: MouseEventHandler<HTMLButtonElement>;
 };
 
-const MosaicNavigation = createContext<{ activeIndex: number; setActiveIndex: (index: number) => void } | undefined>(undefined);
+const MosaicNavigation = createContext<{ activeIndex: number; setActiveIndex: (index: number) => void } | undefined>(
+  undefined,
+);
 
 function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
@@ -24,11 +26,16 @@ function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
   event.preventDefault();
   const tiles = [...mosaic.querySelectorAll<HTMLButtonElement>('.mosaic-tile')];
   const current = tiles.indexOf(event.currentTarget);
-  const next = event.key === 'Home'
-    ? 0
-    : event.key === 'End'
-      ? tiles.length - 1
-      : findMosaicNeighbor(tiles.map((tile) => tile.getBoundingClientRect()), current, event.key as MosaicDirection);
+  const next =
+    event.key === 'Home'
+      ? 0
+      : event.key === 'End'
+        ? tiles.length - 1
+        : findMosaicNeighbor(
+            tiles.map((tile) => tile.getBoundingClientRect()),
+            current,
+            event.key as MosaicDirection,
+          );
   if (next >= 0) tiles[next]?.focus();
 }
 

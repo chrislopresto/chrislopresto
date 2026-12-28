@@ -428,7 +428,8 @@ export default function Things() {
       </div>
       {view === 'mosaic' && (
         <p id="mosaic-keyboard-instructions" className="things-visually-hidden">
-          Use the arrow keys to move between pictures, Home or End to jump to the first or last picture, and Enter or Space to open details. Tab leaves the mosaic.
+          Use the arrow keys to move between pictures, Home or End to jump to the first or last picture, and Enter or
+          Space to open details. Tab leaves the mosaic.
         </p>
       )}
       {filteredThings.length === 0 ? (
@@ -439,7 +440,12 @@ export default function Things() {
           </button>
         </div>
       ) : view === 'mosaic' ? (
-        <Mosaic className="things-gallery" aria-label="Good Things mosaic" aria-describedby="mosaic-keyboard-instructions" role="list">
+        <Mosaic
+          className="things-gallery"
+          aria-label="Good Things mosaic"
+          aria-describedby="mosaic-keyboard-instructions"
+          role="list"
+        >
           {mosaicThings.map((thing, index) => (
             <Mosaic.Item
               key={thing.id}

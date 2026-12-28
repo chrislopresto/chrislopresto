@@ -194,8 +194,12 @@ describe('Good Things mosaic and text index', () => {
     const bounds = mosaic.getBoundingClientRect();
     const center = tiles.find((tile) => {
       const rect = tile.getBoundingClientRect();
-      return rect.left > bounds.left + 24 && rect.right < bounds.right - 24 &&
-        rect.top > bounds.top + 24 && rect.bottom < bounds.bottom - 24;
+      return (
+        rect.left > bounds.left + 24 &&
+        rect.right < bounds.right - 24 &&
+        rect.top > bounds.top + 24 &&
+        rect.bottom < bounds.bottom - 24
+      );
     })!;
     expect(center).toBeTruthy();
     center.focus();
