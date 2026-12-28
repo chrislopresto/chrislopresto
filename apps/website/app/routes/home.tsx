@@ -1,7 +1,7 @@
 import type { Route } from './+types/home';
 import { Link } from 'react-router';
 import { useRef } from 'react';
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import {
   CategoryNavigation,
@@ -51,26 +51,40 @@ export function loader({ request }: Route.LoaderArgs) {
 }
 
 type BioPerson = 'first' | 'third';
-const bioPersonAtom = atomWithStorage<BioPerson>('@chrislopresto/website/bioPerson', 'first');
+type BioSection = 'software' | 'music' | 'misc';
+const legacyBioPersonAtom = atomWithStorage<BioPerson>('@chrislopresto/website/bioPerson', 'first');
+const bioPeopleAtom = atomWithStorage<Partial<Record<BioSection, BioPerson>>>('@chrislopresto/website/bioPeople', {});
+const bioPersonLabels = { first: '1st', third: '3rd' } as const;
 
-function BioPersonControl({ value, onChange }: { value: BioPerson; onChange: (person: BioPerson) => void }) {
+function BioPersonControl({
+  section,
+  label,
+  value,
+  onChange,
+}: {
+  section: BioSection;
+  label: string;
+  value: BioPerson;
+  onChange: (person: BioPerson) => void;
+}) {
   return (
     <fieldset className="home-bio-person">
-      <legend className="home-bio-person-legend">Bio voice</legend>
+      <legend className="home-bio-person-legend">{label} bio voice</legend>
       <span className="home-bio-person-context" aria-hidden="true">
-        in the
+        … in the
       </span>
       <div className="home-bio-person-options">
         {(['first', 'third'] as const).map((person) => (
           <label key={person}>
             <input
               type="radio"
-              name="bio-person"
+              name={`bio-person-${section}`}
               value={person}
+              aria-label={person === 'first' ? '1st person' : '3rd person'}
               checked={value === person}
               onChange={() => onChange(person)}
             />
-            <span>{person}</span>
+            <span>{bioPersonLabels[person]}</span>
           </label>
         ))}
       </div>
@@ -82,9 +96,17 @@ function BioPersonControl({ value, onChange }: { value: BioPerson; onChange: (pe
 }
 
 export default function Index() {
-  const [storedPerson, setPerson] = useAtom(bioPersonAtom);
-  const person = storedPerson === 'third' ? 'third' : 'first';
-  const first = person === 'first';
+  const legacyPerson = useAtomValue(legacyBioPersonAtom);
+  const [storedPeople, setPeople] = useAtom(bioPeopleAtom);
+  const getPerson = (section: BioSection): BioPerson => {
+    const stored = storedPeople?.[section];
+    return stored === 'first' || stored === 'third' ? stored : legacyPerson === 'third' ? 'third' : 'first';
+  };
+  const setPerson = (section: BioSection, person: BioPerson) =>
+    setPeople((previous) => ({ ...previous, [section]: person }));
+  const softwareFirst = getPerson('software') === 'first';
+  const musicFirst = getPerson('music') === 'first';
+  const miscFirst = getPerson('misc') === 'first';
   const pageRef = useRef<HTMLDivElement>(null);
   const activeSection = useCategorySection({
     page: 'home',
@@ -103,11 +125,7 @@ export default function Index() {
         <h2 className="home-about-heading" id="home-about-heading">
           About Chris
         </h2>
-        <p>
-          {first
-            ? 'I am a software engineering leader and musician.'
-            : 'Chris is a software engineering leader and musician.'}
-        </p>
+        <p>I am a software engineering leader and musician.</p>
       </section>
 
       <div className="home-bio-section">
@@ -119,48 +137,61 @@ export default function Index() {
         />
 
         <section className="home-primary-section" id="bio" aria-labelledby="home-bio-heading">
-          <div className="home-bio-header">
-            <h2 id="home-bio-heading">
-              <DotIcon name={homeCategories[0].icon} size={30} />
-              Bio
-            </h2>
-            <BioPersonControl value={person} onChange={setPerson} />
-          </div>
+          <h2 id="home-bio-heading">
+            <DotIcon name={homeCategories[0].icon} size={30} />
+            Bio
+          </h2>
           <div className="home-bio-group">
             <section className="home-bio-content" id="software" aria-labelledby="home-software-heading">
-              <h3 id="home-software-heading">
-                <DotIcon name="system" size={21} />A software bio
-              </h3>
+              <div className="home-bio-header">
+                <h3 id="home-software-heading">
+                  <DotIcon name="system" size={21} />Software…
+                </h3>
+                <BioPersonControl
+                  section="software"
+                  label="Software"
+                  value={getPerson('software')}
+                  onChange={(person) => setPerson('software', person)}
+                />
+              </div>
               <BioMark kind="software" />
               <p>
-                {first ? 'I am' : 'Chris is'} an engineering leader with experience building teams and inspiring change.{' '}
-                {first ? 'I have' : 'He has'} a track record of accelerating product development while leveling up
-                engineering and design orgs. Over the course of {first ? 'my career, I have' : 'his career, Chris has'}{' '}
+                {softwareFirst ? 'I am' : 'Chris is'} an engineering leader with experience building teams and inspiring change.{' '}
+                {softwareFirst ? 'I have' : 'He has'} a track record of accelerating product development while leveling up
+                engineering and design orgs. Over the course of {softwareFirst ? 'my career, I have' : 'his career, Chris has'}{' '}
                 played with Patriot Missile System schematics, been CTO of a venture-funded startup, given conference
                 talks, and accrued several stories.
               </p>
               <p>
-                {first ? 'I am' : 'Chris is'} currently VP, Platform &amp; AI Engineering at{' '}
-                <a href="https://www.betterment.com/">Betterment</a>. {first ? 'I have' : 'He has'} a degree in Computer
+                {softwareFirst ? 'I am' : 'Chris is'} currently VP, Platform &amp; AI Engineering at{' '}
+                <a href="https://www.betterment.com/">Betterment</a>. {softwareFirst ? 'I have' : 'He has'} a degree in Computer
                 Science from <a href="https://www.rutgers.edu/">Rutgers University</a>.
               </p>
             </section>
 
             <section className="home-bio-content" id="bio-music" aria-labelledby="home-bio-music-heading">
-              <h3 id="home-bio-music-heading">
-                <DotIcon name="keyboard" size={21} />A music bio
-              </h3>
+              <div className="home-bio-header">
+                <h3 id="home-bio-music-heading">
+                  <DotIcon name="keyboard" size={21} />Music…
+                </h3>
+                <BioPersonControl
+                  section="music"
+                  label="Music"
+                  value={getPerson('music')}
+                  onChange={(person) => setPerson('music', person)}
+                />
+              </div>
               <BioMark kind="music" />
-              <p>{first ? 'I am' : 'Chris is'} a piano player, keyboardist, vocalist, and multi-instrumentalist.</p>
+              <p>{musicFirst ? 'I am' : 'Chris is'} a piano player, keyboardist, vocalist, and multi-instrumentalist.</p>
               <p>
-                {first ? 'I have' : 'Chris has'} performed at iconic venues<sup>1</sup> and dive bars
+                {musicFirst ? 'I have' : 'Chris has'} performed at iconic venues<sup>1</sup> and dive bars
                 <sup>2</sup> around the world
                 <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo.{' '}
-                {first ? 'I have' : 'Chris has'} performed on Late Show with David Letterman, Jimmy Kimmel Live!, X
+                {musicFirst ? 'I have' : 'Chris has'} performed on Late Show with David Letterman, Jimmy Kimmel Live!, X
                 Factor, and morning shows that film far too early.
               </p>
               <p>
-                {first ? 'I have' : 'He has'} a degree in Jazz Performance (piano) from the{' '}
+                {musicFirst ? 'I have' : 'He has'} a degree in Jazz Performance (piano) from the{' '}
                 <a href="https://www.masongross.rutgers.edu/">Mason Gross School of the Arts</a> at{' '}
                 <a href="https://www.rutgers.edu/">Rutgers University</a>.
               </p>
@@ -177,25 +208,33 @@ export default function Index() {
             </section>
 
             <section className="home-bio-content" id="misc" aria-labelledby="home-misc-heading">
-              <h3 id="home-misc-heading">
-                <DotIcon name="playingCard" size={21} />A miscellaneous bio
-              </h3>
+              <div className="home-bio-header">
+                <h3 id="home-misc-heading">
+                  <DotIcon name="playingCard" size={21} />Miscellaneous…
+                </h3>
+                <BioPersonControl
+                  section="misc"
+                  label="Miscellaneous"
+                  value={getPerson('misc')}
+                  onChange={(person) => setPerson('misc', person)}
+                />
+              </div>
               <BioMark kind="misc" />
               <p>
-                {first ? 'I grew' : 'Chris grew'} up as an oldest child in <a href="https://delaware.gov/">Delaware</a>,
-                the oldest state. {first ? 'I live' : 'He lives'} within striking distance of New York City with{' '}
-                {first ? 'my' : 'his'} wife, daughter, and dog.
+                {miscFirst ? 'I grew' : 'Chris grew'} up as an oldest child in <a href="https://delaware.gov/">Delaware</a>,
+                the oldest state. {miscFirst ? 'I live' : 'He lives'} within striking distance of New York City with{' '}
+                {miscFirst ? 'my' : 'his'} wife, daughter, and dog.
               </p>
               <p>
-                {first ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a private
+                {miscFirst ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a private
                 elevator with a pope
-                <sup>4</sup>. {first ? 'I am' : 'He is'} always game to debate which is better, cake or pie
+                <sup>4</sup>. {miscFirst ? 'I am' : 'He is'} always game to debate which is better, cake or pie
                 <sup>5</sup>.
               </p>
               <div className="home-bio-footnotes">
                 <hr />
                 <p>
-                  <sup>4</sup>&nbsp;Neither of {first ? 'us' : 'them'} was pope at the time
+                  <sup>4</sup>&nbsp;Neither of {miscFirst ? 'us' : 'them'} was pope at the time
                   <br />
                   <sup>5</sup>&nbsp;Cake
                 </p>
