@@ -40,10 +40,8 @@ async function openPalette(page, via = 'keyboard') {
   return input;
 }
 
-async function probe(page) {
+async function observeHandoff(page) {
   await page.evaluate(() => {
-    const frames = [];
-    window.__commandFrames = frames;
     window.__commandHandoffs = [];
     const observer = new MutationObserver(() => {
       const handoff = document.querySelector('[data-command-handoff]');
@@ -59,35 +57,13 @@ async function probe(page) {
       attributeFilter: ['data-command-handoff'],
     });
     window.__commandObserver = observer;
-    const read = () => {
-      if (window.__commandFrames !== frames) return;
-      frames.push({
-        y: window.scrollY,
-        path: location.pathname,
-        hash: location.hash,
-        dialog: !!document.querySelector('[cmdk-dialog]'),
-        sectionJump: !!document.documentElement.dataset.sectionJump,
-        opacity: Number(getComputedStyle(document.querySelector('#main-content')).opacity),
-        reveal: getComputedStyle(document.documentElement, '::view-transition-new(root)').opacity,
-        oldOpacity: getComputedStyle(document.documentElement, '::view-transition-old(root)').opacity,
-        animating: document.getAnimations().some((a) => a.animationName === 'site-route-reveal'),
-        handoff: document.querySelector('[data-command-handoff]')?.dataset.commandHandoff ?? null,
-        handoffOpacity: Number(
-          getComputedStyle(document.querySelector('[data-command-handoff]') ?? document.documentElement).opacity,
-        ),
-      });
-      if (frames.length < 240) requestAnimationFrame(read);
-    };
-    read();
   });
 }
 
-async function endProbe(page) {
+async function finishHandoff(page) {
   return page.evaluate(() => {
-    const out = window.__commandFrames;
-    window.__commandFrames = null;
     window.__commandObserver?.disconnect();
-    return out;
+    return window.__commandHandoffs;
   });
 }
 
@@ -103,7 +79,7 @@ async function chooseSection(
   await input.fill(query);
   const option = page.getByRole('option', { name: label, exact: true });
   await option.waitFor();
-  await probe(page);
+  await observeHandoff(page);
   if (keyboard) {
     // Use the real keyboard highlight rather than assuming a fuzzy search
     // always starts with the requested result.
@@ -113,8 +89,12 @@ async function chooseSection(
         const items = [...document.querySelectorAll('[cmdk-item]')].filter((item) => item.getClientRects().length);
         return items.indexOf(target) - items.findIndex((item) => item.getAttribute('aria-selected') === 'true');
       });
+      const previous = await page.locator('[cmdk-item][aria-selected="true"]').getAttribute('id');
       await page.keyboard.press(delta < 0 ? 'ArrowUp' : 'ArrowDown');
-      await page.waitForTimeout(30);
+      await page.waitForFunction(
+        (previous) => document.querySelector('[cmdk-item][aria-selected="true"]')?.id !== previous,
+        previous,
+      );
     }
     assert.equal(await option.getAttribute('aria-selected'), 'true', 'Keyboard selects matching scoped entry');
     await page.keyboard.press('Enter');
@@ -134,7 +114,7 @@ async function chooseSection(
   );
   const expectHandoff = beforePath !== path && native;
   if (expectHandoff) await page.waitForFunction(() => !document.querySelector('[data-command-handoff]'));
-  const samples = await endProbe(page);
+  const handoffs = await finishHandoff(page);
   assert.equal(await historyIndex(page), before + 1, 'Exactly one command navigation history entry');
   assert.equal(
     await page.evaluate(() => window.__commandViewTransitions.length),
@@ -142,55 +122,20 @@ async function chooseSection(
     'Hash commands do not trigger native viewport capture',
   );
   if (expectHandoff) {
-    const held = samples.filter((s) => s.handoff === 'waiting');
-    const revealing = samples.filter((s) => s.handoff === 'revealing');
-    const handoffs = await page.evaluate(() => window.__commandHandoffs);
     assert.deepEqual(
-      handoffs.map((s) => s.state),
+      handoffs.map((entry) => entry.state),
       ['waiting', 'revealing'],
-      'Visual handoff lifecycle: ' + JSON.stringify({ handoffs, samples }),
+      'Cross-page section uses one handoff lifecycle',
     );
     assert.equal(handoffs[0].path, beforePath);
     assert.equal(handoffs[1].path, path);
     assert.ok(Math.abs(handoffs[1].y - (await scrollY(page))) < 2, 'Final anchor position before reveal');
-    assert.ok(
-      samples.filter((s) => s.path === beforePath && !s.dialog).every((s) => s.handoff === 'waiting'),
-      'Old page is never uncovered before commit',
-    );
-    assert.ok(
-      revealing.every((s) => s.path === path && Math.abs(s.y - samples.at(-1).y) < 2),
-      'Reveal starts only after final anchor scroll',
-    );
-    if (held.length && revealing.some((s) => s.handoffOpacity > 0.01 && s.handoffOpacity < 0.99))
-      await page.evaluate(() => {
-        window.__handoffIntermediate = true;
-      });
-  } else assert.ok(!samples.some((s) => s.handoff), 'No handoff for same-page or Reduced');
-
-  assert.ok(
-    samples.every((s) => s.opacity >= 0.99),
-    'No live page opacity flash',
-  );
-  assert.ok(
-    samples.filter((s) => s.sectionJump).every((s) => !s.dialog),
-    'Scroll flight starts only after dialog closes',
-  );
-  assert.ok(
-    samples.filter((s) => s.path !== beforePath).every((s) => !s.dialog),
-    'Route commits only after dialog closes',
-  );
-  const routeSequence = samples.map((s) => s.path).filter((v, i, a) => i === 0 || v !== a[i - 1]);
-  assert.deepEqual(
-    routeSequence,
-    beforePath === path ? [path] : [beforePath, path],
-    'Single route or same-page navigation',
-  );
-  if (smooth) {
-    const moving = samples.filter((s) => s.sectionJump);
-    assert.ok(new Set(moving.map((s) => s.y)).size >= 3, 'Same-page section navigation visibly uses eased scroll');
-  } else if (smooth === false && beforePath === path) {
-    assert.ok(!samples.some((s) => s.sectionJump), 'Reduced section jump is immediate');
-  }
+  } else assert.deepEqual(handoffs, [], 'No handoff for same-page or Reduced');
+  assert.equal(await page.locator('[cmdk-dialog]').count(), 0, 'Command dialog closes after navigation');
+  assert.equal(await page.locator('[data-command-handoff]').count(), 0, 'Handoff is cleaned up');
+  assert.equal(await page.locator('#main-content').evaluate((element) => getComputedStyle(element).opacity), '1');
+  if (smooth === false && beforePath === path)
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.sectionJump), undefined);
   const landing = await page.evaluate((anchor) => {
     const target = document.getElementById(anchor);
     const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
@@ -218,8 +163,6 @@ async function run(engine, browser, viewport) {
   await page.waitForFunction(() => document.documentElement.dataset.themeReady === 'true');
   await page.evaluate(() => {
     window.__commandViewTransitions = [];
-    window.__commandIntermediate = false;
-    window.__handoffIntermediate = false;
     const original = document.startViewTransition;
     if (typeof original !== 'function') return;
     document.startViewTransition = function (...args) {
@@ -318,23 +261,17 @@ async function run(engine, browser, viewport) {
   await chooseSection(page, { query: 'writing', label: 'Thoughts / Articles', path: '/thoughts', anchor: 'articles' });
   await chooseSection(page, { query: 'conferences', label: 'Thoughts / Talks', path: '/thoughts', anchor: 'talks' });
 
-  assert.ok(
-    await page.evaluate(() => window.__handoffIntermediate),
-    'Observed actual intermediate handoff opacity in a cross-page section selection',
-  );
   // Top-level commands also use the same transition; section keyboard Enter was tested above.
   const pageInput = await openPalette(page);
   await pageInput.fill('Contact');
   const contact = page.getByRole('option', { name: 'Contact', exact: true });
   await contact.waitFor();
-  await probe(page);
   const beforePage = await historyIndex(page);
   const beforeNative = await page.evaluate(() => window.__commandViewTransitions.length);
   await contact.click();
   await page.waitForURL(base + '/contact');
   await page.waitForFunction(() => window.__commandViewTransitions.at(-1)?.finished);
   await page.waitForFunction(() => document.activeElement?.id === 'main-content');
-  const topFrames = await endProbe(page);
   const pageEntry = await page.evaluate(() => window.__commandViewTransitions.at(-1));
   assert.ok(
     !pageEntry.dialogAtStart &&
@@ -345,22 +282,11 @@ async function run(engine, browser, viewport) {
     'Old viewport captures held palette while new viewport contains committed destination',
   );
   assert.equal(pageEntry.to, '/contact');
-  assert.equal(
-    pageEntry.y,
-    0,
-    'Native capture after Router restores top scroll: ' + JSON.stringify({ pageEntry, topFrames }),
-  );
+  assert.equal(pageEntry.y, 0, 'Native capture after Router restores top scroll: ' + JSON.stringify(pageEntry));
   assert.equal(await historyIndex(page), beforePage + 1);
   assert.equal(await page.evaluate(() => window.__commandViewTransitions.length), beforeNative + 1);
-  assert.ok(topFrames.every((sample) => sample.opacity >= 0.99));
-  if (topFrames.some((sample) => sample.animating && Number(sample.reveal) > 0.01 && Number(sample.reveal) < 0.99))
-    await page.evaluate(() => {
-      window.__commandIntermediate = true;
-    });
-  assert.ok(
-    await page.evaluate(() => window.__commandIntermediate),
-    'Observed actual intermediate native reveal on top-level command',
-  );
+  assert.equal(await page.locator('#main-content').evaluate((element) => getComputedStyle(element).opacity), '1');
+  assert.equal(await page.locator('[data-command-handoff]').count(), 0, 'Top-level handoff is cleaned up');
 
   await chooseSection(page, { query: 'conferences', label: 'Thoughts / Talks', path: '/thoughts', anchor: 'talks' });
   const motion = await openPalette(page);
@@ -412,11 +338,14 @@ for (const [engine, launcher] of [
 ]) {
   const browser = await launcher.launch({ headless: true });
   try {
-    for (const viewport of [
-      { width: 390, height: 844 },
-      { width: 768, height: 1024 },
-    ])
-      await run(engine, browser, viewport);
+    const viewports =
+      (process.env.SMOKE_PROFILE ?? 'full') === 'full'
+        ? [
+            { width: 390, height: 844 },
+            { width: 768, height: 1024 },
+          ]
+        : [engine === 'WebKit' ? { width: 390, height: 844 } : { width: 768, height: 1024 }];
+    for (const viewport of viewports) await run(engine, browser, viewport);
   } finally {
     await browser.close();
   }

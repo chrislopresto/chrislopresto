@@ -18,7 +18,7 @@ body {
   height: 630px;
   position: relative;
   overflow: hidden;
-  text-align: center;
+  text-align: left;
 }
 .brand-wordmark {
   --site-font-brand: Marvin, sans-serif;
@@ -26,12 +26,12 @@ body {
 }
 .header {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 65px;
+  right: 65px;
   top: 28px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   z-index: 1;
 }
@@ -76,38 +76,34 @@ body {
   object-position: 50% 43%;
   display: block;
 }
+.music { background: #0a1015; }
 .music .backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 50%;
+  object-position: left center;
 }
 .music::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(6, 16, 19, 0.94) 0,
-    rgba(6, 16, 19, 0.72) 19%,
-    rgba(6, 16, 19, 0.16) 44%,
-    transparent 65%
-  );
+  background: linear-gradient(to right, rgba(5, 12, 14, 0.97), rgba(5, 12, 14, 0.92) 25%, rgba(5, 12, 14, 0.62) 43%, rgba(5, 12, 14, 0.14) 64%, transparent 86%);
 }
 .music .header {
-  top: 26px;
-  gap: 10px;
+  top: 200px;
+  right: auto;
+  max-width: 625px;
+  gap: 28px;
 }
 .music .header p {
-  font-size: 29px;
-  color: #f5fffb;
+  font-size: 33px;
+  color: var(--site-ink);
   text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
 }
-.music .brand-wordmark {
-  color: #f5fffb;
-}
+.music .brand-wordmark { color: var(--site-ink); font-size: 60px; }
 .good-things .mosaic {
   position: absolute;
   width: 1062px;
@@ -182,68 +178,28 @@ body {
   object-fit: contain;
   background: var(--site-surface);
 }
-.contact .header {
-  top: 62px;
-  gap: 16px;
-}
-.contact .header h1 {
-  margin: 0;
-  font-size: 56px;
-  line-height: 1.05;
-}
+.contact .header { top: 82px; gap: 22px; right: auto; }
+.contact .header h1 { margin: 0; font-size: 56px; line-height: 1; }
+.contact .details { margin-top: 12px; }
+.contact .details > span { display: block; color: var(--site-muted); font-weight: 650; font-size: 21px; text-transform: uppercase; letter-spacing: .08em; }
+.contact .details > p { margin: 8px 0 28px; font-size: 34px; font-weight: 650; }
 .contact .graphic {
   position: absolute;
   top: 230px;
-  left: 0;
-  right: 0;
+  right: 65px;
+  width: 380px;
   display: grid;
-  place-items: center;
-}
-.contact .dot-art {
-  filter: drop-shadow(3px 3px 0 var(--site-color-turquoise)) drop-shadow(3px 2px 0 var(--site-color-pink));
-}
-.contact .caption {
-  position: absolute;
-  bottom: 85px;
-  left: 0;
-  right: 0;
-  font-weight: 550;
-  font-size: 31px;
-  margin: 0;
-}
-
-.home .header {
-  top: 68px;
-  gap: 14px;
-}
-.home .portrait {
-  position: absolute;
-  left: 50%;
-  top: 220px;
-  width: 266px;
-  height: 288px;
-  transform: translateX(-50%);
-  background: var(--site-surface);
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
   color: var(--site-ink);
-  border: 2px solid var(--site-ink);
-  box-shadow:
-    4px 4px 0 var(--site-color-turquoise),
-    8px 8px 0 var(--site-color-pink),
-    12px 12px 0 var(--site-color-gold);
-  padding: 6px;
 }
-.portrait-source {
-  display: none;
-}
-.portrait-dot-matrix {
-  display: block;
-  fill: currentColor;
-  width: 100%;
-  height: 100%;
-}
-.portrait-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
+.contact .graphic > div { display: grid; justify-items: center; gap: 20px; text-align: center; font-size: 23px; font-weight: 650; }
+.contact .dot-art { filter: drop-shadow(3px 3px 0 var(--site-color-turquoise)) drop-shadow(3px 2px 0 var(--site-color-pink)); }
+.robot-icon { position: relative; width: 100px; height: 100px; }
+.robot-icon::after { content: ''; position: absolute; top: 50%; left: -6px; right: -6px; height: 6px; border-radius: 3px; background: var(--site-wordmark-disc); transform: rotate(-45deg); }
+
+.home { background: radial-gradient(ellipse at 78% 52%, var(--site-surface), var(--site-background) 72%); }
+.home .header { top: 83px; right: auto; gap: 22px; max-width: 630px; top: 50%; transform: translateY(-50%); }
+.home .header p { font-size: 45px; line-height: 1.13; font-weight: 600; letter-spacing: -0.035em; }
+.home .portrait { position: absolute; right: 22px; top: 40px; bottom: 0; width: 550px; overflow: hidden; }
+.portrait-art { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }

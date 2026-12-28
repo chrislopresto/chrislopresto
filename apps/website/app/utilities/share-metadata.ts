@@ -1,5 +1,11 @@
+import { DEFAULT_PALETTE, paletteIds, type Palette } from '../styles/palette';
+
 const siteOrigin = 'https://chrislopresto.com';
-const shareVersion = 'v2';
+export const shareVersion = 'v3';
+
+export function shareImagePath(image: string, palette: Palette = DEFAULT_PALETTE) {
+  return '/sharing/' + image + '-' + shareVersion + '-' + palette + '.jpg';
+}
 
 type SharePage = {
   path: string;
@@ -71,7 +77,7 @@ export const sharePages = {
     shareTitle: 'Chris LoPresto',
     description: 'Engineering leader. Musician.',
     image: 'home',
-    imageAlt: 'Chris LoPresto wordmark and dot-matrix artwork of Chris’s headshot',
+    imageAlt: 'Chris LoPresto wordmark and an integrated, palette-tinted portrait of Chris',
   },
   music: {
     path: '/music',
@@ -102,7 +108,7 @@ export const sharePages = {
     title: 'Chris LoPresto | Contact',
     description: 'Contact Chris LoPresto by email or phone. Humans only. Please no bots.',
     image: 'contact',
-    imageAlt: 'Chris LoPresto wordmark, Contact, and a dot-matrix envelope',
+    imageAlt: 'Chris LoPresto wordmark, public contact details, and human and crossed-out robot dot art',
   },
   railsTalk: rails.overview,
   railsTranscript: rails.transcript,
@@ -113,15 +119,21 @@ export const sharePages = {
 } satisfies Record<string, SharePage>;
 
 // The image host follows the request so a preview’s crawler can see its new
-// artwork. Canonical and og:url always refer to the production page.
+// artwork. Canonical stays clean; explicit palette OG URLs retain the palette
+// to give crawlers distinct cache identities.
 export function shareLoader({ request }: { request: Request }) {
-  return { shareOrigin: new URL(request.url).origin };
+  const url = new URL(request.url);
+  const requested = url.searchParams.get('palette') as Palette | null;
+  const sharePalette = requested && paletteIds.includes(requested) ? requested : undefined;
+  return { shareOrigin: url.origin, sharePalette };
 }
 
-export function shareMetadata(key: keyof typeof sharePages, origin = siteOrigin) {
+export function shareMetadata(key: keyof typeof sharePages, origin = siteOrigin, palette?: Palette) {
   const page: SharePage = sharePages[key];
   const title = page.shareTitle ?? page.title;
-  const image = new URL('/sharing/' + page.image + '-' + shareVersion + '.jpg', origin).href;
+  const image = new URL(shareImagePath(page.image, palette), origin).href;
+  const socialUrl = new URL(page.path, siteOrigin);
+  if (palette) socialUrl.searchParams.set('palette', palette);
   return [
     { title: page.title },
     { name: 'description', content: page.description },
@@ -130,7 +142,7 @@ export function shareMetadata(key: keyof typeof sharePages, origin = siteOrigin)
     { property: 'og:type', content: page.type ?? 'website' },
     { property: 'og:site_name', content: 'Chris LoPresto' },
     { property: 'og:locale', content: 'en_US' },
-    { property: 'og:url', content: new URL(page.path, siteOrigin).href },
+    { property: 'og:url', content: socialUrl.href },
     { property: 'og:image', content: image },
     { property: 'og:image:type', content: 'image/jpeg' },
     { property: 'og:image:width', content: '1200' },

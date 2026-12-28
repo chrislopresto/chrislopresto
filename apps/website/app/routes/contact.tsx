@@ -10,7 +10,7 @@ import { musicVars } from '../music/theme';
 import '../styles/contact.css';
 
 export const loader = shareLoader;
-export const meta: MetaFunction<typeof loader> = ({ data }) => shareMetadata('contact', data?.shareOrigin);
+export const meta: MetaFunction<typeof loader> = ({ data }) => shareMetadata('contact', data?.shareOrigin, data?.sharePalette);
 
 export default function Contact() {
   return (

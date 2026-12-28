@@ -52,7 +52,9 @@ async function checkImage(url) {
 }
 
 for (const [path, art] of routes) {
-  const response = await fetch(base + path);
+  for (const requested of ['', 'teal', 'turquoise', 'sage', 'blackwhite', 'INVALID']) {
+  const palette = ['teal', 'turquoise', 'sage', 'blackwhite'].includes(requested) ? requested : 'turquoise';
+  const response = await fetch(base + path + (requested ? '?palette=' + requested : ''));
   assert.ok(response.ok, path + ' should succeed');
   const html = await response.text();
   const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1];
@@ -63,9 +65,10 @@ for (const [path, art] of routes) {
     assert.equal(matches.length, 1, path + ' should have one ' + key);
     return matches[0].content;
   };
-  const image = new URL('/sharing/' + art + '-v2.jpg', base).href;
+  const image = new URL('/sharing/' + art + '-v3-' + palette + '.jpg', base).href;
   const canonical = new URL(path, production).href;
-  assert.equal(meta('og:url'), canonical);
+  const socialUrl = ['teal', 'turquoise', 'sage', 'blackwhite'].includes(requested) ? canonical + '?palette=' + requested : canonical;
+  assert.equal(meta('og:url'), socialUrl);
   assert.equal(meta('og:image'), image);
   assert.equal(meta('og:image:type'), 'image/jpeg');
   assert.equal(meta('og:image:width'), '1200');
@@ -84,7 +87,8 @@ for (const [path, art] of routes) {
   assert.equal(links.find((tag) => tag.rel === 'canonical').href, canonical);
   assert.equal(links.find((tag) => tag.rel === 'apple-touch-icon').href, '/apple-touch-icon.png?v=cl');
   await checkImage(image);
-  console.log('Complete server-rendered share metadata: ' + path);
+  console.log('Complete server-rendered share metadata: ' + path + ' (' + (requested || 'default') + ')');
+  }
 }
 
 // Old links remain valid for historical shares/caches.

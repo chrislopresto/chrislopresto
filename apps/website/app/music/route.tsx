@@ -8,7 +8,7 @@ const ORIGIN = 'https://chrislopresto.com';
 export const loader = shareLoader;
 
 export function meta({ data }: Route.MetaArgs) {
-  return shareMetadata('music', data?.shareOrigin);
+  return shareMetadata('music', data?.shareOrigin, data?.sharePalette);
 }
 
 export const links: Route.LinksFunction = () => [{ rel: 'stylesheet', href: musicStylesheet }];

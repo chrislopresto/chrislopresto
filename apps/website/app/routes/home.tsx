@@ -19,7 +19,7 @@ import '../styles/homepage.css';
 export const loader = shareLoader;
 
 export function meta({ data }: Route.MetaArgs) {
-  return shareMetadata('home', data?.shareOrigin);
+  return shareMetadata('home', data?.shareOrigin, data?.sharePalette);
 }
 
 type BioPerson = 'first' | 'third';

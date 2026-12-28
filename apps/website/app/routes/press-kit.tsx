@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { MetaFunction } from 'react-router';
 import { Page } from '../components/page/page';
 import { Select } from '../components/select/select';
+import { DEFAULT_PALETTE, palettes, type Palette } from '../styles/palette';
+import { shareImagePath } from '../utilities/share-metadata';
 import stagePhoto from '../music/images/music-stage-panorama.webp';
 import '../styles/press-kit.css';
 
@@ -263,6 +265,7 @@ function PhotoGroup({ title, description, photos }: { title: string; description
 }
 
 export default function PressKit() {
+  const [sharePalette, setSharePalette] = useState<Palette>(DEFAULT_PALETTE);
   return (
     <Page className="press-kit">
       <Page.Header title="Press Kit">
@@ -306,6 +309,13 @@ export default function PressKit() {
         <h2 className="page-section-title" id="press-links">
           Links &amp; share cards
         </h2>
+        <p>Choose the palette for the link preview, then copy the link or download the artwork.</p>
+        <label className="press-share-palette">
+          Share palette
+          <Select aria-label="Share palette" value={sharePalette} onChange={(event) => setSharePalette(event.target.value as Palette)}>
+            {Object.entries(palettes).map(([id, palette]) => <option key={id} value={id}>{palette.label}</option>)}
+          </Select>
+        </label>
         <div className="press-link-list">
           {[
             { title: 'Home', path: '/', art: 'home' },
@@ -314,18 +324,19 @@ export default function PressKit() {
             { title: 'Thoughts', path: '/thoughts', art: 'thoughts' },
             { title: 'Contact', path: '/contact', art: 'contact' },
           ].map(({ title, path, art }) => {
-            const url = 'https://chrislopresto.com' + path;
+            const url = 'https://chrislopresto.com' + path + '?palette=' + sharePalette;
+            const image = shareImagePath(art, sharePalette);
             return (
               <article key={path} className="press-link-item">
-                <img src={'/sharing/' + art + '-v2.jpg'} alt={title + ' share card'} loading="lazy" decoding="async" />
+                <img src={image} alt={title + ' share card'} loading="lazy" decoding="async" />
                 <h3>{title}</h3>
                 <a href={url}>{url}</a>
                 <div className="press-link-actions">
                   <CopyButton value={url} label={'Copy ' + title.toLowerCase() + ' link'} />
                   <a
                     className="press-action"
-                    href={'/sharing/' + art + '-v2.jpg'}
-                    download={'Chris-LoPresto-' + art + '-share.jpg'}
+                    href={image}
+                    download={'Chris-LoPresto-' + art + '-' + sharePalette + '-share.jpg'}
                   >
                     Download share card <span aria-hidden="true">↓</span>
                   </a>
