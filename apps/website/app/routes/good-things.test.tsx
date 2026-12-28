@@ -45,7 +45,7 @@ function renderThings(path = '/good-things') {
 
 describe('Good Things mosaic and text index', () => {
   it('packs a bounded rectangle without gaps, overlap, or reordered top-left anchors', () => {
-    for (const count of [1, 4, 13, 69, 71, 100]) {
+    for (const count of [1, 4, 13, 69, 71, 72, 100, 120]) {
       for (const [ratio, density] of [
         [1.4, 1.2],
         [1.9, 1.6],
@@ -222,5 +222,23 @@ describe('Good Things mosaic and text index', () => {
     await expect.poll(() => document.activeElement).toBe(tiles[0]);
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'After mosaic' }));
+  });
+  it('keeps the roving picture by stable ID when filters retain it and resets to the first visible item otherwise', async () => {
+    renderThings();
+    const mosaic = screen.getByRole('list', { name: 'Good Things mosaic' });
+    const retained = within(mosaic).getByRole('button', { name: 'Breitling Superocean' });
+    retained.focus();
+    await expect.poll(() => retained.tabIndex).toBe(0);
+    await userEvent.click(screen.getByRole('button', { name: 'watches', exact: true }));
+    await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(5);
+    expect(retained.tabIndex).toBe(0);
+    await userEvent.click(screen.getByRole('button', { name: 'all', exact: true }));
+    await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(things.length);
+    expect(retained.tabIndex).toBe(0);
+    await userEvent.click(screen.getByRole('button', { name: 'books', exact: true }));
+    await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(13);
+    const firstVisible = within(mosaic).getAllByRole('button')[0];
+    expect(firstVisible.tabIndex).toBe(0);
+    expect(within(mosaic).getAllByRole('button').filter((button) => button.tabIndex === 0)).toHaveLength(1);
   });
 });

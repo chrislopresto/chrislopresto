@@ -1,4 +1,4 @@
-import { Children, createContext, useContext, useMemo, useState } from 'react';
+import { Children, createContext, isValidElement, useContext, useMemo, useState } from 'react';
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, MouseEventHandler } from 'react';
 import { calculateMosaicLayout, findMosaicNeighbor } from './mosaic-layout';
 import type { MosaicDirection } from './mosaic-layout';
@@ -6,6 +6,7 @@ import './mosaic.css';
 
 type MosaicItemProps = {
   name: string;
+  itemId?: string;
   image: string;
   category: string;
   index: number;
@@ -15,9 +16,7 @@ type MosaicItemProps = {
   onClick: MouseEventHandler<HTMLButtonElement>;
 };
 
-const MosaicNavigation = createContext<{ activeIndex: number; setActiveIndex: (index: number) => void } | undefined>(
-  undefined,
-);
+const MosaicNavigation = createContext<{ activeId: string | undefined; setActiveId: (id: string) => void } | undefined>(undefined);
 
 function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
@@ -39,7 +38,8 @@ function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
   if (next >= 0) tiles[next]?.focus();
 }
 
-function Item({ name, image, category, index, position, zoom, selected, onClick }: MosaicItemProps) {
+function Item({ name, itemId, image, category, index, position, zoom, selected, onClick }: MosaicItemProps) {
+  const focusId = itemId ?? name;
   const navigation = useContext(MosaicNavigation);
   const crop = { '--mosaic-crop-position': position, '--mosaic-crop-zoom': zoom } as CSSProperties;
   return (
@@ -51,11 +51,11 @@ function Item({ name, image, category, index, position, zoom, selected, onClick 
         title={name}
         aria-haspopup="dialog"
         data-selected={selected || undefined}
-        tabIndex={navigation && navigation.activeIndex !== index ? -1 : 0}
-        onFocus={() => navigation?.setActiveIndex(index)}
+        tabIndex={navigation && navigation.activeId !== focusId ? -1 : 0}
+        onFocus={() => navigation?.setActiveId(focusId)}
         onKeyDown={moveFocus}
         onClick={(event) => {
-          navigation?.setActiveIndex(index);
+          navigation?.setActiveId(focusId);
           event.currentTarget.focus({ preventScroll: true });
           onClick(event);
         }}
@@ -68,7 +68,12 @@ function Item({ name, image, category, index, position, zoom, selected, onClick 
 
 function MosaicRoot({ className = '', children, style, ...props }: HTMLAttributes<HTMLUListElement>) {
   const count = Math.max(1, Children.count(children));
-  const [activeIndex, setActiveIndex] = useState(0);
+  const ids = Children.toArray(children).flatMap((child) =>
+    isValidElement<MosaicItemProps>(child) ? [child.props.itemId ?? child.props.name] : [],
+  );
+  const [activeId, setActiveId] = useState<string | undefined>(undefined);
+  const visibleActiveId = activeId && ids.includes(activeId) ? activeId : ids[0];
+  if (activeId !== undefined && activeId !== visibleActiveId) setActiveId(visibleActiveId);
   const mobile = useMemo(() => calculateMosaicLayout(count, 1.4, 1.2), [count]);
   const tablet = useMemo(() => calculateMosaicLayout(count, 1.9, 1.6), [count]);
   const desktop = useMemo(() => calculateMosaicLayout(count, 2.4, 2), [count]);
@@ -86,7 +91,7 @@ function MosaicRoot({ className = '', children, style, ...props }: HTMLAttribute
   } as CSSProperties;
 
   return (
-    <MosaicNavigation.Provider value={{ activeIndex: activeIndex < count ? activeIndex : 0, setActiveIndex }}>
+    <MosaicNavigation.Provider value={{ activeId: visibleActiveId, setActiveId }}>
       <ul className={`mosaic ${className}`} data-density={count <= 4 ? 'sparse' : 'compact'} style={sizing} {...props}>
         {children}
       </ul>

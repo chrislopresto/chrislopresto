@@ -449,6 +449,7 @@ export default function Things() {
           {mosaicThings.map((thing, index) => (
             <Mosaic.Item
               key={thing.id}
+              itemId={thing.id}
               name={thing.name}
               image={thing.image}
               category={thing.tags[0]}
