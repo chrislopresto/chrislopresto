@@ -1,4 +1,4 @@
-import { DEFAULT_PALETTE, paletteIds, type Palette } from '../styles/palette';
+import { DEFAULT_PALETTE, parsePalette, type Palette } from '../styles/palette';
 
 const siteOrigin = 'https://chrislopresto.com';
 export const shareVersion = 'v3';
@@ -125,8 +125,7 @@ export const sharePages = {
 // to give crawlers distinct cache identities.
 export function shareLoader({ request }: { request: Request }) {
   const url = new URL(request.url);
-  const requested = url.searchParams.get('palette') as Palette | null;
-  const sharePalette = requested && paletteIds.includes(requested) ? requested : undefined;
+  const sharePalette = parsePalette(url.searchParams.get('palette'));
   return { shareOrigin: url.origin, sharePalette };
 }
 

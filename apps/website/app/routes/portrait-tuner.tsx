@@ -3,7 +3,7 @@ import type { MetaFunction } from 'react-router';
 import { Page } from '../components/page/page';
 import { Select } from '../components/select/select';
 import { Wordmark } from '../components/wordmark/wordmark';
-import { DEFAULT_PALETTE, palettes, primitiveColors, type Palette } from '../styles/palette';
+import { DEFAULT_PALETTE, palettes, parsePalette, primitiveColors, type Palette } from '../styles/palette';
 import portrait from '../images/share-natural-headshot.jpg';
 import '../styles/portrait-tuner.css';
 
@@ -331,7 +331,10 @@ export default function PortraitTuner() {
                 id="portrait-palette"
                 value={palette}
                 aria-label="Preview palette"
-                onChange={(event) => setPalette(event.target.value as Palette)}
+                onChange={(event) => {
+                  const selected = parsePalette(event.target.value);
+                  if (selected) setPalette(selected);
+                }}
               >
                 {Object.entries(palettes).map(([id, value]) => (
                   <option key={id} value={id}>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { MetaFunction } from 'react-router';
 import { Page } from '../components/page/page';
 import { Select } from '../components/select/select';
-import { DEFAULT_PALETTE, palettes, type Palette } from '../styles/palette';
+import { DEFAULT_PALETTE, palettes, parsePalette, type Palette } from '../styles/palette';
 import { shareImagePath } from '../utilities/share-metadata';
 import stagePhoto from '../music/images/music-stage-panorama.webp';
 import '../styles/press-kit.css';
@@ -360,7 +360,10 @@ export default function PressKit() {
           <Select
             aria-label="Share palette"
             value={sharePalette}
-            onChange={(event) => setSharePalette(event.target.value as Palette)}
+            onChange={(event) => {
+              const selected = parsePalette(event.target.value);
+              if (selected) setSharePalette(selected);
+            }}
           >
             {Object.entries(palettes).map(([id, palette]) => (
               <option key={id} value={id}>
