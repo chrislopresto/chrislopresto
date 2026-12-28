@@ -215,3 +215,30 @@
 :root[data-motion='reduced']::view-transition-old(site-theme-before) {
   display: none;
 }
+
+/* Keep the palette visual in place while a cross-page hash lands. This is
+   deliberately not a modal or interactive copy, just the exit artwork. */
+[data-command-handoff] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+[data-command-handoff] :is(.site-command-overlay, .site-command-content) {
+  animation: none;
+  pointer-events: none;
+}
+[data-command-handoff='revealing'] {
+  animation: site-command-handoff var(--site-motion-routeHandoff, 160ms) ease-out both;
+}
+@keyframes site-command-handoff {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+:root[data-motion='reduced'] [data-command-handoff] {
+  display: none;
+}
