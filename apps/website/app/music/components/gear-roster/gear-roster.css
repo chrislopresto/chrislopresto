@@ -53,6 +53,8 @@
 }
 .music-gear-thumbnail {
   position: relative;
+  isolation: isolate;
+  --gear-color-filter: grayscale(0.62) saturate(0.9);
   display: grid;
   place-items: center;
   height: 3.65rem;
@@ -66,21 +68,44 @@
   object-fit: contain;
   min-width: 0;
   min-height: 0;
-  filter: drop-shadow(0.75px 0.75px 0 var(--site-color-turquoise)) drop-shadow(0.75px 0.75px 0 var(--site-color-pink));
+  filter: var(--gear-color-filter) drop-shadow(0.75px 0.75px 0 var(--site-color-turquoise))
+    drop-shadow(0.75px 0.75px 0 var(--site-color-pink));
 }
 /* Reverse-print the screen dots on dark paper. The source alpha mask
    confines the pattern to the actual instrument contour (including legs
    and guitar cut-outs), never its bounding box. */
 [data-color-mode='dark'] .music-gear-thumbnail img {
-  filter: brightness(1.16) contrast(1.08) drop-shadow(0.75px 0.75px 0 var(--site-color-turquoise))
-    drop-shadow(0.75px 0.75px 0 var(--site-color-pink));
+  filter: var(--gear-color-filter) brightness(1.16) contrast(1.08)
+    drop-shadow(0.75px 0.75px 0 var(--site-color-turquoise)) drop-shadow(0.75px 0.75px 0 var(--site-color-pink));
+}
+[data-palette='blackwhite'] .music-gear-thumbnail {
+  --gear-color-filter: grayscale(0.84);
 }
 @supports ((mask-image: url('')) or (-webkit-mask-image: url(''))) {
+  /* A shared color plate, mixed into the lightly desaturated source art.
+     The original color remains identifiable, but the entire lineup reads
+     as a single set of printed illustrations. */
+  .music-gear-thumbnail::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: var(--site-wordmark-disc);
+    mix-blend-mode: color;
+    opacity: 0.24;
+    -webkit-mask: var(--gear-silhouette) center / contain no-repeat;
+    mask: var(--gear-silhouette) center / contain no-repeat;
+  }
+  [data-palette='blackwhite'] .music-gear-thumbnail::before {
+    content: none;
+  }
   [data-color-mode='dark'] .music-gear-thumbnail::after {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
+    z-index: 2;
     background-image: radial-gradient(
       circle,
       color-mix(in srgb, var(--site-ink) 62%, transparent) 0.55px,
