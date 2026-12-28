@@ -380,7 +380,10 @@ try {
         await misc.innerText(),
         /I live within striking distance of New York City with my wife, daughter, and dog/,
       );
-      assert.match(await misc.innerText(), /I grew up as an oldest child in Delaware, the oldest state/);
+      assert.match(
+        await misc.locator(':scope > p').first().innerText(),
+        /^I grew up as an oldest child in Delaware, the oldest state\./,
+      );
       assert.equal(
         await misc.getByRole('link', { name: 'Delaware', exact: true }).getAttribute('href'),
         'https://delaware.gov/',
@@ -433,9 +436,12 @@ try {
       assert.match(await music.innerText(), /Chris has performed at iconic venues/);
       assert.match(
         await misc.innerText(),
-        /Chris lives within striking distance of New York City with his wife, daughter, and dog/,
+        /He lives within striking distance of New York City with his wife, daughter, and dog/,
       );
-      assert.match(await misc.innerText(), /He grew up as an oldest child in Delaware, the oldest state/);
+      assert.match(
+        await misc.locator(':scope > p').first().innerText(),
+        /^Chris grew up as an oldest child in Delaware, the oldest state\./,
+      );
       assert.equal(
         await misc.getByRole('link', { name: 'Delaware', exact: true }).getAttribute('href'),
         'https://delaware.gov/',
