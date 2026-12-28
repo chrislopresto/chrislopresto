@@ -84,11 +84,19 @@ export function BreadcrumbNavigation({
   children: ReactNode;
   current?: 'page' | 'location';
 }) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const trailKey = ancestors.map(({ to }) => to).join('|');
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (current === 'page' && list) list.scrollLeft = list.scrollWidth - list.clientWidth;
+  }, [current, trailKey]);
+
   return (
     <nav aria-label="Breadcrumb" className="site-breadcrumb">
-      <ol>
+      <ol ref={listRef}>
         {ancestors.map(({ label, to }) => (
-          <li key={to}>
+          <li key={to} className={label.length > 24 ? 'site-breadcrumb-long-ancestor' : undefined}>
             <Link to={to} title={label}>
               <span>{label}</span>
             </Link>

@@ -94,6 +94,8 @@
   padding: 0;
   margin: 0;
   list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .site-breadcrumb li {
   display: flex;
@@ -102,7 +104,10 @@
   min-width: 0;
 }
 .site-breadcrumb li:not(.site-breadcrumb-current) {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
+}
+.site-breadcrumb li.site-breadcrumb-long-ancestor {
+  max-width: 11rem;
 }
 .site-breadcrumb a {
   display: flex;
@@ -138,6 +143,7 @@
 }
 .site-breadcrumb-current {
   flex: 0 1 auto;
+  min-width: min(7rem, 36vw);
 }
 .site-breadcrumb-current .site-current-category {
   max-width: 100%;

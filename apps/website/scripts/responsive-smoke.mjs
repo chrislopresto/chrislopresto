@@ -83,6 +83,17 @@ async function assertBreadcrumb(page, ancestors, current, kind = 'location') {
   assert.equal(await breadcrumb.locator(`[aria-current="${kind}"]`).innerText(), current);
   const bounds = await breadcrumb.boundingBox();
   assert.ok(bounds.height <= 45, 'Breadcrumb stays on one compact row');
+  const truncatedShortAncestors = await breadcrumb
+    .getByRole('link')
+    .evaluateAll(
+      (links) =>
+        links.filter(
+          (link) =>
+            link.textContent.trim().length <= 24 &&
+            link.firstElementChild.scrollWidth > link.firstElementChild.clientWidth + 1,
+        ).length,
+    );
+  assert.equal(truncatedShortAncestors, 0, 'Short breadcrumb ancestors remain fully readable');
   return breadcrumb;
 }
 
