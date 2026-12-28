@@ -191,14 +191,9 @@ body {
   background: var(--site-surface);
 }
 .contact .header {
-  top: 82px;
-  gap: 22px;
+  top: 136px;
+  gap: 28px;
   right: auto;
-}
-.contact .header h1 {
-  margin: 0;
-  font-size: 56px;
-  line-height: 1;
 }
 .contact .details {
   margin-top: 12px;
@@ -218,7 +213,7 @@ body {
 }
 .contact .graphic {
   position: absolute;
-  top: 230px;
+  top: 252px;
   right: 65px;
   width: 380px;
   display: grid;
@@ -252,4 +247,35 @@ body {
   border-radius: 3px;
   background: var(--site-wordmark-disc);
   transform: rotate(-45deg);
+}
+
+/* Alternate, review-only composition; the approved Home metadata stays V6. */
+.home-framed-study {
+  background: radial-gradient(ellipse at 78% 52%, var(--site-surface), var(--site-background) 72%);
+}
+.home-framed-study .header {
+  top: 50%;
+  right: auto;
+  max-width: 640px;
+  transform: translateY(-50%);
+  gap: 22px;
+}
+.home-framed-study .header p {
+  font-size: 45px;
+  line-height: 1.13;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.home-framed-study .finished-portrait {
+  position: absolute;
+  top: 48px;
+  bottom: 48px;
+  right: 65px;
+  width: 470px;
+}
+.home-framed-study .finished-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
