@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
 
 const base = process.argv[2];
 assert.ok(base, 'Worker URL is required');
 const browser = await chromium.launch({ headless: true });
+const screenshots = process.env.RESPONSIVE_SCREENSHOT_DIR;
+if (screenshots) await mkdir(screenshots, { recursive: true });
 try {
   for (const width of [320, 390, 1280]) {
     const context = await browser.newContext({
@@ -82,6 +85,46 @@ try {
       await input.waitFor({ state: 'hidden' });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
       console.log('Unlisted press kit assets, links, bios and clipboard passed at ' + width + 'px.');
+      await page.getByRole('link', { name: 'Open portrait tuner' }).click();
+      await page.waitForURL(base + '/press-kit/portrait-tuner');
+      await page.getByRole('heading', { name: 'Portrait tuner', exact: true }).waitFor();
+      assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow, noimageindex');
+      const preview = page.locator('.portrait-tuner-preview');
+      assert.equal(await preview.getAttribute('data-palette'), 'turquoise');
+      await page.getByRole('combobox', { name: 'Preview palette' }).selectOption('sage');
+      await page.getByRole('combobox', { name: 'Card', exact: true }).selectOption('thoughts');
+      assert.equal(await preview.getAttribute('data-palette'), 'sage');
+      assert.match(await preview.innerText(), /Deep thoughts\.\.\. allegedly/);
+      await page.getByRole('button', { name: 'Coarse dots' }).click();
+      assert.notEqual(await page.getByRole('button', { name: 'Subtle print' }).getAttribute('aria-pressed'), 'true');
+      const grid = page.getByRole('slider', { name: /Dot grid spacing/ });
+      await grid.press('End');
+      assert.equal(await grid.inputValue(), '16');
+      await page.getByRole('button', { name: 'Registration', exact: true }).click();
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector('.portrait-tuner-registration');
+        const ctx = canvas?.getContext('2d');
+        return ctx && ctx.getImageData(0, 0, canvas.width, canvas.height).data.some((byte, i) => i % 4 === 3 && byte > 0);
+      });
+      await page.getByRole('slider', { name: /Contour smoothing/ }).press('End');
+      await page.getByRole('button', { name: 'Copy settings' }).click();
+      await page.getByText('Settings copied.').waitFor();
+      const settings = JSON.parse(await page.evaluate(() => navigator.clipboard.readText()));
+      assert.equal(settings.palette, 'sage');
+      assert.equal(settings.page, 'thoughts');
+      assert.equal(settings.registration, 'color');
+      assert.equal(settings.smoothing, 20);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.getByRole('button', { name: 'Subtle print' }).click();
+      await page.getByRole('combobox', { name: 'Preview palette' }).selectOption('turquoise');
+      await page.getByRole('combobox', { name: 'Card', exact: true }).selectOption('home');
+      await page.locator('.portrait-tuner-preview').scrollIntoViewIfNeeded();
+      if (screenshots) await page.screenshot({ path: screenshots + '/portrait-tuner-' + width + '.png', fullPage: true, animations: 'disabled' });
+      await page.getByRole('button', { name: 'Open navigation menu' }).click();
+      const tunerDrawer = page.getByRole('dialog');
+      await tunerDrawer.waitFor();
+      assert.equal(await tunerDrawer.getByRole('link', { name: 'Portrait tuner', exact: true }).count(), 0);
+      console.log('Unlisted interactive portrait tuner and contour passed at ' + width + 'px.');
     } finally {
       await context.close();
     }

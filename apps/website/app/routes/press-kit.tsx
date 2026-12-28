@@ -271,6 +271,7 @@ export default function PressKit() {
       <Page.Header title="Press Kit">
         <p>Photos, bios, and links for introductions, event pages, and features.</p>
         <p className="press-unlisted">This is an unlisted page. Anyone with the URL can access it.</p>
+        <a className="press-action" href="/press-kit/portrait-tuner">Open portrait tuner</a>
       </Page.Header>
 
       <Page.Section aria-labelledby="press-photos">
