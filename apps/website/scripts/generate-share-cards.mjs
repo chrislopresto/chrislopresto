@@ -96,15 +96,15 @@ const categoryCss = [...read('components/mosaic/mosaic-detail.css').matchAll(/\.
 // A real sample from the same catalogue/print design as the home mosaic.
 // Use existing approved assets, not a synthetic collage.
 const things = [
-  ['nomos-ahoi-neomatik-siren-blue.webp', 'watches', '50% 50%', 1.18],
-  ['wall-e.webp', 'movies', '50% 44%'],
+  ['nomos-ahoi-neomatik-siren-blue.webp', 'everyday', '50% 50%', 1.18],
+  ['wall-e.webp', 'entertainment', '50% 44%'],
   ['crescent-lake.webp', 'places'],
   ['what-art-does.webp', 'books', '50% 34%'],
-  ['adidas-samba-og.jpg', 'style'],
-  ['cafe-du-monde-coffee-chicory.jpg', 'food'],
+  ['adidas-samba-og.jpg', 'everyday'],
+  ['cafe-du-monde-coffee-chicory.jpg', 'food-drink'],
   ['readwise.webp', 'tech', '26% 50%'],
-  ['new-york-mets.svg', 'sports'],
-  ['el-yucateco-green-chile-habanero.png', 'food', '50% 48%', 1.25],
+  ['new-york-mets.svg', 'entertainment'],
+  ['el-yucateco-green-chile-habanero.png', 'food-drink', '50% 48%', 1.25],
 ];
 const layout = calculateMosaicLayout(things.length, 2.4, 2);
 const mosaicStyle =

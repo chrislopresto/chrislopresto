@@ -258,13 +258,13 @@ describe('Good Things mosaic and text index', () => {
     const retained = within(mosaic).getByRole('button', { name: 'Breitling Superocean' });
     retained.focus();
     await expect.poll(() => retained.getAttribute('data-mosaic-active')).toBe('true');
-    await userEvent.click(screen.getByRole('button', { name: /^watches$/ }));
-    await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(5);
+    await userEvent.click(screen.getByRole('button', { name: /^Everyday$/ }));
+    await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(12);
     expect(retained.getAttribute('data-mosaic-active')).toBe('true');
-    await userEvent.click(screen.getByRole('button', { name: /^all$/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^All$/ }));
     await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(things.length);
     expect(retained.getAttribute('data-mosaic-active')).toBe('true');
-    await userEvent.click(screen.getByRole('button', { name: /^books$/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Books$/ }));
     await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(13);
     const firstVisible = within(mosaic).getAllByRole('button')[0];
     expect(firstVisible.getAttribute('data-mosaic-active')).toBe('true');
