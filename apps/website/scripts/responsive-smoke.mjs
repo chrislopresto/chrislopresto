@@ -361,7 +361,7 @@ try {
         await drawer.getByRole('button', { name: 'Appearance settings' }).getAttribute('aria-expanded'),
         'false',
       );
-      if (width === 390) await screenshot(page, `menu-${width}-${palette}-${mode}`);
+      if (width === 390 || width === 1280) await screenshot(page, `menu-${width}-${palette}-${mode}`);
       await appearanceDisclosure(drawer, true);
       assert.equal(
         await drawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
@@ -1005,6 +1005,7 @@ try {
       for (const [, id] of sections) await musicDrawer.locator(`a[href="/music#${id}"]`).waitFor();
       assert.equal(await musicDrawer.locator('a[href="/music"]').getAttribute('aria-current'), 'page');
       assert.equal(await musicDrawer.locator('a[href="/#bio"]').count(), 0);
+      if (width === 390 || width === 1280) await screenshot(page, `music-menu-${width}-${palette}-${mode}`);
       await appearanceDisclosure(musicDrawer, true);
       assert.equal(
         await musicDrawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),

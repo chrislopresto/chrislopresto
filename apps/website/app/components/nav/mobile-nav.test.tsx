@@ -37,10 +37,10 @@ describe('MobileNav', () => {
       ['Thoughts', '/thoughts'],
       ['Contact', '/contact'],
     ]) {
-      expect(nav.getByRole('link', { name, exact: true }).getAttribute('href')).toBe(path);
+      expect(nav.getByRole('link', { name }).getAttribute('href')).toBe(path);
     }
-    expect(nav.getByRole('link', { name: 'Bio', exact: true }).getAttribute('href')).toBe('/#bio');
-    expect(nav.queryByRole('link', { name: 'Gear', exact: true })).toBeNull();
+    expect(nav.getByRole('link', { name: 'Bio' }).getAttribute('href')).toBe('/#bio');
+    expect(nav.queryByRole('link', { name: 'Gear' })).toBeNull();
     expect(nav.queryByRole('link', { name: 'Living Style Guide Driven Development' })).toBeNull();
     expect(nav.queryByRole('link', { name: 'Storybook' })).toBeNull();
 
@@ -72,8 +72,8 @@ describe('MobileNav', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
     const menu = within(await screen.findByRole('dialog'));
-    expect(menu.getByRole('link', { name: label, exact: true }).getAttribute('href')).toBe(href);
-    expect(menu.queryByRole('link', { name: hidden, exact: true })).toBeNull();
-    expect(menu.queryByRole('link', { name: 'Bio', exact: true })).toBeNull();
+    expect(menu.getByRole('link', { name: label }).getAttribute('href')).toBe(href);
+    expect(menu.queryByRole('link', { name: hidden })).toBeNull();
+    expect(menu.queryByRole('link', { name: 'Bio' })).toBeNull();
   });
 });
