@@ -260,6 +260,8 @@ try {
     const headerHeight = await page.locator('.site-global-header').evaluate((el) => el.getBoundingClientRect().height);
     assert.ok(headerHeight < 110, `Header uses ${headerHeight}px at ${width}px`);
     await assertNoOverflow(page, '/', width);
+    if (width === 390) await assertShareMetadata(page, '/', 'sharing/home-v6-turquoise.jpg');
+    if (width === 390 || width === 1280) await screenshot(page, `home-${width}-light`);
     const footer = page.locator('footer');
     await footer.getByText('Thanks for swinging by.', { exact: true }).waitFor();
     const signature = footer.getByRole('img', { name: 'Chris LoPresto', exact: true });
@@ -291,10 +293,6 @@ try {
       await footer.getByRole('button', { name: 'Appearance settings' }).getAttribute('aria-expanded'),
       'false',
     );
-    if (width === 390) {
-      await assertShareMetadata(page, '/', 'sharing/home-v6-turquoise.jpg');
-    }
-    if (width === 390 || width === 1280) await screenshot(page, `home-${width}-light`);
 
     // The controls are intentionally secondary, but must remain usable in
     // every palette and mode, including narrow phones and the desktop layout.
