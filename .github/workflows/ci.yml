@@ -94,7 +94,7 @@ jobs:
           retention-days: 2
 
   browser:
-    name: Browser · ${{ matrix.shard }}
+    name: Browser · Shared environment (benchmark)
     needs: bundle
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -103,22 +103,6 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0
       options: --ipc=host
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - shard: Storybook and command palette
-            suites: storybook-appearance-smoke.mjs command-subsections-smoke.mjs
-          - shard: Curated mosaics
-            suites: share-metadata-smoke.mjs press-kit-smoke.mjs good-things-smoke.mjs home-mosaic-smoke.mjs
-          - shard: Navigation and theme behavior
-            suites: webkit-motion-smoke.mjs
-          - shard: Responsive mobile
-            suites: responsive-smoke.mjs
-            responsive_shard: mobile
-          - shard: Responsive wide and shared
-            suites: responsive-smoke.mjs
-            responsive_shard: wide
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -149,17 +133,12 @@ jobs:
         env:
           RESPONSIVE_SCREENSHOT_DIR: ${{ runner.temp }}/responsive-screenshots
           SMOKE_PROFILE: ${{ github.event_name == 'push' && 'critical' || 'full' }}
-          SMOKE_SUITES: ${{ matrix.suites }}
-          RESPONSIVE_SHARD: ${{ matrix.responsive_shard || 'all' }}
-          MOTION_ENGINE: ${{ matrix.motion_engine || 'all' }}
-        run: |
-          # These suite names are fixed in the matrix above.
-          mise exec -- bash scripts/smoke-worker.sh $SMOKE_SUITES
+        run: mise exec -- bash scripts/smoke-worker.sh --shared-groups
       - name: Upload responsive screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: responsive-screenshots-${{ strategy.job-index }}
+          name: responsive-screenshots-shared
           path: ${{ runner.temp }}/responsive-screenshots
           if-no-files-found: ignore
 
