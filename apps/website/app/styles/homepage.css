@@ -272,16 +272,6 @@
     2px 2px 0 var(--home-mosaic-registration),
     4px 4px 0 var(--home-mosaic-secondary);
 }
-.home-mosaic-hint {
-  margin-bottom: var(--site-spacing-xxs);
-  color: var(--site-muted);
-  font:
-    550 var(--site-type-micro)/1.3 ui-monospace,
-    monospace;
-}
-.home-mosaic-keyboard-hint {
-  display: none;
-}
 .mosaic-instructions {
   position: absolute;
   width: 1px;
@@ -339,11 +329,6 @@
   margin-top: 0;
 }
 
-@media (min-width: 40rem) and (hover: hover) {
-  .home-mosaic-keyboard-hint {
-    display: inline;
-  }
-}
 @media (min-width: 56rem) {
   .home-primary-section + .home-primary-section {
     margin-top: var(--site-spacing-2xl);

@@ -16,7 +16,7 @@ import { css } from '../../../styled-system/css';
 import type { SystemStyleObject } from '../../../styled-system/types';
 import { pages, socials } from '../command-palette/command-palette-items';
 import { Wordmark } from '../wordmark/wordmark';
-import { AppearanceControls } from '../appearance-controls';
+import { AppearanceDisclosure } from '../appearance-controls';
 
 const ICON_SIZE = 20;
 const categoryLinks: Record<string, { page: CategoryPage; items: readonly CategoryItem[] }> = {
@@ -29,15 +29,13 @@ function pathDepth(path: string) {
   return path.replace(/\/$/, '').split('/').length - 1;
 }
 
-const topLevelPages = pages.filter((p) => pathDepth(p.path) <= 1);
-const nestedPagesByParent = new Map<string, typeof pages>();
-for (const page of pages) {
-  if (pathDepth(page.path) > 1) {
-    const parentPath = '/' + page.path.split('/')[1];
-    const siblings = nestedPagesByParent.get(parentPath) ?? [];
-    siblings.push(page);
-    nestedPagesByParent.set(parentPath, siblings);
-  }
+const topLevelPages = pages.filter((page) => !page.external && pathDepth(page.path) <= 1);
+
+function visibleSections(path: string, pathname: string): readonly CategoryItem[] {
+  if (pathname !== path && (path === '/' || !pathname.startsWith(`${path}/`))) return [];
+  const sections = categoryLinks[path]?.items ?? [];
+  // The homepage's other sections are previews of their own primary pages.
+  return path === '/' ? sections.filter(({ id }) => id === 'bio') : sections;
 }
 
 export type MobileNavSearchOrigin = { trigger: HTMLButtonElement; scrollX: number; scrollY: number };
@@ -245,7 +243,7 @@ export function MobileNav({
                 <h2 id="menu-pages">Pages</h2>
                 <ul>
                   {topLevelPages.map((page) => {
-                    const children = nestedPagesByParent.get(page.path);
+                    const sections = visibleSections(page.path, location.pathname);
                     const link = (
                       <>
                         <DotIcon name={page.icon} size={ICON_SIZE} />
@@ -254,28 +252,22 @@ export function MobileNav({
                     );
                     return (
                       <li key={page.path}>
-                        {page.external ? (
-                          <a href={page.path} target="_blank" rel="noopener noreferrer" className="site-menu-link">
-                            {link}
-                          </a>
-                        ) : (
-                          <NavLink
-                            to={page.path}
-                            end={page.path === '/'}
-                            className="site-menu-link"
-                            onClick={(event) => {
-                              if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-                                return;
-                              event.preventDefault();
-                              selectPage(page.path, '', event.detail === 0);
-                            }}
-                          >
-                            {link}
-                          </NavLink>
-                        )}
-                        {categoryLinks[page.path] && (
+                        <NavLink
+                          to={page.path}
+                          end={page.path === '/'}
+                          className="site-menu-link"
+                          onClick={(event) => {
+                            if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+                              return;
+                            event.preventDefault();
+                            selectPage(page.path, '', event.detail === 0);
+                          }}
+                        >
+                          {link}
+                        </NavLink>
+                        {sections.length > 0 && (
                           <ul className="site-menu-nested site-menu-category-sections">
-                            {categoryLinks[page.path].items.map((section) => (
+                            {sections.map((section) => (
                               <li key={section.id}>
                                 <Link
                                   to={`${page.path}#${section.id}`}
@@ -309,39 +301,11 @@ export function MobileNav({
                             ))}
                           </ul>
                         )}
-                        {children && (
-                          <ul className="site-menu-nested">
-                            {children.map((child) => (
-                              <li key={child.path}>
-                                <NavLink
-                                  to={child.path}
-                                  className="site-menu-link"
-                                  onClick={(event) => {
-                                    if (
-                                      event.button ||
-                                      event.metaKey ||
-                                      event.ctrlKey ||
-                                      event.shiftKey ||
-                                      event.altKey
-                                    )
-                                      return;
-                                    event.preventDefault();
-                                    selectPage(child.path, '', event.detail === 0);
-                                  }}
-                                >
-                                  <DotIcon name={child.icon} size={ICON_SIZE} />
-                                  <span>{child.label}</span>
-                                </NavLink>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
                       </li>
                     );
                   })}
                 </ul>
               </section>
-              <AppearanceControls presentation="labeled" />
               <section className="site-menu-group site-menu-group--social" aria-labelledby="menu-social">
                 <h2 id="menu-social">Social</h2>
                 <ul>
@@ -355,6 +319,7 @@ export function MobileNav({
                   ))}
                 </ul>
               </section>
+              <AppearanceDisclosure />
             </nav>
           </Drawer.Popup>
         </Drawer.Portal>

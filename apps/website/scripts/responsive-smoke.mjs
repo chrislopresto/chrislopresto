@@ -196,12 +196,12 @@ async function checkLoaded(page) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-async function footerAppearance(footer, open) {
-  const toggle = footer.getByRole('button', { name: 'Appearance settings' });
+async function appearanceDisclosure(scope, open) {
+  const toggle = scope.getByRole('button', { name: 'Appearance settings' });
   const expanded = (await toggle.getAttribute('aria-expanded')) === 'true';
   if (expanded !== open) await toggle.click();
   assert.equal(await toggle.getAttribute('aria-expanded'), String(open));
-  await footer.getByRole('group', { name: 'Color mode' }).waitFor({ state: open ? 'visible' : 'hidden' });
+  await scope.getByRole('group', { name: 'Color mode' }).waitFor({ state: open ? 'visible' : 'hidden' });
 }
 
 async function choose(page, scope, name) {
@@ -303,7 +303,7 @@ try {
       ['Black + White palette', 'Dark mode', 'blackwhite', 'dark'],
     ]) {
       const [paletteName, modeName, palette, mode] = appearance;
-      await footerAppearance(footer, true);
+      await appearanceDisclosure(footer, true);
       await choose(page, footer, paletteName);
       const selectedPalette = footer.getByRole('button', { name: paletteName, exact: true });
       assert.equal(await selectedPalette.getAttribute('aria-pressed'), 'true');
@@ -313,7 +313,7 @@ try {
         ([p, m]) => document.documentElement.dataset.palette === p && document.documentElement.dataset.colorMode === m,
         [palette, mode],
       );
-      await footerAppearance(footer, false);
+      await appearanceDisclosure(footer, false);
       await assertNoOverflow(page, 'footer', width);
       const footerWidth = await footer.evaluate((el) => [el.clientWidth, el.scrollWidth]);
       assert.ok(footerWidth[1] <= footerWidth[0] + 1, 'Footer controls overflow at ' + width);
@@ -321,9 +321,9 @@ try {
         await footer.scrollIntoViewIfNeeded();
         await screenshot(page, `footer-${width}-${palette}-${mode}`);
         if (width === 390 && mode === 'light') {
-          await footerAppearance(footer, true);
+          await appearanceDisclosure(footer, true);
           await screenshot(page, 'footer-appearance-390-expanded');
-          await footerAppearance(footer, false);
+          await appearanceDisclosure(footer, false);
         }
       }
       const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
@@ -339,8 +339,10 @@ try {
       const before = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
       await menuButton.click();
       const drawer = page.getByRole('dialog');
-      await drawer.getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret' }).waitFor();
-      await drawer.getByRole('link', { name: 'Storybook', exact: true }).waitFor();
+      await drawer.getByRole('link', { name: 'Music', exact: true }).waitFor();
+      assert.equal(await drawer.locator('a[href="/#music"]').count(), 0);
+      assert.equal(await drawer.locator('a[href="/music#gear"]').count(), 0);
+      assert.equal(await drawer.getByRole('link', { name: 'Storybook', exact: true }).count(), 0);
       await drawer.getByRole('link', { name: 'Bluesky', exact: true }).waitFor();
       await waitForDrawerEntrance(page);
       const during = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
@@ -356,6 +358,12 @@ try {
       const drawerWidth = await drawer.evaluate((el) => [el.clientWidth, el.scrollWidth]);
       assert.ok(drawerWidth[1] <= drawerWidth[0] + 1, 'Drawer controls overflow at ' + width);
       assert.equal(
+        await drawer.getByRole('button', { name: 'Appearance settings' }).getAttribute('aria-expanded'),
+        'false',
+      );
+      if (width === 390) await screenshot(page, `menu-${width}-${palette}-${mode}`);
+      await appearanceDisclosure(drawer, true);
+      assert.equal(
         await drawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
         'true',
       );
@@ -363,9 +371,6 @@ try {
         await drawer.getByRole('button', { name: paletteName, exact: true }).getAttribute('aria-pressed'),
         'true',
       );
-      if (width === 390) {
-        await screenshot(page, `menu-${width}-${palette}-${mode}`);
-      }
       await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
       await drawer.waitFor({ state: 'hidden' });
 
@@ -609,9 +614,12 @@ try {
       const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
       await menuButton.click();
       const drawer = page.getByRole('dialog');
-      await drawer.getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret' }).waitFor();
-      await drawer.getByRole('link', { name: 'Storybook', exact: true }).waitFor();
+      await drawer.getByRole('link', { name: 'Music', exact: true }).waitFor();
+      assert.equal(await drawer.locator('a[href="/#music"]').count(), 0);
+      assert.equal(await drawer.locator('a[href="/music#gear"]').count(), 0);
+      assert.equal(await drawer.getByRole('link', { name: 'Storybook', exact: true }).count(), 0);
       await drawer.getByRole('link', { name: 'Bluesky', exact: true }).waitFor();
+      await appearanceDisclosure(drawer, true);
       await choose(page, drawer, 'Dark mode');
       await choose(page, drawer, 'Sage + Gold palette');
       await page.waitForFunction(
@@ -621,10 +629,10 @@ try {
       await screenshot(page, 'menu-390-sage-dark');
       await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
       await drawer.waitFor({ state: 'hidden' });
-      await footerAppearance(footer, true);
+      await appearanceDisclosure(footer, true);
       await choose(page, footer, 'Turquoise + Mint palette');
       await choose(page, footer, 'Light mode');
-      await footerAppearance(footer, false);
+      await appearanceDisclosure(footer, false);
       await page.waitForFunction(
         () =>
           document.documentElement.dataset.palette === 'turquoise' &&
@@ -661,9 +669,9 @@ try {
       await page.waitForFunction(() => document.documentElement.dataset.palette === 'teal');
       await page.reload();
       await page.waitForFunction(() => document.documentElement.dataset.palette === 'teal');
-      await footerAppearance(footer, true);
+      await appearanceDisclosure(footer, true);
       await choose(page, footer, 'Turquoise + Mint palette');
-      await footerAppearance(footer, false);
+      await appearanceDisclosure(footer, false);
 
       await page.goto(base + '/?bio=misc');
       await page.waitForURL('**/#misc');
@@ -969,10 +977,10 @@ try {
       ['Turquoise + Mint palette', 'Dark mode', 'turquoise', 'dark'],
       ['Black + White palette', 'Dark mode', 'blackwhite', 'dark'],
     ]) {
-      await footerAppearance(musicFooter, true);
+      await appearanceDisclosure(musicFooter, true);
       await choose(page, musicFooter, paletteName);
       await choose(page, musicFooter, modeName);
-      await footerAppearance(musicFooter, false);
+      await appearanceDisclosure(musicFooter, false);
       await page.waitForFunction(
         ([p, m]) => document.documentElement.dataset.palette === p && document.documentElement.dataset.colorMode === m,
         [palette, mode],
@@ -996,6 +1004,8 @@ try {
       );
       for (const [, id] of sections) await musicDrawer.locator(`a[href="/music#${id}"]`).waitFor();
       assert.equal(await musicDrawer.locator('a[href="/music"]').getAttribute('aria-current'), 'page');
+      assert.equal(await musicDrawer.locator('a[href="/#bio"]').count(), 0);
+      await appearanceDisclosure(musicDrawer, true);
       assert.equal(
         await musicDrawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
         'true',
@@ -1418,6 +1428,7 @@ async function runSharedChecks() {
     '0s',
     'OS-reduced mode suppresses drawer entrance',
   );
+  await appearanceDisclosure(motionDrawer, true);
   const motionGroup = motionDrawer.getByRole('group', { name: 'Motion preference' });
   assert.equal(
     await motionGroup.getByRole('button', { name: 'Match system motion preference' }).getAttribute('aria-pressed'),
@@ -1442,7 +1453,7 @@ async function runSharedChecks() {
   await waitForMotion('on');
   assert.notEqual(await animation(keyboardLight), 'none');
   const motionFooter = motionPage.locator('footer');
-  await footerAppearance(motionFooter, true);
+  await appearanceDisclosure(motionFooter, true);
   const footerMotionGroup = motionFooter.getByRole('group', { name: 'Motion preference' });
   assert.equal(await footerMotionGroup.getByRole('button', { name: 'Motion on' }).getAttribute('aria-pressed'), 'true');
   await choose(motionPage, footerMotionGroup, 'Reduced motion');
@@ -1460,10 +1471,10 @@ async function runSharedChecks() {
   console.log('Motion preferences passed: drawer, footer, command palette, reload, OS changes and override.');
 
   // Verify the raised disc button in every palette and both appearance modes.
-  await footerAppearance(motionFooter, true);
+  await appearanceDisclosure(motionFooter, true);
   await choose(motionPage, motionFooter, 'Motion on');
   await waitForMotion('on');
-  await footerAppearance(motionFooter, false);
+  await appearanceDisclosure(motionFooter, false);
 
   // Exercise every wordmark disc color through the same visible appearance controls
   // used by visitors. Verify the palette token actually paints the wordmark.
@@ -1477,7 +1488,7 @@ async function runSharedChecks() {
     ['Black + White palette', 'Light mode', 'blackwhite', 'light', 'rgb(215, 95, 28)'],
     ['Black + White palette', 'Dark mode', 'blackwhite', 'dark', 'rgb(251, 118, 40)'],
   ]) {
-    await footerAppearance(motionFooter, true);
+    await appearanceDisclosure(motionFooter, true);
     await choose(motionPage, motionFooter, label);
     await choose(motionPage, motionFooter, modeLabel);
     await motionPage.waitForFunction(
@@ -1490,7 +1501,7 @@ async function runSharedChecks() {
         getComputedStyle(document.querySelector('.site-global-header .brand-wordmark-disc')).backgroundColor === color,
       expected,
     );
-    await footerAppearance(motionFooter, false);
+    await appearanceDisclosure(motionFooter, false);
     await motionPage.evaluate(() => window.scrollTo(0, 0));
     if (output) await header.screenshot({ path: `${output}/wordmark-palette-${palette}-${mode}.png` });
     const disc = motionPage.getByRole('button', { name: 'Pause animation' });
@@ -1597,16 +1608,16 @@ async function runSharedChecks() {
     await motionPage.waitForURL(base + path);
     await assertHeader(motionPage, label);
   }
-  await footerAppearance(motionFooter, true);
+  await appearanceDisclosure(motionFooter, true);
   await choose(motionPage, motionFooter, 'Match system motion preference');
   await waitForMotion('reduced');
-  await footerAppearance(motionFooter, false);
+  await appearanceDisclosure(motionFooter, false);
   await navigateFromPalette('Contact', '/contact');
   assert.deepEqual(await transitionEvents(), [], 'System-reduced motion skips route animation');
-  await footerAppearance(motionFooter, true);
+  await appearanceDisclosure(motionFooter, true);
   await choose(motionPage, motionFooter, 'Motion on');
   await waitForMotion('on');
-  await footerAppearance(motionFooter, false);
+  await appearanceDisclosure(motionFooter, false);
   await motionPage.keyboard.press('Control+k');
   await motionPage.getByPlaceholder('Type a command or search...').waitFor();
   await motionPage.keyboard.press('Escape');
@@ -1668,11 +1679,11 @@ async function runSharedChecks() {
   await assertDirectDestination('music', 2);
   await motionPage.waitForFunction(() => window.scrollY === 0);
 
-  await footerAppearance(motionFooter, true);
+  await appearanceDisclosure(motionFooter, true);
   await choose(motionPage, motionFooter, 'Reduced motion');
   await waitForMotion('reduced');
   await motionPage.emulateMedia({ reducedMotion: 'no-preference' });
-  await footerAppearance(motionFooter, false);
+  await appearanceDisclosure(motionFooter, false);
   await motionPage.getByRole('button', { name: 'Open navigation menu' }).click();
   await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).click();
   await motionPage.waitForURL('**/music#gear');
@@ -1681,27 +1692,33 @@ async function runSharedChecks() {
   assert.equal(await motionPage.evaluate(() => document.documentElement.dataset.sectionJump), undefined);
   await navigateFromPalette('Contact', '/contact');
   assert.equal((await transitionEvents()).length, 2, 'Explicit Reduced overrides OS animation preference');
-  await footerAppearance(motionFooter, true);
+  await appearanceDisclosure(motionFooter, true);
   await choose(motionPage, motionFooter, 'Match system motion preference');
   await waitForMotion('on');
-  await footerAppearance(motionFooter, false);
-  // A cross-route category selection also lands at the correct hash before
-  // the drawer moves, rather than revealing an old scroll position and then
-  // jumping to its destination.
+  await appearanceDisclosure(motionFooter, false);
+  // Cross-route navigation goes to the page, and local sections only appear
+  // once that page is active. A subsequent section jump doesn't animate a route.
   await openSettledDrawer();
-  await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).scrollIntoViewIfNeeded();
-  await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).click();
-  await motionPage.waitForURL('**/music#gear');
+  assert.equal(await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).count(), 0);
+  await motionDrawer.getByRole('link', { name: 'Music', exact: true }).click();
+  await motionPage.waitForURL(base + '/music');
   await assertHeader(motionPage, 'Music');
   await motionDrawer.waitFor({ state: 'hidden' });
   await assertDrawerDestination('music');
+  await openSettledDrawer();
+  await motionDrawer.getByRole('link', { name: 'Gear', exact: true }).click();
+  await assertSectionLanding('#gear');
   await assertBreadcrumb(motionPage, [['Music', '/music']], 'Gear');
   await motionPage.waitForFunction(() => {
     const dock = document.querySelector('.site-category-dock');
     const target = document.getElementById('gear');
     return dock && target && Math.abs(target.getBoundingClientRect().top - dock.getBoundingClientRect().bottom) < 32;
   });
-  assert.equal((await transitionEvents()).length, 2, 'Cross-page hash reveals the destination without a second fade');
+  assert.equal(
+    (await transitionEvents()).length,
+    2,
+    'Page then section navigation does not add a second route transition',
+  );
   await navigateFromPalette('Good Things', '/good-things');
   await motionPage.waitForFunction(
     () => window.__sitePageTransitions.length === 3 && window.__sitePageTransitions.at(-1).finished,
