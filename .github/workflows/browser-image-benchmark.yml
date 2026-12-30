@@ -1,0 +1,63 @@
+name: Browser image benchmark
+on:
+  push:
+    branches: ['perf/benchmark-prebuilt-browser-image']
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: Build and measure prebuilt browser image (no publish)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Measure existing pinned image
+        env:
+          CURRENT_IMAGE: mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0
+        run: |
+          set -euo pipefail
+          time docker pull --platform linux/amd64 "$CURRENT_IMAGE"
+          docker image inspect "$CURRENT_IMAGE" --format 'Existing uncompressed image size: {{.Size}} bytes'
+          time docker save "$CURRENT_IMAGE" | zstd -q -3 -T0 -o "$RUNNER_TEMP/existing-image.tar.zst"
+          du -b "$RUNNER_TEMP/existing-image.tar.zst"
+          rm "$RUNNER_TEMP/existing-image.tar.zst"
+          docker image rm "$CURRENT_IMAGE"
+      - name: Build slim frozen environment locally
+        run: |
+          set -euo pipefail
+          digest=$(docker buildx imagetools inspect --raw ubuntu:24.04 | jq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest')
+          echo "Ubuntu linux/amd64 digest: $digest"
+          context=$(mktemp -d)
+          mkdir -p "$context/apps/website"
+          cp .node-version package.json pnpm-lock.yaml pnpm-workspace.yaml mise.toml "$context/"
+          cp apps/website/package.json "$context/apps/website/"
+          cp .github/ci-browser-benchmark.Dockerfile "$context/Dockerfile"
+          time docker build --platform linux/amd64 --build-arg "BASE_IMAGE=ubuntu@$digest" --tag local-browser-benchmark "$context"
+          rm -rf "$context"
+          docker image inspect local-browser-benchmark --format 'Prebuilt uncompressed image size: {{.Size}} bytes'
+      - name: Measure image archive and local reload
+        run: |
+          set -euo pipefail
+          time docker save local-browser-benchmark | zstd -q -3 -T0 -o "$RUNNER_TEMP/prebuilt-image.tar.zst"
+          du -b "$RUNNER_TEMP/prebuilt-image.tar.zst"
+          docker image rm local-browser-benchmark
+          docker builder prune --force
+          time docker load -i "$RUNNER_TEMP/prebuilt-image.tar.zst"
+          rm "$RUNNER_TEMP/prebuilt-image.tar.zst"
+          time docker run --rm local-browser-benchmark mise --version
+      - name: Measure offline setup and run an actual browser suite
+        run: |
+          set -euo pipefail
+          docker run --rm --ipc=host -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+            -e SMOKE_PROFILE=critical -e RESPONSIVE_SHARD=wide local-browser-benchmark bash -ec '
+              mise trust
+              mise exec -- node --version
+              mise exec -- pnpm --version
+              time mise exec -- pnpm install --offline --frozen-lockfile --store-dir /opt/pnpm-store
+              mise exec -- pnpm --filter @chrislopresto/website exec playwright --version
+              time mise exec -- pnpm --filter @chrislopresto/website run cloudflare:build
+              time mise exec -- bash scripts/smoke-worker.sh responsive-smoke.mjs
+            '
