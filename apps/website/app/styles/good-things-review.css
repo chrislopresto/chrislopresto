@@ -1,0 +1,295 @@
+.good-things-review {
+  width: min(100% - 2rem, 74rem);
+  margin-inline: auto;
+  padding-block: 2rem 4rem;
+  color: var(--site-ink);
+  font-family: var(--site-font-sans);
+}
+.good-things-review .review-kicker,
+.good-things-review .review-category-label {
+  color: var(--site-muted);
+  font-weight: 750;
+  font-size: 0.75rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.good-things-review h1 {
+  font-family: var(--site-font-heading);
+  font-size: clamp(2rem, 6vw, 3.8rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  margin: 0.45rem 0 0.65rem;
+}
+.good-things-review .review-header > p {
+  max-width: 55ch;
+  margin: 0;
+}
+.review-review-progress {
+  display: grid;
+  gap: 0.4rem;
+  margin-block: 1.5rem;
+  max-width: 45rem;
+}
+.good-things-review progress {
+  width: 100%;
+  accent-color: var(--site-link);
+}
+.review-review-progress small,
+.review-original-tag,
+.review-credit,
+.review-visual-caption,
+.review-message,
+.good-things-review label > span:not(.review-sr-only) {
+  font-size: 0.82rem;
+  color: var(--site-muted);
+}
+.review-controls {
+  position: relative;
+  padding: 1rem;
+  border: 1px solid var(--site-rule);
+  background: var(--site-surface);
+  margin-bottom: 1.25rem;
+}
+.review-category-label span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  margin-left: 0.6rem;
+}
+.review-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.6rem 1rem;
+}
+.good-things-review button,
+.good-things-review select,
+.good-things-review input,
+.good-things-review textarea {
+  font: inherit;
+  color: var(--site-ink);
+  border: 1px solid var(--site-rule);
+  padding: 0.5rem 0.65rem;
+  min-height: 42px;
+  background: var(--site-background);
+  border-radius: 0.25rem;
+}
+.good-things-review button {
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+.good-things-review button[aria-pressed='true'],
+.good-things-review .review-primary {
+  background: var(--site-highlight);
+  color: var(--site-highlight-ink);
+  border-color: var(--site-highlight-ink);
+}
+.good-things-review button:hover {
+  border-color: var(--site-ink);
+}
+.good-things-review :is(button, input, select, textarea, a, summary):focus-visible {
+  outline: 2px solid var(--site-link);
+  outline-offset: 3px;
+}
+.review-categories span {
+  opacity: 0.8;
+  margin-left: 0.25rem;
+  font-size: 0.75em;
+}
+.review-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+.good-things-review label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  min-width: 0;
+}
+.good-things-review :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.good-things-review textarea {
+  resize: vertical;
+}
+.review-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+}
+.review-message {
+  margin-top: 0.6rem;
+}
+.review-list {
+  display: grid;
+  gap: 1.2rem;
+}
+.review-card {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--site-rule);
+  background: color-mix(in srgb, var(--site-surface) 40%, var(--site-background));
+}
+.review-card[data-decision='keep'] {
+  border-inline-start: 4px solid var(--site-link);
+}
+.review-card[data-decision='remove'] {
+  border-inline-start: 4px solid var(--site-accent);
+}
+.review-visual {
+  min-width: 0;
+}
+.review-photo {
+  position: relative;
+  background: #f5f5f2;
+  border: 1px solid var(--site-rule);
+  aspect-ratio: 4/3;
+}
+.review-photo > a {
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+.review-photo > a > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.review-crop {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  width: 29%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #151515;
+  background: #ddd;
+  pointer-events: none;
+}
+.review-crop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.review-visual-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-block: 0.55rem;
+}
+.review-visual-caption select {
+  width: auto;
+  font-size: 0.85rem;
+}
+.review-credit {
+  overflow-wrap: anywhere;
+}
+.review-fields {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.review-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.5rem;
+}
+.review-card-heading h2 {
+  margin: 0;
+  font-family: var(--site-font-heading);
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.review-status {
+  flex-shrink: 0;
+  border: 1px solid var(--site-rule);
+  padding: 0.15rem 0.4rem;
+  color: var(--site-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.review-field-pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+.review-original-tag {
+  margin: -0.5rem 0 0;
+}
+.review-original {
+  font-size: 0.85rem;
+  border: 1px dashed var(--site-rule);
+  padding: 0.5rem;
+}
+.review-original summary {
+  cursor: pointer;
+  color: var(--site-link);
+  font-weight: 650;
+}
+.review-original label {
+  margin-top: 0.5rem;
+}
+.review-original p {
+  white-space: pre-wrap;
+  margin: 0;
+}
+.review-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.review-card-actions a {
+  margin-right: auto;
+  font-size: 0.85rem;
+}
+.review-remove {
+  color: var(--site-muted) !important;
+}
+.review-footer {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--site-rule);
+  padding-top: 1rem;
+}
+.review-footer p {
+  margin: 0.4rem 0 0.65rem;
+}
+.review-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 48rem) {
+  .good-things-review {
+    width: min(100% - 4rem, 74rem);
+  }
+  .review-card {
+    grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.5fr);
+  }
+  .review-filters {
+    grid-template-columns: minmax(0, 1fr) 12rem auto;
+    align-items: end;
+  }
+  .review-field-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 0.45fr);
+  }
+}
