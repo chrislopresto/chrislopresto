@@ -87,6 +87,18 @@ const performances: Performance[] = [
     videos: reelVideos.filter((video) => video.provider === 'vimeo'),
   },
   {
+    id: 'lena-hall-54-below',
+    name: 'Lena Hall — Somebody',
+    shortName: 'Lena Hall · Feinstein’s/54 Below',
+    detail: 'Depeche Mode cover.',
+    date: '2015-12-05',
+    dateLabel: 'Dec 5, 2015',
+    datePrecision: 'day',
+    venue: 'Feinstein’s/54 Below · New York City',
+    links: [{ label: 'Watch on YouTube', href: 'https://youtu.be/9UvB1X_ku4w?is=s51SqOBa4lwKUYYv' }],
+    videos: [],
+  },
+  {
     id: 'caleb-hawley',
     name: 'GIG with Caleb Hawley — Full Out',
     shortName: 'GIG with Caleb Hawley',

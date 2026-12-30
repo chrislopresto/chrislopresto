@@ -837,7 +837,15 @@ try {
     assert.equal(await misterRogers.count(), 1);
     assert.doesNotMatch(await misterRogers.innerText(), /Won’t You Be|Anecdotally|Descent|Landed/);
     assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
-    assert.equal(await page.locator('#performances .music-timeline-event').count(), 8);
+    assert.equal(await page.locator('#performances .music-timeline-event').count(), 9);
+    const lenaLive = page.locator('#performance-lena-hall-54-below');
+    assert.equal(await lenaLive.locator('time').getAttribute('datetime'), '2015-12-05');
+    assert.match(await lenaLive.innerText(), /Lena Hall — Somebody/);
+    assert.equal(
+      await lenaLive.getByRole('link', { name: 'Watch on YouTube' }).getAttribute('href'),
+      'https://youtu.be/9UvB1X_ku4w?is=s51SqOBa4lwKUYYv',
+    );
+    assert.equal(await lenaLive.locator('iframe, video, audio').count(), 0);
     const caleb = page.locator('#performance-caleb-hawley');
     assert.equal(await caleb.locator('time').getAttribute('datetime'), '2011-03-06');
     assert.match(await caleb.innerText(), /Highline Ballroom.*New York City/s);
@@ -870,6 +878,7 @@ try {
     assert.equal(await page.locator('#photos img[src*="chris-lopresto-x-factor"]').count(), 1);
     const timelineIndex = page.locator('.music-timeline-index');
     for (const [id, label] of [
+      ['lena-hall-54-below', 'Lena Hall · Feinstein’s/54 Below'],
       ['caleb-hawley', 'GIG with Caleb Hawley'],
       ['letterman', 'Late Show with David Letterman'],
       ['kimmel', 'Jimmy Kimmel Live!'],
@@ -978,7 +987,7 @@ try {
       if (id === 'performances') {
         const timeline = page.locator('.music-timeline-event');
         assert.ok((await page.locator('.music-timeline-event time').count()) >= 3);
-        assert.equal(await timeline.count(), 8);
+        assert.equal(await timeline.count(), 9);
         const a = await timeline.nth(0).boundingBox();
         const b = await timeline.nth(1).boundingBox();
         assert.ok(a && b && b.y > a.y + a.height - 1, 'Timeline entries must stack rather than tile');
@@ -1102,12 +1111,17 @@ try {
       await scrollAsReader(page, misterRogers, 'center');
       await page.waitForURL('**/music#recordings');
       await screenshot(page, `music-mister-rogers-${width}`, true);
-      for (const [target, name] of [
-        [caleb, 'caleb-hawley'],
-        [foreverYoung, 'forever-young'],
-        [hallCoverage, 'lena-hall-photo-coverage'],
+      for (const [target, name, section] of [
+        [lenaLive, 'lena-hall-54-below', 'performances'],
+        [caleb, 'caleb-hawley', 'performances'],
+        [foreverYoung, 'forever-young', 'recordings'],
+        [hallCoverage, 'lena-hall-photo-coverage', 'photos'],
       ]) {
-        await scrollAsReader(page, target, 'center');
+        await scrollAsReader(page, target);
+        await page.waitForFunction(
+          (id) => document.querySelector('.music-current-section')?.getAttribute('data-music-section') === id,
+          section,
+        );
         await screenshot(page, `music-${name}-${width}`, true);
       }
     }

@@ -215,7 +215,7 @@ export const recordingCredits = [
 
 export const lenaHallPhotoCoverage = {
   title: 'Lena Hall · Feinstein’s/54 Below',
-  date: 'December 1, 2015',
+  date: 'Published December 1, 2015',
   credit: 'Stephen Sorokoff / BroadwayWorld',
   source:
     'https://www.broadwayworld.com/article/Photo-Coverage-Tony-Winner-Lena-Hall-Makes-Solo-Debut-at-Feinsteins54-Below-20151201',

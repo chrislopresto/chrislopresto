@@ -300,6 +300,10 @@
   gap: var(--site-spacing-xxs);
   min-height: 2.75rem;
 }
+.music-recording-credit,
+.music-photo-coverage {
+  scroll-margin-top: calc(var(--music-header-offset) + var(--site-spacing-md));
+}
 .music-credit-quote {
   border-inline-start: 2px solid var(--site-accent);
   margin: var(--site-spacing-sm) 0 0;
