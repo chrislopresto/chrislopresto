@@ -86,6 +86,7 @@ for (const [engineName, engine, widths] of smokeEngines([
           const label = await tiles.first().getAttribute('aria-label');
           await page.keyboard.press('Enter');
           const detail = page.getByRole('dialog', { name: label, exact: true });
+          const detailElement = page.locator('dialog.thing-detail');
           await detail.waitFor();
           await detail.getByRole('img').waitFor();
           await detail.getByRole('button', { name: 'Close details' }).waitFor();
@@ -104,6 +105,9 @@ for (const [engineName, engine, widths] of smokeEngines([
           // are tested once per gallery, then Tab leaves the group.
           await page.keyboard.press('Escape');
           await detail.waitFor({ state: 'hidden' });
+          // Native close restores focus before its queued close event clears React selection.
+          // Wait for the actual dialog to unmount before immediately reopening it.
+          await detailElement.waitFor({ state: 'detached' });
           await page.waitForFunction((name) => {
             const tile = document.querySelector(`[aria-label="${name}"] [data-mosaic-active="true"]`);
             return tile === document.activeElement;
@@ -112,6 +116,9 @@ for (const [engineName, engine, widths] of smokeEngines([
           await detail.waitFor();
           await detail.getByRole('button', { name: 'Close details' }).click();
           await detail.waitFor({ state: 'hidden' });
+          // Native close restores focus before its queued close event clears React selection.
+          // Wait for the actual dialog to unmount before immediately reopening it.
+          await detailElement.waitFor({ state: 'detached' });
           await page.waitForFunction((name) => {
             const tile = document.querySelector(`[aria-label="${name}"] [data-mosaic-active="true"]`);
             return tile === document.activeElement;
@@ -120,6 +127,9 @@ for (const [engineName, engine, widths] of smokeEngines([
           await detail.waitFor();
           await page.mouse.click(1, 1);
           await detail.waitFor({ state: 'hidden' });
+          // Native close restores focus before its queued close event clears React selection.
+          // Wait for the actual dialog to unmount before immediately reopening it.
+          await detailElement.waitFor({ state: 'detached' });
           await page.waitForFunction((name) => {
             const tile = document.querySelector(`[aria-label="${name}"] [data-mosaic-active="true"]`);
             return tile === document.activeElement;
