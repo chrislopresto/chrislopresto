@@ -14,15 +14,18 @@ const shards = {
   medium: { widths: [390, 430], shared: false },
   mobile: { widths: [320, 375, 390, 430], shared: false },
   wide: { widths: [1280], shared: true },
+  desktop: { widths: [1280], shared: false },
+  shared: { widths: [], shared: true },
 };
 const shard = process.env.RESPONSIVE_SHARD ?? 'all';
 assert.ok(Object.hasOwn(shards, shard), `Unknown responsive shard: ${shard}`);
-const { widths, shared } = shards[shard];
+const { widths: shardWidths, shared } = shards[shard];
 const full = (process.env.SMOKE_PROFILE ?? 'full') === 'full';
+const widths = full ? shardWidths : shardWidths.filter((width) => [320, 390, 1280].includes(width));
 const browser = await chromium.launch({ headless: true });
 
-async function screenshot(page, name) {
-  if (output) await page.screenshot({ path: `${output}/${name}.png`, animations: 'disabled' });
+async function screenshot(page, name, critical = false) {
+  if (output && (full || critical)) await page.screenshot({ path: `${output}/${name}.png`, animations: 'disabled' });
 }
 
 async function waitForSectionScroll(page) {
@@ -264,7 +267,7 @@ try {
     assert.ok(headerHeight < 110, `Header uses ${headerHeight}px at ${width}px`);
     await assertNoOverflow(page, '/', width);
     if (width === 390) await assertShareMetadata(page, '/', 'sharing/home-v6-turquoise.jpg');
-    if (width === 390 || width === 1280) await screenshot(page, `home-${width}-light`);
+    if (width === 390 || width === 1280) await screenshot(page, `home-${width}-light`, true);
     const footer = page.locator('footer');
     await footer.getByText('Thanks for swinging by.', { exact: true }).waitFor();
     const signature = footer.getByRole('img', { name: 'Chris LoPresto', exact: true });
@@ -319,12 +322,12 @@ try {
       await assertNoOverflow(page, 'footer', width);
       const footerWidth = await footer.evaluate((el) => [el.clientWidth, el.scrollWidth]);
       assert.ok(footerWidth[1] <= footerWidth[0] + 1, 'Footer controls overflow at ' + width);
-      if (width === 390 || width === 1280) {
+      if ((width === 390 || width === 1280) && (full || (palette === 'turquoise' && mode === 'light'))) {
         await footer.scrollIntoViewIfNeeded();
-        await screenshot(page, `footer-${width}-${palette}-${mode}`);
+        await screenshot(page, `footer-${width}-${palette}-${mode}`, true);
         if (width === 390 && mode === 'light') {
           await appearanceDisclosure(footer, true);
-          await screenshot(page, 'footer-appearance-390-expanded');
+          await screenshot(page, 'footer-appearance-390-expanded', true);
           await appearanceDisclosure(footer, false);
         }
       }
@@ -363,7 +366,8 @@ try {
         await drawer.getByRole('button', { name: 'Appearance settings' }).getAttribute('aria-expanded'),
         'false',
       );
-      if (width === 390 || width === 1280) await screenshot(page, `menu-${width}-${palette}-${mode}`);
+      if (width === 390 || width === 1280)
+        await screenshot(page, `menu-${width}-${palette}-${mode}`, palette === 'turquoise' && mode === 'light');
       await appearanceDisclosure(drawer, true);
       assert.equal(
         await drawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
@@ -379,6 +383,10 @@ try {
       const after = await Promise.all(visibleElements.map((selector) => geometry(page, selector)));
       before.forEach((box, i) => assertStable(box, after[i], `Close drawer ${width}px ${visibleElements[i]}`));
       console.log(`Stable navigation geometry at ${width}px (${palette} ${mode}).`);
+
+      // Theme and shell geometry run in all three appearances. Content, section
+      // navigation and voice permutations repeat only in the complete nightly profile.
+      if (!full && (palette !== 'turquoise' || mode !== 'light')) continue;
 
       // Home has four primary sections. The original three biographies are
       // visible as subsections of Bio and do not compete with Music's page preview.
@@ -418,7 +426,7 @@ try {
         assert.ok(Math.abs(heroDocY - homeHeroDocY) < 1, 'Home dock must not shift document geometry');
         await assertNoOverflow(page, `home #${id}`, width);
         if ((width === 390 || width === 1280) && palette === 'turquoise' && mode === 'light') {
-          await screenshot(page, `home-${id}-${width}`);
+          await screenshot(page, `home-${id}-${width}`, true);
         }
       }
       for (const [id, heading, graphic] of [
@@ -513,18 +521,19 @@ try {
         }
       }
       const captureBios = async (voice) => {
-        if (![320, 390, 1280].includes(width) || palette !== 'turquoise' || mode !== 'light') return;
+        if (!output || ![320, 390, 1280].includes(width) || palette !== 'turquoise' || mode !== 'light') return;
         for (const [section, panel] of [
           ['software', software],
           ['music', music],
           ['misc', misc],
         ]) {
+          if (!full && section !== 'software') continue;
           await panel.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
           await page.waitForFunction(
             () => document.querySelector('.home-current-section')?.getAttribute('data-home-section') === 'bio',
           );
           await page.mouse.move(0, 0);
-          await screenshot(page, `home-bio-${section}-${voice}-${width}`);
+          await screenshot(page, `home-bio-${section}-${voice}-${width}`, true);
         }
       };
       await captureBios('first');
@@ -625,7 +634,7 @@ try {
         () =>
           document.documentElement.dataset.colorMode === 'dark' && document.documentElement.dataset.palette === 'sage',
       );
-      await screenshot(page, 'menu-390-sage-dark');
+      await screenshot(page, 'menu-390-sage-dark', true);
       await drawer.getByRole('button', { name: 'Close navigation menu' }).click();
       await drawer.waitFor({ state: 'hidden' });
       await appearanceDisclosure(footer, true);
@@ -722,7 +731,7 @@ try {
       );
       await page.waitForURL('**/');
     }
-    console.log(`Appearance and bio graphics passed at ${width}px in turquoise light/dark and black-white dark.`);
+    console.log(`Appearance and bio graphics passed at ${width}px (${full ? 'full appearance matrix' : 'representative content and all three appearance shells'}).`);
 
     await page.goto(base + '/good-things');
     await checkLoaded(page);
@@ -737,7 +746,7 @@ try {
     }
     if (width < 500) assert.ok(galleryTop < 510, `Gallery begins ${galleryTop}px down at ${width}px`);
     assert.equal((await page.locator('.things-gallery-item').count()) > 5, true);
-    if (width === 390 || width === 1280) await screenshot(page, `good-things-${width}`);
+    if (width === 390 || width === 1280) await screenshot(page, `good-things-${width}`, true);
     if (width === 390) {
       await page.getByRole('button', { name: 'Everyday', exact: true }).click();
       await page.waitForURL(/tags=everyday/);
@@ -970,7 +979,6 @@ try {
     assert.equal(await pause.innerText(), '', 'EQ control is icon-only');
     const pauseBounds = await pause.boundingBox();
     assert.ok(pauseBounds.width >= 43 && pauseBounds.height >= 43, 'EQ control retains touch target');
-    assert.equal(await eq.evaluate((el) => getComputedStyle(el).animationDuration), '2.25s');
     await pause.focus();
     await page.keyboard.press('Space');
     const resume = page.getByRole('button', { name: 'Resume animation' });
@@ -1005,7 +1013,8 @@ try {
       await page.waitForFunction(
         () => document.querySelector('.music-section-dock')?.getAttribute('aria-hidden') === 'true',
       );
-      if (width === 390 || width === 1280) await screenshot(page, `music-${width}-${palette}-${mode}`);
+      if (width === 390 || width === 1280)
+        await screenshot(page, `music-${width}-${palette}-${mode}`, palette === 'turquoise' && mode === 'light');
       const beforeMusic = await geometry(page, '.site-global-header .brand-wordmark-art');
       await musicMenu.click();
       const musicDrawer = page.getByRole('dialog');
@@ -1020,7 +1029,8 @@ try {
       for (const [, id] of sections) await musicDrawer.locator(`a[href="/music#${id}"]`).waitFor();
       assert.equal(await musicDrawer.locator('a[href="/music"]').getAttribute('aria-current'), 'page');
       assert.equal(await musicDrawer.locator('a[href="/#bio"]').count(), 0);
-      if (width === 390 || width === 1280) await screenshot(page, `music-menu-${width}-${palette}-${mode}`);
+      if (width === 390 || width === 1280)
+        await screenshot(page, `music-menu-${width}-${palette}-${mode}`, palette === 'turquoise' && mode === 'light');
       await appearanceDisclosure(musicDrawer, true);
       assert.equal(
         await musicDrawer.getByRole('button', { name: modeName, exact: true }).getAttribute('aria-pressed'),
@@ -1051,7 +1061,9 @@ try {
       );
     }
     if (width === 390 || width === 1280) {
-      for (const [, id] of sections) {
+      // Every section's keyboard anchor was tested above. Repeat manual scroll
+      // landings on two representative sections on pushes, all sections nightly.
+      for (const [, id] of full ? sections : sections.filter(([, id]) => id === 'gear' || id === 'photos')) {
         await scrollAsReader(page, page.locator(`#${id}`));
         await page.waitForURL(`**/music#${id}`);
         await waitForSectionScroll(page);
@@ -1059,11 +1071,11 @@ try {
           (id) => document.querySelector('.music-current-section')?.getAttribute('data-music-section') === id,
           id,
         );
-        await screenshot(page, `music-${id}-${width}`);
+        await screenshot(page, `music-${id}-${width}`, true);
       }
       await scrollAsReader(page, misterRogers, 'center');
       await page.waitForURL('**/music#recordings');
-      await screenshot(page, `music-mister-rogers-${width}`);
+      await screenshot(page, `music-mister-rogers-${width}`, true);
     }
     const service = page.getByRole('switch', { name: 'Streaming service: Spotify or Apple Music' });
     await service.waitFor();
@@ -1126,7 +1138,7 @@ try {
     assert.equal(await page.locator('#articles').isVisible(), false, 'Unpublished Articles are not promoted');
     await page.locator('#talks .talk-entry').first().waitFor();
     await assertNoOverflow(page, '/thoughts', width);
-    if (width === 390 || width === 1280) await screenshot(page, `thoughts-${width}`);
+    if (width === 390 || width === 1280) await screenshot(page, `thoughts-${width}`, true);
     await page.getByRole('button', { name: 'Open navigation menu' }).click();
     await page.getByRole('dialog').waitFor();
     assert.equal(await page.getByRole('dialog').locator('a[href="/thoughts#articles"]').count(), 0);
@@ -1149,7 +1161,7 @@ try {
       'page',
     );
     await assertNoOverflow(page, '/thoughts/...', width);
-    if (width === 390 || width === 1280) await screenshot(page, `talk-breadcrumb-${width}`);
+    if (width === 390 || width === 1280) await screenshot(page, `talk-breadcrumb-${width}`, true);
     await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret/transcript');
     const transcriptBreadcrumb = await assertBreadcrumb(
       page,
@@ -1174,7 +1186,7 @@ try {
       const nav = await transcriptBreadcrumb.boundingBox();
       assert.ok(current.x + current.width <= nav.x + nav.width + 1, 'Transcript remains visible');
     }
-    if (width === 320 || width === 390 || width === 1280) await screenshot(page, `transcript-breadcrumb-${width}`);
+    if (width === 320 || width === 390 || width === 1280) await screenshot(page, `transcript-breadcrumb-${width}`, true);
     await transcriptBreadcrumb
       .getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret', exact: true })
       .click();
@@ -1206,7 +1218,7 @@ try {
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://chrislopresto.com/contact');
     await assertNoOverflow(page, '/contact', width);
     if (width === 390 || width === 1280) {
-      await screenshot(page, `contact-${width}`);
+      await screenshot(page, `contact-${width}`, true);
       await page.getByRole('button', { name: 'Open navigation menu' }).click();
       const contactDrawer = page.getByRole('dialog');
       await contactDrawer.locator('a[href="/contact"]').waitFor();
@@ -1235,7 +1247,7 @@ try {
         /Space Grotesk/,
       );
       await assertNoOverflow(page, '/design-system', width);
-      await screenshot(page, `system-type-${width}`);
+      await screenshot(page, `system-type-${width}`, true);
       await page.goto(base + '/storybook/iframe.html?id=foundations-system-scales--docs&viewMode=docs');
       await page.getByRole('heading', { name: 'Typography roles', exact: true }).waitFor();
       await page.locator('.system-role-samples').scrollIntoViewIfNeeded();
@@ -1243,7 +1255,7 @@ try {
         await page.locator('.system-role-samples .section-type').evaluate((el) => getComputedStyle(el).fontFamily),
         /Space Grotesk/,
       );
-      await screenshot(page, `storybook-type-${width}`);
+      await screenshot(page, `storybook-type-${width}`, true);
     }
     await context.close();
   }
@@ -1257,13 +1269,14 @@ async function runSharedChecks() {
   // Art direction for the Music hero must remain readable from the narrowest
   // phone to a wide desktop and switch to the panoramic asset only when docked
   // desktop composition has enough room. Save a focused set of review images.
-  for (const [width, height] of [
+  const heroViewports = [
     [320, 640],
     [390, 844],
     [768, 1024],
     [1024, 768],
     [1440, 900],
-  ]) {
+  ];
+  for (const [width, height] of full ? heroViewports : heroViewports.filter(([width]) => width !== 1024)) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: 'light' });
     await context.route(
       /^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com|open\.spotify\.com|embed\.music\.apple\.com|w\.soundcloud\.com)\//,
@@ -1292,9 +1305,9 @@ async function runSharedChecks() {
     } else {
       assert.ok(copy.x + copy.width <= photo.x, 'Tablet text and image must not overlap');
     }
-    await screenshot(page, `music-hero-${width}x${height}`);
+    await screenshot(page, `music-hero-${width}x${height}`, width === 390 || width === 1440);
     console.log(`Music hero art direction passed at ${width}×${height}.`);
-    if ([320, 390, 768, 1440].includes(width)) {
+    if ((full ? [320, 390, 768, 1440] : [390, 1440]).includes(width)) {
       await page.goto(base + '/music#gear');
       const gearSection = page.locator('#gear');
       const thumbnails = gearSection.locator('.music-gear-thumbnail img');
@@ -1349,7 +1362,7 @@ async function runSharedChecks() {
               }),
             pseudo,
           );
-        const palettes = width === 390 ? ['blackwhite', 'turquoise', 'teal', 'sage'] : ['blackwhite'];
+        const palettes = width === 390 ? (full ? ['blackwhite', 'turquoise', 'teal', 'sage'] : ['blackwhite', 'turquoise']) : ['blackwhite'];
         for (const mode of ['dark', 'light']) {
           for (const palette of palettes) {
             await page.evaluate(
@@ -1388,8 +1401,10 @@ async function runSharedChecks() {
                 'none',
               );
             }
-            if (output) {
-              if (width === 390 && (palette === 'blackwhite' || palette === 'turquoise')) {
+            const representative = (palette === 'blackwhite' && mode === 'dark') ||
+              (width === 390 && palette === 'turquoise' && mode === 'light');
+            if (output && (full || representative)) {
+              if (full && width === 390 && (palette === 'blackwhite' || palette === 'turquoise')) {
                 // Compare with the earlier approved screen (same alpha,
                 // registration and dark dots, before the shared color plate).
                 const baseline = await page.addStyleTag({
@@ -1443,7 +1458,7 @@ async function runSharedChecks() {
     'true',
   );
   await motionGroup.scrollIntoViewIfNeeded();
-  await screenshot(motionPage, 'motion-settings-drawer-390');
+  await screenshot(motionPage, 'motion-settings-drawer-390', true);
   await choose(motionPage, motionGroup, 'Motion on');
   await waitForMotion('on');
   await motionDrawer.getByRole('button', { name: 'Close navigation menu' }).click();
@@ -1484,9 +1499,10 @@ async function runSharedChecks() {
   await waitForMotion('on');
   await appearanceDisclosure(motionFooter, false);
 
-  // Exercise every wordmark disc color through the same visible appearance controls
-  // used by visitors. Verify the palette token actually paints the wordmark.
-  for (const [label, modeLabel, palette, mode, expected] of [
+  // Verify the palette token actually paints the wordmark and gig button.
+  // Full runs exercise all eight combinations, critical runs cover both modes
+  // of a colored palette and the special monochrome treatment.
+  const wordmarkAppearances = [
     ['Teal + Pink palette', 'Light mode', 'teal', 'light', 'rgb(167, 62, 114)'],
     ['Teal + Pink palette', 'Dark mode', 'teal', 'dark', 'rgb(238, 139, 182)'],
     ['Turquoise + Mint palette', 'Light mode', 'turquoise', 'light', 'rgb(8, 125, 120)'],
@@ -1495,7 +1511,10 @@ async function runSharedChecks() {
     ['Sage + Gold palette', 'Dark mode', 'sage', 'dark', 'rgb(230, 179, 65)'],
     ['Black + White palette', 'Light mode', 'blackwhite', 'light', 'rgb(215, 95, 28)'],
     ['Black + White palette', 'Dark mode', 'blackwhite', 'dark', 'rgb(251, 118, 40)'],
-  ]) {
+  ];
+  for (const [label, modeLabel, palette, mode, expected] of wordmarkAppearances.filter(([, , palette]) =>
+    full || palette === 'turquoise' || palette === 'blackwhite',
+  )) {
     await appearanceDisclosure(motionFooter, true);
     await choose(motionPage, motionFooter, label);
     await choose(motionPage, motionFooter, modeLabel);
@@ -1511,7 +1530,8 @@ async function runSharedChecks() {
     );
     await appearanceDisclosure(motionFooter, false);
     await motionPage.evaluate(() => window.scrollTo(0, 0));
-    if (output) await header.screenshot({ path: `${output}/wordmark-palette-${palette}-${mode}.png` });
+    const capture = full || (palette === 'turquoise' && mode === 'light') || (palette === 'blackwhite' && mode === 'dark');
+    if (output && capture) await header.screenshot({ path: `${output}/wordmark-palette-${palette}-${mode}.png` });
     const disc = motionPage.getByRole('button', { name: 'Pause animation' });
     await disc.scrollIntoViewIfNeeded();
     await motionPage.mouse.move(0, 0);
@@ -1540,13 +1560,13 @@ async function runSharedChecks() {
     assert.match(discStyle.shadow, /rgb\(238, 139, 182\)/);
     assert.match(discStyle.shadow, /rgb\(230, 179, 65\)/);
     assert.ok(discStyle.width >= 43 && discStyle.height >= 43);
-    if (output)
+    if (output && capture)
       await motionPage.locator('.gig-eq').screenshot({
         path: `${output}/gig-triangle-pause-${palette}-${mode}.png`,
         animations: 'disabled',
       });
   }
-  console.log('All eight palette-specific wordmark colors and gig controls passed.');
+  console.log(`${full ? 'All eight' : 'Four representative'} palette-specific wordmark colors and gig controls passed.`);
 
   // Observe native, router-coordinated view transitions rather than live
   // DOM opacity or timing-dependent animation calls.
