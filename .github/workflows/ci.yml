@@ -81,16 +81,22 @@ jobs:
         run: mise exec -- pnpm --filter @chrislopresto/website run cloudflare:build
       - name: Verify Storybook dependency graph
         run: test -s apps/website/build/client/storybook/preview-stats.json
-      - name: Validate Workers build without deploying
-        run: mise run cloudflare:check
+      - name: Validate and package the exact Worker bundle without deploying
+        run: |
+          mise exec -- pnpm --filter @chrislopresto/website exec wrangler deploy --dry-run --outdir build/worker
+          test -s apps/website/build/worker/app.js
       - name: Package exact Worker and Storybook build
         run: |
           mkdir -p "$RUNNER_TEMP/worker-output"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           tar -czf "$RUNNER_TEMP/worker-output/worker-build.tar.gz" apps/website/build
-          # Tracked source only, including original modes; never .git, local
-          # untracked files, dependency caches or environment secrets.
-          git archive --format=tar.gz --output="$RUNNER_TEMP/worker-output/source.tar.gz" "$GITHUB_SHA"
+          # Browser consumers need locked dependencies, configuration and smoke
+          # scripts, not a second copy of the raw art and application source.
+          # The bundled Worker and static assets above are their exact runtime.
+          git archive --format=tar.gz --output="$RUNNER_TEMP/worker-output/source.tar.gz" "$GITHUB_SHA" \
+            .node-version package.json pnpm-lock.yaml pnpm-workspace.yaml mise.toml \
+            apps/website/package.json apps/website/wrangler.toml apps/website/scripts \
+            scripts/smoke-worker.sh scripts/setup-playwright-ci.sh
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/worker-output/commit"
           cd "$RUNNER_TEMP/worker-output"
           sha256sum worker-build.tar.gz source.tar.gz > worker-build.sha256
@@ -119,14 +125,15 @@ jobs:
             suites: storybook-appearance-smoke.mjs command-subsections-smoke.mjs
           - shard: Curated mosaics
             suites: share-metadata-smoke.mjs press-kit-smoke.mjs good-things-smoke.mjs home-mosaic-smoke.mjs
-          - shard: Navigation and theme behavior
-            suites: webkit-motion-smoke.mjs
+          - shard: Navigation, theme and shared behavior
+            suites: webkit-motion-smoke.mjs responsive-smoke.mjs
+            responsive_shard: shared
           - shard: Responsive mobile
             suites: responsive-smoke.mjs
             responsive_shard: mobile
-          - shard: Responsive wide and shared
+          - shard: Responsive wide
             suites: responsive-smoke.mjs
-            responsive_shard: wide
+            responsive_shard: desktop
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -139,8 +146,10 @@ jobs:
           tar -xzf "$RUNNER_TEMP/worker-output/source.tar.gz"
           tar -xzf "$RUNNER_TEMP/worker-output/worker-build.tar.gz"
           test ! -e .git
+          test ! -e apps/website/app && test ! -e apps/website/workers
           test -s .node-version && test -s pnpm-lock.yaml && test -s mise.toml
           test -s apps/website/wrangler.toml && test -s scripts/smoke-worker.sh
+          test -s apps/website/build/worker/app.js
       - uses: jdx/mise-action@v5
         with:
           version: '2026.12.19'
@@ -151,8 +160,8 @@ jobs:
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - name: Install dependencies
-        run: mise run setup
+      - name: Install locked browser-test dependencies (no application rebuild)
+        run: mise exec -- pnpm install --frozen-lockfile --ignore-scripts
       - name: Locate pinned Playwright version
         id: playwright-version
         run: |
@@ -167,6 +176,7 @@ jobs:
       - name: Smoke-test Worker routes and selected browser suite
         env:
           RESPONSIVE_SCREENSHOT_DIR: ${{ runner.temp }}/responsive-screenshots
+          SMOKE_PREBUILT_WORKER: build/worker/app.js
           SMOKE_SUITES: ${{ matrix.suites }}
           RESPONSIVE_SHARD: ${{ matrix.responsive_shard || 'all' }}
         run: |

@@ -10,7 +10,13 @@ esac
 port="${WORKER_SMOKE_PORT:-8787}"
 base="http://127.0.0.1:$port"
 log=$(mktemp)
-pnpm --filter @chrislopresto/website exec wrangler dev --local --ip 127.0.0.1 --port "$port" >"$log" 2>&1 &
+worker_args=()
+if [[ -n "${SMOKE_PREBUILT_WORKER:-}" ]]; then
+  # CI restores the validated dry-run bundle; no bundling the same Worker again.
+  test -s "apps/website/$SMOKE_PREBUILT_WORKER"
+  worker_args=("$SMOKE_PREBUILT_WORKER" --no-bundle)
+fi
+pnpm --filter @chrislopresto/website exec wrangler dev "${worker_args[@]}" --local --ip 127.0.0.1 --port "$port" >"$log" 2>&1 &
 worker=$!
 cleanup() {
   kill "$worker" 2>/dev/null || true
