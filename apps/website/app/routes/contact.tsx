@@ -16,11 +16,13 @@ export const meta: MetaFunction<typeof loader> = ({ data }) =>
 export default function Contact() {
   return (
     <Page className={`contact-page ${css(musicVars)}`}>
-      <Page.Header title="Contact">
-        <MusicDotArt kind="contact" />
-      </Page.Header>
+      <Page.Header compact title="Contact" />
       <Page.Section className="contact-details" aria-label="Contact details">
-        <ObfuscatedContact contact={contactParts} />
+        <ObfuscatedContact
+          contact={contactParts}
+          className="contact-business-card"
+          accessory={<MusicDotArt kind="contact" />}
+        />
         <p className="contact-note">
           <span>
             <DotIcon name="human" size={18} /> Humans only.

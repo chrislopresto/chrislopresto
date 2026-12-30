@@ -222,7 +222,7 @@ export default function Things() {
 
   return (
     <Page className="good-things-page mosaic-palette">
-      <Page.Header title="Good Things">
+      <Page.Header compact title="Good Things">
         <p>A few good things I appreciate in life.</p>
       </Page.Header>
       <div className="things-tools" ref={toolsRef}>
@@ -273,6 +273,8 @@ export default function Things() {
             }}
           >
             <FilterList.Item
+              aria-label="Mosaic"
+              title="Mosaic"
               pressed={view === 'mosaic'}
               tabIndex={-1}
               onKeyDown={moveViewFocus}
@@ -284,9 +286,11 @@ export default function Things() {
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M2 2h8v10H2zM12 2h6v4h-6zM12 8h6v4h-6zM2 14h6v4H2zM10 14h8v4h-8z" />
               </svg>
-              Mosaic
+              <span>Mosaic</span>
             </FilterList.Item>
             <FilterList.Item
+              aria-label="List"
+              title="List"
               pressed={view === 'list'}
               tabIndex={-1}
               onKeyDown={moveViewFocus}
@@ -298,14 +302,14 @@ export default function Things() {
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M2 3h3v3H2zM7 3h11v3H7zM2 8h3v3H2zM7 8h11v3H7zM2 13h3v3H2zM7 13h11v3H7z" />
               </svg>
-              List
+              <span>List</span>
             </FilterList.Item>
           </FilterList>
+          <p className="things-status" role="status">
+            {filteredThings.length} {filteredThings.length === 1 ? 'thing' : 'things'}
+          </p>
         </div>
       </div>
-      <p className="things-status" role="status">
-        {filteredThings.length} {filteredThings.length === 1 ? 'thing' : 'things'}
-      </p>
       {view === 'mosaic' && (
         <p id="mosaic-keyboard-instructions" className="things-visually-hidden">
           Use the arrow keys to move between pictures, Home or End to jump to the first or last picture, and Enter or

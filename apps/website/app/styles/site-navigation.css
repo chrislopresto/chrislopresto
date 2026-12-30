@@ -180,6 +180,14 @@
     max-width: none;
   }
 }
+/* The common phone widths can accommodate full-size icon targets without
+   hiding the current transcript breadcrumb. Keep the existing compact
+   spacing at the 320px minimum. */
+@media (min-width: 24rem) and (max-width: 39.99rem) {
+  .site-detail-dock .site-breadcrumb a[data-compact='icon'] {
+    min-width: 2.75rem;
+  }
+}
 @media (min-width: 35rem) {
   .site-breadcrumb ol,
   .site-breadcrumb li {

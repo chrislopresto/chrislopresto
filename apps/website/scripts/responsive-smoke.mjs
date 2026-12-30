@@ -255,7 +255,8 @@ try {
     const homeHeroDocY = await page
       .locator('.home-primary-print')
       .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    await page.getByRole('heading', { name: 'Chris LoPresto', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'I am a software engineering leader and musician.', level: 1 }).waitFor();
+    assert.equal(await page.locator('h1').count(), 1);
     const headerHeight = await page.locator('.site-global-header').evaluate((el) => el.getBoundingClientRect().height);
     assert.ok(headerHeight < 110, `Header uses ${headerHeight}px at ${width}px`);
     await assertNoOverflow(page, '/', width);
@@ -292,8 +293,8 @@ try {
     );
     if (width === 390) {
       await assertShareMetadata(page, '/', 'sharing/home-v6-turquoise.jpg');
-      await screenshot(page, 'home-390-light');
     }
+    if (width === 390 || width === 1280) await screenshot(page, `home-${width}-light`);
 
     // The controls are intentionally secondary, but must remain usable in
     // every palette and mode, including narrow phones and the desktop layout.
@@ -731,6 +732,11 @@ try {
     await page.getByRole('heading', { name: 'Good Things', exact: true }).waitFor();
     await assertNoOverflow(page, '/good-things', width);
     const galleryTop = await page.locator('.things-gallery').evaluate((el) => el.getBoundingClientRect().top);
+    assert.equal(await page.locator('.things-view-tools [role="status"]').count(), 1);
+    for (const label of ['Mosaic', 'List']) {
+      const box = await page.getByRole('button', { name: label, exact: true }).boundingBox();
+      assert.ok(box && box.width >= 44 && box.height >= 44, `${label} remains a 44px touch target`);
+    }
     if (width < 500) assert.ok(galleryTop < 510, `Gallery begins ${galleryTop}px down at ${width}px`);
     assert.equal((await page.locator('.things-gallery-item').count()) > 5, true);
     if (width === 390 || width === 1280) await screenshot(page, `good-things-${width}`);
@@ -1104,31 +1110,20 @@ try {
     await page.getByRole('heading', { name: 'Thoughts', exact: true }).waitFor();
     await assertHeader(page, 'Thoughts');
     assert.equal(await page.locator('.thoughts-current-section').isVisible(), false, 'Thoughts has no overview dock');
-    const thoughtsNav = page.getByRole('navigation', { name: 'Thoughts sections' });
-    await assertScrollableCategoryNav(page, thoughtsNav, width);
-    await scrollAsReader(page, thoughtsNav, 'center');
-    await page.locator('.thoughts-current-section').waitFor({ state: 'hidden' });
-    for (const [label, id] of [
-      ['Talks', 'talks'],
-      ['Articles', 'articles'],
-    ]) {
-      const jump = thoughtsNav.getByRole('link', { name: label, exact: true });
-      await jump.focus();
-      await page.keyboard.press('Enter');
-      await page.waitForURL(`**/thoughts#${id}`);
-      await waitForSectionScroll(page);
-      await page.waitForFunction(
-        (id) => document.querySelector('.thoughts-current-section')?.getAttribute('data-thoughts-section') === id,
-        id,
-      );
-      await assertHeader(page, 'Thoughts');
-      await assertBreadcrumb(page, [['Thoughts', '/thoughts']], label);
-    }
-    await page.locator('#articles').getByText('Coming soon.', { exact: true }).waitFor();
-    await scrollAsReader(page, page.locator('#talks'));
-    await page.waitForURL('**/thoughts#talks');
+    assert.equal(await page.getByRole('navigation', { name: 'Thoughts sections' }).count(), 0);
+    assert.equal(await page.locator('#articles').isVisible(), false, 'Unpublished Articles are not promoted');
+    await page.locator('#talks .talk-entry').first().waitFor();
     await assertNoOverflow(page, '/thoughts', width);
-    if (width === 390) await screenshot(page, 'thoughts-390');
+    if (width === 390 || width === 1280) await screenshot(page, `thoughts-${width}`);
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    await page.getByRole('dialog').waitFor();
+    assert.equal(await page.getByRole('dialog').locator('a[href="/thoughts#articles"]').count(), 0);
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    await page.goto(base + '/thoughts#articles');
+    await page.locator('#articles').getByText('Coming soon.', { exact: true }).waitFor();
+    await page.goto(base + '/thoughts#talks');
+    await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');
     await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret');
     await page.getByRole('heading', { name: 'Hot Swapping Our Rails Front End in Secret', exact: true }).waitFor();
     await assertHeader(page, 'Thoughts');

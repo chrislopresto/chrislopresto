@@ -203,7 +203,7 @@ export function Main() {
             if (requestCategoryJump('overview', event.detail === 0, true)) event.preventDefault();
           }}
         >
-          <Wordmark as={home ? 'h1' : 'span'} variant="name-registration" className="site-header-mark" />
+          <Wordmark as="span" variant="name-registration" className="site-header-mark" />
         </NavLink>
         <span className={`site-page-title${music ? ' music-page-title' : ''}`} data-page-id={page.id}>
           <DotIcon name={page.icon} size={24} />

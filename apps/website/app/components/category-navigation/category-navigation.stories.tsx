@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
-import { CategoryIndicator, CategoryNavigation, homeCategories, thoughtsCategories } from './category-navigation';
+import { CategoryIndicator, CategoryNavigation, homeCategories } from './category-navigation';
 import { musicCategories } from '../../music/music-navigation';
 import '../../styles/site-navigation.css';
 
@@ -39,18 +39,6 @@ export const Music: Story = {
       <CategoryNavigation {...args} />
       <div className="site-category-dock">
         <CategoryIndicator page="music" item={musicCategories[0]} />
-      </div>
-    </>
-  ),
-};
-
-export const Thoughts: Story = {
-  args: { items: thoughtsCategories, activeSection: 'talks', label: 'Thoughts sections' },
-  render: (args) => (
-    <>
-      <CategoryNavigation {...args} />
-      <div className="site-category-dock">
-        <CategoryIndicator page="thoughts" item={thoughtsCategories[0]} />
       </div>
     </>
   ),

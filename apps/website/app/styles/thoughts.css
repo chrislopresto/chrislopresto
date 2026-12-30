@@ -1,9 +1,22 @@
 .thoughts-category-section {
   scroll-margin-top: calc(var(--category-header-offset, 104px) + var(--site-spacing-md));
 }
-.thoughts-category-section#articles {
-  border-top: 1px solid var(--site-rule);
-  padding-block-start: var(--site-spacing-lg);
+.thoughts-category-section#talks {
+  margin-block-start: 0;
+}
+.thoughts-category-section#talks .talk-list {
+  margin-top: 0;
+}
+.thoughts-legacy-articles:not(:target) {
+  display: none;
+}
+.thoughts-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .thoughts-category-section h2.page-section-title {
   display: flex;

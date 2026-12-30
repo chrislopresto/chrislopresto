@@ -826,6 +826,19 @@
   font-size: var(--site-type-body);
   line-height: 1.45;
 }
+.page-header--compact {
+  padding: 0;
+  border: 0;
+  margin-bottom: var(--site-spacing-md);
+}
+.page-header--compact .page-title {
+  font-size: var(--site-type-section);
+  line-height: var(--site-leading-section);
+  text-wrap: pretty;
+}
+.page-header--compact .page-intro {
+  font-size: var(--site-type-body);
+}
 .page-section {
   margin-block-start: var(--site-spacing-lg);
 }
@@ -905,7 +918,7 @@
   }
 }
 @media (min-width: 60rem) {
-  .page-header {
+  .page-header:not(.page-header--compact) {
     margin-bottom: var(--site-spacing-xl);
     padding-bottom: var(--site-spacing-md);
   }
