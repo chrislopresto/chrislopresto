@@ -1,3 +1,14 @@
 packages:
   - "libs/*"
   - "apps/*"
+
+# Keep older transitive copies on patched compatible releases, including
+# dependencies whose parent packages pin an older version.
+overrides:
+  'cross-spawn@>=7.0.0 <7.1.1': ^7.1.1
+  'fast-uri@>=3.0.0 <3.1.9': ^3.1.9
+  'hono@>=4.0.0 <4.13.26': ^4.13.28
+  'postcss@>=8.0.0 <8.5.23': ^8.5.35
+  'proxy-addr@>=2.0.0 <2.0.8': ^2.0.8
+  'vite-node@3.2.4>vite': 7.3.8
+  'ws@>=8.0.0 <8.23.0': ^8.23.4

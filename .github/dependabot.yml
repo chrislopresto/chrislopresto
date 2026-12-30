@@ -1,14 +1,50 @@
 version: 2
 updates:
   - package-ecosystem: 'npm'
-    open-pull-requests-limit: 1
-    rebase-strategy: 'disabled'
+    open-pull-requests-limit: 4
+    rebase-strategy: 'auto'
     directory: '/'
     schedule:
       interval: 'daily'
     commit-message:
       prefix: '⬆️ '
     groups:
+      # Version-update groups do not automatically group security updates.
+      react-router-security:
+        applies-to: security-updates
+        patterns:
+          - 'react-router'
+          - '@react-router/*'
+      testing-security:
+        applies-to: security-updates
+        patterns:
+          - 'vite'
+          - 'vitest'
+          - '@vitest/*'
+          - 'vite-node'
+          - 'playwright'
+      storybook-security:
+        applies-to: security-updates
+        patterns:
+          - 'storybook'
+          - '@storybook/*'
+          - 'eslint-plugin-storybook'
+          - 'storybook-addon-*'
+      css-security:
+        applies-to: security-updates
+        patterns:
+          - 'postcss'
+          - 'postcss-*'
+          - 'autoprefixer'
+          - '@pandacss/*'
+          - '@csstools/*'
+      transitive-security:
+        applies-to: security-updates
+        patterns:
+          - 'fast-uri'
+          - 'hono'
+          - '@hono/*'
+          - 'ws'
       monorepo-config:
         patterns:
           - 'husky'
@@ -37,6 +73,7 @@ updates:
           - 'storybook'
           - '@storybook/*'
           - 'storybook-addon-remix-react-router'
+          - 'eslint-plugin-storybook'
       testing:
         patterns:
           - 'vite'
