@@ -237,9 +237,6 @@ export function HomeMosaic({ section }: { section: keyof typeof previews }) {
 
   return (
     <div className="home-mosaic mosaic-palette" data-preview={section}>
-      <p className="home-mosaic-hint">
-        Select any picture to explore<span className="home-mosaic-keyboard-hint"> · Arrow keys to move</span>
-      </p>
       <p id={instructionsId} className="mosaic-instructions">
         Use the arrow keys to move between pictures, Home or End to jump to the first or last picture, and Enter or
         Space to open details. Tab leaves the mosaic.

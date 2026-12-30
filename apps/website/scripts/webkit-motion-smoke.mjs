@@ -204,6 +204,7 @@ async function run(engine, browser, viewport, fallback = false, highDensity = fa
     await page.waitForFunction(
       () => Math.abs(document.querySelector('.site-menu-popup').getBoundingClientRect().right - innerWidth) < 2,
     );
+    await drawer.getByRole('button', { name: 'Appearance settings' }).click();
     const light = await settledState(page);
     const themeCount = (await events(page)).length;
     await drawer.getByRole('button', { name: 'Dark mode' }).click();

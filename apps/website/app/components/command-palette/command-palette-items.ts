@@ -24,13 +24,13 @@ export type SocialItem = {
 
 export const pages: PageItem[] = [
   { label: 'Home', path: href('/'), icon: 'home' },
-  { label: 'Good Things', path: href('/good-things'), icon: 'heart', keywords: ['appreciate', 'favorites'] },
   {
     label: 'Music',
     path: href('/music'),
-    icon: 'music',
+    icon: 'keyboard',
     keywords: ['session', 'piano', 'keys', 'gigs', 'liner notes'],
   },
+  { label: 'Good Things', path: href('/good-things'), icon: 'heart', keywords: ['appreciate', 'favorites'] },
   { label: 'Thoughts', path: href('/thoughts'), icon: 'thoughts' },
   { label: 'Contact', path: href('/contact'), icon: 'envelope', keywords: ['email', 'booking', 'get in touch'] },
   {

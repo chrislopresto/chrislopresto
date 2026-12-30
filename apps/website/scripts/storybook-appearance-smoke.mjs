@@ -150,6 +150,7 @@ for (const type of [chromium, webkit]) {
     });
     await page.goto(iframeUrl('components-mobilenav--example', 'dark', 'sage', 'story', 'reduced'));
     await assertAppearance(page, 'dark', 'sage', palettes.sage.dark);
+    await page.getByRole('button', { name: 'Appearance settings' }).click();
     await page.getByRole('button', { name: 'Dark mode', exact: true }).waitFor();
     assert.equal(
       await page.getByRole('button', { name: 'Dark mode', exact: true }).getAttribute('aria-pressed'),

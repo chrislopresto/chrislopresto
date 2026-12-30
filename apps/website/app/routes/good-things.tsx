@@ -303,15 +303,9 @@ export default function Things() {
           </FilterList>
         </div>
       </div>
-      <div className="things-caption">
-        <p className="things-status" role="status">
-          {filteredThings.length} {filteredThings.length === 1 ? 'thing' : 'things'}
-        </p>
-        <p>
-          {view === 'mosaic' ? 'Select any picture to explore' : 'Select a title to explore'}
-          {view === 'mosaic' && <span className="things-keyboard-hint"> · Arrow keys to move</span>}
-        </p>
-      </div>
+      <p className="things-status" role="status">
+        {filteredThings.length} {filteredThings.length === 1 ? 'thing' : 'things'}
+      </p>
       {view === 'mosaic' && (
         <p id="mosaic-keyboard-instructions" className="things-visually-hidden">
           Use the arrow keys to move between pictures, Home or End to jump to the first or last picture, and Enter or
