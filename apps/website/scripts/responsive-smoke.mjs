@@ -739,10 +739,10 @@ try {
     assert.equal((await page.locator('.things-gallery-item').count()) > 5, true);
     if (width === 390 || width === 1280) await screenshot(page, `good-things-${width}`);
     if (width === 390) {
-      await page.getByRole('button', { name: 'watches', exact: true }).click();
-      await page.waitForURL(/tags=watches/);
-      await page.waitForFunction(() => document.querySelectorAll('.things-gallery-item').length === 5);
-      await assertNoOverflow(page, '/good-things?tags=watches', width);
+      await page.getByRole('button', { name: 'Everyday', exact: true }).click();
+      await page.waitForURL(/tags=everyday/);
+      await page.waitForFunction(() => document.querySelectorAll('.things-gallery-item').length === 12);
+      await assertNoOverflow(page, '/good-things?tags=everyday', width);
     }
 
     // Verify the Music experience uses the shared shell and preserves all
@@ -1736,7 +1736,7 @@ async function runSharedChecks() {
     commandTransition.ready && commandTransition.to === '/good-things' && commandTransition.scroll === 0,
     'Top-level command triggers exactly one native reveal after destination commit',
   );
-  const filter = motionPage.getByRole('button', { name: 'watches', exact: true });
+  const filter = motionPage.getByRole('button', { name: 'Everyday', exact: true });
   await filter.click();
   assert.equal(
     (await transitionEvents()).length,

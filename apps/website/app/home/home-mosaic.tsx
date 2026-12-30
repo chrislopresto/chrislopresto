@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Mosaic } from '../components/mosaic/mosaic';
 import { useMosaicSelection } from '../components/mosaic/mosaic-detail';
+import { categoryLabel } from '../good-things/categories';
 import { mosaicImageFor, things } from '../good-things/good-things';
 import type { Thing } from '../good-things/good-things';
 import { ThingDetail, ThingImageCredit, descriptionFor } from '../good-things/thing-detail';
@@ -54,6 +55,7 @@ function goodThingItem(thing: Thing): PreviewItem {
     image: thing.image,
     mosaicImage: mosaicImageFor(thing),
     category: thing.tags[0],
+    categoryLabel: thing.tags.map(categoryLabel).join(' · '),
     description: descriptionFor(thing),
     position: thing.mosaicCrop?.position ?? (thing.tags.includes('books') ? '50% 34%' : undefined),
     zoom: thing.mosaicCrop?.zoom,

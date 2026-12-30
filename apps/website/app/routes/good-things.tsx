@@ -8,6 +8,7 @@ import { FilterList } from '../components/filter-list/filter-list';
 import { Mosaic } from '../components/mosaic/mosaic';
 import { useMosaicSelection } from '../components/mosaic/mosaic-detail';
 import { descriptionFor, ThingDetail } from '../good-things/thing-detail';
+import { categoryLabel, categorySlugs, normalizeCategoryTags } from '../good-things/categories';
 import { mosaicImageFor, things } from '../good-things/good-things';
 import type { Thing } from '../good-things/good-things';
 import { externalLinkProps } from '../utilities/link';
@@ -17,7 +18,7 @@ export const loader = shareLoader;
 export const meta: MetaFunction<typeof loader> = ({ data }) =>
   shareMetadata('goodThings', data?.shareOrigin, data?.sharePalette);
 
-const allTags = [...new Set(things.flatMap((t) => t.tags))].sort();
+const allTags = categorySlugs.filter((tag) => things.some((thing) => thing.tags.includes(tag)));
 
 // The print composition interleaves categories and shapes; the index retains the collection order.
 const mosaicOrder = [
@@ -119,8 +120,7 @@ export default function Things() {
   }
 
   const params = new URLSearchParams(pending ?? committedParams);
-  const activeTagKey = params.get('tags') ?? '';
-  const activeTags = activeTagKey.split(',').filter(Boolean);
+  const activeTags = normalizeCategoryTags(params.get('tags'));
   const query = params.get('q') ?? '';
   const view = params.get('view') === 'list' ? 'list' : 'mosaic';
   const { selected, showDetail, closeDetail } = useMosaicSelection<Thing>();
@@ -136,6 +136,8 @@ export default function Things() {
             thing.name,
             descriptionFor(thing),
             ...thing.tags,
+            ...thing.tags.map(categoryLabel),
+            ...(thing.legacyTags ?? []),
             ...(thing.recipe?.ingredients ?? []),
             thing.recipe?.method,
           ].join(' '),
@@ -162,7 +164,7 @@ export default function Things() {
 
   function toggleTag(tag: string) {
     updateParams((params) => {
-      const current = params.get('tags')?.split(',').filter(Boolean) ?? [];
+      const current = normalizeCategoryTags(params.get('tags'));
       const next = current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag];
       if (next.length) params.set('tags', next.join(','));
       else params.delete('tags');
@@ -211,11 +213,11 @@ export default function Things() {
       <div className="things-tools">
         <FilterList className="things-filters" aria-label="Filter good things">
           <FilterList.Item data-tag="all" pressed={activeTags.length === 0} onClick={clearTags}>
-            all
+            All
           </FilterList.Item>
           {allTags.map((tag) => (
             <FilterList.Item key={tag} data-tag={tag} pressed={activeTags.includes(tag)} onClick={() => toggleTag(tag)}>
-              {tag}
+              {categoryLabel(tag)}
             </FilterList.Item>
           ))}
         </FilterList>
@@ -338,7 +340,7 @@ export default function Things() {
                 <img src={thing.image} alt="" loading="lazy" decoding="async" />
               </div>
               <div className="thing-list-copy">
-                <p className="thing-category">{thing.tags.join(' · ')}</p>
+                <p className="thing-category">{thing.tags.map(categoryLabel).join(' · ')}</p>
                 <h2 className="thing-title">
                   <button
                     type="button"
