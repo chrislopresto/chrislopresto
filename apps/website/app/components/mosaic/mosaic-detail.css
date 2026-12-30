@@ -11,18 +11,21 @@
 }
 
 .mosaic-palette [data-tag='all'],
-.mosaic-palette [data-tag='food'] {
+.mosaic-palette [data-tag='food'],
+.mosaic-palette [data-tag='food-drink'] {
   --thing-color: var(--site-color-orange);
   --thing-registration: var(--site-color-gold);
 }
 
 .mosaic-palette [data-tag='games'],
-.mosaic-palette [data-tag='writing'] {
+.mosaic-palette [data-tag='writing'],
+.mosaic-palette [data-tag='tech'] {
   --thing-color: var(--site-color-mint);
   --thing-registration: var(--site-color-sage);
 }
 
-.mosaic-palette [data-tag='movies'] {
+.mosaic-palette [data-tag='movies'],
+.mosaic-palette [data-tag='entertainment'] {
   --thing-color: var(--site-color-pink);
   --thing-registration: var(--site-color-turquoise);
 }
@@ -37,9 +40,15 @@
   --thing-registration: var(--site-color-turquoise);
 }
 
-.mosaic-palette [data-tag='style'] {
+.mosaic-palette [data-tag='style'],
+.mosaic-palette [data-tag='everyday'] {
   --thing-color: var(--site-color-sage);
   --thing-registration: var(--site-color-orange);
+}
+
+.mosaic-palette [data-tag='places'] {
+  --thing-color: var(--site-color-white);
+  --thing-registration: var(--site-color-teal);
 }
 
 .thing-list-thumbnail img,

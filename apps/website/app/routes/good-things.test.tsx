@@ -100,18 +100,45 @@ describe('Good Things mosaic and text index', () => {
   it('keeps category controls synchronized with the URL and supports multiple selections', async () => {
     await page.viewport(390, 844);
     const router = renderThings('/good-things?tags=watches');
-    expect(screen.getByRole('button', { name: 'watches', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Everyday', pressed: true })).toBeTruthy();
     expect(within(screen.getByRole('list')).getAllByRole('button')).toHaveLength(
-      things.filter((thing) => thing.tags.includes('watches')).length,
+      things.filter((thing) => thing.tags.includes('everyday')).length,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'food' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Food & Drink' }));
     await expect
       .poll(() => within(screen.getByRole('list')).getAllByRole('button').length)
-      .toBe(things.filter((thing) => thing.tags.some((tag) => ['watches', 'food'].includes(tag))).length);
-    expect(router.state.location.search).toMatch(/tags=watches%2Cfood/);
-    await userEvent.click(screen.getByRole('button', { name: 'all' }));
+      .toBe(things.filter((thing) => thing.tags.some((tag) => ['everyday', 'food-drink'].includes(tag))).length);
+    expect(router.state.location.search).toMatch(/tags=everyday%2Cfood-drink/);
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
     await expect.poll(() => within(screen.getByRole('list')).getAllByRole('button').length).toBe(things.length);
     expect(router.state.location.search).toBe('');
+  });
+
+  it('uses the seven approved categories and maps old bookmark tags to the new groups', async () => {
+    expect(
+      Object.fromEntries(
+        [...new Set(things.flatMap((thing) => thing.tags))].map((tag) => [
+          tag,
+          things.filter((thing) => thing.tags.includes(tag)).length,
+        ]),
+      ),
+    ).toEqual({
+      books: 13,
+      entertainment: 7,
+      everyday: 12,
+      'food-drink': 5,
+      music: 27,
+      places: 1,
+      tech: 6,
+    });
+    expect(things.find((thing) => thing.id === 'obsidian')?.tags).toEqual(['tech']);
+    renderThings('/good-things?tags=writing');
+    expect(screen.getByRole('button', { name: 'Everyday', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tech', pressed: true })).toBeTruthy();
+    expect(within(screen.getByRole('list', { name: 'Good Things mosaic' })).getAllByRole('button')).toHaveLength(18);
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    await userEvent.fill(screen.getByRole('searchbox', { name: 'Search good things' }), 'watches');
+    await screen.findByRole('button', { name: 'NOMOS Ahoi Neomatik Siren Blue' });
   });
 
   it('opens picture details and restores focus on keyboard dismissal', async () => {
@@ -122,7 +149,7 @@ describe('Good Things mosaic and text index', () => {
     await userEvent.keyboard('{Enter}');
     const dialog = await screen.findByRole('dialog', { name: 'Shigeru Kawai SK-3 Grand Piano' });
     expect(within(dialog).getByRole('img', { name: 'Shigeru Kawai SK-3 Grand Piano' })).toBeTruthy();
-    expect(within(dialog).getByText('music')).toBeTruthy();
+    expect(within(dialog).getByText('Music')).toBeTruthy();
     expect(within(dialog).getByText('Sounds (and looks) absolutely beautiful.')).toBeTruthy();
     expect(within(dialog).getByRole('link', { name: 'Learn more about Shigeru Kawai SK-3 Grand Piano' })).toBeTruthy();
     await userEvent.keyboard('{Escape}');
@@ -134,12 +161,12 @@ describe('Good Things mosaic and text index', () => {
     const router = renderThings('/good-things?tags=watches&view=list&q=snoopy');
     expect(screen.getByRole('button', { name: 'List', pressed: true })).toBeTruthy();
     expect(within(screen.getByRole('list', { name: 'Good Things list' })).getAllByRole('listitem')).toHaveLength(
-      things.filter((thing) => thing.tags.includes('watches') && thing.name.toLowerCase().includes('snoopy')).length,
+      things.filter((thing) => thing.tags.includes('everyday') && thing.name.toLowerCase().includes('snoopy')).length,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Mosaic' }));
     expect(router.state.location.search).toContain('q=snoopy');
     expect(within(screen.getByRole('list', { name: 'Good Things mosaic' })).getAllByRole('button')).toHaveLength(
-      things.filter((thing) => thing.tags.includes('watches') && thing.name.toLowerCase().includes('snoopy')).length,
+      things.filter((thing) => thing.tags.includes('everyday') && thing.name.toLowerCase().includes('snoopy')).length,
     );
     const search = screen.getByRole('searchbox', { name: 'Search good things' });
     await userEvent.fill(search, 'nothing matches this');
@@ -180,11 +207,11 @@ describe('Good Things mosaic and text index', () => {
     await screen.findByRole('button', { name: '1984' });
     await router.navigate(-1);
     await expect.poll(() => search.value).toBe('');
-    expect(screen.getByRole('button', { name: 'music', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Music', pressed: true })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'List', pressed: true })).toBeTruthy();
     await router.navigate(1);
     await expect.poll(() => search.value).toBe('1984');
-    expect(screen.getByRole('button', { name: 'books', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Books', pressed: true })).toBeTruthy();
   });
   it('moves spatially by arrow keys with one roving Tab stop and restores the activated picture', async () => {
     await page.viewport(390, 844);
@@ -231,13 +258,13 @@ describe('Good Things mosaic and text index', () => {
     const retained = within(mosaic).getByRole('button', { name: 'Breitling Superocean' });
     retained.focus();
     await expect.poll(() => retained.getAttribute('data-mosaic-active')).toBe('true');
-    await userEvent.click(screen.getByRole('button', { name: /^watches$/ }));
-    await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(5);
+    await userEvent.click(screen.getByRole('button', { name: /^Everyday$/ }));
+    await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(12);
     expect(retained.getAttribute('data-mosaic-active')).toBe('true');
-    await userEvent.click(screen.getByRole('button', { name: /^all$/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^All$/ }));
     await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(things.length);
     expect(retained.getAttribute('data-mosaic-active')).toBe('true');
-    await userEvent.click(screen.getByRole('button', { name: /^books$/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Books$/ }));
     await expect.poll(() => within(mosaic).getAllByRole('button').length).toBe(13);
     const firstVisible = within(mosaic).getAllByRole('button')[0];
     expect(firstVisible.getAttribute('data-mosaic-active')).toBe('true');

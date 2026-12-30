@@ -1,4 +1,5 @@
 import { Mosaic } from '../components/mosaic/mosaic';
+import { categoryLabel } from './categories';
 import type { Thing } from './good-things';
 import { externalLinkProps } from '../utilities/link';
 
@@ -40,7 +41,7 @@ export function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => v
     <Mosaic.Detail
       name={thing.name}
       category={thing.tags[0]}
-      categoryLabel={thing.tags.join(' · ')}
+      categoryLabel={thing.tags.map(categoryLabel).join(' · ')}
       image={thing.image}
       description={descriptionFor(thing)}
       imageCredit={thing.imageCredit && <ThingImageCredit credit={thing.imageCredit} />}

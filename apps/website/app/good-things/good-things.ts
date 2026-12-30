@@ -81,6 +81,7 @@ export type Thing = {
   image: string;
   link?: string;
   tags: string[];
+  legacyTags?: string[];
   linkText?: string;
   mosaicCrop?: { position?: string; zoom?: number };
   recipe?: { ingredients: string[]; method: string };
@@ -106,7 +107,8 @@ export const things: Thing[] = [
     description: 'Blue moon watch.',
     image: nomosAhoiNeomatikSirenBlue,
     link: 'https://nomos-glashuette.com/en-us/ahoi/ahoi-neomatik-siren-blue-562',
-    tags: ['watches'],
+    tags: ['everyday'],
+    legacyTags: ['watches'],
   },
   {
     id: 'el-yucateco-green-chile-habanero',
@@ -115,7 +117,8 @@ export const things: Thing[] = [
     description: 'Green goto hot sauce.',
     image: elYucatecoGreenChileHabanero,
     link: 'https://www.hotsauce.com/El-Yucateco-Salsa-Picante-De-Chile-Habanero-Green',
-    tags: ['food'],
+    tags: ['food-drink'],
+    legacyTags: ['food'],
   },
   {
     id: 'lochby-pocket-notebook',
@@ -124,7 +127,8 @@ export const things: Thing[] = [
     description: 'Nice notebook.',
     image: lochbyPocketNotebook,
     link: 'https://www.lochby.com/collections/notebooks/products/pocket-size-notebooks',
-    tags: ['writing'],
+    tags: ['everyday'],
+    legacyTags: ['writing'],
   },
   {
     id: 'shigeru-kawai-sk-3',
@@ -140,7 +144,8 @@ export const things: Thing[] = [
     description: 'Simple. Iconic.',
     image: adidasSambaOg,
     link: 'https://www.adidas.com/us/blog/1060276-we-gave-the-world-a-samba-a-legendary-shoe-with-a-rich-history',
-    tags: ['style'],
+    tags: ['everyday'],
+    legacyTags: ['style'],
   },
   {
     id: 'withnail-and-i',
@@ -148,7 +153,8 @@ export const things: Thing[] = [
     description: 'We went on holiday by mistake.',
     image: withnailAndI,
     link: 'https://www.imdb.com/title/tt0094336/',
-    tags: ['movies'],
+    tags: ['entertainment'],
+    legacyTags: ['movies'],
   },
   {
     id: 'new-york-mets',
@@ -156,7 +162,8 @@ export const things: Thing[] = [
     description: 'Ya gotta believe.',
     image: newYorkMets,
     link: 'https://www.mlb.com/mets',
-    tags: ['sports'],
+    tags: ['entertainment'],
+    legacyTags: ['sports'],
   },
   {
     id: 'tactile-turn-slim-switch-pen',
@@ -165,7 +172,8 @@ export const things: Thing[] = [
     description: 'Ideas click.',
     image: tactileTurnSlimSwitchPen,
     link: 'https://tactileturn.com/products/slim-switch-pen?variant=52409866781040',
-    tags: ['writing'],
+    tags: ['everyday'],
+    legacyTags: ['writing'],
   },
   {
     id: 'breitling-superocean',
@@ -174,7 +182,8 @@ export const things: Thing[] = [
     description: 'White water watch.',
     image: breitlingSuperocean,
     link: 'https://www.breitling.com/mm-en/watches/superocean/superocean-automatic-42/A17366D81A1A1/',
-    tags: ['watches'],
+    tags: ['everyday'],
+    legacyTags: ['watches'],
   },
   {
     id: 'trakke-bannoch-pro',
@@ -182,7 +191,8 @@ export const things: Thing[] = [
     description: 'Good vibes bag.',
     image: trakkeBannochPro,
     link: 'https://trakke.com/products/bannoch-pro-backpack?variant=54930578538881',
-    tags: ['style'],
+    tags: ['everyday'],
+    legacyTags: ['style'],
   },
   {
     id: 'depeche-mode',
@@ -198,7 +208,8 @@ export const things: Thing[] = [
     description: 'And now for something completely different.',
     image: montyPython,
     link: 'https://www.montypython.com/',
-    tags: ['movies'],
+    tags: ['entertainment'],
+    legacyTags: ['movies'],
   },
   {
     id: 'obsidian',
@@ -206,7 +217,8 @@ export const things: Thing[] = [
     description: 'Notes.',
     image: obsidian,
     link: 'https://obsidian.md/',
-    tags: ['writing'],
+    tags: ['tech'],
+    legacyTags: ['writing'],
   },
   {
     id: 'nyt-crossword',
@@ -219,7 +231,8 @@ export const things: Thing[] = [
     },
     image: nytCrossword,
     link: 'https://www.nytimes.com/crosswords',
-    tags: ['games'],
+    tags: ['entertainment'],
+    legacyTags: ['games'],
   },
   {
     id: 'timex-snoopy-space-traveler',
@@ -227,7 +240,8 @@ export const things: Thing[] = [
     description: 'One small step for beagle.',
     image: timexSnoopySpaceTraveler,
     link: 'https://wornandwound.com/exclusive-introducing-the-timex-snoopy-space-traveler-marlin-automatic/',
-    tags: ['watches'],
+    tags: ['everyday'],
+    legacyTags: ['watches'],
   },
   {
     id: 'timex-marlin-snoopy',
@@ -235,7 +249,8 @@ export const things: Thing[] = [
     description: "Here's the World War I flying ace...",
     image: timexMarlinSnoopy,
     link: 'https://www.ablogtowatch.com/timex-marlin-automatic-snoopy-edition-watch/',
-    tags: ['watches'],
+    tags: ['everyday'],
+    legacyTags: ['watches'],
   },
   {
     id: 'seiko-seikomatic-self-dater',
@@ -243,7 +258,8 @@ export const things: Thing[] = [
     description: 'Gold is best.',
     image: seikoSeikomaticSelfDater,
     link: 'https://youtu.be/n7-RetY7fGo?si=GmN-oFn5MoSqzu2e',
-    tags: ['watches'],
+    tags: ['everyday'],
+    legacyTags: ['watches'],
   },
   {
     id: 'yamaha-yc88',
@@ -324,7 +340,8 @@ export const things: Thing[] = [
     description: 'My first coffee. I was a late bloomer.',
     image: cafeDuMonde,
     link: 'https://shop.cafedumonde.com/product/coffee-beignets/cafe-du-monde-coffee-and-chicory/',
-    tags: ['food'],
+    tags: ['food-drink'],
+    legacyTags: ['food'],
     imageCredit: {
       author: 'Jengod',
       source: 'https://commons.wikimedia.org/wiki/File:Cafe_du_Monde_canned_coffee_chicory_blend.jpg',
@@ -338,7 +355,8 @@ export const things: Thing[] = [
     description: 'Pour-over, beautifully simple.',
     image: chemex,
     link: 'https://chemexcoffeemaker.com/collections/classic-series',
-    tags: ['food'],
+    tags: ['food-drink'],
+    legacyTags: ['food'],
     imageCredit: {
       author: 'Brooklyn Museum · Peter Schlumbohm',
       source: 'https://commons.wikimedia.org/wiki/File:Peter_Schlumbohm._Coffee_Maker,_Designed_1941.jpg',
@@ -352,7 +370,8 @@ export const things: Thing[] = [
     description: 'Whiskey, bitters, sugar, and an orange twist.',
     image: oldFashioned,
     link: 'https://iba-world.com/iba-cocktail/old-fashioned/',
-    tags: ['food'],
+    tags: ['food-drink'],
+    legacyTags: ['food'],
     imageCredit: {
       author: 'Erich Wagner (eventografie.de)',
       source: 'https://commons.wikimedia.org/wiki/File:Whiskey_Old_Fashioned.jpg',
@@ -368,7 +387,8 @@ export const things: Thing[] = [
     description: 'My version of the classic.',
     image: negroni,
     link: 'https://youtu.be/lgy6vEX_hQg?t=92&is=4rx8PTNCY3JKyjeg',
-    tags: ['food'],
+    tags: ['food-drink'],
+    legacyTags: ['food'],
     linkText: 'Anders Erickson',
     recipe: {
       ingredients: ['1½ oz The Botanist gin', '1 oz Cocchi sweet vermouth', '¾ oz Campari'],
@@ -442,7 +462,8 @@ export const things: Thing[] = [
     description: 'A little robot with a big heart.',
     image: wallE,
     link: 'https://movies.disney.com/wall-e',
-    tags: ['movies'],
+    tags: ['entertainment'],
+    legacyTags: ['movies'],
     imageCredit: {
       author: 'Disney/Pixar',
       source: 'https://movies.disney.com/wall-e',
@@ -455,7 +476,8 @@ export const things: Thing[] = [
     description: 'A musical twist on A Christmas Carol.',
     image: spirited,
     link: 'https://tv.apple.com/us/movie/spirited/umc.cmc.3lp7wqowerzdbej98tveildi3',
-    tags: ['movies'],
+    tags: ['entertainment'],
+    legacyTags: ['movies'],
     imageCredit: {
       author: 'Apple TV',
       source: 'https://tv.apple.com/us/movie/spirited/umc.cmc.3lp7wqowerzdbej98tveildi3',
@@ -468,7 +490,8 @@ export const things: Thing[] = [
     description: 'The absurdity of being in a band.',
     image: spinalTap,
     link: 'https://www.criterion.com/films/317-this-is-spinal-tap',
-    tags: ['movies'],
+    tags: ['entertainment'],
+    legacyTags: ['movies'],
     imageCredit: {
       author: 'Dan Goldsworthy / Criterion',
       source: 'https://www.criterion.com/films/317-this-is-spinal-tap',

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { MetaFunction } from 'react-router';
+import { categoryLabel } from '../good-things/categories';
 import { mosaicImageFor, things, type Thing } from '../good-things/good-things';
 import { descriptionFor, ThingImageCredit } from '../good-things/thing-detail';
 import '../styles/good-things-review.css';
@@ -147,7 +148,9 @@ function ReviewCard({ thing, draft, onChange }: { thing: Thing; draft: Draft; on
           </label>
         </div>
         <p className="review-original-tag">
-          Current tags: {thing.tags.join(', ')} → Proposed: {proposedCategory(thing)}
+          Published category: {thing.tags.map(categoryLabel).join(', ')}
+          {thing.legacyTags?.length ? ` · Former tags: ${thing.legacyTags.join(', ')}` : ''}
+          {draft.category !== undefined ? ` · Draft: ${draft.category}` : ''}
         </p>
         <label className="review-description">
           Description <span>Leave blank to omit.</span>

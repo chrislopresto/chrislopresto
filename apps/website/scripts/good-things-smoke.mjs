@@ -281,13 +281,13 @@ for (const [engine, launcher] of smokeEngines([
         () => document.activeElement?.getAttribute('aria-label') === 'Shigeru Kawai SK-3 Grand Piano',
       );
 
-      const watches = page.getByRole('button', { name: 'watches', exact: true });
-      await watches.click();
-      await page.waitForURL(/tags=watches/);
-      assert.ok((await mosaic.getByRole('button').count()) >= 5);
-      await page.getByRole('button', { name: 'food', exact: true }).click();
-      await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="food"]').length > 0);
-      await page.getByRole('button', { name: 'all', exact: true }).click();
+      const everyday = page.getByRole('button', { name: 'Everyday', exact: true });
+      await everyday.click();
+      await page.waitForURL(/tags=everyday/);
+      await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="everyday"]').length === 12);
+      await page.getByRole('button', { name: 'Food & Drink', exact: true }).click();
+      await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="food-drink"]').length > 0);
+      await page.getByRole('button', { name: 'All', exact: true }).click();
       await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
       await page.getByRole('button', { name: 'List', exact: true }).click();
       await page.waitForURL(/view=list/);
@@ -345,17 +345,17 @@ for (const [engine, launcher] of smokeEngines([
       await search.fill('');
       assert.equal(await search.inputValue(), '');
       await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
-      await page.getByRole('button', { name: 'tech', exact: true }).click();
+      await page.getByRole('button', { name: 'Tech', exact: true }).click();
       await page.waitForURL(/tags=tech/);
       await page.waitForFunction(
         () =>
-          document.querySelectorAll('.mosaic-item[data-tag="tech"]').length === 5 &&
-          document.querySelectorAll('.mosaic-item').length === 5,
+          document.querySelectorAll('.mosaic-item[data-tag="tech"]').length === 6 &&
+          document.querySelectorAll('.mosaic-item').length === 6,
       );
-      assert.equal(await mosaic.getByRole('button').count(), 5);
-      await page.getByRole('button', { name: 'all', exact: true }).click();
+      assert.equal(await mosaic.getByRole('button').count(), 6);
+      await page.getByRole('button', { name: 'All', exact: true }).click();
       await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
-      await page.getByRole('button', { name: 'books', exact: true }).click();
+      await page.getByRole('button', { name: 'Books', exact: true }).click();
       await page.waitForURL(/tags=books/);
       await page.waitForFunction(
         () =>
@@ -363,7 +363,7 @@ for (const [engine, launcher] of smokeEngines([
           document.querySelectorAll('.mosaic-item').length === 13,
       );
       assert.equal(await mosaic.getByRole('button').count(), 13);
-      await page.getByRole('button', { name: 'all', exact: true }).click();
+      await page.getByRole('button', { name: 'All', exact: true }).click();
       await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
       if (width === 390) await checkAppearance(page, engine);
       await context.close();
