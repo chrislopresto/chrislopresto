@@ -181,10 +181,11 @@ for (const type of [chromium, webkit]) {
     await assertAppearance(frame, 'light', 'turquoise', palettes.turquoise.light);
     await page.getByRole('button', { name: 'Viewport size', exact: true }).click();
     await page.getByRole('option', { name: 'Small mobile', exact: true }).click();
-    const iframeWidth = await page
-      .locator('#storybook-preview-iframe')
-      .evaluate((el) => el.getBoundingClientRect().width);
-    assert.ok(Math.abs(iframeWidth - 390) <= 1, `Small mobile viewport is ${iframeWidth}px`);
+    // Wait for the manager to apply the selected viewport to its preview frame.
+    await page.waitForFunction(() => {
+      const width = document.querySelector('#storybook-preview-iframe')?.getBoundingClientRect().width ?? 0;
+      return Math.abs(width - 390) <= 1;
+    });
     await page.getByRole('button', { name: /Viewport size/ }).click();
     await page.getByRole('option', { name: 'Reset viewport', exact: true }).click();
 
