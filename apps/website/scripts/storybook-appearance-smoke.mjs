@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
+import { fullSmoke as full, smokeEngines } from './smoke-engines.mjs';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -12,7 +13,6 @@ const palettes = {
   blackwhite: { light: '#FFFDF8', dark: '#121413' },
 };
 
-const full = (process.env.SMOKE_PROFILE ?? 'full') === 'full';
 const storyId = 'components-heading--showcase';
 const docsId = 'foundations-system-scales--docs';
 const scaleDocs = [
@@ -82,7 +82,10 @@ async function screenshot(page, name) {
   await page.screenshot({ path: join(screenshotDir, name + '.png') });
 }
 
-for (const type of [chromium, webkit]) {
+for (const [, type] of smokeEngines([
+  ['chromium', chromium],
+  ['webkit', webkit],
+])) {
   const browser = await type.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {

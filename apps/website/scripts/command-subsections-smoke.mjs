@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
+import { smokeEngines } from './smoke-engines.mjs';
 import { mkdir } from 'node:fs/promises';
 
 const base = process.argv[2];
@@ -347,19 +348,16 @@ async function run(engine, browser, viewport) {
   await context.close();
 }
 
-for (const [engine, launcher] of [
+for (const [engine, launcher] of smokeEngines([
   ['WebKit', webkit],
   ['Chromium', chromium],
-]) {
+])) {
   const browser = await launcher.launch({ headless: true });
   try {
-    const viewports =
-      (process.env.SMOKE_PROFILE ?? 'full') === 'full'
-        ? [
-            { width: 390, height: 844 },
-            { width: 768, height: 1024 },
-          ]
-        : [engine === 'WebKit' ? { width: 390, height: 844 } : { width: 768, height: 1024 }];
+    const viewports = [
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+    ];
     for (const viewport of viewports) await run(engine, browser, viewport);
   } finally {
     await browser.close();

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium, webkit } from 'playwright';
+import { fullSmoke as full, smokeEngines } from './smoke-engines.mjs';
 
 const base = process.argv[2];
 assert.ok(base, 'Worker URL is required');
@@ -8,7 +9,6 @@ const output = process.env.RESPONSIVE_SCREENSHOT_DIR;
 if (output) await mkdir(output, { recursive: true });
 
 const widths = [320, 375, 390, 768, 1280, 1440];
-const full = (process.env.SMOKE_PROFILE ?? 'full') === 'full';
 
 async function noOverflow(page, label) {
   const bounds = await page.evaluate(() => [
@@ -70,10 +70,10 @@ async function checkAppearance(page, engine) {
   await footer.getByRole('button', { name: 'Appearance settings' }).click();
 }
 
-for (const [engine, launcher] of [
+for (const [engine, launcher] of smokeEngines([
   ['chromium', chromium],
   ['webkit', webkit],
-]) {
+])) {
   const browser = await launcher.launch({ headless: true });
   try {
     for (const width of widths) {
@@ -138,7 +138,7 @@ for (const [engine, launcher] of [
         await screenshot(page, `good-things-${engine}-${width}-mosaic`, true);
       }
 
-      const representative = engine === 'webkit' ? width === 390 : width === 1280;
+      const representative = width === 390 || width === 1280;
       if (!full && !representative) {
         await context.close();
         console.log(`Good Things compact layout passed ${engine} at ${width}px`);

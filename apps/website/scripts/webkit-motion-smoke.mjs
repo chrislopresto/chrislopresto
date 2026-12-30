@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
+import { fullSmoke as full, smokeEngines } from './smoke-engines.mjs';
 
 const base = process.argv[2];
 assert.ok(base, 'Worker URL is required');
@@ -73,7 +74,6 @@ async function waitNative(page, count) {
 }
 
 // Verify user-visible destinations and browser transition lifecycle, not frame cadence.
-const full = (process.env.SMOKE_PROFILE ?? 'full') === 'full';
 
 async function settledState(page) {
   return page.evaluate(() => {
@@ -270,10 +270,10 @@ async function run(engine, browser, viewport, fallback = false, highDensity = fa
   }
 }
 
-const engines = [
+const engines = smokeEngines([
   ['WebKit', webkit],
   ['Chromium', chromium],
-];
+]);
 const engineFilter = process.env.MOTION_ENGINE ?? 'all';
 assert.ok(engineFilter === 'all' || engines.some(([engine]) => engine.toLowerCase() === engineFilter));
 for (const [engine, launcher] of engines.filter(
@@ -288,7 +288,10 @@ for (const [engine, launcher] of engines.filter(
           { width: 1024, height: 768 },
           { width: 1440, height: 900 },
         ]
-      : [engine === 'WebKit' ? { width: 390, height: 844 } : { width: 1440, height: 900 }];
+      : [
+          { width: 390, height: 844 },
+          { width: 1440, height: 900 },
+        ];
     for (const viewport of viewports) await run(engine, browser, viewport);
     if (full) await run(engine, browser, { width: 1024, height: 768 }, false, true);
     await run(engine, browser, { width: 768, height: 1024 }, true);
