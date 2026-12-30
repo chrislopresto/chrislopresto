@@ -1,9 +1,9 @@
 import { useRef } from 'react';
-import type { MetaFunction } from 'react-router';
+import { useLocation, type MetaFunction } from 'react-router';
 import { shareLoader, shareMetadata } from '../utilities/share-metadata';
 import {
-  CategoryNavigation,
   thoughtsCategories,
+  publishedThoughtsCategories,
   useCategorySection,
 } from '../components/category-navigation/category-navigation';
 import { DotIcon } from '../components/dot-icon/dot-icon';
@@ -23,23 +23,23 @@ export const meta: MetaFunction<typeof loader> = ({ data }) =>
 
 export default function Index() {
   const pageRef = useRef<HTMLDivElement>(null);
-  const activeSection = useCategorySection({ page: 'thoughts', pageRef, categories: thoughtsCategories });
+  const legacyArticles = useLocation().hash === '#articles';
+  const activeSection = useCategorySection({
+    page: 'thoughts',
+    pageRef,
+    categories: legacyArticles ? thoughtsCategories : publishedThoughtsCategories,
+  });
   return (
     <div ref={pageRef} data-category-page="thoughts" data-active-section={activeSection}>
       <Page>
-        <Page.Header title="Thoughts" />
-        <CategoryNavigation
-          items={thoughtsCategories}
-          activeSection={activeSection}
-          label="Thoughts sections"
-          className="thoughts-category-nav"
-        />
+        <Page.Header compact title="Thoughts">
+          <p>Conference talks, slides, and transcripts.</p>
+        </Page.Header>
         <Page.Section id="talks" aria-labelledby="thoughts-talks-heading" className="thoughts-category-section">
-          <h2 id="thoughts-talks-heading" className="page-section-title">
+          <h2 id="thoughts-talks-heading" className="thoughts-visually-hidden">
             <DotIcon name={thoughtsCategories[0].icon} size={25} />
             Conference Talks
           </h2>
-          <p>Here are some conference talks I have given.</p>
           <div className="talk-list">
             <article className="talk-entry">
               <Link to="/thoughts/hot-swapping-our-rails-front-end-in-secret">
@@ -82,9 +82,13 @@ export default function Index() {
             </article>
           </div>
         </Page.Section>
-        <Page.Section id="articles" aria-labelledby="thoughts-articles-heading" className="thoughts-category-section">
+        <Page.Section
+          id="articles"
+          aria-labelledby="thoughts-articles-heading"
+          className="thoughts-category-section thoughts-legacy-articles"
+        >
           <h2 id="thoughts-articles-heading" className="page-section-title">
-            <DotIcon name={thoughtsCategories[1].icon} size={25} />
+            <DotIcon name="article" size={25} />
             Articles
           </h2>
           <p>Coming soon.</p>

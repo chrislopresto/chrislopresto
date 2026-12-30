@@ -1,10 +1,14 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
-type HeaderProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & { title: string; children?: ReactNode };
+type HeaderProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
+  title: string;
+  children?: ReactNode;
+  compact?: boolean;
+};
 
-function Header({ title, children, className = '', ...props }: HeaderProps) {
+function Header({ title, children, compact = false, className = '', ...props }: HeaderProps) {
   return (
-    <header className={`page-header ${className}`} {...props}>
+    <header className={`page-header${compact ? ' page-header--compact' : ''} ${className}`} {...props}>
       <h1 className="page-title display-type">{title}</h1>
       {children && <div className="page-intro">{children}</div>}
     </header>

@@ -116,11 +116,22 @@ for (const [engine, launcher] of smokeEngines([
       assert.ok(hero.height <= 480, 'All things fit in one compact hero');
       if (width < 500) {
         assert.ok(hero.y < 510, 'Mobile poster begins above the fold');
-        const tray = await page
-          .locator('.things-filters')
-          .evaluate((element) => ({ width: element.clientWidth, scrollWidth: element.scrollWidth }));
-        assert.ok(tray.scrollWidth > tray.width, 'Category tray can scroll horizontally');
       }
+      const tray = await page.locator('.things-filters').evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        const chips = [...element.querySelectorAll('button')].map((chip) => chip.getBoundingClientRect());
+        return {
+          width: element.clientWidth,
+          scrollWidth: element.scrollWidth,
+          rows: new Set(chips.map((chip) => Math.round(chip.top))).size,
+          contained: chips.every((chip) => chip.left >= bounds.left - 1 && chip.right <= bounds.right + 1),
+        };
+      });
+      assert.ok(
+        tray.scrollWidth <= tray.width + 1 && tray.contained,
+        'All filter categories remain in view without scrolling',
+      );
+      if (width < 500) assert.ok(tray.rows > 1, 'Category chips wrap on phones');
       if (width === 390 || width === 1440) {
         await allImages(page);
         const compactAssets = await mosaic.locator('img').evaluateAll((images) =>
@@ -273,16 +284,6 @@ for (const [engine, launcher] of smokeEngines([
       const watches = page.getByRole('button', { name: 'watches', exact: true });
       await watches.click();
       await page.waitForURL(/tags=watches/);
-      if (width < 500) {
-        await page.waitForFunction(() => {
-          const tray = document.querySelector('.things-filters');
-          const tag = tray?.querySelector('[data-tag="watches"]');
-          if (!tray || !tag) return false;
-          const outer = tray.getBoundingClientRect();
-          const inner = tag.getBoundingClientRect();
-          return inner.left >= outer.left - 1 && inner.right <= outer.right + 1;
-        });
-      }
       assert.ok((await mosaic.getByRole('button').count()) >= 5);
       await page.getByRole('button', { name: 'food', exact: true }).click();
       await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="food"]').length > 0);

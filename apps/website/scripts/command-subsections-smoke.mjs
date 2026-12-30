@@ -23,7 +23,6 @@ const labels = [
   'Music / Photos',
   'Music / Contact',
   'Thoughts / Talks',
-  'Thoughts / Articles',
 ];
 const historyIndex = (page) => page.evaluate(() => history.state.idx);
 const scrollY = (page) => page.evaluate(() => window.scrollY);
@@ -201,6 +200,7 @@ async function run(engine, browser, viewport) {
   const input = await openPalette(page, 'meta');
   for (const label of labels)
     await page.getByRole('option', { name: label, exact: true }).waitFor({ state: 'attached' });
+  assert.equal(await page.getByRole('option', { name: 'Thoughts / Articles', exact: true }).count(), 0);
   await input.fill('Music');
   for (const label of ['Music', 'Home / Music', 'Home / Bio / Music', 'Music / Gear', 'Music / Contact']) {
     await page.getByRole('option', { name: label, exact: true }).waitFor({ state: 'attached' });
@@ -274,7 +274,6 @@ async function run(engine, browser, viewport) {
     category: 'bio',
     smooth: true,
   });
-  await chooseSection(page, { query: 'writing', label: 'Thoughts / Articles', path: '/thoughts', anchor: 'articles' });
   await chooseSection(page, { query: 'conferences', label: 'Thoughts / Talks', path: '/thoughts', anchor: 'talks' });
 
   // Top-level commands also use the same transition; section keyboard Enter was tested above.
@@ -311,10 +310,10 @@ async function run(engine, browser, viewport) {
   await page.waitForFunction(() => document.documentElement.dataset.motion === 'reduced');
   await motion.waitFor({ state: 'hidden' });
   await chooseSection(page, {
-    query: 'articles',
-    label: 'Thoughts / Articles',
-    path: '/thoughts',
-    anchor: 'articles',
+    query: 'gear',
+    label: 'Music / Gear',
+    path: '/music',
+    anchor: 'gear',
     smooth: false,
   });
   await chooseSection(page, {

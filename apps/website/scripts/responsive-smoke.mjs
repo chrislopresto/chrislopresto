@@ -232,6 +232,9 @@ async function quickGeometry(page, width) {
     if (path === '/good-things' && width < 500) {
       const gallery = await page.locator('.things-gallery').boundingBox();
       assert.ok(gallery && gallery.y < 510, 'Good Things poster begins above the fold');
+      const filters = page.locator('.things-filters');
+      assert.ok(await filters.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
+      assert.ok((await filters.locator('button').count()) > 1, 'Category buttons remain available');
     }
   }
   console.log('Responsive route/header geometry passed at ' + width + 'px.');
@@ -255,10 +258,13 @@ try {
     const homeHeroDocY = await page
       .locator('.home-primary-print')
       .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    await page.getByRole('heading', { name: 'Chris LoPresto', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Engineering Leader. Musician.', level: 1 }).waitFor();
+    assert.equal(await page.locator('h1').count(), 1);
     const headerHeight = await page.locator('.site-global-header').evaluate((el) => el.getBoundingClientRect().height);
     assert.ok(headerHeight < 110, `Header uses ${headerHeight}px at ${width}px`);
     await assertNoOverflow(page, '/', width);
+    if (width === 390) await assertShareMetadata(page, '/', 'sharing/home-v6-turquoise.jpg');
+    if (width === 390 || width === 1280) await screenshot(page, `home-${width}-light`);
     const footer = page.locator('footer');
     await footer.getByText('Thanks for swinging by.', { exact: true }).waitFor();
     const signature = footer.getByRole('img', { name: 'Chris LoPresto', exact: true });
@@ -290,10 +296,6 @@ try {
       await footer.getByRole('button', { name: 'Appearance settings' }).getAttribute('aria-expanded'),
       'false',
     );
-    if (width === 390) {
-      await assertShareMetadata(page, '/', 'sharing/home-v6-turquoise.jpg');
-      await screenshot(page, 'home-390-light');
-    }
 
     // The controls are intentionally secondary, but must remain usable in
     // every palette and mode, including narrow phones and the desktop layout.
@@ -582,10 +584,7 @@ try {
         'https://delaware.gov/',
       );
       assert.match(await misc.innerText(), /Neither of them was pope at the time/);
-      assert.match(
-        await page.locator('.home-about-intro').innerText(),
-        /I am a software engineering leader and musician/,
-      );
+      assert.match(await page.locator('.home-about-intro').innerText(), /Engineering Leader\.\s+Musician\./);
       await assertNoOverflow(page, 'third-person bio', width);
       assert.deepEqual(
         await page.evaluate(() => JSON.parse(localStorage.getItem('@chrislopresto/website/bioPeople'))),
@@ -731,6 +730,11 @@ try {
     await page.getByRole('heading', { name: 'Good Things', exact: true }).waitFor();
     await assertNoOverflow(page, '/good-things', width);
     const galleryTop = await page.locator('.things-gallery').evaluate((el) => el.getBoundingClientRect().top);
+    assert.equal(await page.locator('.things-view-tools [role="status"]').count(), 1);
+    for (const label of ['Mosaic', 'List']) {
+      const box = await page.getByRole('button', { name: label, exact: true }).boundingBox();
+      assert.ok(box && box.width >= 44 && box.height >= 44, `${label} remains a 44px touch target`);
+    }
     if (width < 500) assert.ok(galleryTop < 510, `Gallery begins ${galleryTop}px down at ${width}px`);
     assert.equal((await page.locator('.things-gallery-item').count()) > 5, true);
     if (width === 390 || width === 1280) await screenshot(page, `good-things-${width}`);
@@ -816,6 +820,11 @@ try {
     assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 0);
     assert.equal(await page.locator('#recordings iframe').count(), 6);
     assert.equal(await page.locator('#recordings .music-record-disc').count(), 6);
+    const misterRogers = page
+      .locator('#recordings .music-track-list > li')
+      .filter({ hasText: 'Mister Rogers & Me (2010)' });
+    assert.equal(await misterRogers.count(), 1);
+    assert.doesNotMatch(await misterRogers.innerText(), /Won’t You Be|Anecdotally|Descent|Landed/);
     assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
     assert.equal(await page.locator('#performances .music-timeline-event').count(), 7);
     assert.equal(await page.locator('#performance-cbs-morning').count(), 0);
@@ -864,6 +873,12 @@ try {
     assert.equal(await gearSection.getByRole('heading', { name: 'Technology' }).count(), 0);
     assert.equal(await gearSection.getByRole('heading', { name: 'Background' }).count(), 0);
     assert.equal(await page.locator('#technology .music-tech-list li').count(), 3);
+    assert.ok(
+      await page
+        .locator('#technology .music-tech-list li')
+        .evaluateAll((items) => items.every((item) => getComputedStyle(item).borderTopWidth === '0px')),
+      'Technology notes have no dividing rules',
+    );
     assert.equal(await page.locator('#background .music-degrees li').count(), 2);
     assert.equal(await page.locator('#technology [data-dot-icon="mixer"]').count(), 1);
     assert.equal(await page.locator('#background [data-dot-icon="graduation"]').count(), 1);
@@ -1046,6 +1061,9 @@ try {
         );
         await screenshot(page, `music-${id}-${width}`);
       }
+      await scrollAsReader(page, misterRogers, 'center');
+      await page.waitForURL('**/music#recordings');
+      await screenshot(page, `music-mister-rogers-${width}`);
     }
     const service = page.getByRole('switch', { name: 'Streaming service: Spotify or Apple Music' });
     await service.waitFor();
@@ -1104,31 +1122,20 @@ try {
     await page.getByRole('heading', { name: 'Thoughts', exact: true }).waitFor();
     await assertHeader(page, 'Thoughts');
     assert.equal(await page.locator('.thoughts-current-section').isVisible(), false, 'Thoughts has no overview dock');
-    const thoughtsNav = page.getByRole('navigation', { name: 'Thoughts sections' });
-    await assertScrollableCategoryNav(page, thoughtsNav, width);
-    await scrollAsReader(page, thoughtsNav, 'center');
-    await page.locator('.thoughts-current-section').waitFor({ state: 'hidden' });
-    for (const [label, id] of [
-      ['Talks', 'talks'],
-      ['Articles', 'articles'],
-    ]) {
-      const jump = thoughtsNav.getByRole('link', { name: label, exact: true });
-      await jump.focus();
-      await page.keyboard.press('Enter');
-      await page.waitForURL(`**/thoughts#${id}`);
-      await waitForSectionScroll(page);
-      await page.waitForFunction(
-        (id) => document.querySelector('.thoughts-current-section')?.getAttribute('data-thoughts-section') === id,
-        id,
-      );
-      await assertHeader(page, 'Thoughts');
-      await assertBreadcrumb(page, [['Thoughts', '/thoughts']], label);
-    }
-    await page.locator('#articles').getByText('Coming soon.', { exact: true }).waitFor();
-    await scrollAsReader(page, page.locator('#talks'));
-    await page.waitForURL('**/thoughts#talks');
+    assert.equal(await page.getByRole('navigation', { name: 'Thoughts sections' }).count(), 0);
+    assert.equal(await page.locator('#articles').isVisible(), false, 'Unpublished Articles are not promoted');
+    await page.locator('#talks .talk-entry').first().waitFor();
     await assertNoOverflow(page, '/thoughts', width);
-    if (width === 390) await screenshot(page, 'thoughts-390');
+    if (width === 390 || width === 1280) await screenshot(page, `thoughts-${width}`);
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    await page.getByRole('dialog').waitFor();
+    assert.equal(await page.getByRole('dialog').locator('a[href="/thoughts#articles"]').count(), 0);
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    await page.goto(base + '/thoughts#articles');
+    await page.locator('#articles').getByText('Coming soon.', { exact: true }).waitFor();
+    await page.goto(base + '/thoughts#talks');
+    await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');
     await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret');
     await page.getByRole('heading', { name: 'Hot Swapping Our Rails Front End in Secret', exact: true }).waitFor();
     await assertHeader(page, 'Thoughts');

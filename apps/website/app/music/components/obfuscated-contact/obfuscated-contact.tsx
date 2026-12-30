@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ReactElement } from 'react';
+import { useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
 import { css } from '../../../../styled-system/css';
 import type { SystemStyleObject } from '../../../../styled-system/types';
 import { VisuallyHidden } from '../../../components/visually-hidden/visually-hidden';
@@ -8,6 +8,8 @@ export type ObfuscatedContactProps = {
   contact: ContactParts;
   emailLabel?: string;
   phoneLabel?: string;
+  accessory?: ReactNode;
+  className?: string;
   css?: SystemStyleObject;
 };
 
@@ -78,6 +80,8 @@ export function ObfuscatedContact({
   contact,
   emailLabel = 'Mail',
   phoneLabel = 'Telephone',
+  accessory,
+  className = '',
   css: cssProp = {},
 }: ObfuscatedContactProps): ReactElement {
   const mounted = useHydrated();
@@ -89,23 +93,26 @@ export function ObfuscatedContact({
   const phoneHref = mounted ? 'tel:+' + phone.country + phone.area + phone.prefix + phone.line : null;
 
   return (
-    <div className={css(cardCss, cssProp)}>
-      <span className={labelCss}>{emailLabel}</span>
-      {emailAddress ? (
-        <a className={valueCss} href={'mailto:' + emailAddress}>
-          {emailAddress}
-        </a>
-      ) : (
-        <RedactedValue />
-      )}
-      <span className={labelCss}>{phoneLabel}</span>
-      {phoneDisplay && phoneHref ? (
-        <a className={valueCss} href={phoneHref}>
-          {phoneDisplay}
-        </a>
-      ) : (
-        <RedactedValue />
-      )}
+    <div className={`${css(cardCss, cssProp)} ${className}`}>
+      {accessory}
+      <div className="contact-card-values">
+        <span className={labelCss}>{emailLabel}</span>
+        {emailAddress ? (
+          <a className={valueCss} href={'mailto:' + emailAddress}>
+            {emailAddress}
+          </a>
+        ) : (
+          <RedactedValue />
+        )}
+        <span className={labelCss}>{phoneLabel}</span>
+        {phoneDisplay && phoneHref ? (
+          <a className={valueCss} href={phoneHref}>
+            {phoneDisplay}
+          </a>
+        ) : (
+          <RedactedValue />
+        )}
+      </div>
     </div>
   );
 }

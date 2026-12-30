@@ -32,22 +32,10 @@
 
 .home-about-heading {
   color: var(--site-ink);
-  font-family: var(--site-font-brand);
-  font-weight: 700;
-  font-size: clamp(1.7rem, 4vw, 2.6rem);
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-  text-shadow:
-    1px 1px 0 var(--site-color-turquoise),
-    2px 2px 0 var(--site-color-pink),
-    3px 3px 0 var(--site-color-gold);
-  margin-bottom: var(--site-spacing-sm);
-}
-
-.home-about-intro p {
-  font-size: var(--site-type-body);
-  line-height: 1.62;
-  max-width: 38rem;
+  font-size: clamp(1.8rem, 4.2vw, 2.8rem);
+  line-height: 1.14;
+  text-wrap: balance;
+  max-width: 25ch;
 }
 
 .home-bio-section {
@@ -220,7 +208,7 @@
   }
 
   .home-bio-section {
-    gap: var(--site-spacing-2xl);
+    gap: var(--site-spacing-xl);
   }
 }
 
@@ -230,10 +218,6 @@
     column-gap: var(--site-spacing-2xl);
     row-gap: var(--site-spacing-xl);
     padding-block: var(--site-spacing-lg) var(--site-spacing-2xl);
-  }
-
-  .home-about-intro p {
-    font-size: var(--site-type-lead);
   }
 
   .home-bio-section {

@@ -8,7 +8,7 @@ import {
   CategoryMark,
   homeCategories,
   requestCategoryJump,
-  thoughtsCategories,
+  publishedThoughtsCategories,
   type CategoryItem,
   type CategoryPage,
 } from '../category-navigation/category-navigation';
@@ -22,7 +22,7 @@ const ICON_SIZE = 20;
 const categoryLinks: Record<string, { page: CategoryPage; items: readonly CategoryItem[] }> = {
   '/': { page: 'home', items: homeCategories },
   '/music': { page: 'music', items: musicCategories },
-  '/thoughts': { page: 'thoughts', items: thoughtsCategories },
+  '/thoughts': { page: 'thoughts', items: publishedThoughtsCategories },
 };
 
 function pathDepth(path: string) {
@@ -34,6 +34,8 @@ const topLevelPages = pages.filter((page) => !page.external && pathDepth(page.pa
 function visibleSections(path: string, pathname: string): readonly CategoryItem[] {
   if (pathname !== path && (path === '/' || !pathname.startsWith(`${path}/`))) return [];
   const sections = categoryLinks[path]?.items ?? [];
+  // The only published Thoughts section is already the page's primary content.
+  if (path === '/thoughts' && pathname === path) return [];
   // The homepage's other sections are previews of their own primary pages.
   return path === '/' ? sections.filter(({ id }) => id === 'bio') : sections;
 }

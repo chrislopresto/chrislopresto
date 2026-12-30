@@ -60,7 +60,7 @@ describe('MobileNav', () => {
 
   it.each([
     ['/music', 'Gear', '/music#gear', 'Talks'],
-    ['/thoughts', 'Talks', '/thoughts#talks', 'Gear'],
+    ['/thoughts', 'Thoughts', '/thoughts', 'Talks'],
     ['/thoughts/hot-swapping-our-rails-front-end-in-secret', 'Talks', '/thoughts#talks', 'Gear'],
   ])('only shows sections for the active page at %s', async (path, label, href, hidden) => {
     render(
@@ -75,5 +75,6 @@ describe('MobileNav', () => {
     expect(menu.getByRole('link', { name: label }).getAttribute('href')).toBe(href);
     expect(menu.queryByRole('link', { name: hidden })).toBeNull();
     expect(menu.queryByRole('link', { name: 'Bio' })).toBeNull();
+    expect(menu.queryByRole('link', { name: 'Articles' })).toBeNull();
   });
 });

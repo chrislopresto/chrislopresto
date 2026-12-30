@@ -13,7 +13,7 @@ type Story = StoryObj<typeof Page>;
 export const Example: Story = {
   render: () => (
     <Page>
-      <Page.Header title="Thoughts">
+      <Page.Header compact title="Thoughts">
         <p>Conference talks</p>
       </Page.Header>
       <Page.Section>

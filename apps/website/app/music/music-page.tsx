@@ -456,13 +456,6 @@ export function MusicPage() {
                     )
                   : release.memo}
               </p>
-              {release.subTracks && (
-                <ul className="music-subtracks">
-                  {release.subTracks.map((subTrack) => (
-                    <li key={subTrack}>{subTrack}</li>
-                  ))}
-                </ul>
-              )}
               <AudioEmbed key={service} source={audioSourceFor(release, service)} title={release.title} />
             </li>
           ))}

@@ -87,10 +87,11 @@ export default function Index() {
       </figure>
 
       <section className="home-about-intro" aria-labelledby="home-about-heading">
-        <h2 className="home-about-heading" id="home-about-heading">
-          About Chris
-        </h2>
-        <p>I am a software engineering leader and musician.</p>
+        <h1 className="home-about-heading display-type" id="home-about-heading">
+          Engineering Leader.
+          <br />
+          Musician.
+        </h1>
       </section>
 
       <div className="home-bio-section">

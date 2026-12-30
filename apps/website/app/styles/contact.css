@@ -1,29 +1,40 @@
 .contact-page {
   max-width: 44rem;
 }
-.contact-page .page-header {
+/* The envelope belongs to the contact card rather than a second hero. */
+.contact-page .contact-business-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-spacing-md);
+  max-width: 32rem;
+}
+.contact-business-card .contact-card-values {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.contact-business-card .contact-card-values a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--site-spacing-lg);
-}
-.contact-page .page-header .page-title {
-  margin: 0;
-}
-.contact-page .page-header .page-intro {
-  flex: 0 0 auto;
-  max-width: 32%;
-  margin: 0;
+  min-height: 2.75rem;
+  margin-block: 0 var(--site-spacing-xs);
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 .contact-page .music-dot-art--contact {
-  display: block;
-  width: clamp(4rem, 18vw, 7rem);
-  max-width: 100%;
+  width: clamp(3.75rem, 17vw, 6.5rem);
   height: auto;
   color: var(--site-ink);
+  align-self: flex-start;
+  flex: 0 0 auto;
+}
+@media (min-width: 23rem) {
+  .contact-page .contact-business-card {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
 }
 .contact-page .contact-details {
-  padding-block: var(--site-spacing-sm) var(--site-spacing-xl);
+  padding-block: 0 var(--site-spacing-xl);
   margin-block-start: 0;
 }
 .contact-note {
@@ -32,7 +43,7 @@
   gap: 0.4rem var(--site-spacing-md);
   color: var(--site-muted);
   font-size: var(--site-type-small);
-  margin: var(--site-spacing-lg) 0 0;
+  margin: var(--site-spacing-md) 0 0;
 }
 .contact-note > span {
   display: inline-flex;
