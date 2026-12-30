@@ -731,7 +731,9 @@ try {
       );
       await page.waitForURL('**/');
     }
-    console.log(`Appearance and bio graphics passed at ${width}px (${full ? 'full appearance matrix' : 'representative content and all three appearance shells'}).`);
+    console.log(
+      `Appearance and bio graphics passed at ${width}px (${full ? 'full appearance matrix' : 'representative content and all three appearance shells'}).`,
+    );
 
     await page.goto(base + '/good-things');
     await checkLoaded(page);
@@ -828,14 +830,37 @@ try {
     );
     assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 0);
     assert.equal(await page.locator('#recordings iframe').count(), 6);
-    assert.equal(await page.locator('#recordings .music-record-disc').count(), 6);
+    assert.equal(await page.locator('#recordings .music-record-disc').count(), 7);
     const misterRogers = page
       .locator('#recordings .music-track-list > li')
       .filter({ hasText: 'Mister Rogers & Me (2010)' });
     assert.equal(await misterRogers.count(), 1);
     assert.doesNotMatch(await misterRogers.innerText(), /Won’t You Be|Anecdotally|Descent|Landed/);
     assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
-    assert.equal(await page.locator('#performances .music-timeline-event').count(), 7);
+    assert.equal(await page.locator('#performances .music-timeline-event').count(), 8);
+    const caleb = page.locator('#performance-caleb-hawley');
+    assert.equal(await caleb.locator('time').getAttribute('datetime'), '2011-03-06');
+    assert.match(await caleb.innerText(), /Highline Ballroom.*New York City/s);
+    assert.equal(
+      await caleb.getByRole('link', { name: 'Watch on YouTube' }).getAttribute('href'),
+      'https://www.youtube.com/watch?v=inBNf_YfmSM',
+    );
+    assert.equal(
+      await caleb.getByRole('link', { name: 'Official show archive' }).getAttribute('href'),
+      'https://www.gigtheshow.com/fullshows',
+    );
+    assert.equal(await caleb.locator('iframe, video, audio').count(), 0);
+    const foreverYoung = page.locator('#recording-forever-young');
+    assert.match(await foreverYoung.innerText(), /Chris LoPresto delivered a transcendent piano performance/);
+    assert.equal(
+      await foreverYoung.locator('cite a').getAttribute('href'),
+      'https://www.benjaminwagner.com/2010/09/29/forever-young-benjamin-wagner/',
+    );
+    const hallCoverage = page.locator('#lena-hall-photo-coverage');
+    assert.match(await hallCoverage.innerText(), /Stephen Sorokoff/);
+    assert.equal(await hallCoverage.locator('.music-source-links a').count(), 3);
+    assert.equal(await hallCoverage.locator('img').count(), 0, 'Original publisher photographs are linked, not copied');
+
     assert.equal(await page.locator('#performance-cbs-morning').count(), 0);
     assert.equal(
       await page.locator('#performance-x-factor').getByRole('button', { name: 'Play: X Factor / US Season 1' }).count(),
@@ -845,6 +870,7 @@ try {
     assert.equal(await page.locator('#photos img[src*="chris-lopresto-x-factor"]').count(), 1);
     const timelineIndex = page.locator('.music-timeline-index');
     for (const [id, label] of [
+      ['caleb-hawley', 'GIG with Caleb Hawley'],
       ['letterman', 'Late Show with David Letterman'],
       ['kimmel', 'Jimmy Kimmel Live!'],
       ['rockwood', 'Hugo · Rockwood Music Hall'],
@@ -952,7 +978,7 @@ try {
       if (id === 'performances') {
         const timeline = page.locator('.music-timeline-event');
         assert.ok((await page.locator('.music-timeline-event time').count()) >= 3);
-        assert.equal(await timeline.count(), 7);
+        assert.equal(await timeline.count(), 8);
         const a = await timeline.nth(0).boundingBox();
         const b = await timeline.nth(1).boundingBox();
         assert.ok(a && b && b.y > a.y + a.height - 1, 'Timeline entries must stack rather than tile');
@@ -1076,6 +1102,14 @@ try {
       await scrollAsReader(page, misterRogers, 'center');
       await page.waitForURL('**/music#recordings');
       await screenshot(page, `music-mister-rogers-${width}`, true);
+      for (const [target, name] of [
+        [caleb, 'caleb-hawley'],
+        [foreverYoung, 'forever-young'],
+        [hallCoverage, 'lena-hall-photo-coverage'],
+      ]) {
+        await scrollAsReader(page, target, 'center');
+        await screenshot(page, `music-${name}-${width}`, true);
+      }
     }
     const service = page.getByRole('switch', { name: 'Streaming service: Spotify or Apple Music' });
     await service.waitFor();
@@ -1186,7 +1220,8 @@ try {
       const nav = await transcriptBreadcrumb.boundingBox();
       assert.ok(current.x + current.width <= nav.x + nav.width + 1, 'Transcript remains visible');
     }
-    if (width === 320 || width === 390 || width === 1280) await screenshot(page, `transcript-breadcrumb-${width}`, true);
+    if (width === 320 || width === 390 || width === 1280)
+      await screenshot(page, `transcript-breadcrumb-${width}`, true);
     await transcriptBreadcrumb
       .getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret', exact: true })
       .click();
@@ -1362,7 +1397,12 @@ async function runSharedChecks() {
               }),
             pseudo,
           );
-        const palettes = width === 390 ? (full ? ['blackwhite', 'turquoise', 'teal', 'sage'] : ['blackwhite', 'turquoise']) : ['blackwhite'];
+        const palettes =
+          width === 390
+            ? full
+              ? ['blackwhite', 'turquoise', 'teal', 'sage']
+              : ['blackwhite', 'turquoise']
+            : ['blackwhite'];
         for (const mode of ['dark', 'light']) {
           for (const palette of palettes) {
             await page.evaluate(
@@ -1401,7 +1441,8 @@ async function runSharedChecks() {
                 'none',
               );
             }
-            const representative = (palette === 'blackwhite' && mode === 'dark') ||
+            const representative =
+              (palette === 'blackwhite' && mode === 'dark') ||
               (width === 390 && palette === 'turquoise' && mode === 'light');
             if (output && (full || representative)) {
               if (full && width === 390 && (palette === 'blackwhite' || palette === 'turquoise')) {
@@ -1512,8 +1553,8 @@ async function runSharedChecks() {
     ['Black + White palette', 'Light mode', 'blackwhite', 'light', 'rgb(215, 95, 28)'],
     ['Black + White palette', 'Dark mode', 'blackwhite', 'dark', 'rgb(251, 118, 40)'],
   ];
-  for (const [label, modeLabel, palette, mode, expected] of wordmarkAppearances.filter(([, , palette]) =>
-    full || palette === 'turquoise' || palette === 'blackwhite',
+  for (const [label, modeLabel, palette, mode, expected] of wordmarkAppearances.filter(
+    ([, , palette]) => full || palette === 'turquoise' || palette === 'blackwhite',
   )) {
     await appearanceDisclosure(motionFooter, true);
     await choose(motionPage, motionFooter, label);
@@ -1530,7 +1571,8 @@ async function runSharedChecks() {
     );
     await appearanceDisclosure(motionFooter, false);
     await motionPage.evaluate(() => window.scrollTo(0, 0));
-    const capture = full || (palette === 'turquoise' && mode === 'light') || (palette === 'blackwhite' && mode === 'dark');
+    const capture =
+      full || (palette === 'turquoise' && mode === 'light') || (palette === 'blackwhite' && mode === 'dark');
     if (output && capture) await header.screenshot({ path: `${output}/wordmark-palette-${palette}-${mode}.png` });
     const disc = motionPage.getByRole('button', { name: 'Pause animation' });
     await disc.scrollIntoViewIfNeeded();
@@ -1566,7 +1608,9 @@ async function runSharedChecks() {
         animations: 'disabled',
       });
   }
-  console.log(`${full ? 'All eight' : 'Four representative'} palette-specific wordmark colors and gig controls passed.`);
+  console.log(
+    `${full ? 'All eight' : 'Four representative'} palette-specific wordmark colors and gig controls passed.`,
+  );
 
   // Observe native, router-coordinated view transitions rather than live
   // DOM opacity or timing-dependent animation calls.

@@ -202,6 +202,39 @@ export const streamingReleases: StreamingRelease[] = [
   },
 ];
 
+export const recordingCredits = [
+  {
+    title: 'Benjamin Wagner — Forever Young (2010)',
+    role: 'piano',
+    memo: 'Piano on the title track.',
+    quote: 'Chris LoPresto delivered a transcendent piano performance',
+    source: 'https://www.benjaminwagner.com/2010/09/29/forever-young-benjamin-wagner/',
+    label: 'BW',
+  },
+];
+
+export const lenaHallPhotoCoverage = {
+  title: 'Lena Hall · Feinstein’s/54 Below',
+  date: 'December 1, 2015',
+  credit: 'Stephen Sorokoff / BroadwayWorld',
+  source:
+    'https://www.broadwayworld.com/article/Photo-Coverage-Tony-Winner-Lena-Hall-Makes-Solo-Debut-at-Feinsteins54-Below-20151201',
+  photos: [
+    {
+      title: 'Full-band performance · photo 10',
+      href: 'https://cloudimages2.broadwayworld.com/upload11/1188574/tn-500_stephensorokoff-82.jpg',
+    },
+    {
+      title: 'With Lena Hall at the piano · photo 13',
+      href: 'https://cloudimages2.broadwayworld.com/upload11/1188574/tn-500_stephensorokoff-120.jpg',
+    },
+    {
+      title: 'Curtain call · photo 15',
+      href: 'https://cloudimages2.broadwayworld.com/upload11/1188574/tn-500_stephensorokoff-246.jpg',
+    },
+  ],
+};
+
 export const soundcloudTracks: SoundcloudTrack[] = [
   {
     no: '×1',

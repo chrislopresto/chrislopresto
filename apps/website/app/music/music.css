@@ -284,6 +284,46 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+.music-source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--site-spacing-md);
+  margin: var(--site-spacing-xs) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--site-type-small);
+}
+.music-source-links a,
+.music-source-article {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--site-spacing-xxs);
+  min-height: 2.75rem;
+}
+.music-credit-quote {
+  border-inline-start: 2px solid var(--site-accent);
+  margin: var(--site-spacing-sm) 0 0;
+  padding-inline-start: var(--site-spacing-sm);
+  font-size: var(--site-type-small);
+  line-height: 1.5;
+}
+.music-credit-quote cite {
+  display: block;
+  font-style: normal;
+  margin-top: var(--site-spacing-xs);
+}
+.music-photo-coverage {
+  margin-block-end: var(--site-spacing-lg);
+  padding-block-end: var(--site-spacing-md);
+  border-bottom: 1px solid var(--site-rule);
+}
+.music-photo-coverage h3 {
+  font-size: var(--site-type-heading);
+  line-height: var(--site-leading-heading);
+}
+.music-source-article {
+  font-size: var(--site-type-small);
+}
 .music-tech-list {
   padding: 0;
   margin: 0;
