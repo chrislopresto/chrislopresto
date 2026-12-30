@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
+import { fullSmoke as full, smokeEngines } from './smoke-engines.mjs';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -12,7 +13,6 @@ const palettes = {
   blackwhite: { light: '#FFFDF8', dark: '#121413' },
 };
 
-const full = (process.env.SMOKE_PROFILE ?? 'full') === 'full';
 const storyId = 'components-heading--showcase';
 const docsId = 'foundations-system-scales--docs';
 const scaleDocs = [
@@ -82,7 +82,10 @@ async function screenshot(page, name) {
   await page.screenshot({ path: join(screenshotDir, name + '.png') });
 }
 
-for (const type of [chromium, webkit]) {
+for (const [, type] of smokeEngines([
+  ['chromium', chromium],
+  ['webkit', webkit],
+])) {
   const browser = await type.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
@@ -177,6 +180,12 @@ for (const type of [chromium, webkit]) {
     // Manager toolbar controls must operate independently and persist on docs.
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto(base + '/storybook/?path=/story/' + storyId);
+    const brand = page.locator('a[href="https://chrislopresto.com"] img');
+    await brand.waitFor();
+    assert.ok(await brand.evaluate((image) => image.complete && image.naturalWidth > 0), 'Manager signature loaded');
+    assert.match((await brand.getAttribute('src')) ?? '', /^data:image\/svg\+xml,/);
+    await screenshot(page, 'storybook-signature-desktop-' + type.name());
+
     const frame = page.frameLocator('#storybook-preview-iframe');
     await assertAppearance(frame, 'light', 'turquoise', palettes.turquoise.light);
     await page.getByRole('button', { name: 'Viewport size', exact: true }).click();
@@ -215,6 +224,15 @@ for (const type of [chromium, webkit]) {
     await page.getByRole('option', { name: 'Reduced', exact: true }).click();
     await frame.locator('html[data-motion="reduced"]').waitFor({ state: 'attached' });
     await screenshot(page, 'storybook-motion-' + type.name());
+
+    // Verify the brand remains visible and fits in Storybook's mobile navigation drawer.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    const mobileBrand = page.getByRole('dialog', { name: 'Menu' }).getByRole('img', { name: 'Chris LoPresto' });
+    await mobileBrand.waitFor();
+    const mobileBounds = await mobileBrand.boundingBox();
+    assert.ok(mobileBounds && mobileBounds.x >= 0 && mobileBounds.x + mobileBounds.width <= 390, 'Mobile signature fits');
+    await screenshot(page, 'storybook-signature-mobile-' + type.name());
     console.log(
       `${type.name()} Storybook appearance: ${full ? 8 : 3} canvas and docs combinations, live system mode, toolbar and isolated preferences passed.`,
     );

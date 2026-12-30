@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium, webkit } from 'playwright';
+import { fullSmoke as full, smokeEngines } from './smoke-engines.mjs';
 
 const base = process.argv[2];
 assert.ok(base, 'Worker URL is required');
 const output = process.env.RESPONSIVE_SCREENSHOT_DIR;
-const full = (process.env.SMOKE_PROFILE ?? 'full') === 'full';
 if (output) await mkdir(output, { recursive: true });
 const galleries = [
   ['music', 'Music highlights', 10, 'Explore Music'],
@@ -13,23 +13,24 @@ const galleries = [
   ['thoughts', 'Thoughts highlights', 4, 'All Thoughts'],
 ];
 
-for (const [engineName, engine, widths] of [
+for (const [engineName, engine, widths] of smokeEngines([
   ['chromium', chromium, [320, 390, 1280]],
   ['webkit', webkit, [390]],
-]) {
+])) {
   const browser = await engine.launch({ headless: true });
   try {
     for (const width of widths) {
+      const reduced = width === 320 || engineName === 'webkit' || (!full && width === 390);
       const context = await browser.newContext({
         viewport: { width, height: width < 500 ? 844 : 900 },
-        reducedMotion: width === 320 || engineName === 'webkit' ? 'reduce' : 'no-preference',
+        reducedMotion: reduced ? 'reduce' : 'no-preference',
       });
       try {
         const page = await context.newPage();
         await page.goto(base + '/');
         await page.locator('.home-mosaic').first().waitFor();
         await page.evaluate(() => document.fonts.ready);
-        const representative = engineName === 'webkit' || width === 1280;
+        const representative = width === 390 || width === 1280;
         for (const [id, name, count, linkName] of galleries) {
           const section = page.locator(`.home-primary-section#${id}`);
           const mosaic = section.getByRole('list', { name, exact: true });
@@ -85,12 +86,13 @@ for (const [engineName, engine, widths] of [
           const label = await tiles.first().getAttribute('aria-label');
           await page.keyboard.press('Enter');
           const detail = page.getByRole('dialog', { name: label, exact: true });
+          const detailElement = page.locator('dialog.thing-detail');
           await detail.waitFor();
           await detail.getByRole('img').waitFor();
           await detail.getByRole('button', { name: 'Close details' }).waitFor();
           await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Close details');
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
-          if (width === 320 || engineName === 'webkit') {
+          if (reduced) {
             assert.equal(await detail.evaluate((el) => getComputedStyle(el).animationName), 'none');
           }
           if (output) {
@@ -103,6 +105,9 @@ for (const [engineName, engine, widths] of [
           // are tested once per gallery, then Tab leaves the group.
           await page.keyboard.press('Escape');
           await detail.waitFor({ state: 'hidden' });
+          // Native close restores focus before its queued close event clears React selection.
+          // Wait for the actual dialog to unmount before immediately reopening it.
+          await detailElement.waitFor({ state: 'detached' });
           await page.waitForFunction((name) => {
             const tile = document.querySelector(`[aria-label="${name}"] [data-mosaic-active="true"]`);
             return tile === document.activeElement;
@@ -111,6 +116,9 @@ for (const [engineName, engine, widths] of [
           await detail.waitFor();
           await detail.getByRole('button', { name: 'Close details' }).click();
           await detail.waitFor({ state: 'hidden' });
+          // Native close restores focus before its queued close event clears React selection.
+          // Wait for the actual dialog to unmount before immediately reopening it.
+          await detailElement.waitFor({ state: 'detached' });
           await page.waitForFunction((name) => {
             const tile = document.querySelector(`[aria-label="${name}"] [data-mosaic-active="true"]`);
             return tile === document.activeElement;
@@ -119,6 +127,9 @@ for (const [engineName, engine, widths] of [
           await detail.waitFor();
           await page.mouse.click(1, 1);
           await detail.waitFor({ state: 'hidden' });
+          // Native close restores focus before its queued close event clears React selection.
+          // Wait for the actual dialog to unmount before immediately reopening it.
+          await detailElement.waitFor({ state: 'detached' });
           await page.waitForFunction((name) => {
             const tile = document.querySelector(`[aria-label="${name}"] [data-mosaic-active="true"]`);
             return tile === document.activeElement;

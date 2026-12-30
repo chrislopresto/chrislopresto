@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { MetaFunction } from 'react-router';
 import { shareLoader, shareMetadata } from '../utilities/share-metadata';
@@ -124,25 +124,8 @@ export default function Things() {
   const query = params.get('q') ?? '';
   const view = params.get('view') === 'list' ? 'list' : 'mosaic';
   const { selected, showDetail, closeDetail } = useMosaicSelection<Thing>();
-  const toolsRef = useRef<HTMLDivElement>(null);
   const [viewFocusWithin, setViewFocusWithin] = useState(false);
   const normalizedQuery = normalizeSearch(query.trim());
-
-  // Reveal the most recently selected tag in the mobile tray without moving the page.
-  useEffect(() => {
-    const tray = toolsRef.current?.querySelector<HTMLElement>('.things-filters');
-    if (!tray || tray.scrollWidth <= tray.clientWidth) return;
-    const tag = activeTagKey.split(',').filter(Boolean).at(-1) ?? 'all';
-    const button = [...tray.querySelectorAll<HTMLButtonElement>('[data-tag]')].find((item) => item.dataset.tag === tag);
-    if (!button) return;
-    const trayBounds = tray.getBoundingClientRect();
-    const buttonBounds = button.getBoundingClientRect();
-    if (buttonBounds.left < trayBounds.left) {
-      tray.scrollBy({ left: buttonBounds.left - trayBounds.left - 4, behavior: 'auto' });
-    } else if (buttonBounds.right > trayBounds.right) {
-      tray.scrollBy({ left: buttonBounds.right - trayBounds.right + 4, behavior: 'auto' });
-    }
-  }, [activeTagKey]);
 
   const filteredThings = things.filter(
     (thing) =>
@@ -225,7 +208,7 @@ export default function Things() {
       <Page.Header compact title="Good Things">
         <p>A few good things I appreciate in life.</p>
       </Page.Header>
-      <div className="things-tools" ref={toolsRef}>
+      <div className="things-tools">
         <FilterList className="things-filters" aria-label="Filter good things">
           <FilterList.Item data-tag="all" pressed={activeTags.length === 0} onClick={clearTags}>
             all

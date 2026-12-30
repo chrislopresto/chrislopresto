@@ -275,11 +275,6 @@
   color: var(--site-muted);
   font-size: var(--site-type-small);
 }
-.music-subtracks {
-  padding-left: var(--site-spacing-lg);
-  margin-block: var(--site-spacing-xs);
-  font-size: var(--site-type-small);
-}
 .music-subheading {
   margin-top: var(--site-spacing-lg);
   color: var(--site-ink);
@@ -295,10 +290,10 @@
   list-style: none;
 }
 .music-tech-list li {
-  font-size: var(--site-type-body);
-  margin-bottom: var(--site-spacing-xs);
-  padding-block: var(--site-spacing-sm);
-  border-top: 1px solid var(--site-rule);
+  font-size: var(--site-type-small);
+  color: var(--site-muted);
+  line-height: 1.5;
+  margin-block: var(--site-spacing-xs) 0;
 }
 .music-photo-gallery {
   columns: 1;

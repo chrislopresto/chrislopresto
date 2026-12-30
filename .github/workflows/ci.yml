@@ -16,11 +16,9 @@ jobs:
     name: Validate workspace
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # Keep the image version in sync with the exact Playwright lockfile version.
-    # The pinned image includes Chromium, WebKit and OS libraries; no apt downloads.
-    container:
-      image: mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0
-      options: --ipc=host
+    # Vitest uses Chromium only, even during the full smoke workflow.
+    env:
+      SMOKE_PROFILE: critical
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +35,17 @@ jobs:
           key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install dependencies
         run: mise run setup
+      - name: Locate pinned Playwright version
+        id: playwright-version
+        run: |
+          version=$(mise exec -- pnpm --filter @chrislopresto/website exec node -p "require('playwright/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ steps.playwright-version.outputs.version }}-${{ env.SMOKE_PROFILE }}
+      - name: Install and verify browsers for the profile
+        run: mise exec -- bash scripts/setup-playwright-ci.sh "$SMOKE_PROFILE"
       - name: Display version info
         run: |
           mise exec -- node --version
@@ -100,9 +109,8 @@ jobs:
     timeout-minutes: 12
     env:
       HUSKY: '0' # Source archive intentionally contains no Git metadata.
-    container:
-      image: mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0
-      options: --ipc=host
+      # Pushes exercise Chromium; nightly and manual runs exercise both browsers.
+      SMOKE_PROFILE: ${{ github.event_name == 'push' && 'critical' || 'full' }}
     strategy:
       fail-fast: false
       matrix:
@@ -145,13 +153,22 @@ jobs:
           key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install dependencies
         run: mise run setup
+      - name: Locate pinned Playwright version
+        id: playwright-version
+        run: |
+          version=$(mise exec -- pnpm --filter @chrislopresto/website exec node -p "require('playwright/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ steps.playwright-version.outputs.version }}-${{ env.SMOKE_PROFILE }}
+      - name: Install and verify browsers for the profile
+        run: mise exec -- bash scripts/setup-playwright-ci.sh "$SMOKE_PROFILE"
       - name: Smoke-test Worker routes and selected browser suite
         env:
           RESPONSIVE_SCREENSHOT_DIR: ${{ runner.temp }}/responsive-screenshots
-          SMOKE_PROFILE: ${{ github.event_name == 'push' && 'critical' || 'full' }}
           SMOKE_SUITES: ${{ matrix.suites }}
           RESPONSIVE_SHARD: ${{ matrix.responsive_shard || 'all' }}
-          MOTION_ENGINE: ${{ matrix.motion_engine || 'all' }}
         run: |
           # These suite names are fixed in the matrix above.
           mise exec -- bash scripts/smoke-worker.sh $SMOKE_SUITES

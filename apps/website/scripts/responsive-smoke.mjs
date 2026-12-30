@@ -232,6 +232,9 @@ async function quickGeometry(page, width) {
     if (path === '/good-things' && width < 500) {
       const gallery = await page.locator('.things-gallery').boundingBox();
       assert.ok(gallery && gallery.y < 510, 'Good Things poster begins above the fold');
+      const filters = page.locator('.things-filters');
+      assert.ok(await filters.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
+      assert.equal(await filters.locator('button').count(), 13);
     }
   }
   console.log('Responsive route/header geometry passed at ' + width + 'px.');
@@ -255,7 +258,7 @@ try {
     const homeHeroDocY = await page
       .locator('.home-primary-print')
       .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    await page.getByRole('heading', { name: 'I am a software engineering leader and musician.', level: 1 }).waitFor();
+    await page.getByRole('heading', { name: 'Engineering Leader. Musician.', level: 1 }).waitFor();
     assert.equal(await page.locator('h1').count(), 1);
     const headerHeight = await page.locator('.site-global-header').evaluate((el) => el.getBoundingClientRect().height);
     assert.ok(headerHeight < 110, `Header uses ${headerHeight}px at ${width}px`);
@@ -581,10 +584,7 @@ try {
         'https://delaware.gov/',
       );
       assert.match(await misc.innerText(), /Neither of them was pope at the time/);
-      assert.match(
-        await page.locator('.home-about-intro').innerText(),
-        /I am a software engineering leader and musician/,
-      );
+      assert.match(await page.locator('.home-about-intro').innerText(), /Engineering Leader\. Musician\./);
       await assertNoOverflow(page, 'third-person bio', width);
       assert.deepEqual(
         await page.evaluate(() => JSON.parse(localStorage.getItem('@chrislopresto/website/bioPeople'))),
@@ -820,6 +820,11 @@ try {
     assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 0);
     assert.equal(await page.locator('#recordings iframe').count(), 6);
     assert.equal(await page.locator('#recordings .music-record-disc').count(), 6);
+    const misterRogers = page
+      .locator('#recordings .music-track-list > li')
+      .filter({ hasText: 'Mister Rogers & Me (2010)' });
+    assert.equal(await misterRogers.count(), 1);
+    assert.doesNotMatch(await misterRogers.innerText(), /Won’t You Be|Anecdotally|Descent|Landed/);
     assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
     assert.equal(await page.locator('#performances .music-timeline-event').count(), 7);
     assert.equal(await page.locator('#performance-cbs-morning').count(), 0);
@@ -868,6 +873,12 @@ try {
     assert.equal(await gearSection.getByRole('heading', { name: 'Technology' }).count(), 0);
     assert.equal(await gearSection.getByRole('heading', { name: 'Background' }).count(), 0);
     assert.equal(await page.locator('#technology .music-tech-list li').count(), 3);
+    assert.ok(
+      await page
+        .locator('#technology .music-tech-list li')
+        .evaluateAll((items) => items.every((item) => getComputedStyle(item).borderTopWidth === '0px')),
+      'Technology notes have no dividing rules',
+    );
     assert.equal(await page.locator('#background .music-degrees li').count(), 2);
     assert.equal(await page.locator('#technology [data-dot-icon="mixer"]').count(), 1);
     assert.equal(await page.locator('#background [data-dot-icon="graduation"]').count(), 1);
@@ -1050,6 +1061,9 @@ try {
         );
         await screenshot(page, `music-${id}-${width}`);
       }
+      await scrollAsReader(page, misterRogers, 'center');
+      await page.waitForURL('**/music#recordings');
+      await screenshot(page, `music-mister-rogers-${width}`);
     }
     const service = page.getByRole('switch', { name: 'Streaming service: Spotify or Apple Music' });
     await service.waitFor();

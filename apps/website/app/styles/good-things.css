@@ -1,14 +1,10 @@
 .good-things-page .things-filters {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: var(--site-spacing-xxs) var(--site-spacing-xs);
   margin: 0;
-  overflow-x: auto;
   min-width: 0;
   padding: 2px 4px 5px 1px;
-  scrollbar-width: thin;
-  overscroll-behavior-inline: contain;
-  scroll-padding-inline: 4px;
 }
 
 .good-things-page .things-filters .filter-chip {
@@ -243,9 +239,8 @@
   }
 }
 
-/* Keep the poster above the fold on narrow screens. Two accessible rows of
-   chips scroll within their own tray, not the page; the visible partial next
-   column and thin scrollbar suggest additional categories. */
+/* Preserve the compact toolbar on narrow screens while allowing every
+   category to wrap into view without a horizontal scroll gesture. */
 @media (max-width: 29.999rem) {
   .things-view-toggle .filter-chip span {
     display: none;
@@ -257,28 +252,5 @@
 
   .things-search {
     padding-inline: 0.4rem;
-  }
-}
-
-@media (max-width: 39.999rem) {
-  .things-tools {
-    min-width: 0;
-  }
-
-  .good-things-page .things-filters {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-    grid-auto-columns: max-content;
-    justify-content: start;
-    align-items: center;
-    overflow-x: auto;
-    max-width: 100%;
-    min-width: 0;
-    padding: 2px 4px 5px 1px;
-    scrollbar-width: thin;
-    scroll-padding-inline: 4px;
-    overscroll-behavior-inline: contain;
-    scroll-behavior: auto;
   }
 }

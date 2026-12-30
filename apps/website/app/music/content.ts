@@ -24,7 +24,6 @@ export type StreamingRelease = {
   appleMusicAlbumId: string;
   appleMusicTrackId?: string;
   /** Sub-listing (e.g. soundtrack cues) — display only */
-  subTracks?: string[];
   /** Initials shown on the vinyl label */
   label: string;
   labelVariant: 'mustard' | 'red' | 'olive';
@@ -198,7 +197,6 @@ export const streamingReleases: StreamingRelease[] = [
     kind: 'album',
     spotifyId: '37QgjXfemQeNO5lz8HIrS8',
     appleMusicAlbumId: '511379572',
-    subTracks: ['Won’t You Be', 'Anecdotally', 'Descent', 'Landed'],
     label: 'MR',
     labelVariant: 'mustard',
   },
