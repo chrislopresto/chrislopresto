@@ -177,6 +177,12 @@ for (const type of [chromium, webkit]) {
     // Manager toolbar controls must operate independently and persist on docs.
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto(base + '/storybook/?path=/story/' + storyId);
+    const brand = page.locator('a[href="https://chrislopresto.com"] img');
+    await brand.waitFor();
+    assert.ok(await brand.evaluate((image) => image.complete && image.naturalWidth > 0), 'Manager signature loaded');
+    assert.match((await brand.getAttribute('src')) ?? '', /^data:image\/svg\+xml,/);
+    await screenshot(page, 'storybook-signature-desktop-' + type.name());
+
     const frame = page.frameLocator('#storybook-preview-iframe');
     await assertAppearance(frame, 'light', 'turquoise', palettes.turquoise.light);
     await page.getByRole('button', { name: 'Viewport size', exact: true }).click();
