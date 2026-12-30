@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "include": [
     ".storybook/*",
+    "app/components/signature/signature-path.ts",
     "app/fonts/index.ts",
     "app/styles/palette.ts",
     "app/styles/color-mode.ts",

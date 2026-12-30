@@ -221,6 +221,15 @@ for (const type of [chromium, webkit]) {
     await page.getByRole('option', { name: 'Reduced', exact: true }).click();
     await frame.locator('html[data-motion="reduced"]').waitFor({ state: 'attached' });
     await screenshot(page, 'storybook-motion-' + type.name());
+
+    // Verify the brand remains visible and fits in Storybook's mobile navigation drawer.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    const mobileBrand = page.getByRole('dialog', { name: 'Menu' }).getByRole('img', { name: 'Chris LoPresto' });
+    await mobileBrand.waitFor();
+    const mobileBounds = await mobileBrand.boundingBox();
+    assert.ok(mobileBounds && mobileBounds.x >= 0 && mobileBounds.x + mobileBounds.width <= 390, 'Mobile signature fits');
+    await screenshot(page, 'storybook-signature-mobile-' + type.name());
     console.log(
       `${type.name()} Storybook appearance: ${full ? 8 : 3} canvas and docs combinations, live system mode, toolbar and isolated preferences passed.`,
     );
