@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
-import { token, type Token } from '../../../styled-system/tokens';
+import { token } from '../../../styled-system/tokens';
+import type { Token } from '../../../styled-system/types';
 import { css } from '../../../styled-system/css';
 import {
   layerScale,

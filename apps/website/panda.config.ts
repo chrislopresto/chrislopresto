@@ -1,6 +1,7 @@
 import { defineConfig } from '@pandacss/dev';
 import { cssReset } from './theme/css-reset';
 import pandaPreset from '@pandacss/preset-panda';
+import basePreset from '@pandacss/preset-base';
 import { textStyles } from './theme/text-styles';
 import { systemTokens } from './theme/system-scales';
 
@@ -14,6 +15,7 @@ export default defineConfig({
 
   prefix: 'clop',
   preflight: true,
+  optimize: { propertyFallback: true },
 
   conditions: {
     extend: {
@@ -27,6 +29,7 @@ export default defineConfig({
       textStyles,
       tokens: {
         ...systemTokens,
+        sizes: { prose: { value: '65ch' } },
         fonts: {
           ...systemTokens.fonts,
           marvinVisionsBig: { value: 'Marvin Visions Big, sans-serif' },
@@ -98,5 +101,5 @@ export default defineConfig({
     },
   },
 
-  presets: [pandaPreset, cssReset],
+  presets: [basePreset, pandaPreset, cssReset],
 });

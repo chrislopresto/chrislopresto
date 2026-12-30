@@ -5,7 +5,7 @@ export const cssReset = definePreset({
   globalCss: {
     extend: {
       // Box sizing rules
-      '*, *:before,  *:after,': { boxSizing: 'border-box' },
+      '*, *::before, *::after': { boxSizing: 'border-box' },
 
       html: {
         // Prevent font size inflation
