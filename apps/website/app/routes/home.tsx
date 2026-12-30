@@ -88,7 +88,9 @@ export default function Index() {
 
       <section className="home-about-intro" aria-labelledby="home-about-heading">
         <h1 className="home-about-heading display-type" id="home-about-heading">
-          Engineering Leader. Musician.
+          Engineering Leader.
+          <br />
+          Musician.
         </h1>
       </section>
 
