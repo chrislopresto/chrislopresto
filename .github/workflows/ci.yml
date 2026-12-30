@@ -116,7 +116,7 @@ jobs:
     env:
       HUSKY: '0' # Source archive intentionally contains no Git metadata.
       # Pushes exercise Chromium; nightly and manual runs exercise both browsers.
-      SMOKE_PROFILE: ${{ github.event_name == 'push' && 'critical' || 'full' }}
+      SMOKE_PROFILE: full # verification branch only
     strategy:
       fail-fast: false
       matrix:
