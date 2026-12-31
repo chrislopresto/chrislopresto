@@ -2,12 +2,15 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { css } from '../../styled-system/css';
 import { musicRootCss } from './theme';
 import {
+  calebHawleyVideo,
   contactParts,
   education,
   flagshipVideo,
   galleryPhotos,
   gear,
   identityLines,
+  lenaHallPhotoCoverage,
+  lenaHallVideo,
   reelVideos,
   soundcloudTracks,
   streamingReleases,
@@ -26,6 +29,7 @@ import { MusicDotArt } from './components/music-dot-art/music-dot-art';
 import { GearRoster } from './components/gear-roster/gear-roster';
 import { musicCategories, musicSectionFromHash } from './music-navigation';
 import { CategoryNavigation, useCategorySection } from '../components/category-navigation/category-navigation';
+import { PullQuote } from '../components/pull-quote/pull-quote';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import stagePhoto from './images/music-stage-muted-cropped.webp';
 import stagePanorama from './images/music-stage-panorama.webp';
@@ -55,6 +59,7 @@ type Performance = {
   dateSource?: string;
   stills?: PerformanceStill[];
   venue?: string;
+  links?: Array<{ label: string; href: string }>;
   videos: VideoContent[];
 };
 
@@ -82,6 +87,28 @@ const performances: Performance[] = [
     datePrecision: 'day',
     dateSource: 'https://www.latimes.com/archives/la-xpm-2010-oct-12-la-et-tvtalk12-20101012-story.html',
     videos: reelVideos.filter((video) => video.provider === 'vimeo'),
+  },
+  {
+    id: 'lena-hall-54-below',
+    name: lenaHallVideo.title,
+    shortName: 'Lena Hall · Feinstein’s/54 Below',
+    detail: lenaHallVideo.caption,
+    date: '2015-12-05',
+    dateLabel: 'Dec 5, 2015',
+    datePrecision: 'day',
+    videos: [lenaHallVideo],
+  },
+  {
+    id: 'caleb-hawley',
+    name: calebHawleyVideo.title,
+    shortName: 'GIG with Caleb Hawley',
+    date: '2011-03-06',
+    dateLabel: 'Mar 6, 2011',
+    datePrecision: 'day',
+    dateSource: 'https://www.gigtheshow.com/fullshows',
+    venue: 'Highline Ballroom · New York City',
+    links: [{ label: 'Read more', href: 'https://www.gigtheshow.com/fullshows' }],
+    videos: [calebHawleyVideo],
   },
   ...reelVideos
     .filter((video) => video.provider !== 'vimeo')
@@ -226,6 +253,17 @@ function PerformanceCard({ performance, active }: { performance: Performance; ac
       </div>
       {performance.venue && <p className="music-performance-venue">{performance.venue}</p>}
       {performance.detail && <p className="music-media-note">{performance.detail}</p>}
+      {performance.links && (
+        <ul className="music-source-links">
+          {performance.links.map((link) => (
+            <li key={link.href}>
+              <a className="music-inline-link" href={link.href} target="_blank" rel="noreferrer">
+                {link.label} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       {performance.stills && (
         <div
           className={`music-performance-stills ${performance.stills.length > 1 ? 'music-performance-stills--paired' : ''}`}
@@ -248,7 +286,8 @@ function PerformanceCard({ performance, active }: { performance: Performance; ac
               )}
               {/* The two Kimmel clips describe the same appearance. Its
                  artist credit is displayed once in the performance header. */}
-              {!performance.detail && <p className="music-media-note">{video.caption}</p>}
+              {!performance.detail && video.caption && <p className="music-media-note">{video.caption}</p>}
+              {video.quote && <PullQuote {...video.quote} />}
             </div>
           ))}
         </div>
@@ -435,7 +474,7 @@ export function MusicPage() {
 
         <ul className="music-track-list">
           {streamingReleases.map((release) => (
-            <li key={release.no}>
+            <li key={release.no} id={release.id}>
               <div className="music-track-heading">
                 <RecordDisc initials={release.label} />
                 <div className="music-record-meta">
@@ -456,19 +495,25 @@ export function MusicPage() {
                     )
                   : release.memo}
               </p>
+              {release.quote && (
+                <>
+                  <cite className="music-recording-source">
+                    <a className="music-inline-link" href={release.quote.source} target="_blank" rel="noreferrer">
+                      Track-by-track notes <span aria-hidden="true">↗</span>
+                    </a>
+                  </cite>
+                  <PullQuote {...release.quote} />
+                </>
+              )}
               <AudioEmbed key={service} source={audioSourceFor(release, service)} title={release.title} />
             </li>
           ))}
-        </ul>
-
-        <h3 className="music-subheading">Unreleased · SoundCloud</h3>
-        <ul className="music-track-list">
           {soundcloudTracks.map((track) => (
             <li key={track.no}>
               <div className="music-track-heading">
                 <RecordDisc initials="CL" />
                 <div className="music-record-meta">
-                  <h4>{track.title}</h4>
+                  <h3>{track.title}</h3>
                   <p>{track.role}</p>
                 </div>
               </div>
@@ -496,7 +541,7 @@ export function MusicPage() {
         </SectionHeading>
         <ul className="music-tech-list">
           {techHighlights.map((item) => (
-            <li key={item}>{item.includes('·') ? <strong>{item}</strong> : item}</li>
+            <li key={item}>{item}</li>
           ))}
         </ul>
       </MusicSection>
@@ -530,6 +575,29 @@ export function MusicPage() {
         <SectionHeading id="photos-title" mark="camera">
           Photos
         </SectionHeading>
+        <article className="music-photo-coverage" id="lena-hall-photo-coverage" aria-labelledby="lena-hall-photo-title">
+          <h3 id="lena-hall-photo-title">{lenaHallPhotoCoverage.title}</h3>
+          <p className="music-media-note">
+            {lenaHallPhotoCoverage.date} · Photos by {lenaHallPhotoCoverage.credit}
+          </p>
+          <ul className="music-source-links">
+            {lenaHallPhotoCoverage.photos.map((photo) => (
+              <li key={photo.href}>
+                <a className="music-inline-link" href={photo.href} target="_blank" rel="noreferrer">
+                  {photo.title} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            className="music-inline-link music-source-article"
+            href={lenaHallPhotoCoverage.source}
+            target="_blank"
+            rel="noreferrer"
+          >
+            View original BroadwayWorld photo coverage <span aria-hidden="true">↗</span>
+          </a>
+        </article>
         <div className="music-photo-gallery">
           <div>
             <PhotoPrint

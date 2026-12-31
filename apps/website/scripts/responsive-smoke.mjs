@@ -731,7 +731,9 @@ try {
       );
       await page.waitForURL('**/');
     }
-    console.log(`Appearance and bio graphics passed at ${width}px (${full ? 'full appearance matrix' : 'representative content and all three appearance shells'}).`);
+    console.log(
+      `Appearance and bio graphics passed at ${width}px (${full ? 'full appearance matrix' : 'representative content and all three appearance shells'}).`,
+    );
 
     await page.goto(base + '/good-things');
     await checkLoaded(page);
@@ -818,7 +820,7 @@ try {
         `${id} must have one dot-matrix illustration`,
       );
     }
-    assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 7);
+    assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 9);
     const videoWidths = await page
       .locator('#performances button[aria-label^="Play:"]')
       .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
@@ -827,15 +829,46 @@ try {
       `Video facades must share a 480px maximum width: ${videoWidths}`,
     );
     assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 0);
-    assert.equal(await page.locator('#recordings iframe').count(), 6);
-    assert.equal(await page.locator('#recordings .music-record-disc').count(), 6);
+    assert.equal(await page.locator('#recordings iframe').count(), 7);
+    assert.equal(await page.locator('#recordings .music-record-disc').count(), 7);
     const misterRogers = page
       .locator('#recordings .music-track-list > li')
       .filter({ hasText: 'Mister Rogers & Me (2010)' });
     assert.equal(await misterRogers.count(), 1);
     assert.doesNotMatch(await misterRogers.innerText(), /Won’t You Be|Anecdotally|Descent|Landed/);
     assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
-    assert.equal(await page.locator('#performances .music-timeline-event').count(), 7);
+    assert.equal(await page.locator('#performances .music-timeline-event').count(), 9);
+    const lenaLive = page.locator('#performance-lena-hall-54-below');
+    assert.equal(await lenaLive.locator('time').getAttribute('datetime'), '2015-12-05');
+    assert.match(await lenaLive.innerText(), /Lena Hall — Somebody/);
+    assert.equal(await lenaLive.getByRole('link', { name: 'Watch on YouTube' }).count(), 0);
+    assert.equal(await lenaLive.locator('iframe, video, audio').count(), 0);
+    const caleb = page.locator('#performance-caleb-hawley');
+    assert.equal(await caleb.locator('time').getAttribute('datetime'), '2011-03-06');
+    assert.match(await caleb.innerText(), /Highline Ballroom.*New York City/s);
+    assert.equal(await caleb.getByRole('link', { name: 'Watch on YouTube' }).count(), 0);
+    assert.equal(
+      await caleb.getByRole('link', { name: 'Read more' }).getAttribute('href'),
+      'https://www.gigtheshow.com/fullshows',
+    );
+    assert.doesNotMatch(await caleb.innerText(), /Keyboards \/ vocals/i);
+    assert.equal(await caleb.locator('iframe, video, audio').count(), 0);
+    const foreverYoung = page.locator('#recording-forever-young');
+    assert.match(await foreverYoung.innerText(), /You’ve Got a Friend/);
+    assert.equal(
+      await foreverYoung.locator('iframe').getAttribute('src'),
+      'https://open.spotify.com/embed/album/0azw2EOZjPXnt5WUrqWV6I',
+    );
+    assert.match(await foreverYoung.innerText(), /Chris LoPresto delivered a transcendent piano performance/);
+    assert.equal(
+      await foreverYoung.locator('cite:has(+ .pull-quote) a').getAttribute('href'),
+      'https://www.benjaminwagner.com/2010/09/29/forever-young-benjamin-wagner/',
+    );
+    const hallCoverage = page.locator('#lena-hall-photo-coverage');
+    assert.match(await hallCoverage.innerText(), /Stephen Sorokoff/);
+    assert.equal(await hallCoverage.locator('.music-source-links a').count(), 3);
+    assert.equal(await hallCoverage.locator('img').count(), 0, 'Original publisher photographs are linked, not copied');
+
     assert.equal(await page.locator('#performance-cbs-morning').count(), 0);
     assert.equal(
       await page.locator('#performance-x-factor').getByRole('button', { name: 'Play: X Factor / US Season 1' }).count(),
@@ -845,6 +878,8 @@ try {
     assert.equal(await page.locator('#photos img[src*="chris-lopresto-x-factor"]').count(), 1);
     const timelineIndex = page.locator('.music-timeline-index');
     for (const [id, label] of [
+      ['lena-hall-54-below', 'Lena Hall · Feinstein’s/54 Below'],
+      ['caleb-hawley', 'GIG with Caleb Hawley'],
       ['letterman', 'Late Show with David Letterman'],
       ['kimmel', 'Jimmy Kimmel Live!'],
       ['rockwood', 'Hugo · Rockwood Music Hall'],
@@ -866,6 +901,8 @@ try {
     for (const id of ['mtv-asia']) {
       const still = page.locator(`#performance-${id} .music-performance-stills img`).first();
       await still.scrollIntoViewIfNeeded();
+      const stillWidth = await still.evaluate((img) => img.getBoundingClientRect().width);
+      assert.ok(Math.abs(stillWidth - videoWidths[0]) < 1, `${id} photo should match the performance video width`);
       await page.waitForFunction(
         (id) => document.querySelector(`#performance-${id} .music-performance-stills img`)?.naturalWidth > 0,
         id,
@@ -952,7 +989,7 @@ try {
       if (id === 'performances') {
         const timeline = page.locator('.music-timeline-event');
         assert.ok((await page.locator('.music-timeline-event time').count()) >= 3);
-        assert.equal(await timeline.count(), 7);
+        assert.equal(await timeline.count(), 9);
         const a = await timeline.nth(0).boundingBox();
         const b = await timeline.nth(1).boundingBox();
         assert.ok(a && b && b.y > a.y + a.height - 1, 'Timeline entries must stack rather than tile');
@@ -1076,6 +1113,19 @@ try {
       await scrollAsReader(page, misterRogers, 'center');
       await page.waitForURL('**/music#recordings');
       await screenshot(page, `music-mister-rogers-${width}`, true);
+      for (const [target, name, section] of [
+        [lenaLive, 'lena-hall-54-below', 'performances'],
+        [caleb, 'caleb-hawley', 'performances'],
+        [foreverYoung, 'forever-young', 'recordings'],
+        [hallCoverage, 'lena-hall-photo-coverage', 'photos'],
+      ]) {
+        await scrollAsReader(page, target);
+        await page.waitForFunction(
+          (id) => document.querySelector('.music-current-section')?.getAttribute('data-music-section') === id,
+          section,
+        );
+        await screenshot(page, `music-${name}-${width}`, true);
+      }
     }
     const service = page.getByRole('switch', { name: 'Streaming service: Spotify or Apple Music' });
     await service.waitFor();
@@ -1103,18 +1153,23 @@ try {
     const soundcloudUrl = await page.locator(`iframe[title="${soundcloudTitle}"]`).getAttribute('src');
     assert.match(soundcloudUrl, /^https:\/\/w\.soundcloud\.com\//);
     assert.match(soundcloudUrl, /auto_play=false/);
-    const videoTitle = 'Hugo — Bread and Butter · Live on Letterman';
-    await page.getByRole('button', { name: `Play: ${videoTitle}`, exact: true }).click();
-    assert.match(
-      await page.locator(`iframe[title="${videoTitle}"]`).getAttribute('src'),
-      /^https:\/\/www\.youtube-nocookie\.com\/embed\//,
+    assert.equal(
+      await foreverYoung.locator('iframe').getAttribute('src'),
+      'https://embed.music.apple.com/us/album/395329016',
     );
-    const xFactorTitle = 'X Factor / US Season 1';
-    await page.getByRole('button', { name: `Play: ${xFactorTitle}`, exact: true }).click();
-    assert.match(
-      await page.locator(`iframe[title="${xFactorTitle}"]`).getAttribute('src'),
-      /^https:\/\/www\.youtube-nocookie\.com\/embed\/gygo52rk_n8\?/,
-    );
+    const performances = page.locator('#performances');
+    for (const [title, id] of [
+      ['Hugo — Bread and Butter · Live on Letterman', 'gHvJZNAp8m0'],
+      ['X Factor / US Season 1', 'gygo52rk_n8'],
+      ['Lena Hall — Somebody', '9UvB1X_ku4w'],
+      ['GIG with Caleb Hawley — Full Out', 'inBNf_YfmSM'],
+    ]) {
+      await performances.getByRole('button', { name: `Play: ${title}`, exact: true }).click();
+      assert.equal(
+        await performances.locator(`iframe[title="${title}"]`).getAttribute('src'),
+        `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`,
+      );
+    }
     await assertNoOverflow(page, '/music player facades', width);
     console.log(`Music route, shared shell, three appearances and media-facade URLs passed at ${width}px.`);
     await page.goto(base + '/music#gear');
@@ -1186,7 +1241,8 @@ try {
       const nav = await transcriptBreadcrumb.boundingBox();
       assert.ok(current.x + current.width <= nav.x + nav.width + 1, 'Transcript remains visible');
     }
-    if (width === 320 || width === 390 || width === 1280) await screenshot(page, `transcript-breadcrumb-${width}`, true);
+    if (width === 320 || width === 390 || width === 1280)
+      await screenshot(page, `transcript-breadcrumb-${width}`, true);
     await transcriptBreadcrumb
       .getByRole('link', { name: 'Hot Swapping Our Rails Front End in Secret', exact: true })
       .click();
@@ -1362,7 +1418,12 @@ async function runSharedChecks() {
               }),
             pseudo,
           );
-        const palettes = width === 390 ? (full ? ['blackwhite', 'turquoise', 'teal', 'sage'] : ['blackwhite', 'turquoise']) : ['blackwhite'];
+        const palettes =
+          width === 390
+            ? full
+              ? ['blackwhite', 'turquoise', 'teal', 'sage']
+              : ['blackwhite', 'turquoise']
+            : ['blackwhite'];
         for (const mode of ['dark', 'light']) {
           for (const palette of palettes) {
             await page.evaluate(
@@ -1401,7 +1462,8 @@ async function runSharedChecks() {
                 'none',
               );
             }
-            const representative = (palette === 'blackwhite' && mode === 'dark') ||
+            const representative =
+              (palette === 'blackwhite' && mode === 'dark') ||
               (width === 390 && palette === 'turquoise' && mode === 'light');
             if (output && (full || representative)) {
               if (full && width === 390 && (palette === 'blackwhite' || palette === 'turquoise')) {
@@ -1512,8 +1574,8 @@ async function runSharedChecks() {
     ['Black + White palette', 'Light mode', 'blackwhite', 'light', 'rgb(215, 95, 28)'],
     ['Black + White palette', 'Dark mode', 'blackwhite', 'dark', 'rgb(251, 118, 40)'],
   ];
-  for (const [label, modeLabel, palette, mode, expected] of wordmarkAppearances.filter(([, , palette]) =>
-    full || palette === 'turquoise' || palette === 'blackwhite',
+  for (const [label, modeLabel, palette, mode, expected] of wordmarkAppearances.filter(
+    ([, , palette]) => full || palette === 'turquoise' || palette === 'blackwhite',
   )) {
     await appearanceDisclosure(motionFooter, true);
     await choose(motionPage, motionFooter, label);
@@ -1530,7 +1592,8 @@ async function runSharedChecks() {
     );
     await appearanceDisclosure(motionFooter, false);
     await motionPage.evaluate(() => window.scrollTo(0, 0));
-    const capture = full || (palette === 'turquoise' && mode === 'light') || (palette === 'blackwhite' && mode === 'dark');
+    const capture =
+      full || (palette === 'turquoise' && mode === 'light') || (palette === 'blackwhite' && mode === 'dark');
     if (output && capture) await header.screenshot({ path: `${output}/wordmark-palette-${palette}-${mode}.png` });
     const disc = motionPage.getByRole('button', { name: 'Pause animation' });
     await disc.scrollIntoViewIfNeeded();
@@ -1566,7 +1629,9 @@ async function runSharedChecks() {
         animations: 'disabled',
       });
   }
-  console.log(`${full ? 'All eight' : 'Four representative'} palette-specific wordmark colors and gig controls passed.`);
+  console.log(
+    `${full ? 'All eight' : 'Four representative'} palette-specific wordmark colors and gig controls passed.`,
+  );
 
   // Observe native, router-coordinated view transitions rather than live
   // DOM opacity or timing-dependent animation calls.
