@@ -31,11 +31,12 @@
 }
 
 .pull-quote blockquote span {
-  color: var(--quote-teal);
+  /* Oooh Baby’s quote glyphs overhang their advance width. Applying alpha to
+     the ink instead of the element prevents WebKit from clipping the strokes. */
+  color: color-mix(in srgb, var(--quote-teal) 58%, transparent);
   font-size: 1.3em;
-  line-height: 0;
+  line-height: 1;
   vertical-align: -0.11em;
-  opacity: 0.58;
 }
 
 .pull-quote blockquote span:first-child {
@@ -44,6 +45,7 @@
 
 .pull-quote blockquote span:last-child {
   margin-inline-start: 0.11em;
+  margin-inline-end: 0.06em;
 }
 
 .pull-quote figcaption {

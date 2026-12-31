@@ -228,7 +228,7 @@ export const streamingReleases: StreamingRelease[] = [
     id: 'recording-forever-young',
     title: 'Benjamin Wagner — Forever Young (2010)',
     role: 'piano',
-    memo: 'I played piano on “You’ve Got a Friend” featuring Mai Bloomfield and on the title track, “Forever Young.”',
+    memo: 'Piano on “You’ve Got a Friend” featuring Mai Bloomfield and on the title track, “Forever Young.”',
     kind: 'album',
     spotifyId: '0azw2EOZjPXnt5WUrqWV6I',
     appleMusicAlbumId: '395329016',
