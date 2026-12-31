@@ -196,8 +196,8 @@ export default function Index() {
                 {miscFirst ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a
                 private elevator with a pope
                 <sup>4</sup>. {miscFirst ? 'I am' : 'He is'} always game to debate which is better, cake or pie
-                <sup>5</sup>. A late bloomer, {miscFirst ? 'I had my' : 'Chris had his'} first cup of coffee at age 30 at
-                Cafe du Monde in New Orleans.
+                <sup>5</sup>. A late bloomer, {miscFirst ? 'I had my' : 'Chris had his'} first cup of coffee at age 30
+                at Cafe du Monde in New Orleans.
               </p>
               <p>{miscPersonalDetails}</p>
             </section>
