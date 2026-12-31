@@ -1143,7 +1143,7 @@ try {
     await service.waitFor();
     assert.equal(await service.getAttribute('aria-checked'), 'false');
     const recordingTitle = 'Lena Hall — Somebody';
-    let player = page.locator(`iframe[title="${recordingTitle}"]`);
+    let player = page.locator(`#recordings iframe[title="${recordingTitle}"]`);
     assert.match(await player.getAttribute('src'), /^https:\/\/open\.spotify\.com\/embed\//);
     assert.equal(await player.getAttribute('height'), '152');
     const spotifyFrame = await player.evaluate((el) => ({
@@ -1158,7 +1158,7 @@ try {
     assert.ok(['hidden', 'clip'].includes(spotifyFrame.overflow), 'Spotify frame must clip to its radius');
     await service.click();
     assert.equal(await service.getAttribute('aria-checked'), 'true');
-    player = page.locator(`iframe[title="${recordingTitle}"]`);
+    player = page.locator(`#recordings iframe[title="${recordingTitle}"]`);
     assert.match(await player.getAttribute('src'), /^https:\/\/embed\.music\.apple\.com\//);
     assert.equal(await player.getAttribute('height'), '175');
     const soundcloudTitle = 'Immediately';
