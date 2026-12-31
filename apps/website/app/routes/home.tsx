@@ -138,7 +138,8 @@ export default function Index() {
               <p>
                 {softwareFirst ? 'I am' : 'Chris is'} currently VP, Platform &amp; AI Engineering at{' '}
                 <a href="https://www.betterment.com/">Betterment</a>. {softwareFirst ? 'I have' : 'He has'} a degree in
-                Computer Science from <a href="https://www.rutgers.edu/">Rutgers University</a>.
+                Computer Science from <a href="https://www.rutgers.edu/">Rutgers University</a> from a thoroughly bygone
+                era.
               </p>
             </section>
 
