@@ -15,7 +15,16 @@ export default defineConfig({
       conditions: ['workerd', 'browser'],
     },
     optimizeDeps: {
-      include: ['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom', 'react-dom/server', 'react-router'],
+      include: [
+        'react',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'react-dom',
+        'react-dom/server',
+        'react-router',
+        '@base-ui/react > use-sync-external-store/shim',
+        '@base-ui/react > use-sync-external-store/shim/with-selector',
+      ],
     },
   },
   plugins: [

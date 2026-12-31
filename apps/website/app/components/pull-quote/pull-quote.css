@@ -1,0 +1,58 @@
+@font-face {
+  font-family: 'Oooh Baby';
+  src: url('../../fonts/oooh-baby-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+.pull-quote {
+  --quote-ink: #505050;
+  --quote-teal: #00716f;
+  --quote-gold: #f5ce69;
+  width: fit-content;
+  max-width: min(100%, 30rem);
+  margin: var(--site-spacing-lg) 0 0;
+  font:
+    400 clamp(2rem, 1.875rem + 0.5vw, 2.25rem) / 1.25 'Oooh Baby',
+    cursive;
+}
+
+[data-color-mode='dark'] .pull-quote {
+  --quote-ink: #d2d2d2;
+  --quote-teal: #5bdfd8;
+  --quote-gold: #73561a;
+}
+
+.pull-quote blockquote {
+  margin: 0;
+  color: var(--quote-ink);
+  font: inherit;
+  text-wrap: balance;
+}
+
+.pull-quote blockquote span {
+  color: var(--quote-teal);
+  font-size: 1.3em;
+  line-height: 0;
+  vertical-align: -0.11em;
+  opacity: 0.58;
+}
+
+.pull-quote blockquote span:first-child {
+  margin-inline-end: 0.11em;
+}
+
+.pull-quote blockquote span:last-child {
+  margin-inline-start: 0.11em;
+}
+
+.pull-quote figcaption {
+  text-align: right;
+  padding-inline-end: 0.6em;
+  font-size: 0.7em;
+}
+
+.pull-quote-signature {
+  color: var(--quote-teal);
+  background: linear-gradient(transparent 65%, var(--quote-gold) 65% 87%, transparent 87%);
+}

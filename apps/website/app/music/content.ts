@@ -6,6 +6,7 @@ export type VideoContent = {
   reelTag: string;
   title: string;
   caption: string;
+  quote?: { text: string; speaker: string };
   /** Poster image URL — imported asset for Vimeo, i.ytimg.com for YouTube */
   posterSrc: string;
   posterAlt: string;
@@ -14,6 +15,7 @@ export type VideoContent = {
 
 export type StreamingRelease = {
   no: string;
+  id?: string;
   title: string;
   role: string;
   memo: string;
@@ -23,7 +25,7 @@ export type StreamingRelease = {
   spotifyId: string;
   appleMusicAlbumId: string;
   appleMusicTrackId?: string;
-  /** Sub-listing (e.g. soundtrack cues) — display only */
+  quote?: { text: string; speaker: string; source: string };
   /** Initials shown on the vinyl label */
   label: string;
   labelVariant: 'mustard' | 'red' | 'olive';
@@ -76,8 +78,8 @@ export const flagshipVideo: VideoContent = {
   id: 'gHvJZNAp8m0',
   reelTag: 'Reel A1 · Flagship',
   title: 'Hugo — Bread and Butter · Live on Letterman',
-  caption:
-    'Late Show with David Letterman performance with Roc Nation / Epic Records recording artist Hugo. Finicky Hammond B3, frigid studio temperatures, Dave’s approval… “I like that!”',
+  caption: 'Late Show with David Letterman performance with Roc Nation / Epic Records recording artist Hugo.',
+  quote: { text: 'I like that!', speaker: 'Dave' },
   posterSrc: youtubePoster('gHvJZNAp8m0'),
   posterAlt: 'Hugo performing Bread and Butter on the Late Show with David Letterman',
   aspectRatio: '16 / 9',
@@ -88,9 +90,31 @@ export const xFactorVideo: VideoContent = {
   id: 'gygo52rk_n8',
   reelTag: 'X Factor',
   title: 'X Factor / US Season 1',
-  caption: 'Piano for male semifinalists.',
+  caption: "Piano for male semifinalists at L.A. Reid's Hamptons home",
   posterSrc: youtubePoster('gygo52rk_n8'),
   posterAlt: 'Performance on X Factor / US Season 1',
+  aspectRatio: '16 / 9',
+};
+
+export const lenaHallVideo: VideoContent = {
+  provider: 'youtube',
+  id: '9UvB1X_ku4w',
+  reelTag: 'Lena Hall',
+  title: 'Lena Hall — Somebody',
+  caption: "One of my favorite Depeche Mode songs. Feinstein's/54 Below · New York City",
+  posterSrc: youtubePoster('9UvB1X_ku4w'),
+  posterAlt: 'Lena Hall performing Somebody at Feinstein’s/54 Below',
+  aspectRatio: '16 / 9',
+};
+
+export const calebHawleyVideo: VideoContent = {
+  provider: 'youtube',
+  id: 'inBNf_YfmSM',
+  reelTag: 'GIG',
+  title: 'GIG with Caleb Hawley — Full Out',
+  caption: '',
+  posterSrc: youtubePoster('inBNf_YfmSM'),
+  posterAlt: 'GIG with Caleb Hawley performing Full Out at Highline Ballroom',
   aspectRatio: '16 / 9',
 };
 
@@ -120,8 +144,7 @@ export const reelVideos: VideoContent[] = [
     id: 'eQT-dIrLnjU',
     reelTag: 'A4 · BK Shoot',
     title: 'Hugo — Mekong River Delta (music video shoot)',
-    caption:
-      'Jamie Rosenberg DP, dir. Chris Lenz. Music video shoot with Roc Nation / Epic Records recording artist Hugo. Long day, nice jacket.',
+    caption: 'Music video shoot with Roc Nation / Epic Records recording artist Hugo.',
     posterSrc: youtubePoster('eQT-dIrLnjU'),
     posterAlt: 'Hugo — Mekong River Delta music video shoot',
     aspectRatio: '16 / 9',
@@ -200,16 +223,22 @@ export const streamingReleases: StreamingRelease[] = [
     label: 'MR',
     labelVariant: 'mustard',
   },
-];
-
-export const recordingCredits = [
   {
+    no: 'B5',
+    id: 'recording-forever-young',
     title: 'Benjamin Wagner — Forever Young (2010)',
     role: 'piano',
-    memo: 'Piano on the title track.',
-    quote: 'Chris LoPresto delivered a transcendent piano performance',
-    source: 'https://www.benjaminwagner.com/2010/09/29/forever-young-benjamin-wagner/',
+    memo: 'I played piano on “You’ve Got a Friend” featuring Mai Bloomfield and on the title track, “Forever Young.”',
+    kind: 'album',
+    spotifyId: '0azw2EOZjPXnt5WUrqWV6I',
+    appleMusicAlbumId: '395329016',
     label: 'BW',
+    labelVariant: 'red',
+    quote: {
+      speaker: 'Benjamin Wagner',
+      text: 'Chris LoPresto delivered a transcendent piano performance',
+      source: 'https://www.benjaminwagner.com/2010/09/29/forever-young-benjamin-wagner/',
+    },
   },
 ];
 
@@ -332,7 +361,7 @@ export const tvCredits = [
   { show: 'Late Show with David Letterman', detail: 'Roc Nation / Epic Records recording artist Hugo' },
   { show: 'Jimmy Kimmel Live!', detail: 'Roc Nation / Epic Records recording artist Hugo' },
   { show: 'Hennessy Art Of Mixing / MTV Asia', detail: 'Roc Nation / Epic Records recording artist Hugo' },
-  { show: 'X Factor / US Season 1', detail: 'Piano for male semifinalists' },
+  { show: 'X Factor / US Season 1', detail: xFactorVideo.caption },
   { show: 'CBS This Morning', detail: 'Independent recording artist Risa Binder' },
 ];
 

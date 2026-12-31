@@ -820,7 +820,7 @@ try {
         `${id} must have one dot-matrix illustration`,
       );
     }
-    assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 7);
+    assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 9);
     const videoWidths = await page
       .locator('#performances button[aria-label^="Play:"]')
       .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
@@ -829,7 +829,7 @@ try {
       `Video facades must share a 480px maximum width: ${videoWidths}`,
     );
     assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 0);
-    assert.equal(await page.locator('#recordings iframe').count(), 6);
+    assert.equal(await page.locator('#recordings iframe').count(), 7);
     assert.equal(await page.locator('#recordings .music-record-disc').count(), 7);
     const misterRogers = page
       .locator('#recordings .music-track-list > li')
@@ -841,27 +841,27 @@ try {
     const lenaLive = page.locator('#performance-lena-hall-54-below');
     assert.equal(await lenaLive.locator('time').getAttribute('datetime'), '2015-12-05');
     assert.match(await lenaLive.innerText(), /Lena Hall — Somebody/);
-    assert.equal(
-      await lenaLive.getByRole('link', { name: 'Watch on YouTube' }).getAttribute('href'),
-      'https://youtu.be/9UvB1X_ku4w?is=s51SqOBa4lwKUYYv',
-    );
+    assert.equal(await lenaLive.getByRole('link', { name: 'Watch on YouTube' }).count(), 0);
     assert.equal(await lenaLive.locator('iframe, video, audio').count(), 0);
     const caleb = page.locator('#performance-caleb-hawley');
     assert.equal(await caleb.locator('time').getAttribute('datetime'), '2011-03-06');
     assert.match(await caleb.innerText(), /Highline Ballroom.*New York City/s);
+    assert.equal(await caleb.getByRole('link', { name: 'Watch on YouTube' }).count(), 0);
     assert.equal(
-      await caleb.getByRole('link', { name: 'Watch on YouTube' }).getAttribute('href'),
-      'https://www.youtube.com/watch?v=inBNf_YfmSM',
-    );
-    assert.equal(
-      await caleb.getByRole('link', { name: 'Official show archive' }).getAttribute('href'),
+      await caleb.getByRole('link', { name: 'Read more' }).getAttribute('href'),
       'https://www.gigtheshow.com/fullshows',
     );
+    assert.doesNotMatch(await caleb.innerText(), /Keyboards \/ vocals/i);
     assert.equal(await caleb.locator('iframe, video, audio').count(), 0);
     const foreverYoung = page.locator('#recording-forever-young');
+    assert.match(await foreverYoung.innerText(), /You’ve Got a Friend/);
+    assert.equal(
+      await foreverYoung.locator('iframe').getAttribute('src'),
+      'https://open.spotify.com/embed/album/0azw2EOZjPXnt5WUrqWV6I',
+    );
     assert.match(await foreverYoung.innerText(), /Chris LoPresto delivered a transcendent piano performance/);
     assert.equal(
-      await foreverYoung.locator('cite a').getAttribute('href'),
+      await foreverYoung.locator('cite:has(+ .pull-quote) a').getAttribute('href'),
       'https://www.benjaminwagner.com/2010/09/29/forever-young-benjamin-wagner/',
     );
     const hallCoverage = page.locator('#lena-hall-photo-coverage');
@@ -901,6 +901,8 @@ try {
     for (const id of ['mtv-asia']) {
       const still = page.locator(`#performance-${id} .music-performance-stills img`).first();
       await still.scrollIntoViewIfNeeded();
+      const stillWidth = await still.evaluate((img) => img.getBoundingClientRect().width);
+      assert.ok(Math.abs(stillWidth - videoWidths[0]) < 1, `${id} photo should match the performance video width`);
       await page.waitForFunction(
         (id) => document.querySelector(`#performance-${id} .music-performance-stills img`)?.naturalWidth > 0,
         id,
@@ -1151,18 +1153,23 @@ try {
     const soundcloudUrl = await page.locator(`iframe[title="${soundcloudTitle}"]`).getAttribute('src');
     assert.match(soundcloudUrl, /^https:\/\/w\.soundcloud\.com\//);
     assert.match(soundcloudUrl, /auto_play=false/);
-    const videoTitle = 'Hugo — Bread and Butter · Live on Letterman';
-    await page.getByRole('button', { name: `Play: ${videoTitle}`, exact: true }).click();
-    assert.match(
-      await page.locator(`iframe[title="${videoTitle}"]`).getAttribute('src'),
-      /^https:\/\/www\.youtube-nocookie\.com\/embed\//,
+    assert.equal(
+      await foreverYoung.locator('iframe').getAttribute('src'),
+      'https://embed.music.apple.com/us/album/395329016',
     );
-    const xFactorTitle = 'X Factor / US Season 1';
-    await page.getByRole('button', { name: `Play: ${xFactorTitle}`, exact: true }).click();
-    assert.match(
-      await page.locator(`iframe[title="${xFactorTitle}"]`).getAttribute('src'),
-      /^https:\/\/www\.youtube-nocookie\.com\/embed\/gygo52rk_n8\?/,
-    );
+    const performances = page.locator('#performances');
+    for (const [title, id] of [
+      ['Hugo — Bread and Butter · Live on Letterman', 'gHvJZNAp8m0'],
+      ['X Factor / US Season 1', 'gygo52rk_n8'],
+      ['Lena Hall — Somebody', '9UvB1X_ku4w'],
+      ['GIG with Caleb Hawley — Full Out', 'inBNf_YfmSM'],
+    ]) {
+      await performances.getByRole('button', { name: `Play: ${title}`, exact: true }).click();
+      assert.equal(
+        await performances.locator(`iframe[title="${title}"]`).getAttribute('src'),
+        `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`,
+      );
+    }
     await assertNoOverflow(page, '/music player facades', width);
     console.log(`Music route, shared shell, three appearances and media-facade URLs passed at ${width}px.`);
     await page.goto(base + '/music#gear');

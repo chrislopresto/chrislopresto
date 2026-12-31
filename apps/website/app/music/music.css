@@ -101,12 +101,6 @@
   scroll-margin-top: var(--music-header-offset);
 }
 
-.music-subheading {
-  font-size: var(--site-type-small);
-  color: var(--site-muted);
-  font-weight: 650;
-  margin: 0 0 var(--site-spacing-md);
-}
 /* Each performance stays a single chronological reading column. The
    secondary overview only appears once the viewport has room for it. */
 .music-performance-timeline {
@@ -175,8 +169,7 @@
   margin: 0 0 var(--site-spacing-sm);
 }
 .music-performance h3,
-.music-track-heading h3,
-.music-track-heading h4 {
+.music-track-heading h3 {
   font-size: var(--site-type-body);
   font-weight: 720;
   line-height: 1.25;
@@ -186,15 +179,17 @@
   color: var(--site-muted);
   font-size: var(--site-type-small);
 }
-.music-video-grid {
+.music-video-grid,
+.music-performance-stills {
   display: grid;
-  /* The existing YouTube hqdefault posters are 480px wide. Keep every
-     video and its activated iframe at that common maximum. */
+  /* Match the native width of the YouTube hqdefault posters. */
   width: 100%;
   max-width: 480px;
   gap: var(--site-spacing-md);
-  margin-top: var(--site-spacing-xs);
   grid-template-columns: minmax(0, 1fr);
+}
+.music-video-grid {
+  margin-top: var(--site-spacing-xs);
 }
 .music-video {
   min-width: 0;
@@ -275,10 +270,6 @@
   color: var(--site-muted);
   font-size: var(--site-type-small);
 }
-.music-subheading {
-  margin-top: var(--site-spacing-lg);
-  color: var(--site-ink);
-}
 .music-inline-link {
   color: var(--site-link);
   text-decoration: underline;
@@ -300,21 +291,15 @@
   gap: var(--site-spacing-xxs);
   min-height: 2.75rem;
 }
-.music-recording-credit,
+.music-recording-source {
+  display: block;
+  margin-top: var(--site-spacing-xs);
+  font-size: var(--site-type-small);
+  font-style: normal;
+}
+.music-track-list > li[id],
 .music-photo-coverage {
   scroll-margin-top: calc(var(--music-header-offset) + var(--site-spacing-md));
-}
-.music-credit-quote {
-  border-inline-start: 2px solid var(--site-accent);
-  margin: var(--site-spacing-sm) 0 0;
-  padding-inline-start: var(--site-spacing-sm);
-  font-size: var(--site-type-small);
-  line-height: 1.5;
-}
-.music-credit-quote cite {
-  display: block;
-  font-style: normal;
-  margin-top: var(--site-spacing-xs);
 }
 .music-photo-coverage {
   margin-block-end: var(--site-spacing-lg);
@@ -589,11 +574,7 @@
   margin: 0;
 }
 .music-performance-stills {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--site-spacing-md);
   margin-top: var(--site-spacing-md);
-  max-width: 34rem;
 }
 .music-performance-stills--paired {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);

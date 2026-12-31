@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { css } from '../../styled-system/css';
 import { musicRootCss } from './theme';
 import {
+  calebHawleyVideo,
   contactParts,
   education,
   flagshipVideo,
@@ -9,7 +10,7 @@ import {
   gear,
   identityLines,
   lenaHallPhotoCoverage,
-  recordingCredits,
+  lenaHallVideo,
   reelVideos,
   soundcloudTracks,
   streamingReleases,
@@ -28,6 +29,7 @@ import { MusicDotArt } from './components/music-dot-art/music-dot-art';
 import { GearRoster } from './components/gear-roster/gear-roster';
 import { musicCategories, musicSectionFromHash } from './music-navigation';
 import { CategoryNavigation, useCategorySection } from '../components/category-navigation/category-navigation';
+import { PullQuote } from '../components/pull-quote/pull-quote';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import stagePhoto from './images/music-stage-muted-cropped.webp';
 import stagePanorama from './images/music-stage-panorama.webp';
@@ -88,31 +90,25 @@ const performances: Performance[] = [
   },
   {
     id: 'lena-hall-54-below',
-    name: 'Lena Hall — Somebody',
+    name: lenaHallVideo.title,
     shortName: 'Lena Hall · Feinstein’s/54 Below',
-    detail: 'Depeche Mode cover.',
+    detail: lenaHallVideo.caption,
     date: '2015-12-05',
     dateLabel: 'Dec 5, 2015',
     datePrecision: 'day',
-    venue: 'Feinstein’s/54 Below · New York City',
-    links: [{ label: 'Watch on YouTube', href: 'https://youtu.be/9UvB1X_ku4w?is=s51SqOBa4lwKUYYv' }],
-    videos: [],
+    videos: [lenaHallVideo],
   },
   {
     id: 'caleb-hawley',
-    name: 'GIG with Caleb Hawley — Full Out',
+    name: calebHawleyVideo.title,
     shortName: 'GIG with Caleb Hawley',
-    detail: 'Keyboards / vocals.',
     date: '2011-03-06',
     dateLabel: 'Mar 6, 2011',
     datePrecision: 'day',
     dateSource: 'https://www.gigtheshow.com/fullshows',
     venue: 'Highline Ballroom · New York City',
-    links: [
-      { label: 'Watch on YouTube', href: 'https://www.youtube.com/watch?v=inBNf_YfmSM' },
-      { label: 'Official show archive', href: 'https://www.gigtheshow.com/fullshows' },
-    ],
-    videos: [],
+    links: [{ label: 'Read more', href: 'https://www.gigtheshow.com/fullshows' }],
+    videos: [calebHawleyVideo],
   },
   ...reelVideos
     .filter((video) => video.provider !== 'vimeo')
@@ -290,7 +286,8 @@ function PerformanceCard({ performance, active }: { performance: Performance; ac
               )}
               {/* The two Kimmel clips describe the same appearance. Its
                  artist credit is displayed once in the performance header. */}
-              {!performance.detail && <p className="music-media-note">{video.caption}</p>}
+              {!performance.detail && video.caption && <p className="music-media-note">{video.caption}</p>}
+              {video.quote && <PullQuote {...video.quote} />}
             </div>
           ))}
         </div>
@@ -477,7 +474,7 @@ export function MusicPage() {
 
         <ul className="music-track-list">
           {streamingReleases.map((release) => (
-            <li key={release.no}>
+            <li key={release.no} id={release.id}>
               <div className="music-track-heading">
                 <RecordDisc initials={release.label} />
                 <div className="music-record-meta">
@@ -498,39 +495,25 @@ export function MusicPage() {
                     )
                   : release.memo}
               </p>
+              {release.quote && (
+                <>
+                  <cite className="music-recording-source">
+                    <a className="music-inline-link" href={release.quote.source} target="_blank" rel="noreferrer">
+                      Track-by-track notes <span aria-hidden="true">↗</span>
+                    </a>
+                  </cite>
+                  <PullQuote {...release.quote} />
+                </>
+              )}
               <AudioEmbed key={service} source={audioSourceFor(release, service)} title={release.title} />
             </li>
           ))}
-          {recordingCredits.map((credit) => (
-            <li key={credit.title} className="music-recording-credit" id="recording-forever-young">
-              <div className="music-track-heading">
-                <RecordDisc initials={credit.label} />
-                <div className="music-record-meta">
-                  <h3>{credit.title}</h3>
-                  <p>{credit.role}</p>
-                </div>
-              </div>
-              <p className="music-media-note">{credit.memo}</p>
-              <blockquote className="music-credit-quote">
-                <p>“{credit.quote}”</p>
-                <cite>
-                  <a className="music-inline-link" href={credit.source} target="_blank" rel="noreferrer">
-                    Benjamin Wagner · Track-by-track notes <span aria-hidden="true">↗</span>
-                  </a>
-                </cite>
-              </blockquote>
-            </li>
-          ))}
-        </ul>
-
-        <h3 className="music-subheading">Unreleased · SoundCloud</h3>
-        <ul className="music-track-list">
           {soundcloudTracks.map((track) => (
             <li key={track.no}>
               <div className="music-track-heading">
                 <RecordDisc initials="CL" />
                 <div className="music-record-meta">
-                  <h4>{track.title}</h4>
+                  <h3>{track.title}</h3>
                   <p>{track.role}</p>
                 </div>
               </div>
@@ -558,7 +541,7 @@ export function MusicPage() {
         </SectionHeading>
         <ul className="music-tech-list">
           {techHighlights.map((item) => (
-            <li key={item}>{item.includes('·') ? <strong>{item}</strong> : item}</li>
+            <li key={item}>{item}</li>
           ))}
         </ul>
       </MusicSection>
