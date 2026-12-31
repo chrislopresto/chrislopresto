@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { VideoFacade } from './media-embed';
+import { VideoEmbed } from './media-embed';
 import { AudioEmbed } from './audio-embed';
 import type { VideoContent } from '../../content';
 import { css } from '../../../../styled-system/css';
 import { musicRootCss } from '../../theme';
+import lettermanStill from '../../images/home-letterman.webp';
 import vimeoNinetyNineProblemsPoster from '../../images/vimeo-kimmel-99-problems-poster.jpg';
 
 const flagshipVideo: VideoContent = {
@@ -13,7 +14,7 @@ const flagshipVideo: VideoContent = {
   reelTag: 'Reel A1 · Flagship',
   title: 'Hugo — Bread and Butter · Live on Letterman',
   caption: 'Late Show with David Letterman performance with Roc Nation / Epic Records recording artist Hugo.',
-  posterSrc: 'https://i.ytimg.com/vi/gHvJZNAp8m0/hqdefault.jpg',
+  posterSrc: lettermanStill,
   posterAlt: 'Hugo performing Bread and Butter on the Late Show with David Letterman',
   aspectRatio: '16 / 9',
 };
@@ -29,10 +30,10 @@ const cardVideo: VideoContent = {
   aspectRatio: '4 / 3',
 };
 
-const meta: Meta<typeof VideoFacade> = {
+const meta: Meta<typeof VideoEmbed> = {
   title: 'Patterns & Music/Music/Media Embed',
   id: 'music-mediaembed',
-  component: VideoFacade,
+  component: VideoEmbed,
   decorators: [
     (Story) => (
       <div className={css(musicRootCss, { padding: '2rem', maxWidth: '40rem' })}>
@@ -48,14 +49,12 @@ type Story = StoryObj<typeof meta>;
 export const FlagshipYouTube: Story = {
   args: {
     video: flagshipVideo,
-    variant: 'flagship',
   },
 };
 
 export const CardVimeo: Story = {
   args: {
     video: cardVideo,
-    variant: 'card',
   },
 };
 

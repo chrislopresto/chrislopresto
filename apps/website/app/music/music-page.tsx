@@ -19,7 +19,7 @@ import {
   xFactorVideo,
 } from './content';
 import type { StreamingRelease, VideoContent } from './content';
-import { VideoFacade } from './components/media-embed/media-embed';
+import { VideoEmbed } from './components/media-embed/media-embed';
 import { AudioEmbed, type AudioSource } from './components/media-embed/audio-embed';
 import { ServiceToggle, type StreamingService } from './components/service-toggle/service-toggle';
 import { ObfuscatedContact } from './components/obfuscated-contact/obfuscated-contact';
@@ -280,7 +280,7 @@ function PerformanceCard({ performance, active }: { performance: Performance; ac
         <div className="music-video-grid">
           {performance.videos.map((video) => (
             <div className="music-video" key={video.id}>
-              <VideoFacade video={video} variant="card" />
+              <VideoEmbed video={video} />
               {video.title !== performance.name && (
                 <h4>{video.title.replace(/ · Live on Letterman$| — Jimmy Kimmel Live!$/, '')}</h4>
               )}

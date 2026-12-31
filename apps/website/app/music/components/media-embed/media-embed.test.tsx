@@ -1,5 +1,5 @@
 import { expect, describe, it, afterEach, beforeAll } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, cleanup } from '@testing-library/react';
 import { composeStories } from '@storybook/react-vite';
 
 import * as stories from './media-embed.stories';
@@ -16,26 +16,14 @@ beforeAll(() => {
 
 afterEach(cleanup);
 
-describe('VideoFacade', () => {
-  it('renders a facade button with the poster and no iframe', () => {
+describe('VideoEmbed', () => {
+  it('renders the native YouTube player immediately with no extra play button', () => {
     render(<FlagshipYouTube />);
-
-    const button = screen.getByRole('button', {
-      name: 'Play: Hugo — Bread and Butter · Live on Letterman',
-    });
-    const poster = button.querySelector('img');
-
-    expect(poster?.getAttribute('src')).toBe('https://i.ytimg.com/vi/gHvJZNAp8m0/hqdefault.jpg');
-    expect(document.querySelector('iframe')).toBeNull();
-  });
-
-  it('replaces the button with a youtube-nocookie autoplay iframe on click', () => {
-    render(<FlagshipYouTube />);
-
-    fireEvent.click(screen.getByRole('button'));
 
     const iframe = screen.getByTitle('Hugo — Bread and Butter · Live on Letterman');
-    expect(iframe.getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/gHvJZNAp8m0?autoplay=1');
+    expect(iframe.getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/gHvJZNAp8m0?playsinline=1');
+    expect(iframe.getAttribute('loading')).toBe('lazy');
+    expect(iframe.parentElement?.querySelector('img')?.getAttribute('src')).toBe(FlagshipYouTube.args.video?.posterSrc);
     expect(screen.queryByRole('button')).toBeNull();
   });
 
@@ -43,20 +31,18 @@ describe('VideoFacade', () => {
     const video = { ...FlagshipYouTube.args.video!, startSeconds: 202 };
     render(<FlagshipYouTube video={video} />);
 
-    fireEvent.click(screen.getByRole('button'));
-
     const iframe = screen.getByTitle('Hugo — Bread and Butter · Live on Letterman');
-    expect(iframe.getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/gHvJZNAp8m0?autoplay=1&start=202');
+    expect(iframe.getAttribute('src')).toBe(
+      'https://www.youtube-nocookie.com/embed/gHvJZNAp8m0?playsinline=1&start=202',
+    );
   });
 
-  it('builds a vimeo player src for vimeo videos', () => {
+  it('builds a native inline Vimeo player with no activation cover', () => {
     render(<CardVimeo />);
 
-    expect(document.querySelector('iframe')).toBeNull();
-    fireEvent.click(screen.getByRole('button'));
-
     const iframe = screen.getByTitle('Hugo — 99 Problems — Jimmy Kimmel Live!');
-    expect(iframe.getAttribute('src')).toBe('https://player.vimeo.com/video/81288700?autoplay=1');
+    expect(iframe.getAttribute('src')).toBe('https://player.vimeo.com/video/81288700?playsinline=1');
+    expect(iframe.getAttribute('loading')).toBe('lazy');
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

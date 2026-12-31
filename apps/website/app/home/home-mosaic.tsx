@@ -12,6 +12,7 @@ import { SiteLink as Link } from '../styles/page-transition';
 import { externalLinkProps } from '../utilities/link';
 import stagePanorama from '../music/images/music-stage-panorama.webp';
 import lettermanStill from '../music/images/home-letterman.webp';
+import kimmelStill from '../music/images/vimeo-kimmel-bread-and-butter-poster.jpg';
 import mekongStill from '../music/images/home-mekong.webp';
 import villaSatoriCover from '../music/images/home-villa-satori.webp';
 import railsConfPhoto from '../images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
@@ -155,7 +156,7 @@ const musicItems: PreviewItem[] = [
     position: '50% 42%',
   },
   photo('painted-piano', galleryPhotos[0]),
-  performance(reelVideos[0], reelVideos[0].posterSrc),
+  performance(reelVideos[0], kimmelStill),
   photo('festival', galleryPhotos[1]),
   performance(reelVideos[2], mekongStill),
   ...selectThings(['arturia-minifreak-49']).map(instrument),

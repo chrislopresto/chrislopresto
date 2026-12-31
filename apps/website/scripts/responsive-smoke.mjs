@@ -764,7 +764,15 @@ try {
     await context.route(
       /^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com|open\.spotify\.com|embed\.music\.apple\.com|w\.soundcloud\.com)\//,
       (route) => {
-        if (new URL(route.request().url()).hostname === 'open.spotify.com') {
+        const host = new URL(route.request().url()).hostname;
+        if (host === 'www.youtube-nocookie.com' || host === 'player.vimeo.com') {
+          // A local test control verifies that the native frame is clickable without a site-level cover.
+          return route.fulfill({
+            contentType: 'text/html',
+            body: '<!doctype html><style>html,body{margin:0;height:100%;background:#111;color:white}body{display:grid;place-items:center}</style><button onclick="this.textContent=&quot;Playing&quot;">Play</button>',
+          });
+        }
+        if (host === 'open.spotify.com') {
           // Deliberately contrasting mock verifies the embed's rounded clipping
           // without loading any third-party music or player content.
           return route.fulfill({
@@ -823,13 +831,14 @@ try {
         `${id} must have one dot-matrix illustration`,
       );
     }
-    assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 9);
+    assert.equal(await page.locator('#performances button[aria-label^="Play:"]').count(), 0);
+    assert.equal(await page.locator('#performances iframe').count(), 9);
     const videoWidths = await page
-      .locator('#performances button[aria-label^="Play:"]')
-      .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
+      .locator('#performances .music-video > div')
+      .evaluateAll((players) => players.map((player) => player.getBoundingClientRect().width));
     assert.ok(
       videoWidths.every((w) => w <= 481 && Math.abs(w - videoWidths[0]) < 1),
-      `Video facades must share a 480px maximum width: ${videoWidths}`,
+      `Video players must share a 480px maximum width: ${videoWidths}`,
     );
     assert.equal(await page.locator('#recordings button[aria-label^="Play:"]').count(), 0);
     assert.equal(await page.locator('#recordings iframe').count(), 7);
@@ -845,7 +854,7 @@ try {
     assert.equal(await lenaLive.locator('time').getAttribute('datetime'), '2015-12-05');
     assert.match(await lenaLive.innerText(), /Lena Hall — Somebody/);
     assert.equal(await lenaLive.getByRole('link', { name: 'Watch on YouTube' }).count(), 0);
-    assert.equal(await lenaLive.locator('iframe, video, audio').count(), 0);
+    assert.equal(await lenaLive.locator('iframe').count(), 1);
     const caleb = page.locator('#performance-caleb-hawley');
     assert.equal(await caleb.locator('time').getAttribute('datetime'), '2011-03-06');
     assert.match(await caleb.innerText(), /Highline Ballroom.*New York City/s);
@@ -855,7 +864,7 @@ try {
       'https://www.gigtheshow.com/fullshows',
     );
     assert.doesNotMatch(await caleb.innerText(), /Keyboards \/ vocals/i);
-    assert.equal(await caleb.locator('iframe, video, audio').count(), 0);
+    assert.equal(await caleb.locator('iframe').count(), 1);
     const foreverYoung = page.locator('#recording-forever-young');
     assert.match(await foreverYoung.innerText(), /You’ve Got a Friend/);
     assert.equal(
@@ -874,7 +883,7 @@ try {
 
     assert.equal(await page.locator('#performance-cbs-morning').count(), 0);
     assert.equal(
-      await page.locator('#performance-x-factor').getByRole('button', { name: 'Play: X Factor / US Season 1' }).count(),
+      await page.locator('#performance-x-factor iframe[title="X Factor / US Season 1"]').count(),
       1,
     );
     assert.equal(await page.locator('#performance-x-factor .music-performance-stills').count(), 0);
@@ -1134,7 +1143,7 @@ try {
     await service.waitFor();
     assert.equal(await service.getAttribute('aria-checked'), 'false');
     const recordingTitle = 'Lena Hall — Somebody';
-    let player = page.locator(`iframe[title="${recordingTitle}"]`);
+    let player = page.locator(`#recordings iframe[title="${recordingTitle}"]`);
     assert.match(await player.getAttribute('src'), /^https:\/\/open\.spotify\.com\/embed\//);
     assert.equal(await player.getAttribute('height'), '152');
     const spotifyFrame = await player.evaluate((el) => ({
@@ -1149,7 +1158,7 @@ try {
     assert.ok(['hidden', 'clip'].includes(spotifyFrame.overflow), 'Spotify frame must clip to its radius');
     await service.click();
     assert.equal(await service.getAttribute('aria-checked'), 'true');
-    player = page.locator(`iframe[title="${recordingTitle}"]`);
+    player = page.locator(`#recordings iframe[title="${recordingTitle}"]`);
     assert.match(await player.getAttribute('src'), /^https:\/\/embed\.music\.apple\.com\//);
     assert.equal(await player.getAttribute('height'), '175');
     const soundcloudTitle = 'Immediately';
@@ -1167,14 +1176,18 @@ try {
       ['Lena Hall — Somebody', '9UvB1X_ku4w'],
       ['GIG with Caleb Hawley — Full Out', 'inBNf_YfmSM'],
     ]) {
-      await performances.getByRole('button', { name: `Play: ${title}`, exact: true }).click();
       assert.equal(
         await performances.locator(`iframe[title="${title}"]`).getAttribute('src'),
-        `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`,
+        `https://www.youtube-nocookie.com/embed/${id}?playsinline=1`,
       );
     }
-    await assertNoOverflow(page, '/music player facades', width);
-    console.log(`Music route, shared shell, three appearances and media-facade URLs passed at ${width}px.`);
+    if (width === 390) {
+      const player = performances.frameLocator('iframe[title="Hugo — Bread and Butter · Live on Letterman"]');
+      await player.getByRole('button', { name: 'Play', exact: true }).click();
+      await player.getByRole('button', { name: 'Playing', exact: true }).waitFor();
+    }
+    await assertNoOverflow(page, '/music video players', width);
+    console.log(`Music route, shared shell, three appearances and native media player URLs passed at ${width}px.`);
     await page.goto(base + '/music#gear');
     const gearBreadcrumb = await assertBreadcrumb(page, [['Music', '/music']], 'Gear');
     await gearBreadcrumb.getByRole('link', { name: 'Music', exact: true }).click();
