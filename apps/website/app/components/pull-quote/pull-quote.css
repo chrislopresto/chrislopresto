@@ -37,8 +37,6 @@
   font-size: 1.3em;
   line-height: 1;
   vertical-align: -0.11em;
-  position: relative;
-  inset-block-start: 0.12em;
 }
 
 .pull-quote blockquote span:first-child {
