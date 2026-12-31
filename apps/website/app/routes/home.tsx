@@ -13,6 +13,7 @@ import { HomeMosaic } from '../home/home-mosaic';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import { BioMark } from '../components/bio-mark/bio-mark';
 import { Select } from '../components/select/select';
+import { formatCrosswordStreak } from '../utilities/crossword';
 import { shareLoader, shareMetadata } from '../utilities/share-metadata';
 import '../styles/homepage.css';
 
@@ -185,8 +186,8 @@ export default function Index() {
                 {miscFirst ? 'I grew' : 'Chris grew'} up as an oldest child in{' '}
                 <a href="https://delaware.gov/">Delaware</a>, the oldest state. {miscFirst ? 'I live' : 'He lives'}{' '}
                 within striking distance of New York City with {miscFirst ? 'my' : 'his'} wife, daughter, and dog.{' '}
-                {miscFirst ? 'My wife and I have' : 'Chris and his wife have'} a _____-day New York Times crossword
-                streak.
+                {miscFirst ? 'My wife and I have' : 'Chris and his wife have'} a {formatCrosswordStreak()}-day New York Times
+                crossword streak.
               </p>
               <p>
                 {miscFirst ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a
