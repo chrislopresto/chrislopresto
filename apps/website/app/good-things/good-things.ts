@@ -1,3 +1,4 @@
+import { formatCrosswordStreak } from '../utilities/crossword';
 import nomosAhoiNeomatikSirenBlue from '../images/good-things/nomos-ahoi-neomatik-siren-blue.webp';
 import elYucatecoGreenChileHabanero from '../images/good-things/el-yucateco-green-chile-habanero.png';
 import lochbyPocketNotebook from '../images/good-things/lochby-pocket-notebook.png';
@@ -223,12 +224,7 @@ export const things: Thing[] = [
   {
     id: 'nyt-crossword',
     name: 'New York Times Crossword',
-    description: () => {
-      const start = new Date(2020, 0, 20);
-      const now = new Date();
-      const days = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-      return `Current streak: ${days.toLocaleString()} days`;
-    },
+    description: () => `Current streak: ${formatCrosswordStreak()} days`,
     image: nytCrossword,
     link: 'https://www.nytimes.com/crosswords',
     tags: ['entertainment'],

@@ -13,6 +13,7 @@ import { HomeMosaic } from '../home/home-mosaic';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import { BioMark } from '../components/bio-mark/bio-mark';
 import { Select } from '../components/select/select';
+import { formatCrosswordStreak } from '../utilities/crossword';
 import { shareLoader, shareMetadata } from '../utilities/share-metadata';
 import '../styles/homepage.css';
 
@@ -72,6 +73,10 @@ export default function Index() {
   const softwareFirst = getPerson('software') === 'first';
   const musicFirst = getPerson('music') === 'first';
   const miscFirst = getPerson('misc') === 'first';
+  const miscPersonalDetails = [
+    `${miscFirst ? 'My wife and I have' : 'Chris and his wife have'} a ${formatCrosswordStreak()}-day New York Times crossword streak.`,
+    `${miscFirst ? 'I am' : 'Chris is'} a lifelong Mets fan — next year is the year of the Mets!`,
+  ].join(' ');
   const pageRef = useRef<HTMLDivElement>(null);
   const activeSection = useCategorySection({
     page: 'home',
@@ -132,7 +137,8 @@ export default function Index() {
               <p>
                 {softwareFirst ? 'I am' : 'Chris is'} currently VP, Platform &amp; AI Engineering at{' '}
                 <a href="https://www.betterment.com/">Betterment</a>. {softwareFirst ? 'I have' : 'He has'} a degree in
-                Computer Science from <a href="https://www.rutgers.edu/">Rutgers University</a>.
+                Computer Science from <a href="https://www.rutgers.edu/">Rutgers University</a> from a thoroughly bygone
+                era.
               </p>
             </section>
 
@@ -165,16 +171,6 @@ export default function Index() {
                 <a href="https://www.masongross.rutgers.edu/">Mason Gross School of the Arts</a> at{' '}
                 <a href="https://www.rutgers.edu/">Rutgers University</a>.
               </p>
-              <div className="home-bio-footnotes">
-                <hr />
-                <p>
-                  <sup>1</sup>&nbsp;Carnegie Hall
-                  <br />
-                  <sup>2</sup>&nbsp;The Ground Floor
-                  <br />
-                  <sup>3</sup>&nbsp;Olympic arena in Beijing
-                </p>
-              </div>
             </section>
 
             <section className="home-bio-content" id="misc" aria-labelledby="home-misc-heading">
@@ -200,16 +196,10 @@ export default function Index() {
                 {miscFirst ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a
                 private elevator with a pope
                 <sup>4</sup>. {miscFirst ? 'I am' : 'He is'} always game to debate which is better, cake or pie
-                <sup>5</sup>.
+                <sup>5</sup>. A late bloomer, {miscFirst ? 'I had my' : 'Chris had his'} first cup of coffee at age 30
+                at Cafe du Monde in New Orleans.
               </p>
-              <div className="home-bio-footnotes">
-                <hr />
-                <p>
-                  <sup>4</sup>&nbsp;Neither of {miscFirst ? 'us' : 'them'} was pope at the time
-                  <br />
-                  <sup>5</sup>&nbsp;Cake
-                </p>
-              </div>
+              <p>{miscPersonalDetails}</p>
             </section>
           </div>
         </section>
@@ -256,6 +246,21 @@ export default function Index() {
             </Link>
           </div>
         </section>
+
+        <aside className="home-bio-footnotes" aria-label="Bio footnotes">
+          <hr />
+          <p>
+            <sup>1</sup>&nbsp;Carnegie Hall
+            <br />
+            <sup>2</sup>&nbsp;The Ground Floor
+            <br />
+            <sup>3</sup>&nbsp;Olympic arena in Beijing
+            <br />
+            <sup>4</sup>&nbsp;Neither of {miscFirst ? 'us' : 'them'} was pope at the time
+            <br />
+            <sup>5</sup>&nbsp;Cake
+          </p>
+        </aside>
       </div>
     </div>
   );
