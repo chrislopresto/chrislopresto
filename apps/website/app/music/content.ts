@@ -7,8 +7,8 @@ export type VideoContent = {
   title: string;
   caption: string;
   quote?: { text: string; speaker: string };
-  /** Poster image URL — imported asset for Vimeo, i.ytimg.com for YouTube */
-  posterSrc: string;
+  /** Optional local still used only while the native player loads. */
+  posterSrc?: string;
   posterAlt: string;
   aspectRatio: '16 / 9' | '4 / 3';
 };
@@ -58,8 +58,8 @@ export type ContactParts = {
   phone: { country: string; area: string; prefix: string; line: string };
 };
 
-const youtubePoster = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-
+import lettermanStill from './images/home-letterman.webp';
+import mekongStill from './images/home-mekong.webp';
 import vimeoBreadAndButterPoster from './images/vimeo-kimmel-bread-and-butter-poster.jpg';
 import vimeoNinetyNineProblemsPoster from './images/vimeo-kimmel-99-problems-poster.jpg';
 
@@ -80,7 +80,7 @@ export const flagshipVideo: VideoContent = {
   title: 'Hugo — Bread and Butter · Live on Letterman',
   caption: 'Late Show with David Letterman performance with Roc Nation / Epic Records recording artist Hugo.',
   quote: { text: 'I like that!', speaker: 'Dave' },
-  posterSrc: youtubePoster('gHvJZNAp8m0'),
+  posterSrc: lettermanStill,
   posterAlt: 'Hugo performing Bread and Butter on the Late Show with David Letterman',
   aspectRatio: '16 / 9',
 };
@@ -91,7 +91,7 @@ export const xFactorVideo: VideoContent = {
   reelTag: 'X Factor',
   title: 'X Factor / US Season 1',
   caption: "Piano for male semifinalists at L.A. Reid's Hamptons home",
-  posterSrc: youtubePoster('gygo52rk_n8'),
+  posterSrc: galleryXFactor,
   posterAlt: 'Performance on X Factor / US Season 1',
   aspectRatio: '16 / 9',
 };
@@ -102,7 +102,6 @@ export const lenaHallVideo: VideoContent = {
   reelTag: 'Lena Hall',
   title: 'Lena Hall — Somebody',
   caption: "One of my favorite Depeche Mode songs. Feinstein's/54 Below · New York City",
-  posterSrc: youtubePoster('9UvB1X_ku4w'),
   posterAlt: 'Lena Hall performing Somebody at Feinstein’s/54 Below',
   aspectRatio: '16 / 9',
 };
@@ -113,7 +112,6 @@ export const calebHawleyVideo: VideoContent = {
   reelTag: 'GIG',
   title: 'GIG with Caleb Hawley — Full Out',
   caption: '',
-  posterSrc: youtubePoster('inBNf_YfmSM'),
   posterAlt: 'GIG with Caleb Hawley performing Full Out at Highline Ballroom',
   aspectRatio: '16 / 9',
 };
@@ -145,7 +143,7 @@ export const reelVideos: VideoContent[] = [
     reelTag: 'A4 · BK Shoot',
     title: 'Hugo — Mekong River Delta (music video shoot)',
     caption: 'Music video shoot with Roc Nation / Epic Records recording artist Hugo.',
-    posterSrc: youtubePoster('eQT-dIrLnjU'),
+    posterSrc: mekongStill,
     posterAlt: 'Hugo — Mekong River Delta music video shoot',
     aspectRatio: '16 / 9',
   },
@@ -155,7 +153,6 @@ export const reelVideos: VideoContent[] = [
     reelTag: 'A5 · NYC',
     title: 'Hugo — “Rock & Roll Delight” at Rockwood Music Hall',
     caption: 'Residency at Rockwood Music Hall leading up to US tour with Hugo.',
-    posterSrc: youtubePoster('hu55FP2DB5g'),
     posterAlt: 'Hugo performing Rock and Roll Delight at Rockwood Music Hall',
     aspectRatio: '16 / 9',
   },
@@ -166,7 +163,6 @@ export const reelVideos: VideoContent[] = [
     reelTag: 'A6 · From 3:22',
     title: 'Stephanie White & the Philth Harmonic — Trying to Dream for You',
     caption: 'Intimate, improvised, otherwise-acoustic performance with Stephanie White.',
-    posterSrc: youtubePoster('L-5vFTePPSc'),
     posterAlt: 'Stephanie White and the Philth Harmonic performing Trying to Dream for You',
     aspectRatio: '16 / 9',
   },

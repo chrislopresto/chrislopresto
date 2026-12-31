@@ -182,7 +182,7 @@
 .music-video-grid,
 .music-performance-stills {
   display: grid;
-  /* Match the native width of the YouTube hqdefault posters. */
+  /* Keep performance players and photos at a consistent reading width. */
   width: 100%;
   max-width: 480px;
   gap: var(--site-spacing-md);
