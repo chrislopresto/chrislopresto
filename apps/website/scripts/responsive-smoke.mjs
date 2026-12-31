@@ -458,6 +458,9 @@ try {
       const software = page.locator('#bio #software');
       const music = page.locator('#bio #bio-music');
       const misc = page.locator('#bio #misc');
+      const footnotes = page.locator('#thoughts + .home-bio-footnotes');
+      assert.equal(await footnotes.count(), 1, 'Bio footnotes follow the last homepage section');
+      assert.equal(await page.locator('#bio .home-bio-footnotes').count(), 0);
       assert.match(await software.innerText(), /I am currently VP, Platform & AI Engineering at Betterment/);
       assert.match(await software.innerText(), /I have a degree in Computer Science from Rutgers University/);
       assert.match(
@@ -482,7 +485,7 @@ try {
         await misc.getByRole('link', { name: 'Delaware', exact: true }).getAttribute('href'),
         'https://delaware.gov/',
       );
-      assert.match(await misc.innerText(), /Neither of us was pope at the time/);
+      assert.match(await footnotes.innerText(), /Neither of us was pope at the time/);
       assert.doesNotMatch(await page.locator('.home-about-intro').innerText(), /Delaware|Rutgers|degrees|daughter/);
       assert.equal(
         await software.getByRole('link', { name: 'Betterment', exact: true }).getAttribute('href'),
@@ -592,7 +595,7 @@ try {
         await misc.getByRole('link', { name: 'Delaware', exact: true }).getAttribute('href'),
         'https://delaware.gov/',
       );
-      assert.match(await misc.innerText(), /Neither of them was pope at the time/);
+      assert.match(await footnotes.innerText(), /Neither of them was pope at the time/);
       assert.match(await page.locator('.home-about-intro').innerText(), /Engineering Leader\.\s+Musician\./);
       await assertNoOverflow(page, 'third-person bio', width);
       assert.deepEqual(
@@ -611,7 +614,7 @@ try {
       await voices[1].selectOption('first');
       await voices[2].selectOption('first');
       for (const voice of voices) assert.equal(await voice.inputValue(), 'first', 'Select restores first person');
-      assert.match(await misc.innerText(), /Neither of us was pope at the time/);
+      assert.match(await footnotes.innerText(), /Neither of us was pope at the time/);
       assert.equal(await page.locator('main #design-system').count(), 0);
       await page.locator('#good-things a[href="/good-things"]').waitFor();
       await page.locator('#music a[href="/music"]').waitFor();
