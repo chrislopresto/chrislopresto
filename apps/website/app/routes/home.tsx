@@ -165,16 +165,6 @@ export default function Index() {
                 <a href="https://www.masongross.rutgers.edu/">Mason Gross School of the Arts</a> at{' '}
                 <a href="https://www.rutgers.edu/">Rutgers University</a>.
               </p>
-              <div className="home-bio-footnotes">
-                <hr />
-                <p>
-                  <sup>1</sup>&nbsp;Carnegie Hall
-                  <br />
-                  <sup>2</sup>&nbsp;The Ground Floor
-                  <br />
-                  <sup>3</sup>&nbsp;Olympic arena in Beijing
-                </p>
-              </div>
             </section>
 
             <section className="home-bio-content" id="misc" aria-labelledby="home-misc-heading">
@@ -194,7 +184,9 @@ export default function Index() {
               <p>
                 {miscFirst ? 'I grew' : 'Chris grew'} up as an oldest child in{' '}
                 <a href="https://delaware.gov/">Delaware</a>, the oldest state. {miscFirst ? 'I live' : 'He lives'}{' '}
-                within striking distance of New York City with {miscFirst ? 'my' : 'his'} wife, daughter, and dog.
+                within striking distance of New York City with {miscFirst ? 'my' : 'his'} wife, daughter, and dog.{' '}
+                {miscFirst ? 'My wife and I have' : 'Chris and his wife have'} a _____-day New York Times crossword
+                streak.
               </p>
               <p>
                 {miscFirst ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a
@@ -202,14 +194,6 @@ export default function Index() {
                 <sup>4</sup>. {miscFirst ? 'I am' : 'He is'} always game to debate which is better, cake or pie
                 <sup>5</sup>.
               </p>
-              <div className="home-bio-footnotes">
-                <hr />
-                <p>
-                  <sup>4</sup>&nbsp;Neither of {miscFirst ? 'us' : 'them'} was pope at the time
-                  <br />
-                  <sup>5</sup>&nbsp;Cake
-                </p>
-              </div>
             </section>
           </div>
         </section>
@@ -256,6 +240,21 @@ export default function Index() {
             </Link>
           </div>
         </section>
+
+        <aside className="home-bio-footnotes" aria-label="Bio footnotes">
+          <hr />
+          <p>
+            <sup>1</sup>&nbsp;Carnegie Hall
+            <br />
+            <sup>2</sup>&nbsp;The Ground Floor
+            <br />
+            <sup>3</sup>&nbsp;Olympic arena in Beijing
+            <br />
+            <sup>4</sup>&nbsp;Neither of {miscFirst ? 'us' : 'them'} was pope at the time
+            <br />
+            <sup>5</sup>&nbsp;Cake
+          </p>
+        </aside>
       </div>
     </div>
   );
