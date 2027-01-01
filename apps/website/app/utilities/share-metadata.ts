@@ -1,6 +1,7 @@
+import type { MetaDescriptor } from 'react-router';
 import { DEFAULT_PALETTE, parsePalette, type Palette } from '../styles/palette';
 
-const siteOrigin = 'https://chrislopresto.com';
+export const siteOrigin = 'https://chrislopresto.com';
 export const shareVersion = 'v3';
 const shareVersionFor = (image: string) => {
   if (image === 'home' || image === 'thoughts') return 'v6';
@@ -82,7 +83,7 @@ export const sharePages = {
     shareTitle: 'Chris LoPresto',
     description: 'Engineering leader. Musician.',
     image: 'home',
-    imageAlt: 'Chris LoPresto wordmark and an portrait of Chris against an integrated palette background',
+    imageAlt: 'Chris LoPresto wordmark and a portrait of Chris against an integrated palette background',
   },
   music: {
     path: '/music',
@@ -105,7 +106,7 @@ export const sharePages = {
     title: 'Chris LoPresto | Thoughts',
     shareTitle: 'Thoughts | Chris LoPresto',
     description:
-      'Deep Thoughts. Allegedly.. Conference talks, slides, and transcripts on software engineering and design systems.',
+      'Deep Thoughts. Allegedly. Conference talks, slides, and transcripts on software engineering and design systems.',
     image: 'thoughts',
     imageAlt: 'Chris LoPresto wordmark, portrait, and the tagline Deep Thoughts. Allegedly.',
   },
@@ -124,6 +125,98 @@ export const sharePages = {
   emberSlides: ember.slides,
 } satisfies Record<string, SharePage>;
 
+const person = {
+  '@type': 'Person',
+  '@id': siteOrigin + '/#person',
+  name: 'Chris LoPresto',
+  url: siteOrigin + '/',
+  jobTitle: ['Engineering Leader', 'Musician'],
+  worksFor: { '@type': 'Organization', name: 'Betterment', url: 'https://www.betterment.com/' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Rutgers University', url: 'https://www.rutgers.edu/' },
+  knowsAbout: ['Software Engineering', 'Piano', 'Keyboards', 'Vocals', 'Synthesizers', 'Music Direction'],
+  sameAs: [
+    'https://www.linkedin.com/in/chrislopresto',
+    'https://github.com/chrislopresto',
+    'https://twitter.com/chrislopresto',
+    'https://bsky.app/profile/chrislopresto.bsky.social',
+    'https://soundcloud.com/chrislopresto',
+    'https://open.spotify.com/artist/1VUEj407wXYLBnAwms1o9f',
+  ],
+};
+
+function structuredDataFor(key: keyof typeof sharePages, page: SharePage): MetaDescriptor[] {
+  const url = new URL(page.path, siteOrigin).href;
+  const personReference = { '@id': person['@id'] };
+  if (key === 'home' || key === 'music') {
+    return [
+      {
+        'script:ld+json': {
+          '@context': 'https://schema.org',
+          '@graph': [
+            person,
+            {
+              '@type': key === 'home' ? 'ProfilePage' : 'WebPage',
+              '@id': url + '#webpage',
+              url,
+              name: page.title,
+              description: page.description,
+              mainEntity: personReference,
+            },
+          ],
+        },
+      },
+    ];
+  }
+  if (!page.path.startsWith('/thoughts/')) return [];
+
+  const talk = key.startsWith('rails') ? rails.overview : ember.overview;
+  const talkUrl = new URL(talk.path, siteOrigin).href;
+  const isTranscript = page.path.endsWith('/transcript');
+  const isSlides = page.path.endsWith('/slides');
+  const title = page.shareTitle ?? page.title;
+  const work = {
+    '@type': isTranscript ? 'Article' : isSlides ? 'PresentationDigitalDocument' : 'CreativeWork',
+    '@id': url + '#work',
+    url,
+    name: title,
+    description: page.description,
+    author: personReference,
+    image: new URL(shareImagePath(page.image), siteOrigin).href,
+    ...(isTranscript ? { headline: title, isBasedOn: talkUrl } : {}),
+    ...(isSlides ? { isBasedOn: talkUrl } : {}),
+  };
+  // The standalone slide decks don't display the site's breadcrumb navigation.
+  const breadcrumbItems = [
+    { name: 'Thoughts', item: siteOrigin + '/thoughts' },
+    { name: 'Talks', item: siteOrigin + '/thoughts#talks' },
+    { name: talk.shareTitle, item: talkUrl },
+    ...(isTranscript ? [{ name: 'Transcript', item: url }] : []),
+  ];
+  return [
+    {
+      'script:ld+json': {
+        '@context': 'https://schema.org',
+        '@graph': [
+          person,
+          work,
+          ...(isSlides
+            ? []
+            : [
+                {
+                  '@type': 'BreadcrumbList',
+                  itemListElement: breadcrumbItems.map((item, index) => ({
+                    '@type': 'ListItem',
+                    position: index + 1,
+                    ...item,
+                  })),
+                },
+              ]),
+        ],
+      },
+    },
+  ];
+}
+
 // The image host follows the request so a preview’s crawler can see its new
 // artwork. Canonical stays clean; explicit palette OG URLs retain the palette
 // to give crawlers distinct cache identities.
@@ -133,7 +226,7 @@ export function shareLoader({ request }: { request: Request }) {
   return { shareOrigin: url.origin, sharePalette };
 }
 
-export function shareMetadata(key: keyof typeof sharePages, origin = siteOrigin, palette?: Palette) {
+export function shareMetadata(key: keyof typeof sharePages, origin = siteOrigin, palette?: Palette): MetaDescriptor[] {
   const page: SharePage = sharePages[key];
   const title = page.shareTitle ?? page.title;
   const image = new URL(shareImagePath(page.image, palette), origin).href;
@@ -158,5 +251,6 @@ export function shareMetadata(key: keyof typeof sharePages, origin = siteOrigin,
     { name: 'twitter:description', content: page.description },
     { name: 'twitter:image', content: image },
     { name: 'twitter:image:alt', content: page.imageAlt },
+    ...structuredDataFor(key, page),
   ];
 }

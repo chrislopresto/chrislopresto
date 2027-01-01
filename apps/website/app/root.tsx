@@ -5,13 +5,14 @@ import { DEFAULT_PALETTE, PALETTE_KEY, paletteIds, paletteStylesheet, usePalette
 import { systemScaleStylesheet } from '../theme/system-scales';
 import { css } from '../styled-system/css';
 
-import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
 
 import type { Route } from './+types/root';
 import stylesheet from './app.css?url';
 import motionStylesheet from './styles/motion-preference.css?url';
 
 import { Provider } from 'jotai';
+import { Wordmark } from './components/wordmark/wordmark';
 
 export const links: Route.LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
@@ -106,5 +107,46 @@ export default function WrappedApp() {
     <Provider>
       <App />
     </Provider>
+  );
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  const title = notFound ? 'Page not found' : 'Something went wrong';
+
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>{title + ' | Chris LoPresto'}</title>
+        <Links />
+        <style>{paletteStylesheet + '\n' + systemScaleStylesheet}</style>
+      </head>
+      <body className={css({ textStyle: 'body', bg: 'background' })}>
+        <main
+          style={{
+            maxWidth: '36rem',
+            marginInline: 'auto',
+            minHeight: '100vh',
+            padding: 'clamp(1.5rem, 6vw, 4rem)',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'flex-start',
+            gap: '1rem',
+          }}
+        >
+          <Wordmark variant="name-registration" />
+          <h1 className="page-title">{title}.</h1>
+          <p>{notFound ? 'This page may have moved or no longer exists.' : 'Please try again in a moment.'}</p>
+          <a href="/" style={{ color: 'var(--site-link)', textDecoration: 'underline', textUnderlineOffset: '0.2em' }}>
+            Back to the homepage
+          </a>
+        </main>
+        <Scripts />
+      </body>
+    </html>
   );
 }
