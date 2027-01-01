@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { css } from '../../styled-system/css';
 import { musicRootCss } from './theme';
+import { photoDisplay } from './photo-display';
 import {
   calebHawleyVideo,
   contactParts,
@@ -309,10 +310,20 @@ type PhotoPrintProps = {
 /** Photographs keep their natural aspect ratio, with captions outside the
  * print frame instead of boxed inside a generic UI card. */
 function PhotoPrint({ src, alt, width, height, loading, caption, hand }: PhotoPrintProps) {
+  const display = photoDisplay(src);
   return (
     <figure className="music-photo-print">
       <div className="music-photo-image">
-        <img src={src} alt={alt} width={width} height={height} loading={loading} />
+        <img
+          src={display?.wide ?? src}
+          srcSet={display ? `${display.narrow} 480w, ${display.wide} ${display.wideWidth}w` : undefined}
+          sizes={display ? '(min-width: 1024px) 33vw, (min-width: 560px) 50vw, 100vw' : undefined}
+          alt={alt}
+          width={width ?? display?.width}
+          height={height ?? display?.height}
+          loading={loading}
+          decoding="async"
+        />
       </div>
       {(caption || hand) && (
         <figcaption>

@@ -8,15 +8,20 @@ import type { Thing } from '../good-things/good-things';
 import { ThingDetail, ThingImageCredit, descriptionFor } from '../good-things/thing-detail';
 import { flagshipVideo, galleryPhotos, reelVideos, streamingReleases } from '../music/content';
 import type { GalleryPhoto, VideoContent } from '../music/content';
+import { photoDisplay } from '../music/photo-display';
 import { SiteLink as Link } from '../styles/page-transition';
 import { externalLinkProps } from '../utilities/link';
 import stagePanorama from '../music/images/music-stage-panorama.webp';
+import stageThumbnail from '../music/images/music-stage-panorama-480.webp';
 import lettermanStill from '../music/images/home-letterman.webp';
 import kimmelStill from '../music/images/vimeo-kimmel-bread-and-butter-poster.jpg';
 import mekongStill from '../music/images/home-mekong.webp';
 import villaSatoriCover from '../music/images/home-villa-satori.webp';
+import villaSatoriThumbnail from '../music/images/home-villa-satori-480.webp';
 import railsConfPhoto from '../images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
 import emberConfPhoto from '../images/chris-lopresto-speaking-at-ember-conf-2016.jpg';
+import railsConfThumbnail from '../images/chris-lopresto-speaking-at-rails-conf-2018-480.webp';
+import emberConfThumbnail from '../images/chris-lopresto-speaking-at-ember-conf-2016-480.webp';
 import railsConfSlide from '../images/home-railsconf-slide.webp';
 import emberConfSlide from '../images/home-emberconf-slide.webp';
 
@@ -89,6 +94,7 @@ function photo(id: string, galleryPhoto: GalleryPhoto): PreviewItem {
     id,
     name: galleryPhoto.caption,
     image: galleryPhoto.src,
+    mosaicImage: photoDisplay(galleryPhoto.src)?.narrow,
     imageAlt: galleryPhoto.alt,
     category: 'stage-photo',
     categoryLabel: 'Photos',
@@ -116,6 +122,7 @@ const musicItems: PreviewItem[] = [
     id: 'stage-panorama',
     name: 'At the keys',
     image: stagePanorama,
+    mosaicImage: stageThumbnail,
     imageAlt: 'Chris LoPresto playing a Yamaha keyboard under stage lighting',
     category: 'stage-photo',
     categoryLabel: 'Photos',
@@ -130,6 +137,7 @@ const musicItems: PreviewItem[] = [
     id: 'lena-hall-somebody',
     name: streamingReleases[0].title,
     image: villaSatoriCover,
+    mosaicImage: villaSatoriThumbnail,
     imageAlt: 'Lena Hall holding a record on the cover of The Villa Satori: Growing up Haight Ashbury',
     category: 'recording',
     categoryLabel: 'Recordings · piano',
@@ -183,6 +191,7 @@ const thoughtsItems: PreviewItem[] = [
     id: 'rails-conf',
     name: 'Hot Swapping Our Rails Front End in Secret',
     image: railsConfPhoto,
+    mosaicImage: railsConfThumbnail,
     imageAlt: 'Chris LoPresto speaking at RailsConf 2018',
     category: 'talk',
     categoryLabel: 'RailsConf 2018',
@@ -217,6 +226,7 @@ const thoughtsItems: PreviewItem[] = [
     id: 'ember-conf',
     name: 'Living Style Guide Driven Development',
     image: emberConfPhoto,
+    mosaicImage: emberConfThumbnail,
     imageAlt: 'Chris LoPresto speaking at EmberConf 2016',
     category: 'talk',
     categoryLabel: 'EmberConf 2016',
@@ -253,6 +263,7 @@ export function HomeMosaic({ section }: { section: keyof typeof previews }) {
             image={item.mosaicImage ?? item.image}
             category={item.category}
             index={index}
+            loading="lazy"
             position={item.position}
             zoom={item.zoom}
             selected={selected?.id === item.id}
