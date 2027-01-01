@@ -850,6 +850,15 @@ try {
     assert.doesNotMatch(await misterRogers.innerText(), /Won’t You Be|Anecdotally|Descent|Landed/);
     assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
     assert.equal(await page.locator('#performances .music-timeline-event').count(), 9);
+    // Source dates remain navigable without creating nested links in the timeline index.
+    const letterman = page.locator('#performance-letterman');
+    assert.equal(
+      await letterman
+        .getByRole('link', { name: 'May 10, 2011 · Source for Late Show with David Letterman' })
+        .getAttribute('href'),
+      'https://www.inquirer.com/philly/entertainment/20110510_TV_Today.html',
+    );
+    assert.equal(await page.locator('.music-timeline-index a a').count(), 0);
     const lenaLive = page.locator('#performance-lena-hall-54-below');
     assert.equal(await lenaLive.locator('time').getAttribute('datetime'), '2015-12-05');
     assert.match(await lenaLive.innerText(), /Lena Hall — Somebody/);

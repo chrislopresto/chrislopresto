@@ -80,6 +80,8 @@ export type Thing = {
   name: string;
   description: string | (() => string);
   image: string;
+  /** Meaningful visual details, when the item name alone does not describe the image. */
+  imageAlt?: string;
   link?: string;
   tags: string[];
   legacyTags?: string[];
@@ -136,7 +138,7 @@ export const things: Thing[] = [
     name: 'Shigeru Kawai SK-3 Grand Piano',
     description: 'Sounds (and looks) absolutely beautiful.',
     image: shigeruKawaiSk3,
-    link: 'https://shigerukawai.com/shigeru-kawai-sk-3/',
+    link: 'https://kawaius.com/shigeru/models/sk-3',
     tags: ['music'],
   },
   {
@@ -191,7 +193,7 @@ export const things: Thing[] = [
     name: 'Trakke Bannoch Pro Backpack',
     description: 'Good vibes bag.',
     image: trakkeBannochPro,
-    link: 'https://trakke.com/products/bannoch-pro-backpack?variant=54930578538881',
+    link: 'https://trakke.com/products/bannoch-pro-backpack',
     tags: ['everyday'],
     legacyTags: ['style'],
   },
@@ -307,8 +309,10 @@ export const things: Thing[] = [
     mosaicCrop: { position: '50% 45%', zoom: 1.05 },
     description: 'Three-way loudspeakers for music and movies.',
     image: kefSpeakers,
+    imageAlt: 'Black wall-mounted speakers flanking a television, with a center speaker beneath it',
     link: 'https://us.kef.com/products/r6-meta',
     tags: ['music'],
+    imageCredit: { author: 'Photo supplied by Chris LoPresto' },
   },
   {
     id: 'yeti-tumblers',
@@ -326,8 +330,10 @@ export const things: Thing[] = [
     mosaicCrop: { position: '67% 50%', zoom: 1.04 },
     description: 'The hatchback I adore.',
     image: subaruImpreza,
+    imageAlt: 'Blue Subaru Impreza hatchback, seen from the front and side',
     link: 'https://www.subaru.com/services/vehicles/pdf/trimComparison/2019/IMP',
     tags: ['everyday'],
+    imageCredit: { author: 'Photo supplied by Chris LoPresto' },
   },
   {
     id: 'cafe-du-monde-coffee-chicory',
@@ -498,6 +504,7 @@ export const things: Thing[] = [
     name: 'Crescent Lake, Wolfeboro, NH',
     description: "A quiet corner of New Hampshire's Lakes Region.",
     image: crescentLake,
+    imageAlt: 'Aerial imagery of Crescent Lake in Wolfeboro, New Hampshire',
     link: 'https://wentworthwatershed.org/land-owned-by-the-association/crescent-lake/',
     tags: ['places'],
     imageCredit: {

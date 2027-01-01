@@ -151,10 +151,23 @@ describe('Good Things mosaic and text index', () => {
     expect(within(dialog).getByRole('img', { name: 'Shigeru Kawai SK-3 Grand Piano' })).toBeTruthy();
     expect(within(dialog).getByText('Music')).toBeTruthy();
     expect(within(dialog).getByText('Sounds (and looks) absolutely beautiful.')).toBeTruthy();
-    expect(within(dialog).getByRole('link', { name: 'Learn more about Shigeru Kawai SK-3 Grand Piano' })).toBeTruthy();
+    expect(
+      within(dialog)
+        .getByRole('link', { name: 'Learn more about Shigeru Kawai SK-3 Grand Piano' })
+        .getAttribute('href'),
+    ).toBe('https://kawaius.com/shigeru/models/sk-3');
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => screen.queryByRole('dialog')).toBeNull();
     await expect.poll(() => document.activeElement).toBe(tile);
+  });
+
+  it('describes meaningful imagery without changing the mosaic button name', async () => {
+    renderThings('/good-things?tags=places');
+    await userEvent.click(screen.getByRole('button', { name: 'Crescent Lake, Wolfeboro, NH' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Crescent Lake, Wolfeboro, NH' });
+    expect(
+      within(dialog).getByRole('img', { name: 'Aerial imagery of Crescent Lake in Wolfeboro, New Hampshire' }),
+    ).toBeTruthy();
   });
 
   it('preserves search and tags through both views and can reset empty results', async () => {
