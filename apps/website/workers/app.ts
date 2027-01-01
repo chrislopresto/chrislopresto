@@ -25,7 +25,19 @@ export default {
             },
           },
         });
-        return await requestHandler(request, loadContext);
+        const response = await requestHandler(request, loadContext);
+        // Workers Builds preview URLs remain publicly shareable, but only the
+        // canonical production host should appear in search results.
+        if (new URL(request.url).hostname !== 'chrislopresto.com') {
+          const headers = new Headers(response.headers);
+          headers.set('X-Robots-Tag', 'noindex');
+          return new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers,
+          });
+        }
+        return response;
       } catch (error) {
         console.log(error);
         return new Response('An unexpected error occurred', { status: 500 });

@@ -533,7 +533,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
   max-width: 23rem;
-  border: 1px solid var(--site-rule);
+  border: 1px solid var(--site-control-border);
   border-radius: var(--site-radius-control);
 }
 .appearance-controls--labeled .palette-options {
@@ -744,7 +744,7 @@
   color: var(--site-ink);
   font-family: var(--site-font-sans);
   background: transparent;
-  border: 1px solid var(--site-rule);
+  border: 1px solid var(--site-control-border);
   border-radius: var(--site-radius-control);
   padding: 0.35rem 0.5rem;
   cursor: pointer;

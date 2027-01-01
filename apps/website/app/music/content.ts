@@ -445,7 +445,7 @@ export const gear: GearGroup[] = [
     items: [
       {
         name: 'Lakland DJ-4',
-        url: 'https://www.lakland.com/product-category/basses/4-string-basses/',
+        url: 'https://www.lakland.com/product/skyline-series-dj-4/',
         image: gearLakland,
         imageCredit: { author: 'Lakland', source: 'https://www.lakland.com/product/skyline-series-dj-4/' },
       },

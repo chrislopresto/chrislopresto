@@ -27,7 +27,15 @@ for (const [engineName, engine, widths] of smokeEngines([
       });
       try {
         const page = await context.newPage();
+        await page.route('**/*', (route) =>
+          route.request().url().startsWith(base) ? route.continue() : route.abort(),
+        );
         await page.goto(base + '/');
+        const hero = page.locator('.home-primary-print img');
+        assert.equal(await hero.getAttribute('fetchpriority'), 'high');
+        assert.ok(
+          await page.locator('.home-mosaic img').evaluateAll((images) => images.every((img) => img.loading === 'lazy')),
+        );
         await page.locator('.home-mosaic').first().waitFor();
         await page.evaluate(() => document.fonts.ready);
         const representative = width === 390 || width === 1280;
@@ -154,6 +162,16 @@ for (const [engineName, engine, widths] of smokeEngines([
           continue;
         }
         const music = page.getByRole('list', { name: 'Music highlights' });
+        const painted = music.getByRole('button', { name: 'Painted upright.', exact: true });
+        const preview = await painted.locator('img').getAttribute('src');
+        assert.ok(preview.includes('chris-lopresto-la-vibes-480'));
+        await painted.click();
+        const photo = page.getByRole('dialog', { name: 'Painted upright.', exact: true });
+        const original = await photo.getByRole('img').getAttribute('src');
+        assert.notEqual(original, preview, 'Detail retains the original photograph');
+        await photo.getByRole('button', { name: 'Close details' }).click();
+        await photo.waitFor({ state: 'hidden' });
+        await page.locator('dialog.thing-detail').waitFor({ state: 'detached' });
 
         await music.getByRole('button', { name: 'Lena Hall — Somebody', exact: true }).click();
         const recording = page.getByRole('dialog', { name: 'Lena Hall — Somebody', exact: true });

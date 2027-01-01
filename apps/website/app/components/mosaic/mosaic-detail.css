@@ -127,7 +127,7 @@
   place-items: center;
   background: var(--site-surface);
   color: var(--site-ink);
-  border: 1px solid var(--site-rule);
+  border: 1px solid var(--site-control-border);
   font-size: 1.8rem;
   line-height: 1;
 }

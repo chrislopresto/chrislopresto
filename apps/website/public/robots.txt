@@ -1,0 +1,5 @@
+# Public canonical URLs; Cloudflare-managed crawler policy may be prepended.
+User-agent: *
+Allow: /
+
+Sitemap: https://chrislopresto.com/sitemap.xml

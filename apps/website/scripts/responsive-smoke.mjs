@@ -614,6 +614,19 @@ try {
       await voices[2].selectOption('first');
       for (const voice of voices) assert.equal(await voice.inputValue(), 'first', 'Select restores first person');
       assert.match(await footnotes.innerText(), /Neither of us was pope at the time/);
+      if (width === 390 && palette === 'turquoise' && mode === 'light') {
+        const reference = music.getByRole('link', { name: 'Footnote 1', exact: true });
+        await reference.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForURL('**/#bio-footnote-1');
+        await page.waitForFunction(() => document.activeElement?.id === 'bio-footnote-1');
+        assert.match(await footnotes.locator('#bio-footnote-1').innerText(), /Carnegie Hall/);
+        const back = footnotes.getByRole('link', { name: 'Back to footnote 1 reference', exact: true });
+        await back.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForURL('**/#bio-footnote-reference-1');
+        await page.waitForFunction(() => document.activeElement?.id === 'bio-footnote-reference-1');
+      }
       assert.equal(await page.locator('main #design-system').count(), 0);
       await page.locator('#good-things a[href="/good-things"]').waitFor();
       await page.locator('#music a[href="/music"]').waitFor();
@@ -848,6 +861,15 @@ try {
     assert.doesNotMatch(await misterRogers.innerText(), /Won’t You Be|Anecdotally|Descent|Landed/);
     assert.equal(await page.locator('#recordings button[aria-label^="Close player:"]').count(), 0);
     assert.equal(await page.locator('#performances .music-timeline-event').count(), 9);
+    // Source dates remain navigable without creating nested links in the timeline index.
+    const letterman = page.locator('#performance-letterman');
+    assert.equal(
+      await letterman
+        .getByRole('link', { name: 'May 10, 2011 · Source for Late Show with David Letterman' })
+        .getAttribute('href'),
+      'https://www.inquirer.com/philly/entertainment/20110510_TV_Today.html',
+    );
+    assert.equal(await page.locator('.music-timeline-index a a').count(), 0);
     const lenaLive = page.locator('#performance-lena-hall-54-below');
     assert.equal(await lenaLive.locator('time').getAttribute('datetime'), '2015-12-05');
     assert.match(await lenaLive.innerText(), /Lena Hall — Somebody/);

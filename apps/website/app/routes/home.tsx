@@ -1,6 +1,6 @@
 import type { Route } from './+types/home';
 import { SiteLink as Link } from '../styles/page-transition';
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import {
@@ -8,7 +8,8 @@ import {
   homeCategories,
   useCategorySection,
 } from '../components/category-navigation/category-navigation';
-import chrisLouiseSpin from '../images/chris-louise-spin.jpg';
+import chrisLouiseSpin from '../images/chris-louise-spin-960.webp';
+import chrisLouiseSpinSmall from '../images/chris-louise-spin-480.webp';
 import { HomeMosaic } from '../home/home-mosaic';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import { BioMark } from '../components/bio-mark/bio-mark';
@@ -61,6 +62,38 @@ function BioPersonControl({
   );
 }
 
+function noteRef(number: number) {
+  return (
+    <sup>
+      <a id={`bio-footnote-reference-${number}`} href={`#bio-footnote-${number}`} aria-label={`Footnote ${number}`}>
+        {number}
+      </a>
+    </sup>
+  );
+}
+
+function BioFootnote({ number, children }: { number: number; children: ReactNode }) {
+  return (
+    <li id={`bio-footnote-${number}`} tabIndex={-1}>
+      <sup>{number}</sup>&nbsp;{children}{' '}
+      <a
+        className="bio-footnote-backlink"
+        href={`#bio-footnote-reference-${number}`}
+        aria-label={`Back to footnote ${number} reference`}
+      >
+        <DotIcon name="returnArrow" size={16} />
+      </a>
+    </li>
+  );
+}
+
+function resolveHomeFootnoteHash(hash: string) {
+  if (/^#bio-footnote-reference-[1-5]$/.test(hash)) return 'bio';
+  // The footnotes follow Thoughts, so the dock reflects their position on the page.
+  if (/^#bio-footnote-[1-5]$/.test(hash)) return 'thoughts';
+  return undefined;
+}
+
 export default function Index() {
   const legacyPerson = useAtomValue(legacyBioPersonAtom);
   const [storedPeople, setPeople] = useAtom(bioPeopleAtom);
@@ -83,12 +116,21 @@ export default function Index() {
     pageRef,
     categories: homeCategories,
     legacyQueryKey: 'bio',
+    resolveHash: resolveHomeFootnoteHash,
   });
 
   return (
     <div className="home-revision" ref={pageRef} data-category-page="home" data-active-section={activeSection}>
       <figure className="home-primary-print">
-        <img src={chrisLouiseSpin} alt="Chris and Louise playing a game of ping pong" width="960" height="640" />
+        <img
+          src={chrisLouiseSpin}
+          srcSet={`${chrisLouiseSpinSmall} 480w, ${chrisLouiseSpin} 960w`}
+          sizes="(min-width: 56rem) 32rem, calc(100vw - 2rem)"
+          alt="Chris and Louise playing a game of ping pong"
+          width="960"
+          height="640"
+          fetchPriority="high"
+        />
       </figure>
 
       <section className="home-about-intro" aria-labelledby="home-about-heading">
@@ -160,9 +202,9 @@ export default function Index() {
                 {musicFirst ? 'I am' : 'Chris is'} a piano player, keyboardist, vocalist, and multi-instrumentalist.
               </p>
               <p>
-                {musicFirst ? 'I have' : 'Chris has'} performed at iconic venues<sup>1</sup> and dive bars
-                <sup>2</sup> around the world
-                <sup>3</sup>, most notably with Roc Nation / Epic Records recording artist Hugo.{' '}
+                {musicFirst ? 'I have' : 'Chris has'} performed at iconic venues{noteRef(1)} and dive bars
+                {noteRef(2)} around the world
+                {noteRef(3)}, most notably with Roc Nation / Epic Records recording artist Hugo.{' '}
                 {musicFirst ? 'I have' : 'Chris has'} performed on Late Show with David Letterman, Jimmy Kimmel Live!, X
                 Factor, and morning shows that film far too early.
               </p>
@@ -195,8 +237,8 @@ export default function Index() {
               <p>
                 {miscFirst ? 'I am' : 'Chris is'} an Eagle Scout who has visited 47 of the 50 states and ridden a
                 private elevator with a pope
-                <sup>4</sup>. {miscFirst ? 'I am' : 'He is'} always game to debate which is better, cake or pie
-                <sup>5</sup>. A late bloomer, {miscFirst ? 'I had my' : 'Chris had his'} first cup of coffee at age 30
+                {noteRef(4)}. {miscFirst ? 'I am' : 'He is'} always game to debate which is better, cake or pie
+                {noteRef(5)}. A late bloomer, {miscFirst ? 'I had my' : 'Chris had his'} first cup of coffee at age 30
                 at Cafe du Monde in New Orleans.
               </p>
               <p>{miscPersonalDetails}</p>
@@ -249,17 +291,14 @@ export default function Index() {
 
         <aside className="home-bio-footnotes" aria-label="Bio footnotes">
           <hr />
-          <p>
-            <sup>1</sup>&nbsp;Carnegie Hall
-            <br />
-            <sup>2</sup>&nbsp;The Ground Floor
-            <br />
-            <sup>3</sup>&nbsp;Olympic arena in Beijing
-            <br />
-            <sup>4</sup>&nbsp;Neither of {miscFirst ? 'us' : 'them'} was pope at the time
-            <br />
-            <sup>5</sup>&nbsp;Cake
-          </p>
+          {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops list semantics without native markers. */}
+          <ol role="list">
+            <BioFootnote number={1}>Carnegie Hall</BioFootnote>
+            <BioFootnote number={2}>The Ground Floor</BioFootnote>
+            <BioFootnote number={3}>Olympic arena in Beijing</BioFootnote>
+            <BioFootnote number={4}>Neither of {miscFirst ? 'us' : 'them'} was pope at the time</BioFootnote>
+            <BioFootnote number={5}>Cake</BioFootnote>
+          </ol>
         </aside>
       </div>
     </div>
