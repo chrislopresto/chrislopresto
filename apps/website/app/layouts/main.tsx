@@ -51,7 +51,7 @@ function Footer() {
             {socialGroups.map((group) => (
               <div key={group.id} className="footer-social-group">
                 <h3>{group.label}</h3>
-                <ul role="list" aria-label={group.label}>
+                <ul aria-label={group.label}>
                   {socials
                     .filter(({ category }) => category === group.id)
                     .map(({ icon: Icon, label, url, handle }) => (
