@@ -630,6 +630,8 @@ export default function GoodThingsReview() {
           ? 'Edit any cell. Tab to move between fields; scroll horizontally for the rest of the columns.'
           : 'Select View for the published dialog, or Edit to change a row. Scroll horizontally if needed.'}
       </p>
+      {/* Keyboard users need a focusable scroll region to reach offscreen sheet columns. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
       <div className="review-table-scroll" role="region" aria-label="Good Things table" tabIndex={0}>
         <table className={'review-table' + (mode === 'edit' ? ' review-sheet' : '')} aria-busy={!ready}>
           <thead>
