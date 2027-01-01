@@ -9,10 +9,11 @@ describe('GearRoster', () => {
   it('keeps all current and past instruments linked with local product thumbnails', async () => {
     const { container } = render(<GearRoster groups={gear} />);
     const roster = container.querySelector('.music-gear-roster')!;
-    expect(roster.querySelectorAll('.music-gear-group')).toHaveLength(5);
-    expect(roster.querySelectorAll('.music-gear-art[aria-hidden="true"]')).toHaveLength(5);
+    expect(roster.querySelectorAll('.music-gear-group')).toHaveLength(gear.length);
+    expect(roster.querySelectorAll('.music-gear-art[aria-hidden="true"]')).toHaveLength(gear.length);
     const items = gear.flatMap((group) => group.items);
-    expect(items).toHaveLength(12);
+    expect(items.length).toBeGreaterThan(0);
+    expect(roster.querySelectorAll('.music-gear-instrument')).toHaveLength(items.length);
     for (const item of items) {
       const link = screen.getByRole('link', { name: item.name });
       expect(link.getAttribute('href')).toBe(item.url);
@@ -42,7 +43,11 @@ describe('GearRoster', () => {
       // Actual transparent, model-shaped images, not a white rectangle.
       expect(transparent / (canvas.width * canvas.height)).toBeGreaterThan(0.03);
     }
-    expect(roster.querySelector('[data-gear-art="past-keyboards"] .music-gear-items')?.children).toHaveLength(6);
+    const pastKeyboards = gear.find((group) => group.art === 'past-keyboards');
+    expect(pastKeyboards).toBeTruthy();
+    expect(roster.querySelector('[data-gear-art="past-keyboards"] .music-gear-items')?.children).toHaveLength(
+      pastKeyboards!.items.length,
+    );
     expect(screen.getByText('(no keytars, sadly)')).toBeTruthy();
   });
 });

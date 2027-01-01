@@ -1,5 +1,5 @@
 // Canonical category slugs are used in URLs, filters, cards and mosaic metadata.
-const labels: Record<string, string> = {
+const labels = {
   music: 'Music',
   books: 'Books',
   entertainment: 'Entertainment',
@@ -7,33 +7,19 @@ const labels: Record<string, string> = {
   tech: 'Tech',
   everyday: 'Everyday',
   places: 'Places',
-};
+} as const;
 
-export const categorySlugs = Object.keys(labels);
+export type CategorySlug = keyof typeof labels;
+export const categorySlugs = Object.keys(labels) as CategorySlug[];
 
-export function categoryLabel(tag: string): string {
-  return Object.hasOwn(labels, tag) ? labels[tag] : tag;
+function isCategorySlug(tag: string): tag is CategorySlug {
+  return Object.hasOwn(labels, tag);
 }
 
-// Old bookmarks remain useful. Writing formerly mixed physical stationery
-// and software, so that legacy filter selects both new groups.
-const legacyAliases: Record<string, string[]> = {
-  watches: ['everyday'],
-  style: ['everyday'],
-  writing: ['everyday', 'tech'],
-  movies: ['entertainment'],
-  games: ['entertainment'],
-  sports: ['entertainment'],
-  food: ['food-drink'],
-};
+export function categoryLabel(tag: string): string {
+  return isCategorySlug(tag) ? labels[tag] : tag;
+}
 
-export function normalizeCategoryTags(value: string | null): string[] {
-  return [
-    ...new Set(
-      (value ?? '')
-        .split(',')
-        .filter(Boolean)
-        .flatMap((tag) => (Object.hasOwn(legacyAliases, tag) ? legacyAliases[tag] : [tag])),
-    ),
-  ];
+export function parseCategoryTags(value: string | null): CategorySlug[] {
+  return [...new Set((value ?? '').split(',').filter(isCategorySlug))];
 }

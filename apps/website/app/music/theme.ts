@@ -14,11 +14,9 @@ export const musicVars: SystemStyleObject = {
   '--music-ink-soft': 'var(--site-muted, #385B53)',
   '--music-mahogany': 'var(--site-link, #005D58)',
   '--music-rule': 'var(--site-rule, #96C9BB)',
-  '--music-mustard': 'var(--site-link, #005D58)',
   '--music-red': 'var(--site-link, #005D58)',
   '--music-olive': 'var(--site-muted, #385B53)',
   '--music-inner': 'var(--site-surface, #BFECD7)',
-  '--music-cream-dk': 'var(--site-ink, #153933)',
   '--music-cream-dim': 'var(--site-muted, #385B53)',
   '--music-accent': 'var(--site-accent, #FB7628)',
   '--music-accent-ink': 'var(--site-accent-ink, #23140B)',
@@ -27,7 +25,6 @@ export const musicVars: SystemStyleObject = {
   '--music-font-display': 'var(--site-font-brand, Marvin Visions Big, sans-serif)',
   '--music-font-body': 'var(--site-font-sans, system-ui, sans-serif)',
   '--music-font-mono': 'ui-monospace, SFMono-Regular, Consolas, monospace',
-  '--music-font-pencil': 'var(--site-font-sans, system-ui, sans-serif)',
 };
 
 export const displayType: SystemStyleObject = {
