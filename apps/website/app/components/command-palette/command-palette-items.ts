@@ -20,6 +20,8 @@ export type SocialItem = {
   label: string;
   url: string;
   icon: typeof RiTwitterXFill;
+  handle: string;
+  category: 'work' | 'conversation';
 };
 
 export const pages: PageItem[] = [
@@ -125,8 +127,32 @@ export const colorModes: ColorModeItem[] = [
 ];
 
 export const socials: SocialItem[] = [
-  { label: 'Twitter / X', url: 'https://twitter.com/chrislopresto', icon: RiTwitterXFill },
-  { label: 'GitHub', url: 'https://github.com/chrislopresto', icon: RiGithubFill },
-  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/chrislopresto', icon: RiLinkedinBoxFill },
-  { label: 'Bluesky', url: 'https://bsky.app/profile/chrislopresto.bsky.social', icon: RiBlueskyFill },
+  {
+    label: 'Twitter / X',
+    url: 'https://twitter.com/chrislopresto',
+    icon: RiTwitterXFill,
+    handle: '@chrislopresto',
+    category: 'conversation',
+  },
+  {
+    label: 'GitHub',
+    url: 'https://github.com/chrislopresto',
+    icon: RiGithubFill,
+    handle: '@chrislopresto',
+    category: 'work',
+  },
+  {
+    label: 'LinkedIn',
+    url: 'https://www.linkedin.com/in/chrislopresto',
+    icon: RiLinkedinBoxFill,
+    handle: 'chrislopresto',
+    category: 'work',
+  },
+  {
+    label: 'Bluesky',
+    url: 'https://bsky.app/profile/chrislopresto.bsky.social',
+    icon: RiBlueskyFill,
+    handle: '@chrislopresto.bsky.social',
+    category: 'conversation',
+  },
 ];
