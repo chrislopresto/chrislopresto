@@ -13,9 +13,11 @@ import { SiteLink as Link } from '../styles/page-transition';
 
 import { css } from '../../styled-system/css';
 
-import emberConf2016Still from '../images/chris-lopresto-speaking-at-ember-conf-2016.jpg';
+import emberConf2016Still from '../images/chris-lopresto-speaking-at-ember-conf-2016-960.webp';
+import emberConf2016Thumbnail from '../images/chris-lopresto-speaking-at-ember-conf-2016-480.webp';
 import '../styles/thoughts.css';
-import railsConf2018Still from '../images/chris-lopresto-speaking-at-rails-conf-2018.jpg';
+import railsConf2018Still from '../images/chris-lopresto-speaking-at-rails-conf-2018-960.webp';
+import railsConf2018Thumbnail from '../images/chris-lopresto-speaking-at-rails-conf-2018-480.webp';
 
 export const loader = shareLoader;
 export const meta: MetaFunction<typeof loader> = ({ data }) =>
@@ -45,7 +47,15 @@ export default function Index() {
               <Link to="/thoughts/hot-swapping-our-rails-front-end-in-secret">
                 <div>
                   <div className="talk-image">
-                    <img alt="Chris LoPresto speaking at RailsConf 2018" src={railsConf2018Still} />
+                    <img
+                      alt="Chris LoPresto speaking at RailsConf 2018"
+                      src={railsConf2018Still}
+                      srcSet={`${railsConf2018Thumbnail} 480w, ${railsConf2018Still} 960w`}
+                      sizes="(min-width: 640px) 35vw, 100vw"
+                      width={960}
+                      height={540}
+                      decoding="async"
+                    />
                   </div>
                   <div>
                     <Heading as="h3" variant="heading">
@@ -65,7 +75,16 @@ export default function Index() {
               <Link to="/thoughts/living-style-guide-driven-development">
                 <div>
                   <div className="talk-image">
-                    <img alt="Chris LoPresto speaking at EmberConf 2016" src={emberConf2016Still} />
+                    <img
+                      alt="Chris LoPresto speaking at EmberConf 2016"
+                      src={emberConf2016Still}
+                      srcSet={`${emberConf2016Thumbnail} 480w, ${emberConf2016Still} 960w`}
+                      sizes="(min-width: 640px) 35vw, 100vw"
+                      width={960}
+                      height={540}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                   <div>
                     <Heading as="h3" variant="heading">

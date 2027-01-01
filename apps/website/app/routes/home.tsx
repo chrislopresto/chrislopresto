@@ -8,7 +8,8 @@ import {
   homeCategories,
   useCategorySection,
 } from '../components/category-navigation/category-navigation';
-import chrisLouiseSpin from '../images/chris-louise-spin.jpg';
+import chrisLouiseSpin from '../images/chris-louise-spin-960.webp';
+import chrisLouiseSpinSmall from '../images/chris-louise-spin-480.webp';
 import { HomeMosaic } from '../home/home-mosaic';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import { BioMark } from '../components/bio-mark/bio-mark';
@@ -88,7 +89,15 @@ export default function Index() {
   return (
     <div className="home-revision" ref={pageRef} data-category-page="home" data-active-section={activeSection}>
       <figure className="home-primary-print">
-        <img src={chrisLouiseSpin} alt="Chris and Louise playing a game of ping pong" width="960" height="640" />
+        <img
+          src={chrisLouiseSpin}
+          srcSet={`${chrisLouiseSpinSmall} 480w, ${chrisLouiseSpin} 960w`}
+          sizes="(min-width: 56rem) 32rem, calc(100vw - 2rem)"
+          alt="Chris and Louise playing a game of ping pong"
+          width="960"
+          height="640"
+          fetchPriority="high"
+        />
       </figure>
 
       <section className="home-about-intro" aria-labelledby="home-about-heading">

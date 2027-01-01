@@ -14,6 +14,7 @@ type MosaicItemProps = {
   position?: string;
   zoom?: number;
   selected?: boolean;
+  loading?: 'eager' | 'lazy';
   onClick: MouseEventHandler<HTMLButtonElement>;
 };
 
@@ -41,7 +42,7 @@ function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
   if (next >= 0) tiles[next]?.focus();
 }
 
-function Item({ name, itemId, image, category, index, position, zoom, selected, onClick }: MosaicItemProps) {
+function Item({ name, itemId, image, category, index, position, zoom, selected, loading, onClick }: MosaicItemProps) {
   const focusId = itemId ?? name;
   const navigation = useContext(MosaicNavigation);
   const crop = { '--mosaic-crop-position': position, '--mosaic-crop-zoom': zoom } as CSSProperties;
@@ -64,7 +65,7 @@ function Item({ name, itemId, image, category, index, position, zoom, selected, 
           onClick(event);
         }}
       >
-        <img src={image} alt="" style={crop} loading={index < 20 ? 'eager' : 'lazy'} decoding="async" />
+        <img src={image} alt="" style={crop} loading={loading ?? (index < 20 ? 'eager' : 'lazy')} decoding="async" />
       </button>
     </li>
   );
