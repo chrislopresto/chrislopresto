@@ -75,8 +75,12 @@ function BioFootnote({ number, children }: { number: number; children: ReactNode
   return (
     <li id={`bio-footnote-${number}`} tabIndex={-1}>
       <sup>{number}</sup>&nbsp;{children}{' '}
-      <a href={`#bio-footnote-reference-${number}`} aria-label={`Back to footnote ${number} reference`}>
-        <span aria-hidden="true">↩</span>
+      <a
+        className="bio-footnote-backlink"
+        href={`#bio-footnote-reference-${number}`}
+        aria-label={`Back to footnote ${number} reference`}
+      >
+        <DotIcon name="returnArrow" size={16} />
       </a>
     </li>
   );

@@ -182,6 +182,16 @@
   text-underline-offset: 0.18em;
 }
 
+.home-bio-footnotes .bio-footnote-backlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  min-width: 24px;
+  min-height: 24px;
+  text-decoration: none;
+}
+
 .home-bio-content sup a,
 .home-bio-footnotes li {
   scroll-margin-top: calc(var(--category-header-offset, 104px) + var(--site-spacing-md));
