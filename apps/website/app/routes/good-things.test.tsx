@@ -100,7 +100,7 @@ describe('Good Things mosaic and text index', () => {
 
   it('keeps category controls synchronized with the URL and supports multiple selections', async () => {
     await page.viewport(390, 844);
-    const router = renderThings('/good-things?tags=watches');
+    const router = renderThings('/good-things?tags=everyday');
     expect(screen.getByRole('button', { name: 'Everyday', pressed: true })).toBeTruthy();
     expect(within(screen.getByRole('list')).getAllByRole('button')).toHaveLength(
       things.filter((thing) => thing.tags.includes('everyday')).length,
@@ -128,7 +128,7 @@ describe('Good Things mosaic and text index', () => {
     }
   });
 
-  it('uses the seven approved categories and maps old bookmark tags to the new groups', async () => {
+  it('accepts only the seven canonical categories and ignores unknown filter values', async () => {
     expect([...categorySlugs].sort()).toEqual([
       'books',
       'entertainment',
@@ -139,15 +139,19 @@ describe('Good Things mosaic and text index', () => {
       'tech',
     ]);
     expect(things.find((thing) => thing.id === 'obsidian')?.tags).toEqual(['tech']);
-    renderThings('/good-things?tags=writing');
-    expect(screen.getByRole('button', { name: 'Everyday', pressed: true })).toBeTruthy();
+    const router = renderThings('/good-things?tags=unknown,tech,tech');
+    expect(screen.getByRole('button', { name: 'Everyday', pressed: false })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Tech', pressed: true })).toBeTruthy();
     expect(within(screen.getByRole('list', { name: 'Good Things mosaic' })).getAllByRole('button')).toHaveLength(
-      things.filter((thing) => thing.tags.some((tag) => ['everyday', 'tech'].includes(tag))).length,
+      things.filter((thing) => thing.tags.includes('tech')).length,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'All' }));
-    await userEvent.fill(screen.getByRole('searchbox', { name: 'Search good things' }), 'watches');
-    await screen.findByRole('button', { name: 'NOMOS Ahoi Neomatik Siren Blue' });
+    await userEvent.click(screen.getByRole('button', { name: 'Food & Drink' }));
+    await expect.poll(() => router.state.location.search).toBe('?tags=tech%2Cfood-drink');
+    await router.navigate('/good-things?tags=unknown');
+    await screen.findByRole('button', { name: 'All', pressed: true });
+    expect(within(screen.getByRole('list', { name: 'Good Things mosaic' })).getAllByRole('button')).toHaveLength(
+      things.length,
+    );
   });
 
   it('opens picture details and restores focus on keyboard dismissal', async () => {
@@ -167,7 +171,7 @@ describe('Good Things mosaic and text index', () => {
   });
 
   it('preserves search and tags through both views and can reset empty results', async () => {
-    const router = renderThings('/good-things?tags=watches&view=list&q=snoopy');
+    const router = renderThings('/good-things?tags=everyday&view=list&q=snoopy');
     expect(screen.getByRole('button', { name: 'List', pressed: true })).toBeTruthy();
     expect(within(screen.getByRole('list', { name: 'Good Things list' })).getAllByRole('listitem')).toHaveLength(
       things.filter((thing) => thing.tags.includes('everyday') && thing.name.toLowerCase().includes('snoopy')).length,

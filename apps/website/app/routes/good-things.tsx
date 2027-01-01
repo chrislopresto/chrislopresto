@@ -8,7 +8,7 @@ import { FilterList } from '../components/filter-list/filter-list';
 import { Mosaic } from '../components/mosaic/mosaic';
 import { useMosaicSelection } from '../components/mosaic/mosaic-detail';
 import { descriptionFor, ThingDetail } from '../good-things/thing-detail';
-import { categoryLabel, categorySlugs, normalizeCategoryTags } from '../good-things/categories';
+import { categoryLabel, categorySlugs, parseCategoryTags, type CategorySlug } from '../good-things/categories';
 import { mosaicImageFor, things } from '../good-things/good-things';
 import type { Thing } from '../good-things/good-things';
 import { externalLinkProps } from '../utilities/link';
@@ -120,7 +120,7 @@ export default function Things() {
   }
 
   const params = new URLSearchParams(pending ?? committedParams);
-  const activeTags = normalizeCategoryTags(params.get('tags'));
+  const activeTags = parseCategoryTags(params.get('tags'));
   const query = params.get('q') ?? '';
   const view = params.get('view') === 'list' ? 'list' : 'mosaic';
   const { selected, showDetail, closeDetail } = useMosaicSelection<Thing>();
@@ -137,7 +137,6 @@ export default function Things() {
             descriptionFor(thing),
             ...thing.tags,
             ...thing.tags.map(categoryLabel),
-            ...(thing.legacyTags ?? []),
             ...(thing.recipe?.ingredients ?? []),
             thing.recipe?.method,
           ].join(' '),
@@ -162,9 +161,9 @@ export default function Things() {
     setSearchParams(next, { replace: true, preventScrollReset: true });
   }
 
-  function toggleTag(tag: string) {
+  function toggleTag(tag: CategorySlug) {
     updateParams((params) => {
-      const current = normalizeCategoryTags(params.get('tags'));
+      const current = parseCategoryTags(params.get('tags'));
       const next = current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag];
       if (next.length) params.set('tags', next.join(','));
       else params.delete('tags');

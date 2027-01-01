@@ -54,8 +54,8 @@ function StandaloneDetail({ initiallyOpen }: { initiallyOpen: boolean }) {
       {open && (
         <Mosaic.Detail
           name="Lochby Pocket Notebooks (Dot Grid)"
-          category="writing"
-          categoryLabel="Writing"
+          category="everyday"
+          categoryLabel="Everyday"
           image={notebookImage}
           imageAlt="Lochby Pocket Notebook"
           description="Pocket-size notebook with dot-grid paper."

@@ -16,16 +16,9 @@ const categoryByTag: Record<string, Category> = {
   music: 'Music',
   books: 'Books',
   entertainment: 'Entertainment',
-  movies: 'Entertainment',
-  games: 'Entertainment',
-  sports: 'Entertainment',
   'food-drink': 'Food & Drink',
-  food: 'Food & Drink',
   tech: 'Tech',
   everyday: 'Everyday',
-  style: 'Everyday',
-  watches: 'Everyday',
-  writing: 'Everyday',
   places: 'Places',
 };
 
@@ -43,7 +36,6 @@ type Drafts = Record<string, Draft>;
 const storageKey = 'good-things-review:v1';
 
 function proposedCategory(thing: Thing): Category {
-  if (thing.id === 'obsidian') return 'Tech';
   return categoryByTag[thing.tags[0]] ?? 'Everyday';
 }
 
@@ -53,7 +45,6 @@ export function reviewPayload(drafts: Drafts) {
       version: 1,
       total: things.length,
       proposedCategoryMapping: categoryByTag,
-      proposedItemExceptions: { obsidian: 'Tech' },
       items: Object.fromEntries(
         things.flatMap((thing) => {
           const draft = drafts[thing.id];
@@ -149,7 +140,6 @@ function ReviewCard({ thing, draft, onChange }: { thing: Thing; draft: Draft; on
         </div>
         <p className="review-original-tag">
           Published category: {thing.tags.map(categoryLabel).join(', ')}
-          {thing.legacyTags?.length ? ` · Former tags: ${thing.legacyTags.join(', ')}` : ''}
           {draft.category !== undefined ? ` · Draft: ${draft.category}` : ''}
         </p>
         <label className="review-description">
