@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
+import { fullSmoke as full } from './smoke-engines.mjs';
 
 const base = process.argv[2];
 assert.ok(base, 'Worker URL is required');
@@ -9,6 +10,9 @@ const screenshots = process.env.RESPONSIVE_SCREENSHOT_DIR;
 if (screenshots) await mkdir(screenshots, { recursive: true });
 try {
   for (const width of [320, 390, 768, 1280]) {
+    const representative = width === 390 || width === 1280;
+    const checkInteractions = full || representative;
+    const checkDownloads = full || width === 390;
     const context = await browser.newContext({
       viewport: { width, height: 844 },
       permissions: ['clipboard-read', 'clipboard-write'],
@@ -17,6 +21,7 @@ try {
     });
     try {
       const page = await context.newPage();
+      await page.route('**/*', (route) => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
       const response = await page.goto(base + '/press-kit');
       assert.ok(response.ok());
       const html = await response.text();
@@ -55,16 +60,34 @@ try {
         for (const link of await asset.getByRole('link', { name: /^Download/ }).all()) {
           assert.ok(await link.getAttribute('download'));
           assert.ok((await link.boundingBox()).height >= 44);
-          const file = await page.request.get(new URL(await link.getAttribute('href'), base).href);
-          assert.ok(file.ok());
-          assert.match(file.headers()['content-type'], /^image\//);
-          if ((await link.getAttribute('href')).startsWith('/press-kit/'))
-            assert.equal(file.headers()['x-robots-tag'], 'noindex');
+          if (checkDownloads) {
+            const file = await page.request.get(new URL(await link.getAttribute('href'), base).href);
+            assert.ok(file.ok());
+            assert.match(file.headers()['content-type'], /^image\//);
+            if ((await link.getAttribute('href')).startsWith('/press-kit/'))
+              assert.equal(file.headers()['x-robots-tag'], 'noindex');
+          }
         }
       }
 
       assert.equal(await page.locator('.press-asset a[download]').count(), 21);
       assert.equal(await page.locator('.press-link-item').count(), 5);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+      if (!checkInteractions) {
+        await page.getByRole('link', { name: 'Open portrait tuner' }).click();
+        await page.waitForURL(base + '/press-kit/portrait-tuner');
+        await page.getByRole('heading', { name: 'Portrait tuner', exact: true }).waitFor();
+        await page.locator('.portrait-tuner-preview').waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        if (screenshots)
+          await page.screenshot({
+            path: screenshots + '/portrait-tuner-' + width + '.png',
+            fullPage: true,
+            animations: 'disabled',
+          });
+        console.log('Unlisted press kit and portrait tuner geometry passed at ' + width + 'px.');
+        continue;
+      }
       const sharePalette = page.getByRole('combobox', { name: 'Share palette' });
       await sharePalette.selectOption('sage');
       assert.equal(

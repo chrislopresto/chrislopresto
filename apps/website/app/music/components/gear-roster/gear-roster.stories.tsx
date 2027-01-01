@@ -5,7 +5,8 @@ import { musicRootCss } from '../../theme';
 import { GearRoster } from './gear-roster';
 
 const meta: Meta<typeof GearRoster> = {
-  title: 'Music/GearRoster',
+  title: 'Patterns & Music/Music/Gear Roster',
+  id: 'music-gearroster',
   component: GearRoster,
   decorators: [
     (Story) => (

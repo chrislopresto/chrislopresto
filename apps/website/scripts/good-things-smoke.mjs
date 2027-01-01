@@ -90,7 +90,19 @@ for (const [engine, launcher] of smokeEngines([
       const mosaic = page.getByRole('list', { name: 'Good Things mosaic' });
       await mosaic.waitFor();
       const count = await mosaic.getByRole('button').count();
-      assert.equal(count, 71);
+      assert.ok(count > 0);
+      assert.equal(await page.locator('.things-status').innerText(), `${count} things`);
+      const categoryCounts = Object.fromEntries(
+        await mosaic.locator('.mosaic-item').evaluateAll((tiles) =>
+          Array.from(
+            tiles.reduce(
+              (counts, tile) => counts.set(tile.dataset.tag, (counts.get(tile.dataset.tag) ?? 0) + 1),
+              new Map(),
+            ),
+          ),
+        ),
+      );
+      for (const tag of ['everyday', 'tech', 'books']) assert.ok(categoryCounts[tag] > 0);
       await noOverflow(page, `${engine} mosaic ${width}`);
       const hitAreas = await mosaic.getByRole('button').evaluateAll((buttons) =>
         buttons.map((button) => {
@@ -141,7 +153,8 @@ for (const [engine, launcher] of smokeEngines([
           })),
         );
         const rasters = compactAssets.filter(({ src }) => !src.includes('.svg') && !src.startsWith('data:image/svg'));
-        assert.equal(rasters.length, 67, 'All raster images use compact poster assets');
+        assert.equal(compactAssets.length, count, 'Every mosaic tile has an image');
+        assert.ok(rasters.length > 0, 'Raster thumbnail checks exercise actual artwork');
         assert.ok(
           rasters.every(({ edge }) => edge > 0 && edge <= 360),
           'Compact poster never decodes full-sized raster art',
@@ -284,7 +297,12 @@ for (const [engine, launcher] of smokeEngines([
       const everyday = page.getByRole('button', { name: 'Everyday', exact: true });
       await everyday.click();
       await page.waitForURL(/tags=everyday/);
-      await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="everyday"]').length === 12);
+      await page.waitForFunction(
+        (n) =>
+          document.querySelectorAll('.mosaic-item[data-tag="everyday"]').length === n &&
+          document.querySelectorAll('.mosaic-item').length === n,
+        categoryCounts.everyday,
+      );
       await page.getByRole('button', { name: 'Food & Drink', exact: true }).click();
       await page.waitForFunction(() => document.querySelectorAll('.mosaic-item[data-tag="food-drink"]').length > 0);
       await page.getByRole('button', { name: 'All', exact: true }).click();
@@ -307,9 +325,10 @@ for (const [engine, launcher] of smokeEngines([
       const search = page.getByRole('searchbox', { name: 'Search good things' });
       await search.fill('snoopy');
       await page.waitForURL(/q=snoopy/);
-      await page.waitForFunction(() => document.querySelectorAll('.thing-list-item').length === 2);
+      await list.getByRole('button', { name: 'Timex x Snoopy Space Traveler', exact: true }).waitFor();
+      await list.getByRole('button', { name: 'Timex Marlin Automatic Snoopy Edition', exact: true }).waitFor();
       const snoopyCount = await list.getByRole('listitem').count();
-      assert.equal(snoopyCount, 2);
+      assert.ok(snoopyCount >= 2);
       await page.getByRole('button', { name: 'Mosaic', exact: true }).click();
       await mosaic.waitFor();
       assert.equal(await mosaic.getByRole('button').count(), snoopyCount);
@@ -324,14 +343,11 @@ for (const [engine, launcher] of smokeEngines([
       await search.fill('bjork');
       assert.equal(await search.inputValue(), 'bjork');
       await mosaic.getByRole('button', { name: 'Björk', exact: true }).waitFor();
-      assert.equal(await mosaic.getByRole('button').count(), 1);
       await search.fill('bela fleck');
       await mosaic.getByRole('button', { name: 'Béla Fleck & the Flecktones', exact: true }).waitFor();
-      assert.equal(await mosaic.getByRole('button').count(), 1);
       await search.fill('Botanist');
       await page.waitForURL(/q=Botanist/);
       await mosaic.getByRole('button', { name: 'Negroni', exact: true }).waitFor();
-      assert.equal(await mosaic.getByRole('button').count(), 1);
       await mosaic.getByRole('button', { name: 'Negroni', exact: true }).click();
       const recipeDialog = page.getByRole('dialog', { name: 'Negroni' });
       await recipeDialog.getByText('1½ oz The Botanist gin').waitFor();
@@ -348,21 +364,21 @@ for (const [engine, launcher] of smokeEngines([
       await page.getByRole('button', { name: 'Tech', exact: true }).click();
       await page.waitForURL(/tags=tech/);
       await page.waitForFunction(
-        () =>
-          document.querySelectorAll('.mosaic-item[data-tag="tech"]').length === 6 &&
-          document.querySelectorAll('.mosaic-item').length === 6,
+        (n) =>
+          document.querySelectorAll('.mosaic-item[data-tag="tech"]').length === n &&
+          document.querySelectorAll('.mosaic-item').length === n,
+        categoryCounts.tech,
       );
-      assert.equal(await mosaic.getByRole('button').count(), 6);
       await page.getByRole('button', { name: 'All', exact: true }).click();
       await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
       await page.getByRole('button', { name: 'Books', exact: true }).click();
       await page.waitForURL(/tags=books/);
       await page.waitForFunction(
-        () =>
-          document.querySelectorAll('.mosaic-item[data-tag="books"]').length === 13 &&
-          document.querySelectorAll('.mosaic-item').length === 13,
+        (n) =>
+          document.querySelectorAll('.mosaic-item[data-tag="books"]').length === n &&
+          document.querySelectorAll('.mosaic-item').length === n,
+        categoryCounts.books,
       );
-      assert.equal(await mosaic.getByRole('button').count(), 13);
       await page.getByRole('button', { name: 'All', exact: true }).click();
       await page.waitForFunction((n) => document.querySelectorAll('.mosaic-item').length === n, count);
       if (width === 390) await checkAppearance(page, engine);

@@ -327,31 +327,6 @@
 .site-global-actions {
   gap: 0.5rem;
 }
-.site-global-header .site-desktop-nav,
-.site-global-header .site-command-trigger {
-  display: none;
-}
-.site-desktop-nav {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  font-weight: 650;
-  font-family: var(--site-font-sans);
-}
-.site-desktop-nav a {
-  color: var(--site-ink);
-  text-decoration: none;
-  white-space: nowrap;
-  padding-block: 0.6rem;
-}
-.site-desktop-nav a[aria-current='page'],
-.site-desktop-nav a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--site-accent);
-  text-underline-offset: 0.35em;
-  text-decoration-thickness: 2px;
-}
 .site-menu-icon,
 .site-global-header .site-command-trigger {
   color: var(--site-ink);
@@ -821,10 +796,6 @@
   }
   .site-menu-title .site-header-mark {
     font-size: 2.35rem;
-  }
-  .site-global-header .site-desktop-nav {
-    display: flex;
-    gap: 1rem;
   }
   .site-global-header .site-command-trigger {
     display: grid;

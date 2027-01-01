@@ -66,15 +66,6 @@ export function MusicSectionArt({ kind, size = 28 }: { kind: MusicMarkKind; size
   );
 }
 
-export function MusicPageTitle() {
-  return (
-    <span className="music-page-title">
-      <MusicSectionArt kind="keyboard" size={24} />
-      <span>Music</span>
-    </span>
-  );
-}
-
 export function MusicSectionIndicator({ section }: { section: MusicSectionId }) {
   const item = musicCategories.find((entry) => entry.id === section) ?? musicOverview;
   return <CategoryIndicator page="music" item={item} />;
