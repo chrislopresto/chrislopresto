@@ -615,6 +615,19 @@ try {
       await voices[2].selectOption('first');
       for (const voice of voices) assert.equal(await voice.inputValue(), 'first', 'Select restores first person');
       assert.match(await footnotes.innerText(), /Neither of us was pope at the time/);
+      if (width === 390 && palette === 'turquoise' && mode === 'light') {
+        const reference = music.getByRole('link', { name: 'Footnote 1', exact: true });
+        await reference.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForURL('**/#bio-footnote-1');
+        await page.waitForFunction(() => document.activeElement?.id === 'bio-footnote-1');
+        assert.match(await footnotes.locator('#bio-footnote-1').innerText(), /Carnegie Hall/);
+        const back = footnotes.getByRole('link', { name: 'Back to footnote 1 reference', exact: true });
+        await back.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForURL('**/#bio-footnote-reference-1');
+        await page.waitForFunction(() => document.activeElement?.id === 'bio-footnote-reference-1');
+      }
       assert.equal(await page.locator('main #design-system').count(), 0);
       await page.locator('#good-things a[href="/good-things"]').waitFor();
       await page.locator('#music a[href="/music"]').waitFor();

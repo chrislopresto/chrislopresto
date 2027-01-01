@@ -72,6 +72,17 @@ describe('site palettes', () => {
     }
   });
 
+  it('keeps control borders distinguishable in every palette and color mode', () => {
+    for (const palette of paletteIds) {
+      for (const mode of ['light', 'dark'] as const) {
+        const { controlBorder, background, surface } = palettes[palette][mode];
+        expect(contrast(controlBorder, background)).toBeGreaterThanOrEqual(3);
+        expect(contrast(controlBorder, surface)).toBeGreaterThanOrEqual(3);
+        expect(paletteDeclaration(palette, mode)).toContain(`--site-control-border: ${controlBorder};`);
+      }
+    }
+  });
+
   it('maintains AA normal-text contrast in all eight palette and color mode combinations', () => {
     for (const palette of paletteIds) {
       for (const mode of ['light', 'dark'] as const) {
