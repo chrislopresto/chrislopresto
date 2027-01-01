@@ -7,6 +7,46 @@
 .thoughts-category-section#talks .talk-list {
   margin-top: 0;
 }
+/* Give overview thumbnails a shared print palette and dot screen.
+   Future overview entries can reuse this wrapper; detail media stays untouched. */
+.thoughts-category-section .talk-image {
+  position: relative;
+  isolation: isolate;
+}
+.thoughts-category-section .talk-image img {
+  filter: grayscale(0.92) saturate(0.7) contrast(1.08);
+}
+.thoughts-category-section .talk-image::before,
+.thoughts-category-section .talk-image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.thoughts-category-section .talk-image::before {
+  z-index: 1;
+  background: var(--site-wordmark-disc);
+  mix-blend-mode: color;
+  opacity: 0.58;
+}
+.thoughts-category-section .talk-image::after {
+  z-index: 2;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--site-ink) 54%, transparent) 0.85px,
+    transparent 1.2px
+  );
+  background-size: 3.5px 3.5px;
+}
+[data-color-mode='dark'] .thoughts-category-section .talk-image img {
+  filter: grayscale(0.92) saturate(0.7) contrast(1.08) brightness(1.06);
+}
+[data-palette='blackwhite'] .thoughts-category-section .talk-image img {
+  filter: grayscale(1) contrast(1.08);
+}
+[data-palette='blackwhite'] .thoughts-category-section .talk-image::before {
+  content: none;
+}
 .thoughts-legacy-articles:not(:target) {
   display: none;
 }
