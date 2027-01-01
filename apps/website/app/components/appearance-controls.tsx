@@ -18,8 +18,6 @@ const palettePairs = {
   blackwhite: [primitiveColors.black, primitiveColors.white],
 } as const;
 
-const modeIcons = { light: 'sun', dark: 'moon', system: 'system' } as const;
-
 const motionLabels = { system: 'System', reduced: 'Reduced', on: 'On' } as const;
 const motionTitles = { system: 'Match system motion preference', reduced: 'Reduced motion', on: 'Motion on' } as const;
 
@@ -141,7 +139,6 @@ export function AppearanceControls({ presentation = 'compact' }: AppearanceContr
  * shared preferences as the navigation drawer. */
 export function AppearanceDisclosure() {
   const { activeMode, activePalette, activeMotion } = useAppearanceState();
-  const modeIcon = modeIcons[activeMode];
   const statusId = useId();
 
   return (
@@ -154,20 +151,23 @@ export function AppearanceDisclosure() {
       >
         <span className="footer-appearance-status" id={statusId}>
           <span className="footer-appearance-current">
-            <DotIcon name={modeIcon} size={18} />
-            <span>{modeLabels[activeMode]}</span>
+            <span className="footer-appearance-label">Mode</span>
+            <span className="footer-appearance-value">{modeLabels[activeMode]}</span>
           </span>
           <span className="footer-appearance-current">
-            <span className="appearance-swatch-pair" aria-hidden="true">
-              {palettePairs[activePalette].map((color) => (
-                <span key={color} className="appearance-swatch" style={{ background: color }} />
-              ))}
+            <span className="footer-appearance-label">
+              Palette
+              <span className="appearance-swatch-pair" aria-hidden="true">
+                {palettePairs[activePalette].map((color) => (
+                  <span key={color} className="appearance-swatch" style={{ background: color }} />
+                ))}
+              </span>
             </span>
-            <span>{palettes[activePalette].label}</span>
+            <span className="footer-appearance-value">{palettes[activePalette].label}</span>
           </span>
           <span className="footer-appearance-current" title={motionTitles[activeMotion]}>
-            <MotionPreferenceIcon preference={activeMotion} />
-            <span>{activeMotion === 'system' ? 'System motion' : motionTitles[activeMotion]}</span>
+            <span className="footer-appearance-label">Motion</span>
+            <span className="footer-appearance-value">{motionLabels[activeMotion]}</span>
           </span>
         </span>
         <RiArrowDownSLine className="footer-appearance-chevron" aria-hidden="true" size={20} />
