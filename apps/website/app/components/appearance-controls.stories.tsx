@@ -33,3 +33,11 @@ export const FooterDisclosure: Story = {
     </div>
   ),
 };
+
+export const FooterDisclosureNarrow: Story = {
+  render: () => (
+    <div style={{ maxWidth: '18rem' }}>
+      <AppearanceDisclosure />
+    </div>
+  ),
+};
