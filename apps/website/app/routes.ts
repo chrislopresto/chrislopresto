@@ -29,6 +29,7 @@ export default [
       './routes/thoughts/living-style-guide-driven-development/transcript.tsx',
     ),
   ]),
+  route('/sitemap.xml', './routes/sitemap.ts'),
   route('/good-things/overview', './routes/good-things-review.tsx'),
   route(
     '/thoughts/hot-swapping-our-rails-front-end-in-secret/slides',
