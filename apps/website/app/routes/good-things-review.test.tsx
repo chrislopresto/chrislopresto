@@ -91,3 +91,17 @@ it('coalesces edits from both modes, persists them, and omits reverted values', 
   });
   expect(reviewInstructions({ [id]: { name, description: 'Blue moon watch.' } })).not.toContain(id);
 });
+
+it.each(['{', 'null', '[]', '{"broken":null}'])('preserves unreadable stored drafts (%s)', async (saved) => {
+  localStorage.setItem(storageKey, saved);
+  render(<GoodThingsReview />);
+  await screen.findByText(/Saved drafts could not be read and were left untouched/);
+  const row = screen.getByRole('row', { name });
+  await userEvent.click(within(row).getByRole('button', { name: 'Edit — ' + name }));
+  await userEvent.fill(within(row).getByRole('textbox', { name: 'Description — ' + name }), 'New draft');
+  await userEvent.click(screen.getByRole('button', { name: 'Show draft' }));
+  expect((screen.getByRole('textbox', { name: 'Copyable update instructions' }) as HTMLTextAreaElement).value).toContain(
+    'New draft',
+  );
+  expect(localStorage.getItem(storageKey)).toBe(saved);
+});

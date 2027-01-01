@@ -393,6 +393,7 @@ function ReviewRow({ sheet, editing, onEdit, onView, onReset, ...props }: RowPro
 export default function GoodThingsReview() {
   const [drafts, setDrafts] = useState<Drafts>({});
   const [ready, setReady] = useState(false);
+  const [canPersist, setCanPersist] = useState(false);
   const [persistence, setPersistence] = useState('Drafts are saved in this browser.');
   const [category, setCategory] = useState('All');
   const [filter, setFilter] = useState<'all' | 'changed' | 'pending' | 'reviewed' | 'removed'>('all');
@@ -410,8 +411,22 @@ export default function GoodThingsReview() {
       if (!active) return;
       try {
         const saved = localStorage.getItem(storageKey);
-        if (saved) {
+        if (saved !== null) {
           const parsed = JSON.parse(saved) as Drafts;
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error('Invalid draft data');
+          }
+          if (
+            Object.values(parsed).some(
+              (draft) =>
+                !draft ||
+                typeof draft !== 'object' ||
+                Array.isArray(draft) ||
+                Object.values(draft).some((value) => typeof value !== 'string'),
+            )
+          ) {
+            throw new Error('Invalid draft entry');
+          }
           setDrafts(
             Object.fromEntries(
               things.flatMap((thing) => {
@@ -421,8 +436,9 @@ export default function GoodThingsReview() {
             ),
           );
         }
+        setCanPersist(true);
       } catch {
-        setPersistence('Draft could not be loaded. Download a copy before closing.');
+        setPersistence('Saved drafts could not be read and were left untouched. Download new edits before closing.');
       }
       setReady(true);
     });
@@ -432,13 +448,13 @@ export default function GoodThingsReview() {
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !canPersist) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(drafts));
     } catch {
       queueMicrotask(() => setPersistence('Browser storage is unavailable. Download your draft before closing.'));
     }
-  }, [drafts, ready]);
+  }, [drafts, ready, canPersist]);
 
   function update(thing: Thing, change: Partial<Draft>, reset = false) {
     setMessage('');
