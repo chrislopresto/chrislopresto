@@ -43,6 +43,7 @@ export function ThingDetail({ thing, onClose }: { thing: Thing; onClose: () => v
       category={thing.tags[0]}
       categoryLabel={thing.tags.map(categoryLabel).join(' · ')}
       image={thing.image}
+      imageAlt={thing.imageAlt}
       description={descriptionFor(thing)}
       imageCredit={thing.imageCredit && <ThingImageCredit credit={thing.imageCredit} />}
       onClose={onClose}

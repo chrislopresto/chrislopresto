@@ -225,16 +225,27 @@ function RecordDisc({ initials }: { initials: string }) {
   );
 }
 
-function PerformanceDate({ performance }: { performance: Performance }) {
-  return performance.date ? (
-    <time
-      dateTime={performance.date}
-      data-date-precision={performance.datePrecision}
-      title={performance.dateSource ? `Source: ${performance.dateSource}` : undefined}
-    >
+function PerformanceDate({ performance, linkSource = false }: { performance: Performance; linkSource?: boolean }) {
+  if (!performance.date) return null;
+
+  const date = (
+    <time dateTime={performance.date} data-date-precision={performance.datePrecision}>
       {performance.dateLabel}
     </time>
-  ) : null;
+  );
+  return linkSource && performance.dateSource ? (
+    <a
+      className="music-inline-link"
+      href={performance.dateSource}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`${performance.dateLabel} · Source for ${performance.shortName}`}
+    >
+      {date}
+    </a>
+  ) : (
+    date
+  );
 }
 
 function PerformanceCard({ performance, active }: { performance: Performance; active: boolean }) {
@@ -246,7 +257,7 @@ function PerformanceCard({ performance, active }: { performance: Performance; ac
     >
       {performance.date && (
         <div className="music-timeline-date">
-          <PerformanceDate performance={performance} />
+          <PerformanceDate performance={performance} linkSource />
         </div>
       )}
       <div className="music-performance-heading">
