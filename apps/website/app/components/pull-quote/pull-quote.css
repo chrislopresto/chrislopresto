@@ -8,7 +8,8 @@
 .pull-quote {
   --quote-ink: #505050;
   --quote-teal: #00716f;
-  --quote-gold: #f5ce69;
+  /* Keep regular-weight attribution text readable where it crosses the gold ink. */
+  --quote-gold: #fce8ad;
   width: fit-content;
   max-width: min(100%, 30rem);
   margin: var(--site-spacing-lg) 0 0;
@@ -20,7 +21,7 @@
 [data-color-mode='dark'] .pull-quote {
   --quote-ink: #d2d2d2;
   --quote-teal: #5bdfd8;
-  --quote-gold: #73561a;
+  --quote-gold: #654915;
 }
 
 .pull-quote blockquote {

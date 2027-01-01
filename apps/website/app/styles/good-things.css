@@ -16,7 +16,7 @@
   min-width: 2.75rem;
   flex: 0 0 auto;
   padding: 0.25rem 0.5rem;
-  border: 1px solid var(--site-rule);
+  border: 1px solid var(--site-control-border);
   border-radius: var(--site-radius-subtle);
   background: transparent;
   color: var(--site-ink);
@@ -73,7 +73,7 @@
   align-items: center;
   gap: 0.3rem;
   min-height: 2.75rem;
-  border: 1px solid var(--site-rule);
+  border: 1px solid var(--site-control-border);
   border-radius: var(--site-radius-subtle);
   padding-inline: 0.65rem;
   background: var(--site-surface);
@@ -117,7 +117,7 @@
   padding: 2px;
   gap: 2px;
   background: var(--site-surface);
-  border: 1px solid var(--site-rule);
+  border: 1px solid var(--site-control-border);
   border-radius: var(--site-radius-subtle);
 }
 
@@ -148,7 +148,7 @@
 }
 
 .things-view-toggle .filter-chip:hover:not([aria-pressed='true']) {
-  box-shadow: inset 0 0 0 1px var(--site-rule);
+  box-shadow: inset 0 0 0 1px var(--site-control-border);
 }
 
 .things-status {
