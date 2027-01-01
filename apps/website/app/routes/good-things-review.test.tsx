@@ -28,7 +28,7 @@ it('shows a compact table with canonical category filters and local horizontal s
     expect(within(table).getAllByRole('row')).toHaveLength(count + 1);
   }
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(391);
-  await userEvent.click(screen.getByRole('button', { name: 'Edit', exact: true }));
+  await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(391);
   await page.viewport(1280, 900);
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(1281);
@@ -59,7 +59,7 @@ it('coalesces edits from both modes, persists them, and omits reverted values', 
   await screen.findByText('Prior draft');
   await userEvent.click(within(row).getByRole('button', { name: 'Edit — ' + name }));
   await userEvent.fill(within(row).getByRole('textbox', { name: 'Description — ' + name }), 'Changed inline');
-  await userEvent.click(screen.getByRole('button', { name: 'Edit', exact: true }));
+  await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
   expect(screen.getAllByRole('textbox', { name: /^Description —/ })).toHaveLength(things.length);
   await userEvent.fill(within(row).getByRole('textbox', { name: 'Link — ' + name }), 'https://example.com/new');
   await userEvent.fill(within(row).getByRole('textbox', { name: 'Name — ' + name }), 'Temporary name');
