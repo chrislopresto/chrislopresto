@@ -100,8 +100,8 @@ it.each(['{', 'null', '[]', '{"broken":null}'])('preserves unreadable stored dra
   await userEvent.click(within(row).getByRole('button', { name: 'Edit — ' + name }));
   await userEvent.fill(within(row).getByRole('textbox', { name: 'Description — ' + name }), 'New draft');
   await userEvent.click(screen.getByRole('button', { name: 'Show draft' }));
-  expect((screen.getByRole('textbox', { name: 'Copyable update instructions' }) as HTMLTextAreaElement).value).toContain(
-    'New draft',
-  );
+  const instructions = (screen.getByRole('textbox', { name: 'Copyable update instructions' }) as HTMLTextAreaElement)
+    .value;
+  expect(instructions).toContain('New draft');
   expect(localStorage.getItem(storageKey)).toBe(saved);
 });
