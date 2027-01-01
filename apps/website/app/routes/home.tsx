@@ -278,7 +278,7 @@ export default function Index() {
 
         <aside className="home-bio-footnotes" aria-label="Bio footnotes">
           <hr />
-          {/* Retain list semantics in Safari despite the print-style marker treatment. */}
+          {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops list semantics without native markers. */}
           <ol role="list">
             <BioFootnote number={1}>Carnegie Hall</BioFootnote>
             <BioFootnote number={2}>The Ground Floor</BioFootnote>
