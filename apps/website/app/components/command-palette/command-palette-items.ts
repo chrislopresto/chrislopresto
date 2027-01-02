@@ -21,7 +21,6 @@ export type SocialItem = {
   url: string;
   icon: typeof RiTwitterXFill;
   handle: string;
-  category: 'work' | 'conversation';
 };
 
 export const pages: PageItem[] = [
@@ -132,27 +131,23 @@ export const socials: SocialItem[] = [
     url: 'https://twitter.com/chrislopresto',
     icon: RiTwitterXFill,
     handle: '@chrislopresto',
-    category: 'conversation',
   },
   {
     label: 'GitHub',
     url: 'https://github.com/chrislopresto',
     icon: RiGithubFill,
     handle: '@chrislopresto',
-    category: 'work',
   },
   {
     label: 'LinkedIn',
     url: 'https://www.linkedin.com/in/chrislopresto',
     icon: RiLinkedinBoxFill,
     handle: 'chrislopresto',
-    category: 'work',
   },
   {
     label: 'Bluesky',
     url: 'https://bsky.app/profile/chrislopresto.bsky.social',
     icon: RiBlueskyFill,
     handle: '@chrislopresto.bsky.social',
-    category: 'conversation',
   },
 ];

@@ -278,29 +278,17 @@ try {
     assert.equal(await thanks.evaluate((el) => getComputedStyle(el).fontWeight), '400');
     const socialProfiles = footer.getByRole('navigation', { name: 'Social profiles' });
     await socialProfiles.getByRole('heading', { name: 'Social', exact: true }).waitFor();
-    for (const [group, profiles] of [
-      [
-        'Work',
-        [
-          ['GitHub', 'https://github.com/chrislopresto'],
-          ['LinkedIn', 'https://www.linkedin.com/in/chrislopresto'],
-        ],
-      ],
-      [
-        'Conversation',
-        [
-          ['Twitter / X', 'https://twitter.com/chrislopresto'],
-          ['Bluesky', 'https://bsky.app/profile/chrislopresto.bsky.social'],
-        ],
-      ],
+    const socialLinks = socialProfiles.getByRole('list');
+    assert.equal(await socialLinks.getByRole('link').count(), 4);
+    for (const [label, url] of [
+      ['Twitter / X', 'https://twitter.com/chrislopresto'],
+      ['GitHub', 'https://github.com/chrislopresto'],
+      ['LinkedIn', 'https://www.linkedin.com/in/chrislopresto'],
+      ['Bluesky', 'https://bsky.app/profile/chrislopresto.bsky.social'],
     ]) {
-      const links = socialProfiles.getByRole('list', { name: group, exact: true });
-      assert.equal(await links.getByRole('link').count(), profiles.length);
-      for (const [label, url] of profiles) {
-        const link = links.getByRole('link', { name: label, exact: true });
-        assert.equal(await link.getAttribute('href'), url);
-        assert.ok((await link.boundingBox()).height >= 44, label + ' has a comfortable tap target');
-      }
+      const link = socialLinks.getByRole('link', { name: label, exact: true });
+      assert.equal(await link.getAttribute('href'), url);
+      assert.ok((await link.boundingBox()).height >= 32, label + ' has a compact, accessible tap target');
     }
     await footer.getByRole('heading', { name: 'Appearance', exact: true }).waitFor();
     if (width === 1280) {

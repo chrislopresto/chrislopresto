@@ -32,11 +32,6 @@ export const meta: MetaFunction = () => {
   ];
 };
 
-const socialGroups = [
-  { id: 'work', label: 'Work' },
-  { id: 'conversation', label: 'Conversation' },
-] as const;
-
 function Footer() {
   return (
     <footer className="site-bottom">
@@ -47,25 +42,16 @@ function Footer() {
         </div>
         <nav aria-label="Social profiles" className="footer-socials">
           <h2>Social</h2>
-          <div className="footer-social-groups">
-            {socialGroups.map((group) => (
-              <div key={group.id} className="footer-social-group">
-                <h3>{group.label}</h3>
-                <ul aria-label={group.label}>
-                  {socials
-                    .filter(({ category }) => category === group.id)
-                    .map(({ icon: Icon, label, url, handle }) => (
-                      <li key={url}>
-                        <a href={url} title={`${label}: ${handle}`}>
-                          <Icon size={18} aria-hidden="true" />
-                          <span>{label}</span>
-                        </a>
-                      </li>
-                    ))}
-                </ul>
-              </div>
+          <ul className="footer-social-links">
+            {socials.map(({ icon: Icon, label, url, handle }) => (
+              <li key={url}>
+                <a href={url} title={`${label}: ${handle}`}>
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{label}</span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </nav>
         <AppearanceDisclosure />
       </div>
