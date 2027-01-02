@@ -14,67 +14,108 @@ const photo = '/tap-to-play/room.png';
 const width = 2172;
 const height = 724;
 
-// Measured in original panorama pixels. The paths follow the equipment silhouettes.
-const parts = [
+type EquipmentRegion = {
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  cropWidth: number;
+  cropHeight: number;
+  path: string;
+};
+
+type EquipmentPart = {
+  name: string;
+  title: string;
+  regions: EquipmentRegion[];
+  detail: string;
+};
+
+// Measured in original panorama pixels. A part can have multiple physical regions.
+const parts: EquipmentPart[] = [
   {
     name: 'NFC reader',
     title: 'NFC reader',
-    x: 1903,
-    y: 608,
-    w: 40,
-    h: 24,
-    span: 180,
-    path: 'M1885 598 Q1886 596 1891 596 L1917 596 Q1921 596 1922 600 L1924 615 Q1924 620 1918 620 H1888 Q1883 620 1884 615 Z',
+    regions: [
+      {
+        label: 'NFC reader',
+        x: 1903,
+        y: 608,
+        w: 40,
+        h: 24,
+        cropWidth: 180,
+        cropHeight: 90,
+        path: 'M1885 598 Q1886 596 1891 596 L1917 596 Q1921 596 1922 600 L1924 615 Q1924 620 1918 620 H1888 Q1883 620 1884 615 Z',
+      },
+    ],
     detail:
       'The ACS ACR1552U USB reader detects the unique ID of each card. The card contains no audio: its ID tells the Raspberry Pi which album or song to play.',
   },
   {
     name: 'Raspberry Pi',
     title: 'Raspberry Pi 5',
-    x: 2037,
-    y: 264,
-    w: 51,
-    h: 24,
-    span: 180,
-    path: 'M2013 259 L2027 253 L2058 253 Q2062 253 2063 257 V270 Q2063 274 2058 274 H2014 Z',
+    regions: [
+      {
+        label: 'Raspberry Pi',
+        x: 2037,
+        y: 264,
+        w: 51,
+        h: 24,
+        cropWidth: 180,
+        cropHeight: 90,
+        path: 'M2013 259 L2027 253 L2058 253 Q2062 253 2063 257 V270 Q2063 274 2058 274 H2014 Z',
+      },
+    ],
     detail:
       'The little black computer runs the NFC card service and Music Assistant. When a card is tapped, it looks up the saved selection and requests playback over the home network.',
   },
   {
     name: 'WiiM Amp',
     title: 'WiiM Amp',
-    x: 663,
-    y: 590,
-    w: 111,
-    h: 60,
-    span: 216,
-    path: 'M610 567 L630 557 L687 560 L716 582 Q719 585 718 592 L717 610 Q717 616 710 617 L633 620 Q626 620 621 615 L608 602 L608 572 Q608 568 610 567 Z',
+    regions: [
+      {
+        label: 'WiiM Amp',
+        x: 663,
+        y: 595,
+        w: 110,
+        h: 50,
+        cropWidth: 216,
+        cropHeight: 108,
+        // The metallic plate above the dark top edge is the lamp base, not the amp.
+        path: 'M609 569 L626 582 Q631 586 638 586 L709 583 Q715 582 717 581 L718 588 L717 607 Q717 614 710 616 L634 619 Q627 619 622 615 L608 602 L608 573 Z',
+      },
+    ],
     detail:
       'A network streamer and amplifier in a single box. Music Assistant controls it over Wi-Fi, and ordinary speaker wire connects it to the two passive speakers.',
   },
   {
-    name: 'Left speaker',
-    title: 'Left Mirage speaker',
-    x: 103,
-    y: 244,
-    w: 82,
-    h: 92,
-    span: 210,
-    path: 'M104 198 C126 198 143 218 144 242 C145 264 135 283 121 289 L77 290 Q62 280 62 251 C61 222 77 198 104 198 Z',
+    name: 'Speakers',
+    title: 'Mirage speakers',
+    regions: [
+      {
+        label: 'Left speaker',
+        x: 103,
+        y: 244,
+        w: 82,
+        h: 92,
+        cropWidth: 150,
+        cropHeight: 150,
+        path: 'M104 198 C126 198 143 218 144 242 C145 264 135 283 121 289 L77 290 Q62 280 62 251 C61 222 77 198 104 198 Z',
+      },
+      {
+        label: 'Right speaker',
+        x: 1170,
+        y: 255,
+        w: 79,
+        h: 86,
+        cropWidth: 150,
+        cropHeight: 150,
+        path: 'M1170 212 C1192 212 1207 230 1209 254 C1210 275 1200 293 1185 297 H1153 Q1131 291 1130 258 C1130 232 1145 212 1170 212 Z',
+      },
+    ],
     detail:
-      'One of a pair of passive Mirage speakers from my dad. The WiiM Amp drives the left channel directly through speaker cable; the speaker needs no separate power or network connection.',
-  },
-  {
-    name: 'Right speaker',
-    title: 'Right Mirage speaker',
-    x: 1170,
-    y: 255,
-    w: 79,
-    h: 86,
-    span: 210,
-    path: 'M1170 212 C1192 212 1207 230 1209 254 C1210 275 1200 293 1185 297 H1153 Q1131 291 1130 258 C1130 232 1145 212 1170 212 Z',
-    detail:
-      'The matching right-channel speaker sits on the second bookcase. Spacing the pair across the room gives the music a proper stereo image.',
+      'A pair of passive Mirage speakers from my dad. The WiiM Amp drives the left and right channels directly through speaker cables, and spacing the speakers across the room creates a stereo image.',
   },
 ];
 
@@ -116,10 +157,32 @@ function Cards() {
   );
 }
 
-// The close-up is twice as wide as it is high. CSS background-position
-// percentages refer to the leftover space, not the original image coordinates.
-function cropPosition(center: number, total: number, span: number) {
-  return Math.max(0, Math.min(100, ((center - span / 2) / (total - span)) * 100));
+// The detail view uses the same original-pixel paths as the panorama, so the
+// color cutout and outline stay locked to the subject at any crop or viewport.
+function cropOrigin(center: number, total: number, span: number) {
+  return Math.max(0, Math.min(total - span, center - span / 2));
+}
+
+function EquipmentCloseup({ region }: { region: EquipmentRegion }) {
+  const clipId = useId();
+  const { label, x, y, cropWidth, cropHeight, path } = region;
+  const viewBox = `${cropOrigin(x, width, cropWidth)} ${cropOrigin(y, height, cropHeight)} ${cropWidth} ${cropHeight}`;
+
+  return (
+    <svg className="stereo-closeup" viewBox={viewBox} role="img" aria-label={`Close-up of ${label}`}>
+      <defs>
+        <clipPath id={clipId}>
+          <path d={path} />
+        </clipPath>
+      </defs>
+      <image className="stereo-closeup-background" href={photo} width={width} height={height} />
+      <image href={photo} width={width} height={height} clipPath={`url(#${clipId})`} />
+      <g className="stereo-closeup-outline">
+        <path className="stereo-outline-keyline" d={path} vectorEffect="non-scaling-stroke" />
+        <path className="stereo-outline-color" d={path} vectorEffect="non-scaling-stroke" />
+      </g>
+    </svg>
+  );
 }
 
 function Equipment() {
@@ -157,41 +220,43 @@ function Equipment() {
             <svg className="stereo-equipment-overlay" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
               <defs>
                 <clipPath id={clipId}>
-                  {parts.map(({ name, path }) => (
-                    <path key={name} d={path} />
-                  ))}
+                  {parts.flatMap(({ regions }) => regions.map(({ label, path }) => <path key={label} d={path} />))}
                 </clipPath>
               </defs>
               <image href={photo} width={width} height={height} clipPath={`url(#${clipId})`} />
-              {parts.map(({ name, path }, index) => (
-                <g key={name} className="stereo-outline" data-selected={selected === index}>
-                  <path className="stereo-outline-keyline" d={path} vectorEffect="non-scaling-stroke" />
-                  <path className="stereo-outline-color" d={path} vectorEffect="non-scaling-stroke" />
-                </g>
-              ))}
+              {parts.flatMap(({ regions }, index) =>
+                regions.map(({ label, path }) => (
+                  <g key={label} className="stereo-outline" data-selected={selected === index}>
+                    <path className="stereo-outline-keyline" d={path} vectorEffect="non-scaling-stroke" />
+                    <path className="stereo-outline-color" d={path} vectorEffect="non-scaling-stroke" />
+                  </g>
+                )),
+              )}
             </svg>
-            {parts.map(({ name, x, y, w, h }, index) => (
-              <Button
-                key={name}
-                variant="bare"
-                className="stereo-pin"
-                aria-label={name}
-                aria-pressed={selected === index}
-                aria-controls={detailsId}
-                tabIndex={-1}
-                onClick={() => select(index)}
-                style={{
-                  left: `${(100 * x) / width}%`,
-                  top: `${(100 * (y - h / 2)) / height}%`,
-                  width: `${(100 * w) / width}%`,
-                  height: `${(100 * h) / height}%`,
-                }}
-              >
-                <span className="stereo-number" aria-hidden="true">
-                  {index + 1}
-                </span>
-              </Button>
-            ))}
+            {parts.flatMap(({ name, regions }, index) =>
+              regions.map(({ label, x, y, w, h }) => (
+                <Button
+                  key={label}
+                  variant="bare"
+                  className="stereo-pin"
+                  aria-label={regions.length > 1 ? `${name}: ${label}` : name}
+                  aria-pressed={selected === index}
+                  aria-controls={detailsId}
+                  tabIndex={-1}
+                  onClick={() => select(index)}
+                  style={{
+                    left: `${(100 * x) / width}%`,
+                    top: `${(100 * (y - h / 2)) / height}%`,
+                    width: `${(100 * w) / width}%`,
+                    height: `${(100 * h) / height}%`,
+                  }}
+                >
+                  <span className="stereo-number" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                </Button>
+              )),
+            )}
           </>
         )}
       </div>
@@ -213,16 +278,11 @@ function Equipment() {
             <Card>
               <Card.Body>
                 <div className="stereo-detail">
-                  <div
-                    className="stereo-closeup"
-                    role="img"
-                    aria-label={`Close-up of ${part.name}`}
-                    style={{
-                      backgroundImage: `url(${photo})`,
-                      backgroundSize: `${(100 * width) / part.span}% auto`,
-                      backgroundPosition: `${cropPosition(part.x, width, part.span)}% ${cropPosition(part.y, height, part.span / 2)}%`,
-                    }}
-                  />
+                  <div className="stereo-detail-photos" data-pair={part.regions.length > 1}>
+                    {part.regions.map((region) => (
+                      <EquipmentCloseup key={region.label} region={region} />
+                    ))}
+                  </div>
                   <div className="stereo-detail-copy">
                     <Heading as="h2" variant="heading">
                       {part.title}

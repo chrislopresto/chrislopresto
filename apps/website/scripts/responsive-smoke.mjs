@@ -1247,6 +1247,21 @@ try {
     await page.getByRole('heading', { name: 'WiiM Amp', exact: true }).waitFor();
     assert.equal(await ampControl.getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 1);
+    assert.equal(await page.locator('.stereo-closeup-background').count(), 1);
+    assert.equal(await page.locator('.stereo-key button').count(), 4);
+    if (output && (width === 390 || width === 1280)) {
+      await page.locator('.stereo-detail').screenshot({ path: `${output}/equipment-amp-${width}.png` });
+    }
+    const speakerControl = page.locator('.stereo-key button').filter({ hasText: 'Speakers' });
+    await speakerControl.click();
+    await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
+    assert.equal(await speakerControl.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 2);
+    assert.equal(await page.locator('.stereo-pin[aria-pressed="true"]').count(), 2);
+    assert.equal(await page.locator('.stereo-closeup-background').count(), 2);
+    if (output && (width === 390 || width === 1280)) {
+      await page.locator('.stereo-detail').screenshot({ path: `${output}/equipment-speakers-${width}.png` });
+    }
     await page.getByRole('button', { name: 'Hide equipment' }).click();
     assert.equal(await page.locator('.stereo-card-photos img').count(), 3);
     const flow = page.locator('.stereo-diagrams');
