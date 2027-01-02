@@ -125,20 +125,34 @@
   stroke-width: 3px;
 }
 
+/* Keep the positioning origin separate: the actual trigger is the name tag,
+   so Base UI tracks its visible bounds rather than the subject underneath. */
+.stereo-pin-position {
+  position: absolute;
+  z-index: var(--site-layer-local);
+}
+
 .stereo-pin {
   position: absolute;
-  transform: translateX(-50%);
-  min-width: 44px;
-  min-height: 44px;
-  z-index: var(--site-layer-local);
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  min-height: 24px;
+  transform: translate(-50%, calc(-100% - 3px));
+}
+
+.stereo-pin[data-pin-align='start'] {
+  transform: translate(0, calc(-100% - 3px));
+}
+
+.stereo-pin[data-pin-align='end'] {
+  transform: translate(-100%, calc(-100% - 3px));
 }
 
 /* Title tags retain full color until an item is selected. */
 .stereo-marker {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translate(-50%, calc(-100% - 3px));
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -151,19 +165,14 @@
   box-shadow: 1px 1px 0 var(--site-ink);
 }
 
-.stereo-pin[data-pin-align='start'] .stereo-marker {
-  transform: translate(0, calc(-100% - 3px));
-}
-
 .stereo-pin[data-pin-align='end'] .stereo-marker {
   flex-direction: row-reverse;
-  transform: translate(-100%, calc(-100% - 3px));
 }
 
 /* Separate the nearby speaker and Pi name tags on narrow panoramas. */
 @media (max-width: 37.5rem) {
-  .stereo-pin[aria-label='Raspberry Pi'] .stereo-marker {
-    top: 1.25rem;
+  .stereo-pin[aria-label='Raspberry Pi'] {
+    inset-block-start: 1.25rem;
   }
 }
 
@@ -176,11 +185,6 @@
 .stereo-pin:is(:hover, :focus-visible, [aria-pressed='true']) .stereo-marker {
   background: var(--site-accent);
   color: var(--site-accent-ink);
-}
-
-.stereo-pin:focus-visible .stereo-marker {
-  outline: 2px solid var(--site-link);
-  outline-offset: 3px;
 }
 
 /* Registration-inspired colors identify equipment across palettes and modes. */

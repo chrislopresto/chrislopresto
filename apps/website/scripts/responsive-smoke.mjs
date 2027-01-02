@@ -1244,6 +1244,36 @@ try {
     const photoStage = page.locator('.stereo-stage');
     const tour = page.locator('.stereo-tour');
     const marker = (name) => photoStage.getByRole('button', { name, exact: true }).locator('.stereo-marker');
+    const assertAnchored = (name) =>
+      page.waitForFunction((name) => {
+        const anchor = [...document.querySelectorAll('.stereo-pin')].find(
+          (pin) => pin.getAttribute('aria-label') === name,
+        );
+        const panel = document.querySelector('.stereo-detail-positioner[data-open]');
+        if (!anchor || !panel) return false;
+        const a = anchor.getBoundingClientRect();
+        const p = panel.getBoundingClientRect();
+        const side = panel.getAttribute('data-side');
+        const horizontal = side === 'left' || side === 'right';
+        const gap = {
+          right: p.left - a.right,
+          left: a.left - p.right,
+          top: a.top - p.bottom,
+          bottom: p.top - a.bottom,
+        }[side];
+        const overlap = horizontal
+          ? Math.min(a.bottom, p.bottom) - Math.max(a.top, p.top)
+          : Math.min(a.right, p.right) - Math.max(a.left, p.left);
+        return (
+          Math.abs(gap - 8) < 3 &&
+          overlap > 0 &&
+          p.width >= Math.min(336, innerWidth - 24) - 2 &&
+          p.left >= -1 &&
+          p.right <= innerWidth + 1 &&
+          p.top >= -1 &&
+          p.bottom <= innerHeight + 1
+        );
+      }, name);
     const fullColor = () =>
       page.waitForFunction(() => {
         const image = document.querySelector('.stereo-panorama');
@@ -1289,6 +1319,11 @@ try {
     assert.deepEqual(tabIndexes, [0, 0, 0, 0, 0], 'On-image equipment controls are keyboard accessible');
     await page.mouse.move(0, 0);
     if (output && (width === 390 || width === 1280)) {
+      await page.waitForFunction(
+        () =>
+          !CSS.supports('selector(:active-view-transition)') ||
+          !document.documentElement.matches(':active-view-transition'),
+      );
       await tour.screenshot({ path: `${output}/equipment-preview-${width}.png` });
     }
     const cardsTop = () =>
@@ -1307,6 +1342,7 @@ try {
 
     await marker('NFC reader').click();
     await page.getByRole('heading', { name: 'NFC reader', exact: true }).waitFor();
+    await assertAnchored('NFC reader');
     assert.equal(await photoStage.getAttribute('data-equipment-focused'), 'true');
     assert.equal(await photoStage.locator('.stereo-equipment-overlay clipPath path').count(), 1);
     assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
@@ -1316,6 +1352,7 @@ try {
 
     await marker('Raspberry Pi').click();
     await page.getByRole('heading', { name: 'Raspberry Pi 5', exact: true }).waitFor();
+    await assertAnchored('Raspberry Pi');
     await page.getByRole('button', { name: 'Close equipment details' }).click();
     await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
     await fullColor();
@@ -1323,6 +1360,7 @@ try {
     const ampControl = photoStage.getByRole('button', { name: 'WiiM Amp', exact: true });
     await ampControl.press('Enter');
     await page.getByRole('heading', { name: 'WiiM Amp', exact: true }).waitFor();
+    await assertAnchored('WiiM Amp');
     assert.equal(await ampControl.getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 1);
     assert.equal(await page.locator('.stereo-closeup-background').count(), 1);
@@ -1350,20 +1388,13 @@ try {
     await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
     await fullColor();
 
-    const placement = () =>
-      page.locator('.stereo-detail-positioner').evaluate((element) => {
-        const anchor = document.querySelector('.stereo-toolbar');
-        const a = anchor.getBoundingClientRect();
-        const p = element.getBoundingClientRect();
-        return { x: p.x - a.x, y: p.y - a.y, side: element.getAttribute('data-side') };
-      });
     await marker('Speakers: Left speaker').click();
     await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
     assert.equal(await page.locator('.stereo-pin[aria-pressed="true"]').count(), 2);
     assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 2);
     assert.equal(await photoStage.locator('.stereo-equipment-overlay clipPath path').count(), 2);
     assert.equal(await page.locator('.stereo-closeup-background').count(), 2);
-    const leftPlacement = await placement();
+    await assertAnchored('Speakers: Left speaker');
     assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
     if (output && (width === 390 || width === 1280)) {
       await page.locator('.stereo-detail-popup').screenshot({ path: `${output}/equipment-speakers-${width}.png` });
@@ -1373,10 +1404,20 @@ try {
     await fullColor();
     await marker('Speakers: Right speaker').click();
     await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
-    const rightPlacement = await placement();
-    assert.equal(rightPlacement.side, leftPlacement.side);
-    assert.ok(Math.abs(rightPlacement.x - leftPlacement.x) < 2);
-    assert.ok(Math.abs(rightPlacement.y - leftPlacement.y) < 2);
+    await assertAnchored('Speakers: Right speaker');
+    if (width === 390) {
+      // Keep the same popup open through desktop, narrow phone, and original viewport.
+      for (const viewport of [
+        { width: 1280, height: 900 },
+        { width: 320, height: 844 },
+        { width: 390, height: 844 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await assertAnchored('Speakers: Right speaker');
+        assert.equal(await photoStage.locator('.stereo-pin[aria-pressed="true"]').count(), 2);
+        assert.ok(await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).isVisible());
+      }
+    }
     await page.getByRole('button', { name: 'Close equipment details' }).click();
     await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
     await fullColor();

@@ -204,7 +204,6 @@ function EquipmentCircle({ index }: { index: number }) {
 
 function Equipment() {
   const [visible, setVisible] = useState(true);
-  const toolbarRef = useRef<HTMLElement>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const actionsRef = useRef<Popover.Root.Actions>(null);
   const clipId = useId();
@@ -259,31 +258,33 @@ function Equipment() {
               )}
               {visible &&
                 parts.flatMap(({ name, regions }, index) =>
-                  regions.map(({ label, x, y, w, h }) => (
-                    <Popover.Trigger
+                  regions.map(({ label, x, y, h }) => (
+                    <div
                       key={label}
-                      payload={index}
-                      render={<Button variant="bare" />}
-                      className="stereo-pin"
-                      aria-label={regions.length > 1 ? `${name}: ${label}` : name}
-                      aria-pressed={selected === index}
-                      data-pin-align={x / width < 0.16 ? 'start' : x / width > 0.8 ? 'end' : 'center'}
+                      className="stereo-pin-position"
                       style={{
                         left: `${(100 * x) / width}%`,
                         top: `${(100 * (y - h / 2)) / height}%`,
-                        width: `${(100 * w) / width}%`,
-                        height: `${(100 * h) / height}%`,
                       }}
                     >
-                      <span className="stereo-marker stereo-tag" aria-hidden="true">
-                        <EquipmentCircle index={index} />
-                        <span className="stereo-marker-label">{name}</span>
-                      </span>
-                    </Popover.Trigger>
+                      <Popover.Trigger
+                        payload={index}
+                        render={<Button variant="bare" />}
+                        className="stereo-pin"
+                        aria-label={regions.length > 1 ? `${name}: ${label}` : name}
+                        aria-pressed={selected === index}
+                        data-pin-align={x / width < 0.16 ? 'start' : x / width > 0.8 ? 'end' : 'center'}
+                      >
+                        <span className="stereo-marker stereo-tag" aria-hidden="true">
+                          <EquipmentCircle index={index} />
+                          <span className="stereo-marker-label">{name}</span>
+                        </span>
+                      </Popover.Trigger>
+                    </div>
                   )),
                 )}
             </div>
-            <figcaption ref={toolbarRef} className="stereo-toolbar">
+            <figcaption className="stereo-toolbar">
               <Button
                 variant="bare"
                 className="stereo-highlight-toggle"
@@ -299,11 +300,11 @@ function Equipment() {
             <Popover.Portal>
               <Popover.Positioner
                 className="stereo-detail-positioner"
-                anchor={toolbarRef}
                 align="center"
-                side="bottom"
+                side="right"
                 sideOffset={8}
                 collisionPadding={12}
+                collisionAvoidance={{ side: 'flip', align: 'shift', fallbackAxisSide: 'end' }}
                 positionMethod="fixed"
               >
                 <Popover.Popup className="stereo-detail-popup">
