@@ -7,6 +7,7 @@ import { Link } from '../../components/link/link';
 import { Page } from '../../components/page/page';
 import stereoDiagram from '../../images/tap-to-play/stereo.svg?raw';
 import tapDiagram from '../../images/tap-to-play/tap.svg?raw';
+import tapExplodedDiagram from '../../images/tap-to-play/tap-exploded.svg?raw';
 import stereoMobileDiagram from '../../images/tap-to-play/stereo-mobile.svg?raw';
 import tapMobileDiagram from '../../images/tap-to-play/tap-mobile.svg?raw';
 import '../../styles/tap-to-play.css';
@@ -250,10 +251,11 @@ function FlowDiagrams() {
         <div className="stereo-diagram-wide" dangerouslySetInnerHTML={{ __html: stereoDiagram }} />
         <div className="stereo-diagram-narrow" dangerouslySetInnerHTML={{ __html: stereoMobileDiagram }} />
       </figure>
-      <svg className="stereo-diagram-connector" viewBox="0 0 1560 761" aria-hidden="true">
-        <path d="M720 106 L820 216 M720 288 L820 627" />
+      <svg className="stereo-diagram-connector" viewBox="0 0 1560 554" aria-hidden="true">
+        <path d="M720 106 L820 106 M720 288 L820 517" />
       </svg>
       <figure className="stereo-flow stereo-flow-software">
+        <div className="stereo-diagram-exploded" dangerouslySetInnerHTML={{ __html: tapExplodedDiagram }} />
         <div className="stereo-diagram-wide" dangerouslySetInnerHTML={{ __html: tapDiagram }} />
         <div className="stereo-diagram-narrow" dangerouslySetInnerHTML={{ __html: tapMobileDiagram }} />
       </figure>

@@ -1250,6 +1250,11 @@ try {
     await page.getByRole('button', { name: 'Hide equipment' }).click();
     assert.equal(await page.locator('.stereo-card-photos img').count(), 3);
     assert.equal(await page.locator('.stereo-diagrams svg[role="img"]:visible').count(), 2);
+    const softwareDiagram = page.locator('.stereo-flow-software svg[role="img"]:visible');
+    assert.equal(await softwareDiagram.getByText('Inside the Raspberry Pi', { exact: true }).count(), 1);
+    for (const device of ['NFC reader', 'WiiM Amp']) {
+      assert.equal(await softwareDiagram.getByText(device, { exact: true }).count(), width >= 1024 ? 0 : 1);
+    }
     assert.equal(
       await page
         .locator('.stereo-diagrams svg[role="img"]:visible')
