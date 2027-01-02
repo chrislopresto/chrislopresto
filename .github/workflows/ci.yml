@@ -94,7 +94,7 @@ jobs:
           # scripts, not a second copy of the raw art and application source.
           # The bundled Worker and static assets above are their exact runtime.
           git archive --format=tar.gz --output="$RUNNER_TEMP/worker-output/source.tar.gz" "$GITHUB_SHA" \
-            .node-version package.json pnpm-lock.yaml pnpm-workspace.yaml mise.toml \
+            .node-version package.json pnpm-lock.yaml pnpm-workspace.yaml mise.toml patches \
             apps/website/package.json apps/website/wrangler.toml apps/website/scripts \
             scripts/smoke-worker.sh scripts/setup-playwright-ci.sh
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/worker-output/commit"
