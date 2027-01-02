@@ -326,6 +326,7 @@
 }
 
 .stereo-diagrams {
+  --signal-cycle: 8s;
   container-type: inline-size;
   margin: var(--site-spacing-xl) auto;
 }
@@ -410,6 +411,7 @@
   height: var(--flow-step);
   flex: 0 0 var(--flow-step);
   overflow: visible;
+  color: var(--site-ink);
 }
 
 .flow-node-speakers .flow-icon {
@@ -464,7 +466,7 @@
    portion of each cycle, including both legs of the provider round trip. */
 .flow-arrow-line::before,
 .flow-branch-line::before {
-  animation: flow-signal-vertical 8s linear var(--signal-delay, 0s) infinite both;
+  animation: flow-signal-vertical var(--signal-cycle) linear var(--signal-delay, 0s) infinite both;
   animation-play-state: paused;
 }
 
@@ -717,6 +719,7 @@
 
 .flow-provider-logo {
   display: block;
+  color: var(--site-accent);
   flex: 0 0 auto;
   width: 1.75rem;
   height: 1.75rem;
@@ -956,5 +959,69 @@
 
   .stereo-outline[data-selected='true'] .stereo-outline-color {
     stroke-width: 2px;
+  }
+}
+
+/* The draft comparisons share a synchronized timeline; the default remains dot-only. */
+.flow-icon,
+.flow-provider-logo {
+  stroke-width: 0;
+}
+
+.flow-motion-label {
+  max-width: 34rem;
+  margin: 0 auto var(--site-spacing-xs);
+  font-size: var(--site-type-small);
+  color: var(--site-muted);
+}
+
+@container (min-width: 54rem) {
+  .flow-motion-label {
+    max-width: none;
+  }
+}
+
+[data-signal-variant]:not([data-signal-variant='off']) .flow-arrow-line::before,
+[data-signal-variant]:not([data-signal-variant='off']) .flow-branch-line::before {
+  width: var(--signal-dot-size);
+  height: var(--signal-dot-size);
+  animation-delay: 0s;
+  animation-name: var(--flow-travel-y);
+}
+
+[data-signal-variant]:not([data-signal-variant='off']) .flow-branch-line::before {
+  animation-name: var(--flow-travel-x);
+}
+
+@container (min-width: 54rem) {
+  [data-signal-variant]:not([data-signal-variant='off']) .flow-layout > .flow-arrow .flow-arrow-line::before {
+    animation-name: var(--flow-travel-x);
+  }
+
+  [data-signal-variant]:not([data-signal-variant='off']) .flow-layout > .flow-arrow-network .flow-arrow-line::before {
+    animation-name: var(--flow-travel-y);
+  }
+}
+
+[data-signal-variant]:not([data-signal-variant='off']) :is(.flow-icon, .flow-provider-logo) {
+  color: var(--site-ink);
+  animation-duration: var(--signal-cycle);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-play-state: paused;
+}
+
+[data-signal-variant]:not([data-signal-variant='off'])[data-signal-active='true'] :is(.flow-icon, .flow-provider-logo) {
+  animation-play-state: running;
+}
+
+:root[data-motion='reduced'] [data-signal-variant] :is(.flow-icon, .flow-provider-logo) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) [data-signal-variant] :is(.flow-icon, .flow-provider-logo) {
+    animation: none !important;
   }
 }

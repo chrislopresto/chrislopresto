@@ -1362,6 +1362,81 @@ try {
       if (output) await flow.screenshot({ path: `${output}/tap-flow-${width}.png`, animations: 'disabled' });
     }
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
+    if (width === 390 || width === 1280) {
+      for (const variant of ['cadence', 'bold', 'handoff', 'afterglow', 'finale']) {
+        await page.goto(base + `/thoughts/tap-to-play?animation=${variant}#tap-flow-heading`);
+        const comparison = page.locator('.stereo-diagrams');
+        await comparison.waitFor();
+        assert.equal(await comparison.getAttribute('data-signal-variant'), variant);
+        const signalToggle = comparison.locator('.flow-signal-toggle');
+        if (!(await signalToggle.isVisible())) continue;
+        await signalToggle.click();
+        const frame = (node) =>
+          comparison.evaluate((diagram, nodeName) => {
+            const animations = diagram.getAnimations({ subtree: true });
+            const target = animations.find((animation) => animation.animationName.endsWith(`-art-${nodeName}`));
+            if (!target) throw new Error(`Missing synchronized animation for ${nodeName}`);
+            const frames = target.effect.getKeyframes();
+            // The second and third interior frames bracket the first fully lit hold.
+            const milliseconds =
+              (target.effect.getComputedTiming().duration * (frames[2].offset + frames[3].offset)) / 2;
+            for (const animation of animations) animation.currentTime = milliseconds;
+            const style = (selector) => getComputedStyle(diagram.querySelector(selector));
+            const probe = document.createElement('span');
+            probe.style.color = 'var(--site-accent)';
+            diagram.append(probe);
+            const accent = getComputedStyle(probe).color;
+            probe.remove();
+            return {
+              database: style('[data-flow-node="database"] .flow-icon').color === accent,
+              pi: style('[data-flow-node="pi"] .flow-icon').color === accent,
+              amp: style('[data-flow-node="amp"] .flow-icon').color === accent,
+              providers: style('.flow-provider-logo').color === accent,
+              speakers: style('[data-flow-node="speakers"] .flow-icon').color === accent,
+              speakerWeight: parseFloat(style('[data-flow-node="speakers"] .flow-icon').strokeWidth),
+              softwareBorder: style('.flow-software').borderLeftColor,
+              piBorder: style('[data-flow-node="pi"]').borderTopColor,
+              databaseOutline: style('[data-flow-node="database"]').outlineStyle,
+              duration: target.effect.getComputedTiming().duration,
+              hold: target.effect.getComputedTiming().duration * (frames[3].offset - frames[2].offset),
+            };
+          }, node);
+        const database = await frame('database');
+        assert.equal(database.database, true);
+        assert.equal(database.pi, true);
+        assert.equal(database.databaseOutline, 'none');
+        const providers = await frame('providers');
+        assert.equal(providers.providers, true);
+        assert.equal(providers.pi, true);
+        const amp = await frame('amp');
+        assert.equal(amp.amp, true);
+        assert.ok(amp.hold >= 700, 'Amplifier is visibly held rather than flashed');
+        const speakers = await frame('speakers');
+        assert.equal(speakers.speakers, true);
+        assert.equal(speakers.pi, false);
+        assert.ok(speakers.hold >= 1200, 'Speakers receive a deliberate final hold');
+        assert.equal(speakers.softwareBorder, database.softwareBorder, 'Software box does not animate');
+        assert.equal(speakers.piBorder, database.piBorder, 'Pi box does not animate');
+        assert.equal(speakers.speakerWeight > 0, variant !== 'cadence');
+        const travel = await comparison.evaluate((diagram) => {
+          const animations = diagram.getAnimations({ subtree: true });
+          const animation = animations.find((entry) => /-provider-request-x$/.test(entry.animationName));
+          const frames = animation.effect.getKeyframes();
+          const duration = animation.effect.getComputedTiming().duration;
+          const milliseconds = (duration * (frames[2].offset + frames[3].offset)) / 2;
+          for (const item of animations) item.currentTime = milliseconds;
+          const style = getComputedStyle(diagram.querySelector('.flow-provider-request'), '::before');
+          return { opacity: Number(style.opacity), duration: duration * (frames[4].offset - frames[1].offset) };
+        });
+        assert.equal(travel.opacity, 1);
+        assert.ok(travel.duration < 600, 'Travel is quicker than the destination hold');
+        if (output && (variant === 'bold' || variant === 'finale')) {
+          await frame('speakers');
+          await comparison.screenshot({ path: `${output}/tap-motion-${variant}-speakers-${width}.png` });
+        }
+        await assertNoOverflow(page, '/thoughts/tap-to-play', width);
+      }
+    }
     await page.goto(base + '/thoughts#talks');
     await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');
     await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret');
