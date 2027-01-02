@@ -1249,21 +1249,22 @@ try {
     assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 1);
     await page.getByRole('button', { name: 'Hide equipment' }).click();
     assert.equal(await page.locator('.stereo-card-photos img').count(), 3);
-    assert.equal(await page.locator('.stereo-diagrams svg[role="img"]:visible').count(), 2);
-    const softwareDiagram = page.locator('.stereo-flow-software svg[role="img"]:visible');
-    assert.equal(await softwareDiagram.getByText('Inside the Raspberry Pi', { exact: true }).count(), 1);
-    for (const device of ['NFC reader', 'WiiM Amp']) {
-      assert.equal(await softwareDiagram.getByText(device, { exact: true }).count(), width >= 1024 ? 0 : 1);
+    const flow = page.locator('.stereo-diagrams');
+    for (const node of ['card', 'reader', 'pi', 'service', 'database', 'music', 'amp', 'speakers']) {
+      assert.equal(await flow.locator(`[data-flow-node="${node}"]`).count(), 1);
+      assert.equal(await flow.locator(`[data-flow-node="${node}"]:visible`).count(), 1);
     }
-    assert.equal(
-      await page
-        .locator('.stereo-diagrams svg[role="img"]:visible')
-        .first()
-        .locator('rect')
-        .first()
-        .getAttribute('fill'),
-      'var(--site-background)',
-    );
+    assert.equal(await flow.getByRole('heading', { name: 'What happens on a tap' }).count(), 1);
+    const pi = await flow.locator('[data-flow-node="pi"]').boundingBox();
+    const software = await flow.locator('.flow-software').boundingBox();
+    const connectorVisible = await flow.locator('.flow-expansion-top').isVisible();
+    if (connectorVisible) {
+      assert.ok(software.x > pi.x + pi.width, 'Software expands to the right of the Pi');
+    } else {
+      assert.ok(software.y >= pi.y + pi.height - 1, 'Software is immediately below the Pi');
+      assert.ok(Math.abs(software.x - pi.x) < 1, 'Pi and software share an inline enclosure');
+    }
+    if (width === 390 || width === 1280) await screenshot(page, `tap-flow-${width}`, true);
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
     await page.goto(base + '/thoughts#talks');
     await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');

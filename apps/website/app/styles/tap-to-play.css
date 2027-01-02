@@ -206,74 +206,405 @@
 }
 
 .stereo-diagrams {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--site-spacing-lg);
-  max-width: 48rem;
+  container-type: inline-size;
   margin: var(--site-spacing-xl) auto;
 }
 
-.stereo-diagrams figure {
+.flow-symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.flow-layout {
+  --flow-step: 4.5rem;
+  --flow-gap: var(--site-spacing-xs);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: var(--site-spacing-md);
+  background: var(--site-background);
+  border: var(--site-border-fine) solid var(--site-control-border);
+  border-radius: var(--site-radius-subtle);
+}
+
+.flow-layout > h2 {
+  padding-block-end: var(--site-spacing-xs);
+  margin-block-end: var(--site-spacing-md);
+  border-block-end: 2px solid var(--site-wordmark-disc);
+  color: var(--site-ink);
+}
+
+.flow-node {
+  display: flex;
+  align-items: center;
   min-width: 0;
-  margin: 0;
+  gap: var(--site-spacing-sm);
+  color: var(--site-ink);
+  line-height: 1.25;
 }
 
-.stereo-diagrams svg {
+.flow-node strong,
+.flow-sidecar strong {
   display: block;
-  width: 100%;
-  height: auto;
-  font-family: inherit;
+  font-size: var(--site-type-body);
+  font-weight: 700;
 }
 
-.stereo-diagrams .stereo-diagram-connector,
-.stereo-diagram-narrow,
-.stereo-diagram-exploded {
+.flow-node small,
+.flow-arrow small {
+  display: block;
+  color: var(--site-muted);
+  font-size: var(--site-type-small);
+  line-height: 1.35;
+}
+
+.flow-icon {
+  display: block;
+  width: var(--flow-step);
+  height: var(--flow-step);
+  flex: 0 0 var(--flow-step);
+  overflow: visible;
+}
+
+.flow-node-speakers .flow-icon {
+  height: var(--flow-step);
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  gap: var(--site-spacing-xs);
+  min-width: 0;
+  margin-inline-start: calc(var(--flow-step) / 2);
+  min-height: 2rem;
+}
+
+.flow-arrow-line {
+  position: relative;
+  align-self: stretch;
+  flex: 0 0 0;
+  border-inline-start: 2px solid var(--site-wordmark-disc);
+  margin-block: 0 0.35rem;
+}
+
+.flow-arrow-line::after {
+  content: '';
+  position: absolute;
+  bottom: -0.35rem;
+  left: -0.3rem;
+  border: 0.25rem solid transparent;
+  border-block-start: 0.4rem solid var(--site-wordmark-disc);
+  border-block-end: 0;
+}
+
+.flow-arrow-tap .flow-arrow-line,
+.flow-arrow-network .flow-arrow-line {
+  border-style: dashed;
+}
+
+.flow-node-pi {
+  border: 2px solid var(--site-wordmark-disc);
+  border-radius: var(--site-radius-subtle) var(--site-radius-subtle) 0 0;
+  border-block-end: 0;
+  background: var(--site-surface);
+  padding: var(--site-spacing-xs);
+}
+
+.flow-software {
+  min-width: 0;
+  padding: var(--site-spacing-xs) var(--site-spacing-sm) var(--site-spacing-md);
+  background: var(--site-surface);
+  border: 2px solid var(--site-wordmark-disc);
+  border-block-start: 0;
+  border-radius: 0 0 var(--site-radius-subtle) var(--site-radius-subtle);
+}
+
+.flow-software h3 {
+  color: var(--site-wordmark-disc);
+  font-size: var(--site-type-body);
+  border-block-start: 1px dashed var(--site-wordmark-disc);
+  padding-block-start: var(--site-spacing-sm);
+  margin-block-end: var(--site-spacing-sm);
+}
+
+.flow-software-grid {
+  --flow-step: 3.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.flow-sidecar {
+  position: relative;
+  border-inline-start: 2px dashed var(--site-wordmark-disc);
+  margin-inline-start: calc(var(--flow-step) / 2);
+  padding: var(--site-spacing-xs) 0 var(--site-spacing-xs) var(--site-spacing-sm);
+  min-width: 0;
+}
+
+.flow-sidecar::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: var(--site-spacing-xs);
+  border-block-start: 2px dashed var(--site-wordmark-disc);
+}
+
+.flow-sidecar .flow-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-basis: 2.5rem;
+}
+
+.flow-sidecar strong {
+  font-size: var(--site-type-small);
+}
+
+.flow-provider-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--site-spacing-xxs);
+  margin-block-start: var(--site-spacing-xs);
+}
+
+.flow-provider-list span {
+  padding: var(--site-spacing-xxs) var(--site-spacing-xs);
+  border: 1px solid var(--site-control-border);
+  border-radius: var(--site-radius-subtle);
+  background: var(--site-background);
+  color: var(--site-ink);
+  font-size: var(--site-type-small);
+  font-weight: 650;
+}
+
+.flow-expansion-lines {
   display: none;
 }
 
-@media (min-width: 64rem) {
-  .stereo-diagrams {
+/* The same nodes occupy a compact serpentine hardware flow at wide widths.
+   The Pi's software is positioned next to the hardware instead of duplicated. */
+@container (min-width: 54rem) {
+  .flow-layout {
+    --flow-step: 5rem;
     max-width: none;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.53846%;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(2.8rem, .6fr) minmax(0, 1.1fr) minmax(2.8rem, .6fr) minmax(0, 1.25fr) 1.75rem minmax(0, 4.2fr);
+    grid-template-rows: auto minmax(9rem, 1fr) 3.5rem minmax(8rem, 1fr);
+    grid-template-areas:
+      "title title title title title . ."
+      "card tap reader usb pi expansion-top software"
+      ". . . . network expansion-bottom software"
+      "speakers cables cables cables amp expansion-bottom software";
+    align-items: stretch;
+    column-gap: var(--site-spacing-xxs);
   }
 
-  .stereo-flow-software .stereo-diagram-wide {
-    display: none;
+  .flow-layout > h2 {
+    grid-area: title;
+  }
+  .flow-node-card {
+    grid-area: card;
+  }
+  .flow-node-reader {
+    grid-area: reader;
+  }
+  .flow-node-pi {
+    grid-area: pi;
+  }
+  .flow-node-amp {
+    grid-area: amp;
+  }
+  .flow-node-speakers {
+    grid-area: speakers;
+  }
+  .flow-arrow-tap {
+    grid-area: tap;
+  }
+  .flow-arrow-usb {
+    grid-area: usb;
+  }
+  .flow-arrow-network {
+    grid-area: network;
+  }
+  .flow-arrow-cables {
+    grid-area: cables;
   }
 
-  .stereo-diagram-exploded {
+  .flow-layout > .flow-node {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: var(--site-spacing-xxs);
+  }
+
+  .flow-node-reader small {
+    font-size: var(--site-type-micro);
+  }
+
+  .flow-node-pi {
+    padding: var(--site-spacing-xs);
+    border: 2px solid var(--site-wordmark-disc);
+    border-radius: var(--site-radius-subtle);
+  }
+
+  .flow-layout > .flow-arrow {
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: var(--site-spacing-xs);
+    margin: 0;
+    text-align: center;
+  }
+
+  .flow-layout > .flow-arrow .flow-arrow-line {
+    align-self: stretch;
+    flex: 0 0 0;
+    border-inline-start: 0;
+    border-block-start: 2px solid var(--site-wordmark-disc);
+    margin: 0 0.35rem 0 0;
+  }
+
+  .flow-layout > .flow-arrow .flow-arrow-line::after {
+    bottom: auto;
+    top: -0.3rem;
+    left: auto;
+    right: -0.35rem;
+    border: 0.25rem solid transparent;
+    border-inline-start: 0.4rem solid var(--site-wordmark-disc);
+    border-inline-end: 0;
+  }
+
+  .flow-layout > .flow-arrow-tap .flow-arrow-line {
+    border-style: dashed;
+  }
+
+  .flow-layout > .flow-arrow-network {
+    flex-direction: row;
+    align-items: center;
+    padding-inline: var(--site-spacing-xs);
+    text-align: start;
+  }
+
+  .flow-layout > .flow-arrow-network small {
+    font-size: var(--site-type-micro);
+  }
+
+  .flow-layout > .flow-arrow-network .flow-arrow-line {
+    flex: 0 0 0;
+    border-inline-start: 2px dashed var(--site-wordmark-disc);
+    border-block-start: 0;
+    margin: 0 0 0.35rem;
+  }
+
+  .flow-layout > .flow-arrow-network .flow-arrow-line::after {
+    top: auto;
+    bottom: -0.35rem;
+    left: -0.3rem;
+    right: auto;
+    border: 0.25rem solid transparent;
+    border-block-start: 0.4rem solid var(--site-wordmark-disc);
+    border-block-end: 0;
+  }
+
+  .flow-layout > .flow-arrow-cables .flow-arrow-line {
+    transform: rotate(180deg);
+  }
+
+  .flow-expansion-lines {
     display: block;
-  }
-
-  .stereo-diagrams .stereo-diagram-connector {
-    display: block;
-    position: absolute;
-    inset: 0;
     width: 100%;
-    height: auto;
-    pointer-events: none;
+    height: 100%;
+    overflow: visible;
+    transform: scaleX(1.25);
   }
 
-  .stereo-diagram-connector path {
-    fill: none;
+  .flow-expansion-top {
+    grid-area: expansion-top;
+  }
+
+  .flow-expansion-bottom {
+    grid-area: expansion-bottom;
+  }
+
+  .flow-expansion-lines path {
     stroke: var(--site-wordmark-disc);
-    stroke-width: 1.6;
-    stroke-dasharray: 5 5;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+
+  .flow-software {
+    grid-area: software;
+    border: 2px solid var(--site-wordmark-disc);
+    border-radius: var(--site-radius-subtle);
+    padding: var(--site-spacing-md);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .flow-software h3 {
+    border: 0;
+    padding: 0;
+    font-size: var(--site-type-heading);
+  }
+
+  .flow-software-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+    grid-template-areas: "service database" "selection ." "music providers";
+    align-items: center;
+    column-gap: var(--site-spacing-xs);
+  }
+
+  .flow-node-service {
+    grid-area: service;
+  }
+  .flow-database {
+    grid-area: database;
+  }
+  .flow-arrow-selection {
+    grid-area: selection;
+  }
+  .flow-node-music {
+    grid-area: music;
+  }
+  .flow-providers {
+    grid-area: providers;
+  }
+
+  .flow-software-grid > .flow-node {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--site-spacing-xxs);
+  }
+
+  .flow-arrow-selection {
+    margin-inline-start: 50%;
+    min-height: 3rem;
+    text-align: start;
+  }
+
+  .flow-sidecar {
+    margin-inline-start: 0;
+  }
+
+  .flow-database .flow-node {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--site-spacing-xxs);
+  }
+
+  .flow-providers {
+    text-align: center;
+  }
+
+  .flow-provider-list {
+    flex-direction: column;
   }
 }
 
 @media (max-width: 37.5rem) {
-  .stereo-diagram-wide {
-    display: none;
-  }
-
-  .stereo-diagram-narrow {
-    display: block;
-  }
-
   .stereo-pin .stereo-number {
     font-size: 0.65rem;
   }

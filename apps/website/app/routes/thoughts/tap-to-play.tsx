@@ -5,11 +5,7 @@ import { FilterList } from '../../components/filter-list/filter-list';
 import { Heading } from '../../components/heading/heading';
 import { Link } from '../../components/link/link';
 import { Page } from '../../components/page/page';
-import stereoDiagram from '../../images/tap-to-play/stereo.svg?raw';
-import tapDiagram from '../../images/tap-to-play/tap.svg?raw';
-import tapExplodedDiagram from '../../images/tap-to-play/tap-exploded.svg?raw';
-import stereoMobileDiagram from '../../images/tap-to-play/stereo-mobile.svg?raw';
-import tapMobileDiagram from '../../images/tap-to-play/tap-mobile.svg?raw';
+import flowIcons from '../../images/tap-to-play/flow-icons.svg?raw';
 import '../../styles/tap-to-play.css';
 
 export const meta = () => [{ title: 'Tap to play | Chris LoPresto' }, { name: 'robots', content: 'noindex' }];
@@ -243,23 +239,92 @@ function Equipment() {
   );
 }
 
+type FlowIconName = 'card' | 'reader' | 'pi' | 'amp' | 'speakers' | 'service' | 'database' | 'music';
+
+function FlowIcon({ name }: { name: FlowIconName }) {
+  return (
+    <svg className="flow-icon" aria-hidden="true" focusable="false">
+      <use href={`#tap-icon-${name}`} />
+    </svg>
+  );
+}
+
+function FlowNode({ name, label, detail }: { name: FlowIconName; label: string; detail?: string }) {
+  return (
+    <div className={`flow-node flow-node-${name}`} data-flow-node={name}>
+      <FlowIcon name={name} />
+      <div>
+        <strong>{label}</strong>
+        {detail && <small>{detail}</small>}
+      </div>
+    </div>
+  );
+}
+
+function FlowArrow({ name, label }: { name: string; label: string }) {
+  return (
+    <div className={`flow-arrow flow-arrow-${name}`}>
+      <span className="flow-arrow-line" aria-hidden="true" />
+      <small>{label}</small>
+    </div>
+  );
+}
+
 function FlowDiagrams() {
   return (
-    <div className="stereo-diagrams">
-      {/* Trusted, locally authored SVGs are inlined so all palettes share the same art. */}
-      <figure className="stereo-flow stereo-flow-hardware">
-        <div className="stereo-diagram-wide" dangerouslySetInnerHTML={{ __html: stereoDiagram }} />
-        <div className="stereo-diagram-narrow" dangerouslySetInnerHTML={{ __html: stereoMobileDiagram }} />
-      </figure>
-      <svg className="stereo-diagram-connector" viewBox="0 0 1560 554" aria-hidden="true">
-        <path d="M720 106 L820 106 M720 288 L820 517" />
-      </svg>
-      <figure className="stereo-flow stereo-flow-software">
-        <div className="stereo-diagram-exploded" dangerouslySetInnerHTML={{ __html: tapExplodedDiagram }} />
-        <div className="stereo-diagram-wide" dangerouslySetInnerHTML={{ __html: tapDiagram }} />
-        <div className="stereo-diagram-narrow" dangerouslySetInnerHTML={{ __html: tapMobileDiagram }} />
-      </figure>
-    </div>
+    <section className="stereo-diagrams" aria-labelledby="tap-flow-heading">
+      <div className="flow-symbols" dangerouslySetInnerHTML={{ __html: flowIcons }} />
+      <div className="flow-layout">
+        <Heading id="tap-flow-heading" as="h2" variant="heading">
+          Tap-to-play flow
+        </Heading>
+        <FlowNode name="card" label="NFC card" />
+        <FlowArrow name="tap" label="Tap" />
+        <FlowNode name="reader" label="NFC reader" detail="Reads the card ID" />
+        <FlowArrow name="usb" label="USB" />
+        <FlowNode name="pi" label="Raspberry Pi" />
+        <svg
+          className="flow-expansion-lines flow-expansion-top"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M0 0 L100 0" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <svg
+          className="flow-expansion-lines flow-expansion-bottom"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M0 0 L100 100" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <div className="flow-software">
+          <Heading as="h3" variant="heading">
+            What happens on a tap
+          </Heading>
+          <div className="flow-software-grid">
+            <FlowNode name="service" label="Card service" detail="Looks up the selection" />
+            <div className="flow-sidecar flow-database">
+              <FlowNode name="database" label="Card database" detail="ID → album or track" />
+            </div>
+            <FlowArrow name="selection" label="Selection + player" />
+            <FlowNode name="music" label="Music Assistant" detail="Requests playback" />
+            <div className="flow-sidecar flow-providers">
+              <strong>Music providers</strong>
+              <div className="flow-provider-list">
+                <span>Apple Music</span>
+                <span>Plex</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <FlowArrow name="network" label="Playback command · Home network" />
+        <FlowNode name="amp" label="WiiM Amp" />
+        <FlowArrow name="cables" label="Speaker cables" />
+        <FlowNode name="speakers" label="Passive speakers" />
+      </div>
+    </section>
   );
 }
 
