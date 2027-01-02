@@ -326,7 +326,6 @@
 }
 
 .stereo-diagrams {
-  --signal-cycle: 8s;
   container-type: inline-size;
   margin: var(--site-spacing-xl) auto;
 }
@@ -452,8 +451,8 @@
   z-index: 1;
   top: 0;
   left: -1px;
-  width: 0.5rem;
-  height: 0.5rem;
+  width: var(--signal-dot-size);
+  height: var(--signal-dot-size);
   border-radius: 50%;
   background: var(--site-accent);
   box-shadow: 0 0 0 1px var(--site-background);
@@ -462,82 +461,16 @@
   pointer-events: none;
 }
 
-/* Each pulse shares the same loop length. Offsets stagger the short visible
-   portion of each cycle, including both legs of the provider round trip. */
+/* Each signal segment shares the same timeline, including the return paths. */
 .flow-arrow-line::before,
 .flow-branch-line::before {
-  animation: flow-signal-vertical var(--signal-cycle) linear var(--signal-delay, 0s) infinite both;
+  animation: var(--flow-travel-y) var(--signal-cycle) linear infinite both;
   animation-play-state: paused;
 }
 
 [data-signal-active='true'] .flow-arrow-line::before,
 [data-signal-active='true'] .flow-branch-line::before {
   animation-play-state: running;
-}
-
-.flow-arrow-usb {
-  --signal-delay: 0.8s;
-}
-.flow-database-request {
-  --signal-delay: 1.6s;
-}
-.flow-database-return {
-  --signal-delay: 2.4s;
-}
-.flow-arrow-selection {
-  --signal-delay: 3.2s;
-}
-.flow-provider-request {
-  --signal-delay: 4s;
-}
-.flow-provider-return {
-  --signal-delay: 4.8s;
-}
-.flow-arrow-network {
-  --signal-delay: 5.6s;
-}
-.flow-arrow-cables {
-  --signal-delay: 6.4s;
-}
-
-@keyframes flow-signal-vertical {
-  0% {
-    top: 0;
-    opacity: 0;
-  }
-  1% {
-    top: 10%;
-    opacity: 1;
-  }
-  8% {
-    top: 90%;
-    opacity: 1;
-  }
-  9%,
-  100% {
-    top: 100%;
-    opacity: 0;
-  }
-}
-
-@keyframes flow-signal-horizontal {
-  0% {
-    left: 0;
-    opacity: 0;
-  }
-  1% {
-    left: 10%;
-    opacity: 1;
-  }
-  8% {
-    left: 90%;
-    opacity: 1;
-  }
-  9%,
-  100% {
-    left: 100%;
-    opacity: 0;
-  }
 }
 
 .flow-arrow-tap .flow-arrow-line,
@@ -670,7 +603,7 @@
 .flow-branch-line::before {
   top: -1px;
   left: 0;
-  animation-name: flow-signal-horizontal;
+  animation-name: var(--flow-travel-x);
 }
 
 .flow-branch-line::after {
@@ -826,7 +759,7 @@
   }
 
   .flow-layout > .flow-arrow .flow-arrow-line::before {
-    animation-name: flow-signal-horizontal;
+    animation-name: var(--flow-travel-x);
   }
 
   .flow-layout > .flow-arrow .flow-arrow-line::after {
@@ -878,7 +811,7 @@
   }
 
   .flow-layout > .flow-arrow-network .flow-arrow-line::before {
-    animation-name: flow-signal-vertical;
+    animation-name: var(--flow-travel-y);
   }
 
   .flow-layout > .flow-arrow-network .flow-arrow-line::after {
@@ -962,53 +895,14 @@
   }
 }
 
-/* The draft comparisons share a synchronized timeline; the default remains dot-only. */
+/* The artwork and Pi enclosure follow the same signal timeline. */
 .flow-icon,
 .flow-provider-logo {
   stroke-width: 0;
-}
-
-.flow-motion-label {
-  max-width: 34rem;
-  margin: 0 auto var(--site-spacing-xs);
-  font-size: var(--site-type-small);
-  color: var(--site-muted);
-}
-
-@container (min-width: 54rem) {
-  .flow-motion-label {
-    max-width: none;
-  }
-}
-
-[data-signal-variant]:not([data-signal-variant='off']) .flow-arrow-line::before,
-[data-signal-variant]:not([data-signal-variant='off']) .flow-branch-line::before {
-  width: var(--signal-dot-size);
-  height: var(--signal-dot-size);
-  animation-delay: 0s;
-  animation-name: var(--flow-travel-y);
-}
-
-[data-signal-variant]:not([data-signal-variant='off']) .flow-branch-line::before {
-  animation-name: var(--flow-travel-x);
-}
-
-@container (min-width: 54rem) {
-  [data-signal-variant]:not([data-signal-variant='off']) .flow-layout > .flow-arrow .flow-arrow-line::before {
-    animation-name: var(--flow-travel-x);
-  }
-
-  [data-signal-variant]:not([data-signal-variant='off']) .flow-layout > .flow-arrow-network .flow-arrow-line::before {
-    animation-name: var(--flow-travel-y);
-  }
-}
-
-[data-signal-variant]:not([data-signal-variant='off']) :is(.flow-icon, .flow-provider-logo) {
   color: var(--site-ink);
 }
 
-[data-signal-variant]:not([data-signal-variant='off'])
-  :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
+.stereo-diagrams :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
   animation-duration: var(--signal-cycle);
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -1016,21 +910,7 @@
   animation-play-state: paused;
 }
 
-[data-signal-variant]:not([data-signal-variant='off'])[data-signal-active='true']
+.stereo-diagrams[data-signal-active='true']
   :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
   animation-play-state: running;
-}
-
-:root[data-motion='reduced']
-  [data-signal-variant]
-  :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
-  animation: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion])
-    [data-signal-variant]
-    :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
-    animation: none !important;
-  }
 }

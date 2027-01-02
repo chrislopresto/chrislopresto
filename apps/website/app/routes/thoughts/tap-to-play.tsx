@@ -1,6 +1,5 @@
 import { Popover } from '@base-ui/react/popover';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
 import { Button } from '../../components/button/button';
 import { DotIcon } from '../../components/dot-icon/dot-icon';
 import { FilterList } from '../../components/filter-list/filter-list';
@@ -9,7 +8,9 @@ import { Link } from '../../components/link/link';
 import { Page } from '../../components/page/page';
 import flowIcons from '../../images/tap-to-play/flow-icons.svg?raw';
 import '../../styles/tap-to-play.css';
-import { flowMotionCss, getMotionVariant, motionProfiles } from './tap-flow-motion';
+import { flowMotionCss } from './tap-flow-motion';
+
+const flowSignalStyles = flowMotionCss();
 
 export const meta = () => [{ title: 'Tap to play | Chris LoPresto' }, { name: 'robots', content: 'noindex' }];
 
@@ -427,8 +428,6 @@ function ProviderLogo({ name }: { name: keyof typeof providerLogoPaths }) {
 }
 
 function FlowDiagrams() {
-  const [searchParams] = useSearchParams();
-  const variant = getMotionVariant(searchParams.get('animation'));
   const diagramRef = useRef<HTMLElement>(null);
   const [signalVisible, setSignalVisible] = useState(false);
   const [signalPaused, setSignalPaused] = useState(false);
@@ -452,10 +451,8 @@ function FlowDiagrams() {
       className="stereo-diagrams"
       aria-labelledby="tap-flow-heading"
       data-signal-active={signalVisible && !signalPaused}
-      data-signal-variant={variant ?? 'off'}
     >
-      {variant && <style>{flowMotionCss(variant)}</style>}
-      {variant && <p className="flow-motion-label">{motionProfiles[variant].label}</p>}
+      <style>{flowSignalStyles}</style>
       <div className="flow-symbols" dangerouslySetInnerHTML={{ __html: flowIcons }} />
       <div className="flow-layout">
         <div className="flow-title">
