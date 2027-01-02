@@ -512,7 +512,7 @@ function FlowDiagrams() {
         <FlowArrow name="network" label="Playback command · Home network" />
         <FlowNode name="amp" label="WiiM Amp" variant={variant} />
         <FlowArrow name="cables" label="Speaker cables" />
-        <FlowNode name="speakers" label="Mirage passive speakers" variant={variant} />
+        <FlowNode name="speakers" label="Mirage speakers" detail="Passive pair" variant={variant} />
       </div>
       {variant !== 'artwork' && <p className="flow-brand-credit">Raspberry Pi is a trademark of Raspberry Pi Ltd.</p>}
     </section>

@@ -630,7 +630,7 @@
 .flow-arrow-selection small {
   position: absolute;
   left: calc(50% + var(--site-spacing-xs));
-  width: clamp(5rem, 18cqi, 7rem);
+  width: clamp(6.5rem, 20cqi, 8rem);
   font-size: var(--site-type-micro);
 }
 
@@ -1008,8 +1008,11 @@
 }
 
 [data-diagram-style='hybrid'] .flow-brand-mark {
-  max-width: 92%;
-  max-height: 92%;
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  max-width: none;
+  max-height: none;
 }
 
 [data-diagram-style='hybrid'] .flow-node-pi .flow-brand-mark {
