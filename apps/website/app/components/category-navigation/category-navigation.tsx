@@ -18,12 +18,8 @@ export const homeBioCategories = [
   { id: 'bio-music', label: 'Music', icon: 'keyboard' },
   { id: 'misc', label: 'Miscellaneous', icon: 'playingCard' },
 ] as const satisfies readonly CategoryItem[];
-export const publishedThoughtsCategories = [
-  { id: 'talks', label: 'Talks', icon: 'presentation' },
-] as const satisfies readonly CategoryItem[];
-// Preserve legacy direct links without advertising the unpublished section.
 export const thoughtsCategories = [
-  ...publishedThoughtsCategories,
+  { id: 'talks', label: 'Talks', icon: 'presentation' },
   { id: 'articles', label: 'Articles', icon: 'article' },
 ] as const satisfies readonly CategoryItem[];
 

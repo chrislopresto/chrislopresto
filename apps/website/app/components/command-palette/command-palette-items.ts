@@ -4,7 +4,7 @@ import type { DotIconName } from '../dot-icon/dot-icon';
 import {
   homeCategories,
   homeBioCategories,
-  publishedThoughtsCategories,
+  thoughtsCategories,
   type CategoryItem,
 } from '../category-navigation/category-navigation';
 import { musicCategories } from '../../music/music-navigation';
@@ -100,7 +100,8 @@ export const sections: SectionItem[] = [
     photos: ['photography', 'pictures', 'gallery'],
     contact: ['booking', 'email', 'gig triangle', 'get in touch'],
   }),
-  ...categoryCommands(href('/thoughts'), 'Thoughts', publishedThoughtsCategories, {
+  ...categoryCommands(href('/thoughts'), 'Thoughts', thoughtsCategories, {
+    articles: ['writing', 'tap to play', 'stereo'],
     talks: ['presentations', 'conferences', 'slides', 'transcripts', 'speaking'],
   }),
 ];

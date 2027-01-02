@@ -1,11 +1,7 @@
 import { useRef } from 'react';
-import { useLocation, type MetaFunction } from 'react-router';
+import { type MetaFunction } from 'react-router';
 import { shareLoader, shareMetadata } from '../utilities/share-metadata';
-import {
-  thoughtsCategories,
-  publishedThoughtsCategories,
-  useCategorySection,
-} from '../components/category-navigation/category-navigation';
+import { thoughtsCategories, useCategorySection } from '../components/category-navigation/category-navigation';
 import { DotIcon } from '../components/dot-icon/dot-icon';
 import { Page } from '../components/page/page';
 import { Heading } from '../components/heading/heading';
@@ -25,20 +21,19 @@ export const meta: MetaFunction<typeof loader> = ({ data }) =>
 
 export default function Index() {
   const pageRef = useRef<HTMLDivElement>(null);
-  const legacyArticles = useLocation().hash === '#articles';
   const activeSection = useCategorySection({
     page: 'thoughts',
     pageRef,
-    categories: legacyArticles ? thoughtsCategories : publishedThoughtsCategories,
+    categories: thoughtsCategories,
   });
   return (
     <div ref={pageRef} data-category-page="thoughts" data-active-section={activeSection}>
       <Page>
         <Page.Header compact title="Thoughts">
-          <p>Conference talks, slides, and transcripts.</p>
+          <p>Conference talks, slides, transcripts, and articles.</p>
         </Page.Header>
         <Page.Section id="talks" aria-labelledby="thoughts-talks-heading" className="thoughts-category-section">
-          <h2 id="thoughts-talks-heading" className="thoughts-visually-hidden">
+          <h2 id="thoughts-talks-heading" className="page-section-title">
             <DotIcon name={thoughtsCategories[0].icon} size={25} />
             Conference Talks
           </h2>
@@ -101,16 +96,37 @@ export default function Index() {
             </article>
           </div>
         </Page.Section>
-        <Page.Section
-          id="articles"
-          aria-labelledby="thoughts-articles-heading"
-          className="thoughts-category-section thoughts-legacy-articles"
-        >
+        <Page.Section id="articles" aria-labelledby="thoughts-articles-heading" className="thoughts-category-section">
           <h2 id="thoughts-articles-heading" className="page-section-title">
             <DotIcon name="article" size={25} />
             Articles
           </h2>
-          <p>Coming soon.</p>
+          <div className="talk-list">
+            <article className="talk-entry">
+              <Link to="/thoughts/tap-to-play">
+                <div>
+                  <div className="talk-image">
+                    <img
+                      alt="The toy room stereo"
+                      src="/tap-to-play/room.png"
+                      width={2172}
+                      height={724}
+                      decoding="async"
+                    />
+                  </div>
+                  <div>
+                    <Heading as="h3" variant="heading">
+                      Tap to play
+                    </Heading>
+                    <p className="talk-meta">Draft</p>
+                    <p className={css({ textStyle: 'body' })}>
+                      A stack of cards and a stereo my daughter can play on her own.
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            </article>
+          </div>
         </Page.Section>
       </Page>
     </div>

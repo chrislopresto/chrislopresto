@@ -92,6 +92,16 @@ function detailBreadcrumb(pathname: string): {
       icon: 'book',
     };
   }
+  if (pathname === '/thoughts/tap-to-play') {
+    return {
+      ancestors: [
+        { label: 'Thoughts', to: '/thoughts', icon: 'thoughts', compact: 'icon' },
+        { label: 'Articles', to: '/thoughts#articles', icon: 'article' },
+      ],
+      label: 'Tap to play',
+      icon: 'article',
+    };
+  }
   const talk = pages.find(
     (entry) =>
       entry.path.startsWith('/thoughts/') && (pathname === entry.path || pathname === `${entry.path}/transcript`),

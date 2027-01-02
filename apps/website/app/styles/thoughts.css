@@ -47,17 +47,6 @@
 [data-palette='blackwhite'] .thoughts-category-section .talk-image::before {
   content: none;
 }
-.thoughts-legacy-articles:not(:target) {
-  display: none;
-}
-.thoughts-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .thoughts-category-section h2.page-section-title {
   display: flex;
   align-items: center;

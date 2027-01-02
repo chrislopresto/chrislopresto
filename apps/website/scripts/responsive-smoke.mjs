@@ -924,10 +924,7 @@ try {
     assert.equal(await hallCoverage.locator('img').count(), 0, 'Original publisher photographs are linked, not copied');
 
     assert.equal(await page.locator('#performance-cbs-morning').count(), 0);
-    assert.equal(
-      await page.locator('#performance-x-factor iframe[title="X Factor / US Season 1"]').count(),
-      1,
-    );
+    assert.equal(await page.locator('#performance-x-factor iframe[title="X Factor / US Season 1"]').count(), 1);
     assert.equal(await page.locator('#performance-x-factor .music-performance-stills').count(), 0);
     assert.equal(await page.locator('#photos img[src*="chris-lopresto-x-factor"]').count(), 1);
     const timelineIndex = page.locator('.music-timeline-index');
@@ -1230,17 +1227,318 @@ try {
     await assertHeader(page, 'Thoughts');
     assert.equal(await page.locator('.thoughts-current-section').isVisible(), false, 'Thoughts has no overview dock');
     assert.equal(await page.getByRole('navigation', { name: 'Thoughts sections' }).count(), 0);
-    assert.equal(await page.locator('#articles').isVisible(), false, 'Unpublished Articles are not promoted');
+    await page.locator('#articles a[href="/thoughts/tap-to-play"]').waitFor();
     await page.locator('#talks .talk-entry').first().waitFor();
     await assertNoOverflow(page, '/thoughts', width);
     if (width === 390 || width === 1280) await screenshot(page, `thoughts-${width}`, true);
     await page.getByRole('button', { name: 'Open navigation menu' }).click();
     await page.getByRole('dialog').waitFor();
-    assert.equal(await page.getByRole('dialog').locator('a[href="/thoughts#articles"]').count(), 0);
+    assert.equal(await page.getByRole('dialog').locator('a[href="/thoughts#articles"]').count(), 1);
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').waitFor({ state: 'hidden' });
     await page.goto(base + '/thoughts#articles');
-    await page.locator('#articles').getByText('Coming soon.', { exact: true }).waitFor();
+    await page.locator('#articles a[href="/thoughts/tap-to-play"]').click();
+    await page.getByRole('heading', { name: 'Tap to play', exact: true }).waitFor();
+    const highlightToggle = page.getByRole('switch', { name: 'Equipment highlights' });
+    assert.equal(await highlightToggle.getAttribute('aria-checked'), 'true');
+    const photoStage = page.locator('.stereo-stage');
+    assert.equal(await photoStage.locator('.stereo-highlight-toggle').count(), 0, 'Toggle is outside the image');
+    const cardsTop = () =>
+      page.locator('.stereo-cards').evaluate((element) => element.getBoundingClientRect().top + scrollY);
+    const originalCardsTop = await cardsTop();
+    await highlightToggle.click();
+    assert.equal(await highlightToggle.getAttribute('aria-checked'), 'false');
+    assert.equal(await photoStage.locator('.stereo-outline').count(), 0);
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
+    await highlightToggle.click();
+    assert.equal(await highlightToggle.getAttribute('aria-checked'), 'true');
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
+    assert.equal(await page.locator('.stereo-key button').count(), 4);
+
+    await page.locator('.stereo-key button').first().click();
+    await page.getByRole('heading', { name: 'NFC reader' }).waitFor();
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
+    await page.keyboard.press('Escape');
+    await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+
+    const ampControl = page.locator('.stereo-key button').filter({ hasText: 'WiiM Amp' });
+    await ampControl.press('Enter');
+    await page.getByRole('heading', { name: 'WiiM Amp', exact: true }).waitFor();
+    assert.equal(await ampControl.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 1);
+    assert.equal(await page.locator('.stereo-closeup-background').count(), 1);
+    await page.waitForFunction(() => {
+      const panorama = document.querySelector('.stereo-panorama');
+      const background = document.querySelector('.stereo-closeup-background');
+      const subject = document.querySelector('.stereo-closeup-subject');
+      if (!panorama || !background || !subject) return false;
+      const panoramaStyle = getComputedStyle(panorama);
+      const backgroundStyle = getComputedStyle(background);
+      const subjectStyle = getComputedStyle(subject);
+      return (
+        panoramaStyle.filter === backgroundStyle.filter &&
+        backgroundStyle.filter !== 'none' &&
+        Number(backgroundStyle.opacity) < Number(panoramaStyle.opacity) &&
+        subjectStyle.filter === 'none' &&
+        subjectStyle.opacity === '1'
+      );
+    });
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
+    if (output && (width === 390 || width === 1280)) {
+      await page.locator('.stereo-detail-popup').screenshot({ path: `${output}/equipment-amp-${width}.png` });
+    }
+    await page.getByRole('button', { name: 'Close equipment details' }).click();
+    await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+
+    const speakerControl = page.locator('.stereo-key button').filter({ hasText: 'Speakers' });
+    await speakerControl.click();
+    await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
+    assert.equal(await speakerControl.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 2);
+    assert.equal(await page.locator('.stereo-pin[aria-pressed="true"]').count(), 2);
+    assert.equal(await page.locator('.stereo-closeup-background').count(), 2);
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
+    if (output && (width === 390 || width === 1280)) {
+      await page.locator('.stereo-detail-popup').screenshot({ path: `${output}/equipment-speakers-${width}.png` });
+    }
+    await page.getByRole('button', { name: 'Close equipment details' }).click();
+    await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.stereo-card-photos img').count(), 3);
+    const flow = page.locator('.stereo-diagrams');
+    for (const node of ['card', 'reader', 'pi', 'service', 'database', 'music', 'amp', 'speakers']) {
+      assert.equal(await flow.locator(`[data-flow-node="${node}"]`).count(), 1);
+      assert.equal(await flow.locator(`[data-flow-node="${node}"]:visible`).count(), 1);
+    }
+    assert.equal(await flow.getByRole('heading', { name: 'What happens on a tap' }).count(), 1);
+    assert.equal(await flow.locator('[data-assistant-logo="music-assistant"]').count(), 1);
+    assert.equal(await flow.locator('.flow-icon').count(), 8);
+    assert.equal(
+      await flow.getByText('Play API: album/track + music source + music player', { exact: true }).count(),
+      1,
+    );
+    assert.equal(await flow.getByText('Queues playback', { exact: true }).count(), 1);
+    assert.equal(await flow.locator('[data-flow-node="speakers"]').innerText(), 'Speakers');
+    const pi = await flow.locator('[data-flow-node="pi"]').boundingBox();
+    const software = await flow.locator('.flow-software').boundingBox();
+    const connectorVisible = await flow.locator('.flow-expansion-top').isVisible();
+    if (connectorVisible) {
+      assert.ok(software.x > pi.x + pi.width, 'Software expands to the right of the Pi');
+    } else {
+      assert.ok(software.y >= pi.y + pi.height - 1, 'Software is immediately below the Pi');
+      assert.ok(Math.abs(software.x - pi.x) < 1, 'Pi and software share an inline enclosure');
+    }
+    if (width === 390 || width === 1280) {
+      assert.equal(await flow.locator('.flow-arrow-line').count(), 5);
+      assert.equal(await flow.locator('.flow-signal-toggle').count(), 1);
+      assert.equal(await flow.locator('.flow-provider-links .flow-branch-line').count(), 2);
+      assert.equal(await flow.locator('.flow-database-link .flow-branch-line').count(), 2);
+      assert.equal(await flow.locator('.flow-provider-logo').count(), 2);
+      const request = flow.locator('.flow-provider-request');
+      const response = flow.locator('.flow-provider-return');
+      const music = await flow.locator('[data-flow-node="music"]').boundingBox();
+      const providers = await flow.locator('.flow-providers').boundingBox();
+      const branch = await request.boundingBox();
+      assert.ok(branch.x >= music.x + music.width - 1 && branch.x + branch.width <= providers.x + 1);
+      assert.ok((await response.boundingBox()).y > branch.y, 'Distinct outgoing and returning tracks');
+      const databaseRequest = flow.locator('.flow-database-request');
+      const databaseReturn = flow.locator('.flow-database-return');
+      assert.ok((await databaseReturn.boundingBox()).y > (await databaseRequest.boundingBox()).y);
+      const toggle = flow.locator('.flow-signal-toggle');
+      if (await toggle.isVisible()) {
+        await toggle.click();
+        assert.equal(await flow.getAttribute('data-signal-active'), 'false');
+        await toggle.click();
+        await page.waitForFunction(() => document.querySelector('.stereo-diagrams').dataset.signalActive === 'true');
+        assert.equal(
+          await request.evaluate((line) => getComputedStyle(line, '::before').animationIterationCount),
+          'infinite',
+        );
+        assert.equal(await response.evaluate((line) => getComputedStyle(line).transform), 'matrix(-1, 0, 0, -1, 0, 0)');
+        assert.equal(
+          await databaseReturn.evaluate((line) => getComputedStyle(line).transform),
+          'matrix(-1, 0, 0, -1, 0, 0)',
+        );
+      }
+      if (output) await flow.screenshot({ path: `${output}/tap-flow-${width}.png`, animations: 'disabled' });
+    }
+    await assertNoOverflow(page, '/thoughts/tap-to-play', width);
+    if (width === 390 || width === 1280) {
+      const comparison = flow;
+      const signalToggle = comparison.locator('.flow-signal-toggle');
+      if (await signalToggle.isVisible()) {
+        await signalToggle.click();
+        const frame = (node) =>
+          comparison.evaluate((diagram, nodeName) => {
+            const animations = diagram.getAnimations({ subtree: true });
+            const target = animations.find((animation) => animation.animationName.endsWith(`-art-${nodeName}`));
+            if (!target) throw new Error(`Missing synchronized animation for ${nodeName}`);
+            const frames = target.effect.getKeyframes();
+            // The second and third interior frames bracket the first fully lit hold.
+            const milliseconds =
+              (target.effect.getComputedTiming().duration * (frames[2].offset + frames[3].offset)) / 2;
+            for (const animation of animations) animation.currentTime = milliseconds;
+            const style = (selector) => getComputedStyle(diagram.querySelector(selector));
+            const probe = document.createElement('span');
+            probe.style.color = 'var(--site-accent)';
+            diagram.append(probe);
+            const accent = getComputedStyle(probe).color;
+            probe.remove();
+            return {
+              database: style('[data-flow-node="database"] .flow-icon').color === accent,
+              pi: style('[data-flow-node="pi"] .flow-icon').color === accent,
+              amp: style('[data-flow-node="amp"] .flow-icon').color === accent,
+              providers: style('.flow-provider-logo').color === accent,
+              speakers: style('[data-flow-node="speakers"] .flow-icon').color === accent,
+              speakerWeight: parseFloat(style('[data-flow-node="speakers"] .flow-icon').strokeWidth),
+              softwareBorder: style('.flow-software').borderLeftColor,
+              piBorder: style('[data-flow-node="pi"]').borderTopColor,
+              softwareBackground: style('.flow-software').backgroundColor,
+              piBackground: style('[data-flow-node="pi"]').backgroundColor,
+              softwareWidth: diagram.querySelector('.flow-software').getBoundingClientRect().width,
+              softwareHeight: diagram.querySelector('.flow-software').getBoundingClientRect().height,
+              databaseOutline: style('[data-flow-node="database"]').outlineStyle,
+              duration: target.effect.getComputedTiming().duration,
+              hold: target.effect.getComputedTiming().duration * (frames[3].offset - frames[2].offset),
+            };
+          }, node);
+        const idle = await frame('card');
+        const database = await frame('database');
+        assert.equal(database.database, true);
+        assert.equal(database.pi, true);
+        assert.equal(database.databaseOutline, 'none');
+        assert.notEqual(database.softwareBorder, idle.softwareBorder, 'Software enclosure lights up');
+        assert.notEqual(database.piBorder, idle.piBorder, 'Pi hardware frame lights up');
+        assert.equal(database.softwareWidth, idle.softwareWidth, 'No layout shift while highlighting');
+        assert.equal(database.softwareHeight, idle.softwareHeight, 'No layout shift while highlighting');
+        assert.notEqual(
+          database.softwareBackground,
+          idle.softwareBackground,
+          'Software enclosure receives the accent wash',
+        );
+        assert.notEqual(database.piBackground, idle.piBackground, 'Pi hardware receives the accent wash');
+        if (output) await comparison.screenshot({ path: `${output}/tap-context-active-${width}.png` });
+        const providers = await frame('providers');
+        assert.equal(providers.providers, true);
+        assert.equal(providers.pi, true);
+        assert.equal(
+          providers.softwareBorder,
+          database.softwareBorder,
+          'Enclosure stays lit during music source lookup',
+        );
+        assert.equal(providers.piBorder, database.piBorder);
+        assert.equal(providers.softwareBackground, database.softwareBackground);
+        assert.equal(providers.piBackground, database.piBackground);
+        const amp = await frame('amp');
+        assert.equal(amp.amp, true);
+        assert.ok(amp.hold >= 700, 'Amplifier is visibly held rather than flashed');
+        const speakers = await frame('speakers');
+        assert.equal(speakers.speakers, true);
+        assert.equal(speakers.pi, false);
+        assert.ok(speakers.hold >= 1200, 'Speakers receive a deliberate final hold');
+        assert.equal(amp.softwareBorder, idle.softwareBorder, 'Software enclosure fades before the amp is active');
+        assert.equal(amp.piBorder, idle.piBorder, 'Pi enclosure fades before the amp is active');
+        assert.equal(speakers.softwareBorder, idle.softwareBorder);
+        assert.equal(speakers.piBorder, idle.piBorder);
+        assert.equal(amp.softwareBackground, idle.softwareBackground);
+        assert.equal(amp.piBackground, idle.piBackground);
+        assert.ok(speakers.speakerWeight > 0);
+        const travel = await comparison.evaluate((diagram) => {
+          const animations = diagram.getAnimations({ subtree: true });
+          const animation = animations.find((entry) => /-provider-request-x$/.test(entry.animationName));
+          const frames = animation.effect.getKeyframes();
+          const duration = animation.effect.getComputedTiming().duration;
+          const milliseconds = (duration * (frames[2].offset + frames[3].offset)) / 2;
+          for (const item of animations) item.currentTime = milliseconds;
+          const style = getComputedStyle(diagram.querySelector('.flow-provider-request'), '::before');
+          return { opacity: Number(style.opacity), duration: duration * (frames[4].offset - frames[1].offset) };
+        });
+        assert.equal(travel.opacity, 1);
+        assert.ok(travel.duration < 600, 'Travel is quicker than the destination hold');
+        if (output) {
+          await frame('speakers');
+          await comparison.screenshot({ path: `${output}/tap-context-speakers-${width}.png` });
+        }
+        await assertNoOverflow(page, '/thoughts/tap-to-play', width);
+      }
+    }
+    if (width === 390 || width === 1280) {
+      for (const variant of ['numbers', 'named', 'outlined', 'tags', 'explore']) {
+        await page.goto(base + `/thoughts/tap-to-play?equipment=${variant}`);
+        const tour = page.locator('.stereo-tour');
+        const stage = tour.locator('.stereo-stage');
+        const toggle = tour.locator('.stereo-highlight-toggle');
+        const fullColor = () =>
+          page.waitForFunction(() => {
+            const image = document.querySelector('.stereo-panorama');
+            const style = getComputedStyle(image);
+            return image.complete && image.naturalWidth > 0 && style.filter === 'none' && style.opacity === '1';
+          });
+        await tour.waitFor();
+        assert.equal(await tour.getAttribute('data-equipment-variant'), variant);
+        await fullColor();
+        assert.equal(await stage.getAttribute('data-equipment-focused'), 'false');
+        assert.equal(await stage.locator('.stereo-pin').count(), variant === 'explore' ? 0 : 5);
+        assert.equal(await stage.locator('.stereo-marker-label').count(), ['named', 'tags'].includes(variant) ? 5 : 0);
+        assert.equal(await stage.locator('.stereo-outline').count(), variant === 'outlined' ? 5 : 0);
+        assert.equal(await tour.locator('.stereo-key button').count(), 4);
+        if (variant === 'named' || variant === 'tags') {
+          const overlapping = await stage.locator('.stereo-marker').evaluateAll((markers) =>
+            markers.flatMap((marker, index) => {
+              const a = marker.getBoundingClientRect();
+              return markers
+                .slice(index + 1)
+                .filter((other) => {
+                  const b = other.getBoundingClientRect();
+                  return (
+                    Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+                  );
+                })
+                .map((other) => [marker.textContent.trim(), other.textContent.trim()]);
+            }),
+          );
+          assert.deepEqual(overlapping, [], 'On-image labels must not collide');
+        }
+
+        const top = await cardsTop();
+        await page.mouse.move(0, 0);
+        if (output) await tour.screenshot({ path: `${output}/equipment-preview-${variant}-${width}.png` });
+
+        if (variant === 'explore') {
+          // A direct choice in the legend should reveal the selected equipment
+          // without requiring a second activation of the exploration toggle.
+          await tour.locator('.stereo-key button').first().click();
+        } else {
+          await stage.locator('.stereo-pin[aria-label="NFC reader"] .stereo-marker').click();
+        }
+        await page.getByRole('heading', { name: 'NFC reader', exact: true }).waitFor();
+        assert.equal(await stage.getAttribute('data-equipment-focused'), 'true');
+        assert.equal(await stage.locator('.stereo-outline[data-selected="true"]').count(), 1);
+        assert.equal(await stage.locator('.stereo-equipment-overlay clipPath path').count(), 1);
+        await page.waitForFunction(
+          () => getComputedStyle(document.querySelector('.stereo-panorama')).filter !== 'none',
+        );
+        assert.ok(Math.abs((await cardsTop()) - top) < 1, 'Selection does not move article content');
+        await page.getByRole('button', { name: 'Close equipment details' }).click();
+        await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+        await fullColor();
+
+        await tour.locator('.stereo-key button').filter({ hasText: 'Speakers' }).click();
+        await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
+        assert.equal(await stage.locator('.stereo-outline[data-selected="true"]').count(), 2);
+        assert.equal(await stage.locator('.stereo-equipment-overlay clipPath path').count(), 2);
+        assert.equal(await page.locator('.stereo-closeup-background').count(), 2);
+        await toggle.click();
+        await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+        await fullColor();
+        assert.equal(await stage.locator('.stereo-pin').count(), 0);
+        assert.ok(Math.abs((await cardsTop()) - top) < 1, 'Closing and toggling do not shift content');
+        await toggle.click();
+        await fullColor();
+        assert.equal(await stage.locator('.stereo-pin').count(), 5);
+        await assertNoOverflow(page, '/thoughts/tap-to-play equipment', width);
+      }
+    }
     await page.goto(base + '/thoughts#talks');
     await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');
     await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret');

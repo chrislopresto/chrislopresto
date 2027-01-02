@@ -10,6 +10,7 @@ export default [
     route('/contact', './routes/contact.tsx'),
     route('/press-kit', './routes/press-kit.tsx'),
     route('/press-kit/portrait-tuner', './routes/portrait-tuner.tsx'),
+    route('/thoughts/tap-to-play', './routes/thoughts/tap-to-play.tsx'),
     route('/thoughts', './routes/thoughts.tsx'),
     route(
       '/thoughts/hot-swapping-our-rails-front-end-in-secret',
