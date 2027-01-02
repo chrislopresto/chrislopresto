@@ -24,7 +24,7 @@
   position: relative;
 }
 .stereo-stage img,
-.stereo-diagrams img {
+.stereo-diagrams svg {
   display: block;
   width: 100%;
   height: auto;
@@ -34,7 +34,7 @@
   position: absolute;
   transform: translate(-50%, -50%);
   border: 3px solid var(--site-highlight);
-  box-shadow: 0 0 0 2px #153933;
+  box-shadow: 0 0 0 2px var(--site-ink);
   background: transparent;
   padding: 0;
 }
@@ -50,8 +50,8 @@
   display: grid;
   place-items: center;
   background: var(--site-highlight);
-  color: var(--site-highlight-ink, #121413);
-  border: 2px solid #153933;
+  color: var(--site-highlight-ink);
+  border: 2px solid var(--site-ink);
   border-radius: 50%;
   width: 24px;
   height: 24px;
@@ -107,13 +107,47 @@
 }
 .stereo-diagrams {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   max-width: 768px;
   margin: 2rem auto;
   gap: 2rem;
 }
-[data-color-mode='dark'] .stereo-diagrams img:first-child {
-  content: url('/tap-to-play/stereo-dark.svg');
+.stereo-diagrams figure {
+  margin: 0;
 }
-[data-color-mode='dark'] .stereo-diagrams img:last-child {
-  content: url('/tap-to-play/tap-dark.svg');
+.stereo-diagrams svg {
+  font-family: inherit;
+}
+.stereo-detail [role='img'] {
+  background-repeat: no-repeat;
+}
+.stereo-cards {
+  margin-block: 2rem;
+}
+.stereo-cards h2 {
+  margin-bottom: 1rem;
+}
+.stereo-card-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+.stereo-card-photos figure {
+  min-width: 0;
+  margin: 0;
+}
+.stereo-card-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.stereo-card-photos a {
+  display: block;
+  border-radius: 12px;
+}
+.stereo-card-photos figcaption {
+  margin-top: 0.5rem;
+  color: var(--site-muted);
+  text-align: center;
 }

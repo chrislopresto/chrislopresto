@@ -1246,6 +1246,12 @@ try {
     await page.locator('.stereo-key button').first().click();
     await page.getByRole('heading', { name: 'NFC reader' }).waitFor();
     await page.getByRole('button', { name: 'Hide equipment' }).click();
+    assert.equal(await page.locator('.stereo-card-photos img').count(), 3);
+    assert.equal(await page.locator('.stereo-diagrams svg').count(), 2);
+    assert.equal(
+      await page.locator('.stereo-diagrams svg').first().locator('rect').first().getAttribute('fill'),
+      'var(--site-background)',
+    );
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
     await page.goto(base + '/thoughts#talks');
     await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');

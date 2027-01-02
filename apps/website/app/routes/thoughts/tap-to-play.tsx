@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Page } from '../../components/page/page';
+import stereoDiagram from '../../images/tap-to-play/stereo.svg?raw';
+import tapDiagram from '../../images/tap-to-play/tap.svg?raw';
 import '../../styles/tap-to-play.css';
 
 export const meta = () => [{ title: 'Tap to play | Chris LoPresto' }, { name: 'robots', content: 'noindex' }];
@@ -56,6 +58,48 @@ const parts = [
     detail: 'Beside the trophies on the second bookcase.',
   },
 ];
+
+const cardPhotos = [
+  {
+    src: '/tap-to-play/cards-albums.webp',
+    alt: 'Eight album cards with printed cover artwork and album titles',
+    caption: 'Albums',
+  },
+  {
+    src: '/tap-to-play/cards-tracks.webp',
+    alt: 'Eight song cards with individual song titles and symbols',
+    caption: 'Individual tracks',
+  },
+  {
+    src: '/tap-to-play/cards-collection.webp',
+    alt: 'The album and song cards spread out together',
+    caption: 'The collection',
+  },
+];
+
+function Cards() {
+  return (
+    <section className="stereo-cards" aria-labelledby="stereo-cards-heading">
+      <h2 id="stereo-cards-heading">Music cards</h2>
+      <div className="stereo-card-photos">
+        {cardPhotos.map(({ src, alt, caption }) => (
+          <figure key={src}>
+            <a href={src} aria-label={`View larger photo: ${caption}`}>
+              <img src={src} width={1440} height={1440} alt={alt} loading="lazy" decoding="async" />
+            </a>
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// The close-up is twice as wide as it is high. CSS background-position
+// percentages refer to the leftover space, not the original image coordinates.
+function cropPosition(center: number, total: number, span: number) {
+  return Math.max(0, Math.min(100, ((center - span / 2) / (total - span)) * 100));
+}
 
 function Equipment() {
   const [visible, setVisible] = useState(false);
@@ -118,7 +162,7 @@ function Equipment() {
               style={{
                 backgroundImage: `url(${photo})`,
                 backgroundSize: `${(100 * width) / part.span}% auto`,
-                backgroundPosition: `${(100 * part.x) / width}% ${(100 * part.y) / height}%`,
+                backgroundPosition: `${cropPosition(part.x, width, part.span)}% ${cropPosition(part.y, height, part.span / 2)}%`,
               }}
             />
             <div>
@@ -139,15 +183,11 @@ export default function TapToPlay() {
         <p>Draft · A music player for my daughter</p>
       </Page.Header>
       <Equipment />
+      <Cards />
       <div className="stereo-diagrams">
-        <img
-          src="/tap-to-play/stereo.svg"
-          alt="Tap-to-play flow. A USB reader connects to the Raspberry Pi, which controls the WiiM Amp over the home network. Speaker cables connect the amp to two passive speakers."
-        />
-        <img
-          src="/tap-to-play/tap.svg"
-          alt="What happens on a tap. On the Raspberry Pi, the card service looks up an album or track and asks Music Assistant to play it from Apple Music or Plex on the WiiM Amp."
-        />
+        {/* Static, locally authored SVGs are inlined so their colors inherit CSS tokens. */}
+        <figure dangerouslySetInnerHTML={{ __html: stereoDiagram }} />
+        <figure dangerouslySetInnerHTML={{ __html: tapDiagram }} />
       </div>
     </Page>
   );
