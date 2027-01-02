@@ -1,6 +1,5 @@
 import { Popover } from '@base-ui/react/popover';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
 import { Button } from '../../components/button/button';
 import { DotIcon } from '../../components/dot-icon/dot-icon';
 import { FilterList } from '../../components/filter-list/filter-list';
@@ -8,10 +7,6 @@ import { Heading } from '../../components/heading/heading';
 import { Link } from '../../components/link/link';
 import { Page } from '../../components/page/page';
 import flowIcons from '../../images/tap-to-play/flow-icons.svg?raw';
-import mirageLogo from '../../images/tap-to-play/mirage-logo.png';
-import musicAssistantLogo from '../../images/tap-to-play/music-assistant-logo.svg';
-import raspberryPiLogo from '../../images/tap-to-play/raspberry-pi-logo.png';
-import wiimLogo from '../../images/tap-to-play/wiim-logo.svg';
 import '../../styles/tap-to-play.css';
 
 export const meta = () => [{ title: 'Tap to play | Chris LoPresto' }, { name: 'robots', content: 'noindex' }];
@@ -182,7 +177,13 @@ function EquipmentCloseup({ region }: { region: EquipmentRegion }) {
         </clipPath>
       </defs>
       <image className="stereo-closeup-background" href={photo} width={width} height={height} />
-      <image href={photo} width={width} height={height} clipPath={`url(#${clipId})`} />
+      <image
+        className="stereo-closeup-subject"
+        href={photo}
+        width={width}
+        height={height}
+        clipPath={`url(#${clipId})`}
+      />
       <g className="stereo-closeup-outline">
         <path className="stereo-outline-keyline" d={path} vectorEffect="non-scaling-stroke" />
         <path className="stereo-outline-color" d={path} vectorEffect="non-scaling-stroke" />
@@ -331,26 +332,18 @@ function FlowIcon({ name }: { name: FlowIconName }) {
   );
 }
 
-type DiagramStyle = 'artwork' | 'brands' | 'hybrid' | 'music-assistant' | 'home-assistant';
+// Music Assistant's favicon silhouette, rendered in the same palette-aware dots.
+const musicAssistantLogoPath =
+  'M68.371 2.73837C72.0263 -0.912791 77.9927 -0.912791 81.629 2.73837L143.371 64.5432C147.026 68.1943 150 75.4021 150 80.5667V136.886L149.997 137.108C149.868 142.162 145.696 146.25 140.625 146.25H9.375C4.22349 146.25 1.50296e-05 142.012 0 136.867V80.5478C7.52069e-05 75.3832 2.99271 68.1754 6.62903 64.5243L68.371 2.73837ZM22.5 75.0003C19.7386 75.0003 17.5 77.2389 17.5 80.0003V128.75H27.5V80.0003C27.5 77.2389 25.2614 75.0003 22.5 75.0003ZM42.5 75.0003C39.7386 75.0003 37.5 77.2389 37.5 80.0003V128.75H47.5V80.0003C47.5 77.2389 45.2614 75.0003 42.5 75.0003ZM62.5 75.0003C59.7386 75.0003 57.5 77.2389 57.5 80.0003V128.75H67.5V80.0003C67.5 77.2389 65.2614 75.0003 62.5 75.0003ZM98.9954 75.2671C96.3753 74.395 93.5442 75.8122 92.6721 78.4323L75.9241 128.75H86.4636L102.16 81.5903C103.032 78.9703 101.615 76.1393 98.9954 75.2671ZM117.943 78.4323C117.07 75.8123 114.239 74.3951 111.619 75.2671C108.999 76.1392 107.582 78.9702 108.454 81.5903L124.151 128.75H134.69L117.943 78.4323Z';
 
-// Music Assistant's own favicon silhouette, and the Home Assistant silhouette from Simple Icons.
-// The latter is solely an icon comparison: Home Assistant is not in this playback path.
-const assistantLogoPaths = {
-  'music-assistant':
-    'M68.371 2.73837C72.0263 -0.912791 77.9927 -0.912791 81.629 2.73837L143.371 64.5432C147.026 68.1943 150 75.4021 150 80.5667V136.886L149.997 137.108C149.868 142.162 145.696 146.25 140.625 146.25H9.375C4.22349 146.25 1.50296e-05 142.012 0 136.867V80.5478C7.52069e-05 75.3832 2.99271 68.1754 6.62903 64.5243L68.371 2.73837ZM22.5 75.0003C19.7386 75.0003 17.5 77.2389 17.5 80.0003V128.75H27.5V80.0003C27.5 77.2389 25.2614 75.0003 22.5 75.0003ZM42.5 75.0003C39.7386 75.0003 37.5 77.2389 37.5 80.0003V128.75H47.5V80.0003C47.5 77.2389 45.2614 75.0003 42.5 75.0003ZM62.5 75.0003C59.7386 75.0003 57.5 77.2389 57.5 80.0003V128.75H67.5V80.0003C67.5 77.2389 65.2614 75.0003 62.5 75.0003ZM98.9954 75.2671C96.3753 74.395 93.5442 75.8122 92.6721 78.4323L75.9241 128.75H86.4636L102.16 81.5903C103.032 78.9703 101.615 76.1393 98.9954 75.2671ZM117.943 78.4323C117.07 75.8123 114.239 74.3951 111.619 75.2671C108.999 76.1392 107.582 78.9702 108.454 81.5903L124.151 128.75H134.69L117.943 78.4323Z',
-  'home-assistant':
-    'M22.939 10.627 13.061.749a1.505 1.505 0 0 0-2.121 0l-9.879 9.878C.478 11.21 0 12.363 0 13.187v9c0 .826.675 1.5 1.5 1.5h9.227l-4.063-4.062a2.034 2.034 0 0 1-.664.113c-1.13 0-2.05-.92-2.05-2.05s.92-2.05 2.05-2.05 2.05.92 2.05 2.05c0 .233-.041.456-.113.665l3.163 3.163V9.928a2.05 2.05 0 0 1-1.15-1.84c0-1.13.92-2.05 2.05-2.05s2.05.92 2.05 2.05a2.05 2.05 0 0 1-1.15 1.84v8.127l3.146-3.146A2.051 2.051 0 0 1 18 12.239c1.13 0 2.05.92 2.05 2.05s-.92 2.05-2.05 2.05c-.25 0-.488-.047-.709-.13L12.9 20.602v3.088h9.6c.825 0 1.5-.675 1.5-1.5v-9c0-.825-.477-1.977-1.061-2.561z',
-} as const;
-
-function AssistantDotLogo({ name }: { name: keyof typeof assistantLogoPaths }) {
+function MusicAssistantDotLogo() {
   const patternId = useId();
-  const size = name === 'music-assistant' ? 150 : 24;
-  const spacing = size / 24;
+  const spacing = 150 / 24;
   return (
     <svg
       className="flow-icon"
-      viewBox={`0 0 ${size} ${size}`}
-      data-assistant-logo={name}
+      viewBox="0 0 150 150"
+      data-assistant-logo="music-assistant"
       aria-hidden="true"
       focusable="false"
     >
@@ -359,56 +352,15 @@ function AssistantDotLogo({ name }: { name: keyof typeof assistantLogoPaths }) {
           <circle cx={spacing / 2} cy={spacing / 2} r={spacing * 0.44} fill="var(--site-ink)" />
         </pattern>
       </defs>
-      <path d={assistantLogoPaths[name]} fill={`url(#${patternId})`} fillRule="evenodd" />
+      <path d={musicAssistantLogoPath} fill={`url(#${patternId})`} fillRule="evenodd" />
     </svg>
   );
 }
 
-// Official WiiM header logo, Music Assistant favicon, and Raspberry Pi trademark
-// page artwork; Mirage wordmark from the manufacturer's 2006 OM Design brochure.
-// These are comparison treatments for the article draft, not an endorsement.
-const flowBrandAssets = {
-  pi: { src: raspberryPiLogo, wordmark: false },
-  music: { src: musicAssistantLogo, wordmark: false },
-  amp: { src: wiimLogo, wordmark: true },
-  speakers: { src: mirageLogo, wordmark: true },
-} as const;
-
-function FlowBrand({ name }: { name: keyof typeof flowBrandAssets }) {
-  const asset = flowBrandAssets[name];
-  return asset.wordmark ? (
-    <span className="flow-brand-wordmark" style={{ maskImage: `url("${asset.src}")` }} aria-hidden="true" />
-  ) : (
-    <img className="flow-brand-mark" src={asset.src} alt="" width={72} height={72} decoding="async" />
-  );
-}
-
-function FlowNode({
-  name,
-  label,
-  detail,
-  variant = 'artwork',
-}: {
-  name: FlowIconName;
-  label: string;
-  detail?: string;
-  variant?: DiagramStyle;
-}) {
-  const brandName = name in flowBrandAssets ? (name as keyof typeof flowBrandAssets) : undefined;
+function FlowNode({ name, label, detail }: { name: FlowIconName; label: string; detail?: string }) {
   return (
     <div className={`flow-node flow-node-${name}`} data-flow-node={name}>
-      {name === 'music' && (variant === 'music-assistant' || variant === 'home-assistant') ? (
-        <AssistantDotLogo name={variant} />
-      ) : brandName && (variant === 'brands' || variant === 'hybrid') ? (
-        <div className="flow-visual">
-          {variant === 'hybrid' && <FlowIcon name={name} />}
-          <span className="flow-brand">
-            <FlowBrand name={brandName} />
-          </span>
-        </div>
-      ) : (
-        <FlowIcon name={name} />
-      )}
+      {name === 'music' ? <MusicAssistantDotLogo /> : <FlowIcon name={name} />}
       <div>
         <strong>{label}</strong>
         {detail && <small>{detail}</small>}
@@ -449,15 +401,6 @@ function ProviderLogo({ name }: { name: keyof typeof providerLogoPaths }) {
 }
 
 function FlowDiagrams() {
-  const [searchParams] = useSearchParams();
-  const requestedStyle = searchParams.get('diagram');
-  const variant: DiagramStyle =
-    requestedStyle === 'brands' ||
-    requestedStyle === 'hybrid' ||
-    requestedStyle === 'music-assistant' ||
-    requestedStyle === 'home-assistant'
-      ? requestedStyle
-      : 'artwork';
   const diagramRef = useRef<HTMLElement>(null);
   const [signalVisible, setSignalVisible] = useState(false);
   const [signalPaused, setSignalPaused] = useState(false);
@@ -481,7 +424,6 @@ function FlowDiagrams() {
       className="stereo-diagrams"
       aria-labelledby="tap-flow-heading"
       data-signal-active={signalVisible && !signalPaused}
-      data-diagram-style={variant}
     >
       <div className="flow-symbols" dangerouslySetInnerHTML={{ __html: flowIcons }} />
       <div className="flow-layout">
@@ -497,7 +439,7 @@ function FlowDiagrams() {
         <FlowArrow name="tap" label="Tap" />
         <FlowNode name="reader" label="NFC reader" detail="Reads the card ID" />
         <FlowArrow name="usb" label="USB" />
-        <FlowNode name="pi" label="Raspberry Pi" variant={variant} />
+        <FlowNode name="pi" label="Raspberry Pi" />
         <svg
           className="flow-expansion-lines flow-expansion-top"
           viewBox="0 0 100 100"
@@ -528,7 +470,7 @@ function FlowDiagrams() {
               <FlowNode name="database" label="Card database" detail="ID → album or track" />
             </div>
             <FlowArrow name="selection" label="Play API: album/track + music source + music player" />
-            <FlowNode name="music" label="Music Assistant" detail="Queues playback" variant={variant} />
+            <FlowNode name="music" label="Music Assistant" detail="Queues playback" />
             <div className="flow-provider-links" aria-hidden="true">
               <span className="flow-branch-line flow-provider-request" />
               <span className="flow-branch-line flow-provider-return" />
@@ -549,13 +491,10 @@ function FlowDiagrams() {
           </div>
         </div>
         <FlowArrow name="network" label="Playback command · Home network" />
-        <FlowNode name="amp" label="WiiM Amp" variant={variant} />
+        <FlowNode name="amp" label="WiiM Amp" />
         <FlowArrow name="cables" label="Speaker cables" />
-        <FlowNode name="speakers" label="Speakers" variant={variant} />
+        <FlowNode name="speakers" label="Speakers" />
       </div>
-      {(variant === 'brands' || variant === 'hybrid') && (
-        <p className="flow-brand-credit">Raspberry Pi is a trademark of Raspberry Pi Ltd.</p>
-      )}
     </section>
   );
 }

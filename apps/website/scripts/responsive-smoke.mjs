@@ -1267,6 +1267,22 @@ try {
     assert.equal(await ampControl.getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 1);
     assert.equal(await page.locator('.stereo-closeup-background').count(), 1);
+    await page.waitForFunction(() => {
+      const panorama = document.querySelector('.stereo-panorama');
+      const background = document.querySelector('.stereo-closeup-background');
+      const subject = document.querySelector('.stereo-closeup-subject');
+      if (!panorama || !background || !subject) return false;
+      const panoramaStyle = getComputedStyle(panorama);
+      const backgroundStyle = getComputedStyle(background);
+      const subjectStyle = getComputedStyle(subject);
+      return (
+        panoramaStyle.filter === backgroundStyle.filter &&
+        backgroundStyle.filter !== 'none' &&
+        Number(backgroundStyle.opacity) < Number(panoramaStyle.opacity) &&
+        subjectStyle.filter === 'none' &&
+        subjectStyle.opacity === '1'
+      );
+    });
     assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
     if (output && (width === 390 || width === 1280)) {
       await page.locator('.stereo-detail-popup').screenshot({ path: `${output}/equipment-amp-${width}.png` });
@@ -1294,6 +1310,8 @@ try {
       assert.equal(await flow.locator(`[data-flow-node="${node}"]:visible`).count(), 1);
     }
     assert.equal(await flow.getByRole('heading', { name: 'What happens on a tap' }).count(), 1);
+    assert.equal(await flow.locator('[data-assistant-logo="music-assistant"]').count(), 1);
+    assert.equal(await flow.locator('.flow-icon').count(), 8);
     assert.equal(
       await flow.getByText('Play API: album/track + music source + music player', { exact: true }).count(),
       1,
@@ -1344,29 +1362,6 @@ try {
       if (output) await flow.screenshot({ path: `${output}/tap-flow-${width}.png`, animations: 'disabled' });
     }
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
-    if (width === 390 || width === 1280) {
-      for (const variant of ['brands', 'hybrid', 'music-assistant', 'home-assistant']) {
-        await page.goto(base + `/thoughts/tap-to-play?diagram=${variant}`);
-        const alternate = page.locator('.stereo-diagrams');
-        await alternate.waitFor();
-        assert.equal(await alternate.getAttribute('data-diagram-style'), variant);
-        const brandVariant = variant === 'brands' || variant === 'hybrid';
-        assert.equal(await alternate.locator('.flow-brand').count(), brandVariant ? 4 : 0);
-        if (!brandVariant) {
-          assert.equal(await alternate.locator(`[data-assistant-logo="${variant}"]`).count(), 1);
-        }
-        assert.equal(await alternate.locator('.flow-icon').count(), variant === 'brands' ? 4 : 8);
-        assert.equal(await alternate.getByText('Music sources', { exact: true }).count(), 1);
-        assert.equal(
-          await alternate.getByText('Play API: album/track + music source + music player', { exact: true }).count(),
-          1,
-        );
-        await assertNoOverflow(page, '/thoughts/tap-to-play', width);
-        if (output) {
-          await alternate.screenshot({ path: `${output}/tap-flow-${variant}-${width}.png`, animations: 'disabled' });
-        }
-      }
-    }
     await page.goto(base + '/thoughts#talks');
     await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');
     await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret');

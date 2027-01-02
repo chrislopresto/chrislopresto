@@ -80,8 +80,12 @@
     opacity var(--site-motion-panel) var(--site-motion-easing);
 }
 
-.stereo-stage[data-equipment-visible='true'] .stereo-panorama {
+.stereo-stage[data-equipment-visible='true'] .stereo-panorama,
+.stereo-closeup-background {
   filter: grayscale(0.92) saturate(0.55) contrast(0.9);
+}
+
+.stereo-stage[data-equipment-visible='true'] .stereo-panorama {
   opacity: 0.63;
 }
 
@@ -256,20 +260,21 @@
   height: auto;
   overflow: hidden;
   border-radius: var(--site-radius-subtle);
-  background: var(--site-surface);
+  background: var(--site-background);
   border: var(--site-border-fine) solid var(--site-ink);
   box-shadow:
     2px 2px 0 var(--site-color-turquoise),
     4px 4px 0 var(--site-color-pink);
 }
 
+/* Magnified backgrounds compete more with the selected subject. Use the same
+   filter as the panorama, with additional fading into the current palette. */
 .stereo-closeup-background {
-  filter: grayscale(0.85) saturate(0.55) contrast(0.92);
-  opacity: 0.66;
+  opacity: 0.42;
 }
 
 [data-color-mode='dark'] .stereo-closeup-background {
-  opacity: 0.52;
+  opacity: 0.34;
 }
 
 .stereo-closeup-outline path {
@@ -952,82 +957,4 @@
   .stereo-outline[data-selected='true'] .stereo-outline-color {
     stroke-width: 2px;
   }
-}
-
-/* Draft comparison styles. Keep the exact same responsive graph and motion. */
-.flow-visual {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: 0 0 var(--flow-step);
-  width: var(--flow-step);
-  min-height: var(--flow-step);
-}
-
-.flow-brand {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-width: 0;
-  height: var(--flow-step);
-}
-
-.flow-brand-mark {
-  max-width: 78%;
-  max-height: 78%;
-  object-fit: contain;
-}
-
-.flow-brand-wordmark {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--site-ink);
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: contain;
-}
-
-[data-diagram-style='brands'] .flow-node-pi .flow-brand-mark {
-  background: #fff;
-  padding: 0.25rem;
-  border-radius: var(--site-radius-subtle);
-}
-
-[data-diagram-style='hybrid'] .flow-visual {
-  padding-block-end: 1.65rem;
-}
-
-[data-diagram-style='hybrid'] .flow-brand {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 1.45rem;
-  background: var(--site-background);
-  border-radius: var(--site-radius-subtle);
-}
-
-[data-diagram-style='hybrid'] .flow-brand-mark {
-  display: block;
-  width: 1.35rem;
-  height: 1.35rem;
-  max-width: none;
-  max-height: none;
-}
-
-[data-diagram-style='hybrid'] .flow-node-pi .flow-brand-mark {
-  background: #fff;
-  padding: 0.1rem;
-  border-radius: var(--site-radius-subtle);
-}
-
-[data-diagram-style='hybrid'] .flow-brand-wordmark {
-  width: 78%;
-}
-
-.flow-brand-credit {
-  color: var(--site-muted);
-  font-size: var(--site-type-micro);
-  text-align: end;
-  margin-block: var(--site-spacing-xs) 0;
 }
