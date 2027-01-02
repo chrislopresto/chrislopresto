@@ -1,5 +1,5 @@
 import { Popover } from '@base-ui/react/popover';
-import { useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { AnimationToggle } from '../../components/animation-toggle/animation-toggle';
 import { Button } from '../../components/button/button';
 import { DotIcon } from '../../components/dot-icon/dot-icon';
@@ -7,7 +7,7 @@ import { Gallery } from '../../components/gallery/gallery';
 import { Heading } from '../../components/heading/heading';
 import { Link } from '../../components/link/link';
 import { Page } from '../../components/page/page';
-import acsLogo from '../../images/tap-to-play/acs-logo.png';
+import acsLogo from '../../images/tap-to-play/acs-logo.svg';
 import flowIcons from '../../images/tap-to-play/flow-icons.svg?raw';
 import mirageLogo from '../../images/tap-to-play/mirage-logo.png';
 import raspberryPiLogo from '../../images/tap-to-play/raspberry-pi-logo.png';
@@ -45,7 +45,7 @@ type EquipmentPart = {
   name: string;
   productName: string;
   productUrl: string;
-  logo: { src: string; brand: string; tone: 'paper' | 'color' | 'white' };
+  logo: { src: string; brand: string; tone: 'color' | 'white' };
   shopping: ShoppingItem;
   regions: EquipmentRegion[];
   detail: string;
@@ -57,8 +57,8 @@ const parts: EquipmentPart[] = [
     name: 'NFC reader',
     productName: 'ACS ACR1552U USB NFC Reader IV',
     productUrl: 'https://www.acs.com.hk/en/products/575/',
-    // Original ACS mark from the manufacturer's ACR1552U May 2023 datasheet.
-    logo: { src: acsLogo, brand: 'ACS', tone: 'paper' },
+    // Monochrome vector emblem from the official ACS Brand Identity guidelines, page 2.
+    logo: { src: acsLogo, brand: 'ACS', tone: 'color' },
     shopping: {
       name: 'ACS ACR1552U-MF',
       description: 'USB-C NFC reader for reading the ID of each music card.',
@@ -78,7 +78,7 @@ const parts: EquipmentPart[] = [
       },
     ],
     detail:
-      'The ACS ACR1552U USB reader detects the unique ID of each card. The card contains no audio: its ID tells the Raspberry Pi which album or song to play.',
+      'The ACS ACR1552U USB reader detects the unique ID of each card. The card contains no audio: its ID tells the Raspberry Pi which media item to play.',
   },
   {
     name: 'Raspberry Pi',
@@ -105,7 +105,7 @@ const parts: EquipmentPart[] = [
       },
     ],
     detail:
-      'The little black computer runs the NFC card service and Music Assistant. When a card is tapped, it looks up the saved album or track and requests playback over the home network.',
+      'The little black computer runs the NFC card service and Music Assistant. When a card is tapped, it looks up the saved media item and requests playback over the home network.',
   },
   {
     name: 'WiiM Amp',
@@ -530,7 +530,7 @@ function FlowNode({ name, label, detail }: { name: FlowIconName; label: string; 
   );
 }
 
-function FlowArrow({ name, label }: { name: string; label: string }) {
+function FlowArrow({ name, label }: { name: string; label: ReactNode }) {
   return (
     <div className={`flow-arrow flow-arrow-${name}`}>
       <span className="flow-arrow-line" aria-hidden="true" />
@@ -625,15 +625,32 @@ function FlowDiagrams() {
             What happens on a tap
           </Heading>
           <div className="flow-software-grid">
-            <FlowNode name="service" label="Card service" detail="Finds the album or track" />
+            <FlowNode name="service" label="Card service" detail="Finds the media item" />
             <div className="flow-database-link" aria-hidden="true">
               <span className="flow-branch-line flow-database-request" />
               <span className="flow-branch-line flow-database-return" />
             </div>
             <div className="flow-sidecar flow-database">
-              <FlowNode name="database" label="Card database" detail="ID → album or track" />
+              <FlowNode name="database" label="Card database" detail="ID → media item (album, track, or playlist)" />
             </div>
-            <FlowArrow name="selection" label="Play API: album/track + music source + music player" />
+            <FlowArrow
+              name="selection"
+              label={
+                <>
+                  <Link
+                    className="flow-api-link"
+                    href="https://www.music-assistant.io/api/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Play API
+                  </Link>
+                  <span>media item +</span>
+                  <span>music source +</span>
+                  <span>music player</span>
+                </>
+              }
+            />
             <FlowNode name="music" label="Music Assistant" detail="Queues playback" />
             <div className="flow-provider-links" aria-hidden="true">
               <span className="flow-branch-line flow-provider-request" />

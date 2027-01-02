@@ -1504,10 +1504,35 @@ try {
     assert.equal(await flow.getByRole('heading', { name: 'What happens on a tap' }).count(), 1);
     assert.equal(await flow.locator('[data-assistant-logo="music-assistant"]').count(), 1);
     assert.equal(await flow.locator('.flow-icon').count(), 8);
+    const apiArrow = flow.locator('.flow-arrow-selection');
+    assert.equal(await apiArrow.innerText(), 'Play API\nmedia item +\nmusic source +\nmusic player');
     assert.equal(
-      await flow.getByText('Play API: album/track + music source + music player', { exact: true }).count(),
-      1,
+      await apiArrow.getByRole('link', { name: 'Play API' }).getAttribute('href'),
+      'https://www.music-assistant.io/api/',
     );
+    assert.equal(await flow.locator('[data-flow-node="service"]').innerText(), 'Card service\nFinds the media item');
+    assert.equal(
+      await flow.locator('[data-flow-node="database"]').innerText(),
+      'Card database\nID → media item (album, track, or playlist)',
+    );
+    const apiGeometry = await apiArrow.evaluate((arrow) => {
+      const link = arrow.querySelector('a');
+      const terms = [...arrow.querySelectorAll('small > span')];
+      const arrowRect = arrow.getBoundingClientRect();
+      const termRects = terms.map((term) => term.getBoundingClientRect());
+      return {
+        smaller: parseFloat(getComputedStyle(link).fontSize) < parseFloat(getComputedStyle(terms[0]).fontSize),
+        lines: termRects.every(
+          (rect, index) => rect.top >= (index ? termRects[index - 1].bottom : link.getBoundingClientRect().bottom) - 1,
+        ),
+        contained: termRects.every((rect) => rect.top >= arrowRect.top - 1 && rect.bottom <= arrowRect.bottom + 1),
+      };
+    });
+    assert.ok(apiGeometry.smaller && apiGeometry.lines && apiGeometry.contained);
+    const logos = await flow
+      .locator('.flow-provider-logo')
+      .evaluateAll((icons) => icons.map((icon) => icon.getBoundingClientRect().left));
+    assert.ok(Math.abs(logos[0] - logos[1]) < 1, 'Music source logos share a left edge');
     assert.equal(await flow.getByText('Queues playback', { exact: true }).count(), 1);
     assert.equal(await flow.locator('[data-flow-node="speakers"]').innerText(), 'Speakers');
     const pi = await flow.locator('[data-flow-node="pi"]').boundingBox();

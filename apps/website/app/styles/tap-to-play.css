@@ -267,23 +267,12 @@
   opacity: 0.8;
 }
 
-/* The ACS source has an opaque white paper background. Blend that away. */
-.stereo-brand-logo[data-tone='paper'] {
-  filter: grayscale(1) contrast(1.4);
-  mix-blend-mode: multiply;
-}
-
 .stereo-brand-logo[data-tone='white'] {
   filter: brightness(0);
 }
 
 [data-color-mode='dark'] .stereo-brand-logo {
   filter: grayscale(1) invert(1);
-}
-
-[data-color-mode='dark'] .stereo-brand-logo[data-tone='paper'] {
-  filter: grayscale(1) contrast(1.4) invert(1);
-  mix-blend-mode: screen;
 }
 
 [data-color-mode='dark'] .stereo-brand-logo[data-tone='white'] {
@@ -647,7 +636,7 @@
 .flow-arrow-selection {
   position: relative;
   margin-inline-start: 0;
-  min-height: 5.25rem;
+  min-height: 6rem;
 }
 
 .flow-arrow-selection .flow-arrow-line {
@@ -662,6 +651,18 @@
   left: calc(50% + var(--site-spacing-xs));
   width: clamp(7rem, 22cqi, 9rem);
   font-size: var(--site-type-micro);
+}
+
+.flow-arrow-selection small span {
+  display: block;
+}
+
+.flow-arrow-selection .flow-api-link {
+  display: block;
+  width: fit-content;
+  font-size: 0.85em;
+  margin-block-end: 0.125rem;
+  text-decoration: underline;
 }
 
 .flow-sidecar .flow-icon {
@@ -750,8 +751,6 @@
 
 @container (min-width: 54rem) {
   .flow-provider {
-    grid-template-columns: 1.75rem auto;
-    justify-content: center;
     font-size: var(--site-type-small);
   }
 }
