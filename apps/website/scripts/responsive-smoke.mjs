@@ -288,9 +288,18 @@ try {
     ]) {
       const link = socialLinks.getByRole('link', { name: label, exact: true });
       assert.equal(await link.getAttribute('href'), url);
-      assert.ok((await link.boundingBox()).height >= 32, label + ' has a compact, accessible tap target');
+      assert.ok((await link.boundingBox()).height >= 24, label + ' has a compact, accessible tap target');
     }
     await footer.getByRole('heading', { name: 'Appearance', exact: true }).waitFor();
+    if (width >= 640) {
+      const socialBox = await socialLinks.boundingBox();
+      const appearanceBox = await footer.getByRole('button', { name: 'Appearance settings' }).boundingBox();
+      assert.ok(Math.abs(socialBox.y - appearanceBox.y) < 2, 'Footer panels align at top');
+      assert.ok(
+        Math.abs(socialBox.y + socialBox.height - appearanceBox.y - appearanceBox.height) < 2,
+        'Collapsed footer panels align at bottom',
+      );
+    }
     if (width === 1280) {
       await signature.scrollIntoViewIfNeeded();
       const signatureBefore = await signature.boundingBox();

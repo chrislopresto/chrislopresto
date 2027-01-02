@@ -40,20 +40,22 @@ function Footer() {
           <p>Thanks for swinging by.</p>
           <Signature description="Chris LoPresto's signature" />
         </div>
-        <nav aria-label="Social profiles" className="footer-socials">
-          <h2>Social</h2>
-          <ul className="footer-social-links">
-            {socials.map(({ icon: Icon, label, url, handle }) => (
-              <li key={url}>
-                <a href={url} title={`${label}: ${handle}`}>
-                  <Icon size={16} aria-hidden="true" />
-                  <span>{label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <AppearanceDisclosure />
+        <div className="footer-utilities">
+          <nav aria-label="Social profiles" className="footer-socials">
+            <h2>Social</h2>
+            <ul className="footer-social-links">
+              {socials.map(({ icon: Icon, label, url, handle }) => (
+                <li key={url}>
+                  <a href={url} title={`${label}: ${handle}`}>
+                    <Icon size={16} aria-hidden="true" />
+                    <span>{label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <AppearanceDisclosure />
+        </div>
       </div>
     </footer>
   );

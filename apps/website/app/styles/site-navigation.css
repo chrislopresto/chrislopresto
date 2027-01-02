@@ -703,6 +703,11 @@
       drop-shadow(1px 1px 0 var(--site-color-gold));
   }
 }
+.footer-utilities {
+  display: grid;
+  gap: var(--site-spacing-md);
+  min-width: 0;
+}
 .footer-socials {
   min-width: 0;
 }
@@ -710,11 +715,12 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--site-spacing-sm);
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
   margin: 0;
   padding: 0.1rem 0.5rem;
   list-style: none;
+  align-content: center;
   border: 1px solid var(--site-control-border);
   border-radius: var(--site-radius-control);
 }
@@ -725,7 +731,7 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 2rem;
+  min-height: 1.5rem;
   color: var(--site-ink);
   text-decoration: none;
   font-size: var(--site-type-small);
@@ -744,10 +750,6 @@
 .footer-socials a:hover svg,
 .footer-socials a:focus-visible svg {
   color: currentColor;
-}
-.site-footer-content > .footer-appearance {
-  border-top: 1px solid var(--site-rule);
-  padding-top: var(--site-spacing-sm);
 }
 .footer-appearance {
   min-width: 0;
@@ -838,29 +840,60 @@
   .site-global-actions {
     gap: 1rem;
   }
-  .site-footer-content {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: var(--site-spacing-xl);
+}
+/* Keep the two utility panels together: their headings and borders share rows,
+   including when an appearance value wraps. The expanded options sit only
+   beneath Appearance and do not stretch the Social panel. */
+@media (min-width: 40rem) {
+  .footer-utilities {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: var(--site-spacing-md);
+    row-gap: 0;
+    align-items: stretch;
+    max-width: 43rem;
   }
-  .site-footer-content .site-signoff {
-    grid-column: 1 / -1;
+  .footer-utilities > .footer-socials {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    display: grid;
+    grid-template-rows: subgrid;
   }
-  .site-footer-content > .footer-appearance {
-    border-top: 0;
-    padding-top: 0;
+  .footer-utilities > .footer-appearance {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  .footer-social-links {
+    grid-template-rows: repeat(2, minmax(1.5rem, 1fr));
+    align-self: stretch;
+  }
+  .footer-socials a {
+    min-height: 1.5rem;
+  }
+  .footer-appearance-trigger {
+    align-self: stretch;
   }
 }
-@media (min-width: 69rem) {
+@media (min-width: 54rem) {
   .site-footer-content {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1.35fr);
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.5fr);
+    column-gap: var(--site-spacing-lg);
     align-items: start;
   }
   .site-footer-content .site-signoff {
-    grid-column: auto;
     border-bottom: 0;
     padding-bottom: 0;
-    align-items: flex-start;
-    flex-direction: column;
+  }
+  .footer-utilities {
+    justify-self: end;
+    width: 100%;
+  }
+}
+@media (max-width: 39.999rem) {
+  .footer-socials a {
+    min-height: 2rem;
   }
 }
 /* The signoff reads as a letter, and the expanded palette picker makes
