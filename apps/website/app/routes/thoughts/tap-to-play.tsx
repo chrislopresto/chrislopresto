@@ -45,7 +45,7 @@ type EquipmentPart = {
   name: string;
   productName: string;
   productUrl: string;
-  logo: { src: string; brand: string; lightOnDark?: boolean };
+  logo: { src: string; brand: string; tone: 'paper' | 'color' | 'white' };
   shopping: ShoppingItem;
   regions: EquipmentRegion[];
   detail: string;
@@ -58,7 +58,7 @@ const parts: EquipmentPart[] = [
     productName: 'ACS ACR1552U USB NFC Reader IV',
     productUrl: 'https://www.acs.com.hk/en/products/575/',
     // Original ACS mark from the manufacturer's ACR1552U May 2023 datasheet.
-    logo: { src: acsLogo, brand: 'ACS' },
+    logo: { src: acsLogo, brand: 'ACS', tone: 'paper' },
     shopping: {
       name: 'ACS ACR1552U-MF',
       description: 'USB-C NFC reader for reading the ID of each music card.',
@@ -85,7 +85,7 @@ const parts: EquipmentPart[] = [
     productName: 'Raspberry Pi 5',
     productUrl: 'https://www.raspberrypi.com/products/raspberry-pi-5/',
     // The original Raspberry Pi trademark artwork, used for identification.
-    logo: { src: raspberryPiLogo, brand: 'Raspberry Pi' },
+    logo: { src: raspberryPiLogo, brand: 'Raspberry Pi', tone: 'color' },
     shopping: {
       name: 'CanaKit Raspberry Pi 5 starter kit',
       description: 'Pi, case, cooling, power supply and 128 GB microSD card.',
@@ -111,7 +111,7 @@ const parts: EquipmentPart[] = [
     name: 'WiiM Amp',
     productName: 'WiiM Amp',
     productUrl: 'https://www.wiimhome.com/wiimamp/',
-    logo: { src: wiimLogo, brand: 'WiiM', lightOnDark: true },
+    logo: { src: wiimLogo, brand: 'WiiM', tone: 'white' },
     shopping: {
       name: 'WiiM Amp',
       description: 'Network streaming amplifier that powers the passive speakers.',
@@ -139,7 +139,7 @@ const parts: EquipmentPart[] = [
     productName: 'Mirage OmniSat OS 1PB-1',
     productUrl: 'https://radique.com/product/mirage-omnisat-os-1pb-1-omnipolar-satellite-made-in-canada-2/',
     // Original Mirage wordmark from the manufacturer's 2006 OM Design brochure.
-    logo: { src: mirageLogo, brand: 'Mirage', lightOnDark: true },
+    logo: { src: mirageLogo, brand: 'Mirage', tone: 'white' },
     shopping: {
       name: 'Mirage OmniSat OS 1PB-1',
       description: 'My dad’s old passive speakers. Any suitable pair of passive speakers will work.',
@@ -410,9 +410,6 @@ function Equipment() {
                     <div className="stereo-detail">
                       <div className="stereo-detail-heading">
                         <Popover.Title render={<Heading as="h2" variant="heading" />}>{part.name}</Popover.Title>
-                        <span className="stereo-brand-logo" data-dark={part.logo.lightOnDark ?? false}>
-                          <img src={part.logo.src} alt={`${part.logo.brand} logo`} />
-                        </span>
                         <Popover.Close render={<Button variant="bare" />} aria-label="Close equipment details">
                           <DotIcon name="close" size={20} />
                         </Popover.Close>
@@ -423,14 +420,22 @@ function Equipment() {
                         ))}
                       </div>
                       <Popover.Description>{part.detail}</Popover.Description>
-                      <Link
-                        className="stereo-product-link"
-                        href={part.productUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {part.productName} <span aria-hidden="true">↗</span>
-                      </Link>
+                      <div className="stereo-product-reference">
+                        <img
+                          className="stereo-brand-logo"
+                          data-tone={part.logo.tone}
+                          src={part.logo.src}
+                          alt={`${part.logo.brand} logo`}
+                        />
+                        <Link
+                          className="stereo-product-link"
+                          href={part.productUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {part.productName} <span aria-hidden="true">↗</span>
+                        </Link>
+                      </div>
                     </div>
                   )}
                 </Popover.Popup>

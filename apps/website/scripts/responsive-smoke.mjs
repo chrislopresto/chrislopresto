@@ -1279,7 +1279,24 @@ try {
       await detail.getByRole('heading', { name, exact: true }).waitFor();
       const logo = detail.getByRole('img', { name: `${brand} logo`, exact: true });
       await logo.evaluate((image) => image.decode());
-      assert.equal(await detail.locator('.stereo-product-link').getAttribute('href'), productUrl);
+      const productLink = detail.locator('.stereo-product-link');
+      assert.equal(await productLink.getAttribute('href'), productUrl);
+      assert.equal(await detail.locator('.stereo-detail-heading img').count(), 0);
+      const geometry = await logo.evaluate((image) => {
+        const bounds = image.getBoundingClientRect();
+        const description = image.closest('.stereo-detail').querySelector('p').getBoundingClientRect();
+        const link = image.parentElement.querySelector('a').getBoundingClientRect();
+        return {
+          width: bounds.width,
+          height: bounds.height,
+          afterDescription: bounds.top >= description.bottom - 1,
+          beforeLink: bounds.bottom <= link.top + 1,
+          aligned: Math.abs(bounds.left - link.left) <= 1,
+        };
+      });
+      assert.ok(geometry.width > 0 && geometry.width <= 60.1);
+      assert.ok(geometry.height > 0 && geometry.height <= 20.1);
+      assert.ok(geometry.afterDescription && geometry.beforeLink && geometry.aligned);
     };
     const fullColor = () =>
       page.waitForFunction(() => {
@@ -1360,6 +1377,9 @@ try {
     await marker('Raspberry Pi').click();
     await assertProduct('Raspberry Pi', 'Raspberry Pi', 'https://www.raspberrypi.com/products/raspberry-pi-5/');
     await assertAnchored('Raspberry Pi');
+    if (output && (width === 390 || width === 1280)) {
+      await page.locator('.stereo-detail-popup').screenshot({ path: `${output}/equipment-pi-${width}.png` });
+    }
     await page.getByRole('button', { name: 'Close equipment details' }).click();
     await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
     await fullColor();
