@@ -196,14 +196,33 @@ function EquipmentCloseup({ region }: { region: EquipmentRegion }) {
   );
 }
 
-const equipmentVariants = ['numbers', 'named', 'outlined', 'tags', 'explore'] as const;
-type EquipmentVariant = (typeof equipmentVariants)[number];
+const equipmentVariants = {
+  'tag-plain': { numbered: false, legendNumbers: true, coded: false, unified: false, anchor: 'trigger' },
+  'tag-numbered': { numbered: true, legendNumbers: true, coded: false, unified: false, anchor: 'legend' },
+  'tag-colors': { numbered: false, legendNumbers: false, coded: true, unified: false, anchor: 'legend' },
+  'tag-color-numbers': { numbered: true, legendNumbers: true, coded: true, unified: false, anchor: 'legend' },
+  'tag-unified': { numbered: false, legendNumbers: false, coded: true, unified: true, anchor: 'legend' },
+  'tag-unified-numbers': { numbered: true, legendNumbers: true, coded: true, unified: true, anchor: 'photo' },
+} as const;
+
+type EquipmentVariant = keyof typeof equipmentVariants;
 function equipmentVariant(value: string | null): EquipmentVariant | null {
-  return equipmentVariants.find((variant) => variant === value) ?? null;
+  return value && Object.hasOwn(equipmentVariants, value) ? (value as EquipmentVariant) : null;
+}
+
+function EquipmentCircle({ index, numbered }: { index: number; numbered: boolean }) {
+  return (
+    <span className="stereo-gear-circle" data-gear-index={index} data-numbered={numbered} aria-hidden="true">
+      {numbered ? index + 1 : null}
+    </span>
+  );
 }
 
 function Equipment({ variant }: { variant: EquipmentVariant | null }) {
-  const [visible, setVisible] = useState(variant !== 'explore');
+  const treatment = variant ? equipmentVariants[variant] : null;
+  const [visible, setVisible] = useState(true);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const legendRef = useRef<HTMLElement>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const actionsRef = useRef<Popover.Root.Actions>(null);
   const clipId = useId();
@@ -224,14 +243,19 @@ function Equipment({ variant }: { variant: EquipmentVariant | null }) {
         const selected = detailsOpen ? payload : undefined;
         const part = payload === undefined ? undefined : parts[payload];
         const focused = visible && (!variant || selected !== undefined);
-        const showOutlines = visible && (focused || variant === 'outlined');
+        const showOutlines = visible && focused;
         const regions = parts.flatMap(({ regions }, index) => regions.map((region) => ({ ...region, index })));
         const outlinedRegions =
           variant && selected !== undefined ? regions.filter(({ index }) => index === selected) : regions;
-        const hasLabels = variant === 'named' || variant === 'tags';
+        const hasLabels = treatment !== null;
 
         return (
-          <figure className="stereo-tour" data-equipment-variant={variant ?? 'current'}>
+          <figure
+            className="stereo-tour"
+            data-equipment-variant={variant ?? 'current'}
+            data-gear-coded={treatment?.coded ?? false}
+            data-gear-unified={treatment?.unified ?? false}
+          >
             <div className="stereo-toolbar">
               <Button
                 variant="bare"
@@ -241,10 +265,15 @@ function Equipment({ variant }: { variant: EquipmentVariant | null }) {
                 onClick={toggleHighlights}
               >
                 <span className="stereo-switch-track" aria-hidden="true" />
-                {variant === 'explore' ? 'Explore equipment' : 'Equipment highlights'}
+                Explore equipment
               </Button>
             </div>
-            <div className="stereo-stage" data-equipment-visible={visible} data-equipment-focused={focused}>
+            <div
+              ref={stageRef}
+              className="stereo-stage"
+              data-equipment-visible={visible}
+              data-equipment-focused={focused}
+            >
               <img
                 className="stereo-panorama"
                 src={photo}
@@ -296,14 +325,10 @@ function Equipment({ variant }: { variant: EquipmentVariant | null }) {
                           height: `${(100 * h) / height}%`,
                         }}
                       >
-                        {variant ? (
-                          <span className="stereo-marker" aria-hidden="true">
-                            {variant === 'tags' ? (
-                              <span className="stereo-marker-dot" />
-                            ) : (
-                              <span className="stereo-number">{index + 1}</span>
-                            )}
-                            {hasLabels && <span className="stereo-marker-label">{name}</span>}
+                        {treatment ? (
+                          <span className="stereo-marker stereo-tag" aria-hidden="true">
+                            <EquipmentCircle index={index} numbered={treatment.numbered} />
+                            <span className="stereo-marker-label">{name}</span>
                           </span>
                         ) : (
                           <span className="stereo-number" aria-hidden="true">
@@ -316,13 +341,17 @@ function Equipment({ variant }: { variant: EquipmentVariant | null }) {
                 </>
               )}
             </div>
-            <figcaption>
+            <figcaption ref={legendRef}>
               <FilterList className="stereo-key" aria-label="Stereo equipment">
                 {parts.map(({ name }, index) => (
                   <Popover.Trigger key={name} payload={index} render={<FilterList.Item pressed={selected === index} />}>
-                    <span className="stereo-number" aria-hidden="true">
-                      {index + 1}
-                    </span>
+                    {treatment ? (
+                      <EquipmentCircle index={index} numbered={treatment.legendNumbers} />
+                    ) : (
+                      <span className="stereo-number" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                    )}
                     {name}
                   </Popover.Trigger>
                 ))}
@@ -331,6 +360,11 @@ function Equipment({ variant }: { variant: EquipmentVariant | null }) {
             <Popover.Portal>
               <Popover.Positioner
                 className="stereo-detail-positioner"
+                anchor={
+                  treatment?.anchor === 'legend' ? legendRef : treatment?.anchor === 'photo' ? stageRef : undefined
+                }
+                align="center"
+                side="bottom"
                 sideOffset={8}
                 collisionPadding={12}
                 positionMethod="fixed"
