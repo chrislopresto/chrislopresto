@@ -1126,12 +1126,16 @@
   }
 }
 
-:root[data-motion='reduced'] [data-signal-highlight] :is(.flow-node, .flow-providers, .flow-software, .flow-expansion-lines path) {
+:root[data-motion='reduced']
+  [data-signal-highlight]
+  :is(.flow-node, .flow-providers, .flow-software, .flow-expansion-lines path) {
   animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion]) [data-signal-highlight] :is(.flow-node, .flow-providers, .flow-software, .flow-expansion-lines path) {
+  :root:not([data-motion])
+    [data-signal-highlight]
+    :is(.flow-node, .flow-providers, .flow-software, .flow-expansion-lines path) {
     animation: none !important;
   }
 }
