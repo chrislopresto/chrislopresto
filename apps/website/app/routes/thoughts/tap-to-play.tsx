@@ -261,10 +261,10 @@ function FlowNode({ name, label, detail }: { name: FlowIconName; label: string; 
   );
 }
 
-function FlowArrow({ name, label, onComplete }: { name: string; label: string; onComplete?: () => void }) {
+function FlowArrow({ name, label }: { name: string; label: string }) {
   return (
     <div className={`flow-arrow flow-arrow-${name}`}>
-      <span className="flow-arrow-line" aria-hidden="true" onAnimationEnd={onComplete} />
+      <span className="flow-arrow-line" aria-hidden="true" />
       <small>{label}</small>
     </div>
   );
@@ -272,16 +272,15 @@ function FlowArrow({ name, label, onComplete }: { name: string; label: string; o
 
 function FlowDiagrams() {
   const diagramRef = useRef<HTMLElement>(null);
-  const [signalActive, setSignalActive] = useState(false);
+  const [signalVisible, setSignalVisible] = useState(false);
+  const [signalPaused, setSignalPaused] = useState(false);
 
   useEffect(() => {
     const diagram = diagramRef.current;
     if (!diagram) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setSignalActive(true);
-        observer.disconnect();
+        setSignalVisible(entry.isIntersecting);
       },
       { threshold: 0.25 },
     );
@@ -294,7 +293,7 @@ function FlowDiagrams() {
       ref={diagramRef}
       className="stereo-diagrams"
       aria-labelledby="tap-flow-heading"
-      data-signal-active={signalActive}
+      data-signal-active={signalVisible && !signalPaused}
     >
       <div className="flow-symbols" dangerouslySetInnerHTML={{ __html: flowIcons }} />
       <div className="flow-layout">
@@ -302,8 +301,8 @@ function FlowDiagrams() {
           <Heading id="tap-flow-heading" as="h2" variant="heading">
             Tap-to-play flow
           </Heading>
-          <Button variant="bare" className="flow-replay" disabled={signalActive} onClick={() => setSignalActive(true)}>
-            Replay signal
+          <Button variant="bare" className="flow-signal-toggle" onClick={() => setSignalPaused((paused) => !paused)}>
+            {signalPaused ? 'Resume signal' : 'Pause signal'}
           </Button>
         </div>
         <FlowNode name="card" label="NFC card" />
@@ -333,11 +332,18 @@ function FlowDiagrams() {
           </Heading>
           <div className="flow-software-grid">
             <FlowNode name="service" label="Card service" detail="Looks up the selection" />
+            <div className="flow-database-link" aria-hidden="true">
+              <span className="flow-branch-line flow-branch-database" />
+            </div>
             <div className="flow-sidecar flow-database">
               <FlowNode name="database" label="Card database" detail="ID → album or track" />
             </div>
             <FlowArrow name="selection" label="Selection + player" />
             <FlowNode name="music" label="Music Assistant" detail="Requests playback" />
+            <div className="flow-provider-links" aria-hidden="true">
+              <span className="flow-branch-line flow-provider-request" />
+              <span className="flow-branch-line flow-provider-return" />
+            </div>
             <div className="flow-sidecar flow-providers">
               <strong>Music providers</strong>
               <div className="flow-provider-list">
@@ -349,7 +355,7 @@ function FlowDiagrams() {
         </div>
         <FlowArrow name="network" label="Playback command · Home network" />
         <FlowNode name="amp" label="WiiM Amp" />
-        <FlowArrow name="cables" label="Speaker cables" onComplete={() => setSignalActive(false)} />
+        <FlowArrow name="cables" label="Speaker cables" />
         <FlowNode name="speakers" label="Passive speakers" />
       </div>
     </section>

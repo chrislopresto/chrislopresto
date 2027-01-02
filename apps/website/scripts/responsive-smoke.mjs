@@ -1266,8 +1266,28 @@ try {
     }
     if (width === 390 || width === 1280) {
       assert.equal(await flow.locator('.flow-arrow-line').count(), 5);
-      assert.equal(await flow.locator('.flow-replay').count(), 1);
-      await screenshot(page, `tap-flow-${width}`, true);
+      assert.equal(await flow.locator('.flow-signal-toggle').count(), 1);
+      assert.equal(await flow.locator('.flow-provider-links .flow-branch-line').count(), 2);
+      const request = flow.locator('.flow-provider-request');
+      const response = flow.locator('.flow-provider-return');
+      const music = await flow.locator('[data-flow-node="music"]').boundingBox();
+      const providers = await flow.locator('.flow-providers').boundingBox();
+      const branch = await request.boundingBox();
+      assert.ok(branch.x >= music.x + music.width - 1 && branch.x + branch.width <= providers.x + 1);
+      assert.ok((await response.boundingBox()).y > branch.y, 'Distinct outgoing and returning tracks');
+      const toggle = flow.locator('.flow-signal-toggle');
+      if (await toggle.isVisible()) {
+        await toggle.click();
+        assert.equal(await flow.getAttribute('data-signal-active'), 'false');
+        await toggle.click();
+        await page.waitForFunction(() => document.querySelector('.stereo-diagrams').dataset.signalActive === 'true');
+        assert.equal(
+          await request.evaluate((line) => getComputedStyle(line, '::before').animationIterationCount),
+          'infinite',
+        );
+        assert.equal(await response.evaluate((line) => getComputedStyle(line).transform), 'matrix(-1, 0, 0, -1, 0, 0)');
+      }
+      if (output) await flow.screenshot({ path: `${output}/tap-flow-${width}.png`, animations: 'disabled' });
     }
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
     await page.goto(base + '/thoughts#talks');
