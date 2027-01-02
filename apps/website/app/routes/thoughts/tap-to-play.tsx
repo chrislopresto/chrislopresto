@@ -451,10 +451,10 @@ function FlowIcon({ name }: { name: FlowIconName }) {
       <use href={`#tap-icon-${name}`} />
       {name === 'speakers' && (
         <svg className="flow-sound-waves" viewBox="-32 -17 64 34" width="100%" height="100%" overflow="visible">
-          {[5, 9, 13].map((radius, index) => (
+          {[7, 12, 17].map((radius, index) => (
             <g key={radius} className={`flow-sound-wave flow-sound-wave-${index}`}>
               {[-16, 16].map((center) => (
-                <path key={center} d={`M${center - radius} -13 A${radius} ${radius} 0 0 1 ${center + radius} -13`} />
+                <path key={center} d={`M${center - radius} -14 A${radius} ${radius} 0 0 1 ${center + radius} -14`} />
               ))}
             </g>
           ))}

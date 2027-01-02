@@ -1544,7 +1544,9 @@ try {
         await signalToggle.click();
         const frame = (node) =>
           comparison.evaluate((diagram, nodeName) => {
-            const animations = diagram.getAnimations({ subtree: true });
+            const animations = diagram
+              .getAnimations({ subtree: true })
+              .filter((animation) => animation instanceof CSSAnimation);
             const target = animations.find((animation) => animation.animationName.endsWith(`-art-${nodeName}`));
             if (!target) throw new Error(`Missing synchronized animation for ${nodeName}`);
             const frames = target.effect.getKeyframes();
@@ -1626,7 +1628,9 @@ try {
         assert.equal(amp.piBackground, idle.piBackground);
         assert.ok(speakers.speakerWeight > 0);
         const travel = await comparison.evaluate((diagram) => {
-          const animations = diagram.getAnimations({ subtree: true });
+          const animations = diagram
+            .getAnimations({ subtree: true })
+            .filter((animation) => animation instanceof CSSAnimation);
           const animation = animations.find((entry) => /-provider-request-x$/.test(entry.animationName));
           const frames = animation.effect.getKeyframes();
           const duration = animation.effect.getComputedTiming().duration;
