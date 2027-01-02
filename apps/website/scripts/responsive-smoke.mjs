@@ -1294,6 +1294,12 @@ try {
       assert.equal(await flow.locator(`[data-flow-node="${node}"]:visible`).count(), 1);
     }
     assert.equal(await flow.getByRole('heading', { name: 'What happens on a tap' }).count(), 1);
+    assert.equal(
+      await flow.getByText('Play API: album/track + music source + music player', { exact: true }).count(),
+      1,
+    );
+    assert.equal(await flow.getByText('Queues playback', { exact: true }).count(), 1);
+    assert.equal(await flow.locator('[data-flow-node="speakers"]').innerText(), 'Speakers');
     const pi = await flow.locator('[data-flow-node="pi"]').boundingBox();
     const software = await flow.locator('.flow-software').boundingBox();
     const connectorVisible = await flow.locator('.flow-expansion-top').isVisible();
@@ -1339,15 +1345,22 @@ try {
     }
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
     if (width === 390 || width === 1280) {
-      for (const variant of ['brands', 'hybrid']) {
+      for (const variant of ['brands', 'hybrid', 'music-assistant', 'home-assistant']) {
         await page.goto(base + `/thoughts/tap-to-play?diagram=${variant}`);
         const alternate = page.locator('.stereo-diagrams');
         await alternate.waitFor();
         assert.equal(await alternate.getAttribute('data-diagram-style'), variant);
-        assert.equal(await alternate.locator('.flow-brand').count(), 4);
-        assert.equal(await alternate.locator('.flow-icon').count(), variant === 'hybrid' ? 8 : 4);
+        const brandVariant = variant === 'brands' || variant === 'hybrid';
+        assert.equal(await alternate.locator('.flow-brand').count(), brandVariant ? 4 : 0);
+        if (!brandVariant) {
+          assert.equal(await alternate.locator(`[data-assistant-logo="${variant}"]`).count(), 1);
+        }
+        assert.equal(await alternate.locator('.flow-icon').count(), variant === 'brands' ? 4 : 8);
         assert.equal(await alternate.getByText('Music sources', { exact: true }).count(), 1);
-        assert.equal(await alternate.getByText('Album/track + destination', { exact: true }).count(), 1);
+        assert.equal(
+          await alternate.getByText('Play API: album/track + music source + music player', { exact: true }).count(),
+          1,
+        );
         await assertNoOverflow(page, '/thoughts/tap-to-play', width);
         if (output) {
           await alternate.screenshot({ path: `${output}/tap-flow-${variant}-${width}.png`, animations: 'disabled' });
