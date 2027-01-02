@@ -282,7 +282,7 @@ export default function Index() {
           </h2>
           <HomeMosaic section="thoughts" />
           <div className="home-section-more">
-            <p>Explore the talks, slides, and transcripts.</p>
+            <p>Explore the talks, slides, transcripts, and articles.</p>
             <Link to="/thoughts" className="home-action-link">
               All Thoughts <span aria-hidden="true">→</span>
             </Link>

@@ -1,0 +1,119 @@
+.stereo-tour {
+  color: var(--site-ink);
+  margin: 1.5rem 0;
+}
+.stereo-tour button {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.stereo-tour button:focus-visible {
+  outline: 3px solid var(--site-accent);
+  outline-offset: 3px;
+}
+.stereo-tour .stereo-toggle {
+  display: block;
+  margin: 0 0 1rem auto;
+  padding: 0.7rem 1.1rem;
+  border-radius: 2rem;
+  background: var(--site-ink);
+  color: var(--site-background);
+}
+.stereo-stage {
+  position: relative;
+}
+.stereo-stage img,
+.stereo-diagrams img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.stereo-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 3px solid var(--site-highlight);
+  box-shadow: 0 0 0 2px #153933;
+  background: transparent;
+  padding: 0;
+}
+.stereo-pin::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+}
+.stereo-tour button span {
+  display: grid;
+  place-items: center;
+  background: var(--site-highlight);
+  color: var(--site-highlight-ink, #121413);
+  border: 2px solid #153933;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+.stereo-pin span {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.stereo-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+.stereo-key button {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem;
+  min-height: 44px;
+  border-radius: 2rem;
+}
+.stereo-key button:hover,
+.stereo-key button[aria-pressed='true'] {
+  background: var(--site-surface);
+}
+.stereo-pin[aria-pressed='true'] {
+  border-color: var(--site-accent);
+}
+.stereo-tour button[aria-pressed='true'] span {
+  background: var(--site-accent);
+  color: var(--site-accent-ink);
+}
+.stereo-detail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.stereo-detail [role='img'] {
+  width: min(100%, 300px);
+  aspect-ratio: 2;
+  border-radius: 12px;
+}
+.stereo-detail div:last-child {
+  flex: 1 1 16rem;
+}
+.stereo-detail h2 {
+  font-weight: 700;
+}
+.stereo-diagrams {
+  display: grid;
+  max-width: 768px;
+  margin: 2rem auto;
+  gap: 2rem;
+}
+[data-color-mode='dark'] .stereo-diagrams img:first-child {
+  content: url('/tap-to-play/stereo-dark.svg');
+}
+[data-color-mode='dark'] .stereo-diagrams img:last-child {
+  content: url('/tap-to-play/tap-dark.svg');
+}

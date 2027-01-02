@@ -23,6 +23,7 @@ const labels = [
   'Music / Photos',
   'Music / Contact',
   'Thoughts / Talks',
+  'Thoughts / Articles',
 ];
 const historyIndex = (page) => page.evaluate(() => history.state.idx);
 const scrollY = (page) => page.evaluate(() => window.scrollY);
@@ -189,7 +190,6 @@ async function run(engine, browser, viewport) {
   const input = await openPalette(page, 'meta');
   for (const label of labels)
     await page.getByRole('option', { name: label, exact: true }).waitFor({ state: 'attached' });
-  assert.equal(await page.getByRole('option', { name: 'Thoughts / Articles', exact: true }).count(), 0);
   await input.fill('Music');
   for (const label of ['Music', 'Home / Music', 'Home / Bio / Music', 'Music / Gear', 'Music / Contact']) {
     await page.getByRole('option', { name: label, exact: true }).waitFor({ state: 'attached' });
