@@ -575,15 +575,16 @@
 
 .flow-provider-list {
   display: grid;
+  grid-auto-rows: 1fr;
   gap: var(--site-spacing-xxs);
   margin-block-start: var(--site-spacing-xs);
 }
 
 .flow-provider {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
+  text-align: start;
   gap: var(--site-spacing-xxs);
   padding: var(--site-spacing-xxs);
   border-radius: var(--site-radius-subtle);
@@ -603,6 +604,8 @@
 
 @container (min-width: 54rem) {
   .flow-provider {
+    grid-template-columns: 1.75rem auto;
+    justify-content: center;
     font-size: var(--site-type-small);
   }
 }
