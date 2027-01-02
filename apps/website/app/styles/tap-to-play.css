@@ -15,22 +15,23 @@
     6px 6px 0 var(--site-color-gold);
 }
 
+.stereo-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--site-spacing-xs);
+}
+
 .stereo-highlight-toggle {
-  position: absolute;
-  z-index: var(--site-layer-raised);
-  bottom: var(--site-spacing-xxs);
-  left: 50%;
-  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   gap: var(--site-spacing-xxs);
-  min-height: 28px;
+  min-height: 44px;
   padding: var(--site-spacing-xxs) var(--site-spacing-xs);
   border: var(--site-border-fine) solid var(--site-ink);
   border-radius: var(--site-radius-subtle);
   background: var(--site-background);
   color: var(--site-ink);
-  font-size: var(--site-type-micro);
+  font-size: var(--site-type-small);
   font-weight: 650;
   white-space: nowrap;
   box-shadow: 1px 1px 0 var(--site-ink);
@@ -616,7 +617,7 @@
 .flow-arrow-selection {
   position: relative;
   margin-inline-start: 0;
-  min-height: 3.25rem;
+  min-height: 3.75rem;
 }
 
 .flow-arrow-selection .flow-arrow-line {
@@ -951,4 +952,79 @@
   .stereo-outline[data-selected='true'] .stereo-outline-color {
     stroke-width: 2px;
   }
+}
+
+/* Draft comparison styles. Keep the exact same responsive graph and motion. */
+.flow-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--flow-step);
+  width: var(--flow-step);
+  min-height: var(--flow-step);
+}
+
+.flow-brand {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  height: var(--flow-step);
+}
+
+.flow-brand-mark {
+  max-width: 78%;
+  max-height: 78%;
+  object-fit: contain;
+}
+
+.flow-brand-wordmark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--site-ink);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+[data-diagram-style='brands'] .flow-node-pi .flow-brand-mark {
+  background: #fff;
+  padding: 0.25rem;
+  border-radius: var(--site-radius-subtle);
+}
+
+[data-diagram-style='hybrid'] .flow-visual {
+  padding-block-end: 1.65rem;
+}
+
+[data-diagram-style='hybrid'] .flow-brand {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1.45rem;
+  background: var(--site-background);
+  border-radius: var(--site-radius-subtle);
+}
+
+[data-diagram-style='hybrid'] .flow-brand-mark {
+  max-width: 92%;
+  max-height: 92%;
+}
+
+[data-diagram-style='hybrid'] .flow-node-pi .flow-brand-mark {
+  background: #fff;
+  padding: 0.1rem;
+  border-radius: var(--site-radius-subtle);
+}
+
+[data-diagram-style='hybrid'] .flow-brand-wordmark {
+  width: 78%;
+}
+
+.flow-brand-credit {
+  color: var(--site-muted);
+  font-size: var(--site-type-micro);
+  text-align: end;
+  margin-block: var(--site-spacing-xs) 0;
 }

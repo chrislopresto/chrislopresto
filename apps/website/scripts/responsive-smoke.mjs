@@ -1242,6 +1242,7 @@ try {
     const highlightToggle = page.getByRole('switch', { name: 'Equipment highlights' });
     assert.equal(await highlightToggle.getAttribute('aria-checked'), 'true');
     const photoStage = page.locator('.stereo-stage');
+    assert.equal(await photoStage.locator('.stereo-highlight-toggle').count(), 0, 'Toggle is outside the image');
     const cardsTop = () =>
       page.locator('.stereo-cards').evaluate((element) => element.getBoundingClientRect().top + scrollY);
     const originalCardsTop = await cardsTop();
@@ -1337,6 +1338,22 @@ try {
       if (output) await flow.screenshot({ path: `${output}/tap-flow-${width}.png`, animations: 'disabled' });
     }
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
+    if (width === 390 || width === 1280) {
+      for (const variant of ['brands', 'hybrid']) {
+        await page.goto(base + `/thoughts/tap-to-play?diagram=${variant}`);
+        const alternate = page.locator('.stereo-diagrams');
+        await alternate.waitFor();
+        assert.equal(await alternate.getAttribute('data-diagram-style'), variant);
+        assert.equal(await alternate.locator('.flow-brand').count(), 4);
+        assert.equal(await alternate.locator('.flow-icon').count(), variant === 'hybrid' ? 8 : 4);
+        assert.equal(await alternate.getByText('Music sources', { exact: true }).count(), 1);
+        assert.equal(await alternate.getByText('Album/track + destination', { exact: true }).count(), 1);
+        await assertNoOverflow(page, '/thoughts/tap-to-play', width);
+        if (output) {
+          await alternate.screenshot({ path: `${output}/tap-flow-${variant}-${width}.png`, animations: 'disabled' });
+        }
+      }
+    }
     await page.goto(base + '/thoughts#talks');
     await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');
     await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret');

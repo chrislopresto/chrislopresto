@@ -1,5 +1,6 @@
 import { Popover } from '@base-ui/react/popover';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Button } from '../../components/button/button';
 import { DotIcon } from '../../components/dot-icon/dot-icon';
 import { FilterList } from '../../components/filter-list/filter-list';
@@ -7,6 +8,10 @@ import { Heading } from '../../components/heading/heading';
 import { Link } from '../../components/link/link';
 import { Page } from '../../components/page/page';
 import flowIcons from '../../images/tap-to-play/flow-icons.svg?raw';
+import mirageLogo from '../../images/tap-to-play/mirage-logo.png';
+import musicAssistantLogo from '../../images/tap-to-play/music-assistant-logo.svg';
+import raspberryPiLogo from '../../images/tap-to-play/raspberry-pi-logo.png';
+import wiimLogo from '../../images/tap-to-play/wiim-logo.svg';
 import '../../styles/tap-to-play.css';
 
 export const meta = () => [{ title: 'Tap to play | Chris LoPresto' }, { name: 'robots', content: 'noindex' }];
@@ -69,7 +74,7 @@ const parts: EquipmentPart[] = [
       },
     ],
     detail:
-      'The little black computer runs the NFC card service and Music Assistant. When a card is tapped, it looks up the saved selection and requests playback over the home network.',
+      'The little black computer runs the NFC card service and Music Assistant. When a card is tapped, it looks up the saved album or track and requests playback over the home network.',
   },
   {
     name: 'WiiM Amp',
@@ -204,6 +209,18 @@ function Equipment() {
 
         return (
           <figure className="stereo-tour">
+            <div className="stereo-toolbar">
+              <Button
+                variant="bare"
+                className="stereo-highlight-toggle"
+                role="switch"
+                aria-checked={visible}
+                onClick={toggleHighlights}
+              >
+                <span className="stereo-switch-track" aria-hidden="true" />
+                Equipment highlights
+              </Button>
+            </div>
             <div className="stereo-stage" data-equipment-visible={visible}>
               <img
                 className="stereo-panorama"
@@ -257,16 +274,6 @@ function Equipment() {
                   )}
                 </>
               )}
-              <Button
-                variant="bare"
-                className="stereo-highlight-toggle"
-                role="switch"
-                aria-checked={visible}
-                onClick={toggleHighlights}
-              >
-                <span className="stereo-switch-track" aria-hidden="true" />
-                Equipment highlights
-              </Button>
             </div>
             <figcaption>
               <FilterList className="stereo-key" aria-label="Stereo equipment">
@@ -324,10 +331,51 @@ function FlowIcon({ name }: { name: FlowIconName }) {
   );
 }
 
-function FlowNode({ name, label, detail }: { name: FlowIconName; label: string; detail?: string }) {
+type DiagramStyle = 'artwork' | 'brands' | 'hybrid';
+
+// Official WiiM header logo, Music Assistant favicon, and Raspberry Pi trademark
+// page artwork; Mirage wordmark from the manufacturer's 2006 OM Design brochure.
+// These are comparison treatments for the article draft, not an endorsement.
+const flowBrandAssets = {
+  pi: { src: raspberryPiLogo, wordmark: false },
+  music: { src: musicAssistantLogo, wordmark: false },
+  amp: { src: wiimLogo, wordmark: true },
+  speakers: { src: mirageLogo, wordmark: true },
+} as const;
+
+function FlowBrand({ name }: { name: keyof typeof flowBrandAssets }) {
+  const asset = flowBrandAssets[name];
+  return asset.wordmark ? (
+    <span className="flow-brand-wordmark" style={{ maskImage: `url("${asset.src}")` }} aria-hidden="true" />
+  ) : (
+    <img className="flow-brand-mark" src={asset.src} alt="" width={72} height={72} decoding="async" />
+  );
+}
+
+function FlowNode({
+  name,
+  label,
+  detail,
+  variant = 'artwork',
+}: {
+  name: FlowIconName;
+  label: string;
+  detail?: string;
+  variant?: DiagramStyle;
+}) {
+  const brandName = name in flowBrandAssets ? (name as keyof typeof flowBrandAssets) : undefined;
   return (
     <div className={`flow-node flow-node-${name}`} data-flow-node={name}>
-      <FlowIcon name={name} />
+      {brandName && variant !== 'artwork' ? (
+        <div className="flow-visual">
+          {variant === 'hybrid' && <FlowIcon name={name} />}
+          <span className="flow-brand">
+            <FlowBrand name={brandName} />
+          </span>
+        </div>
+      ) : (
+        <FlowIcon name={name} />
+      )}
       <div>
         <strong>{label}</strong>
         {detail && <small>{detail}</small>}
@@ -368,6 +416,9 @@ function ProviderLogo({ name }: { name: keyof typeof providerLogoPaths }) {
 }
 
 function FlowDiagrams() {
+  const [searchParams] = useSearchParams();
+  const requestedStyle = searchParams.get('diagram');
+  const variant: DiagramStyle = requestedStyle === 'brands' || requestedStyle === 'hybrid' ? requestedStyle : 'artwork';
   const diagramRef = useRef<HTMLElement>(null);
   const [signalVisible, setSignalVisible] = useState(false);
   const [signalPaused, setSignalPaused] = useState(false);
@@ -391,6 +442,7 @@ function FlowDiagrams() {
       className="stereo-diagrams"
       aria-labelledby="tap-flow-heading"
       data-signal-active={signalVisible && !signalPaused}
+      data-diagram-style={variant}
     >
       <div className="flow-symbols" dangerouslySetInnerHTML={{ __html: flowIcons }} />
       <div className="flow-layout">
@@ -406,7 +458,7 @@ function FlowDiagrams() {
         <FlowArrow name="tap" label="Tap" />
         <FlowNode name="reader" label="NFC reader" detail="Reads the card ID" />
         <FlowArrow name="usb" label="USB" />
-        <FlowNode name="pi" label="Raspberry Pi" />
+        <FlowNode name="pi" label="Raspberry Pi" variant={variant} />
         <svg
           className="flow-expansion-lines flow-expansion-top"
           viewBox="0 0 100 100"
@@ -428,7 +480,7 @@ function FlowDiagrams() {
             What happens on a tap
           </Heading>
           <div className="flow-software-grid">
-            <FlowNode name="service" label="Card service" detail="Looks up the selection" />
+            <FlowNode name="service" label="Card service" detail="Finds the album or track" />
             <div className="flow-database-link" aria-hidden="true">
               <span className="flow-branch-line flow-database-request" />
               <span className="flow-branch-line flow-database-return" />
@@ -436,14 +488,14 @@ function FlowDiagrams() {
             <div className="flow-sidecar flow-database">
               <FlowNode name="database" label="Card database" detail="ID → album or track" />
             </div>
-            <FlowArrow name="selection" label="Selection + player" />
-            <FlowNode name="music" label="Music Assistant" detail="Requests playback" />
+            <FlowArrow name="selection" label="Album/track + destination" />
+            <FlowNode name="music" label="Music Assistant" detail="Queues playback on the WiiM Amp" variant={variant} />
             <div className="flow-provider-links" aria-hidden="true">
               <span className="flow-branch-line flow-provider-request" />
               <span className="flow-branch-line flow-provider-return" />
             </div>
             <div className="flow-sidecar flow-providers">
-              <strong>Music providers</strong>
+              <strong>Music sources</strong>
               <div className="flow-provider-list">
                 <div className="flow-provider">
                   <ProviderLogo name="appleMusic" />
@@ -458,10 +510,11 @@ function FlowDiagrams() {
           </div>
         </div>
         <FlowArrow name="network" label="Playback command · Home network" />
-        <FlowNode name="amp" label="WiiM Amp" />
+        <FlowNode name="amp" label="WiiM Amp" variant={variant} />
         <FlowArrow name="cables" label="Speaker cables" />
-        <FlowNode name="speakers" label="Passive speakers" />
+        <FlowNode name="speakers" label="Mirage passive speakers" variant={variant} />
       </div>
+      {variant !== 'artwork' && <p className="flow-brand-credit">Raspberry Pi is a trademark of Raspberry Pi Ltd.</p>}
     </section>
   );
 }
