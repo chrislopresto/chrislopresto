@@ -1,5 +1,6 @@
 import { Popover } from '@base-ui/react/popover';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Button } from '../../components/button/button';
 import { DotIcon } from '../../components/dot-icon/dot-icon';
 import { FilterList } from '../../components/filter-list/filter-list';
@@ -195,8 +196,14 @@ function EquipmentCloseup({ region }: { region: EquipmentRegion }) {
   );
 }
 
-function Equipment() {
-  const [visible, setVisible] = useState(true);
+const equipmentVariants = ['numbers', 'named', 'outlined', 'tags', 'explore'] as const;
+type EquipmentVariant = (typeof equipmentVariants)[number];
+function equipmentVariant(value: string | null): EquipmentVariant | null {
+  return equipmentVariants.find((variant) => variant === value) ?? null;
+}
+
+function Equipment({ variant }: { variant: EquipmentVariant | null }) {
+  const [visible, setVisible] = useState(variant !== 'explore');
   const [detailsOpen, setDetailsOpen] = useState(false);
   const actionsRef = useRef<Popover.Root.Actions>(null);
   const clipId = useId();
@@ -206,13 +213,25 @@ function Equipment() {
   };
 
   return (
-    <Popover.Root<number> actionsRef={actionsRef} onOpenChange={setDetailsOpen}>
+    <Popover.Root<number>
+      actionsRef={actionsRef}
+      onOpenChange={(open) => {
+        setDetailsOpen(open);
+        if (open && variant) setVisible(true);
+      }}
+    >
       {({ payload }) => {
         const selected = detailsOpen ? payload : undefined;
         const part = payload === undefined ? undefined : parts[payload];
+        const focused = visible && (!variant || selected !== undefined);
+        const showOutlines = visible && (focused || variant === 'outlined');
+        const regions = parts.flatMap(({ regions }, index) => regions.map((region) => ({ ...region, index })));
+        const outlinedRegions =
+          variant && selected !== undefined ? regions.filter(({ index }) => index === selected) : regions;
+        const hasLabels = variant === 'named' || variant === 'tags';
 
         return (
-          <figure className="stereo-tour">
+          <figure className="stereo-tour" data-equipment-variant={variant ?? 'current'}>
             <div className="stereo-toolbar">
               <Button
                 variant="bare"
@@ -222,10 +241,10 @@ function Equipment() {
                 onClick={toggleHighlights}
               >
                 <span className="stereo-switch-track" aria-hidden="true" />
-                Equipment highlights
+                {variant === 'explore' ? 'Explore equipment' : 'Equipment highlights'}
               </Button>
             </div>
-            <div className="stereo-stage" data-equipment-visible={visible}>
+            <div className="stereo-stage" data-equipment-visible={visible} data-equipment-focused={focused}>
               <img
                 className="stereo-panorama"
                 src={photo}
@@ -233,26 +252,30 @@ function Equipment() {
                 height={height}
                 alt="The stereo on the toy room bookshelves"
               />
+              {showOutlines && (
+                <svg className="stereo-equipment-overlay" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+                  {focused && (
+                    <>
+                      <defs>
+                        <clipPath id={clipId}>
+                          {outlinedRegions.map(({ label, path }) => (
+                            <path key={label} d={path} />
+                          ))}
+                        </clipPath>
+                      </defs>
+                      <image href={photo} width={width} height={height} clipPath={`url(#${clipId})`} />
+                    </>
+                  )}
+                  {outlinedRegions.map(({ label, path, index }) => (
+                    <g key={label} className="stereo-outline" data-selected={selected === index}>
+                      <path className="stereo-outline-keyline" d={path} vectorEffect="non-scaling-stroke" />
+                      <path className="stereo-outline-color" d={path} vectorEffect="non-scaling-stroke" />
+                    </g>
+                  ))}
+                </svg>
+              )}
               {visible && (
                 <>
-                  <svg className="stereo-equipment-overlay" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-                    <defs>
-                      <clipPath id={clipId}>
-                        {parts.flatMap(({ regions }) =>
-                          regions.map(({ label, path }) => <path key={label} d={path} />),
-                        )}
-                      </clipPath>
-                    </defs>
-                    <image href={photo} width={width} height={height} clipPath={`url(#${clipId})`} />
-                    {parts.flatMap(({ regions }, index) =>
-                      regions.map(({ label, path }) => (
-                        <g key={label} className="stereo-outline" data-selected={selected === index}>
-                          <path className="stereo-outline-keyline" d={path} vectorEffect="non-scaling-stroke" />
-                          <path className="stereo-outline-color" d={path} vectorEffect="non-scaling-stroke" />
-                        </g>
-                      )),
-                    )}
-                  </svg>
                   {parts.flatMap(({ name, regions }, index) =>
                     regions.map(({ label, x, y, w, h }) => (
                       <Popover.Trigger
@@ -262,6 +285,9 @@ function Equipment() {
                         className="stereo-pin"
                         aria-label={regions.length > 1 ? `${name}: ${label}` : name}
                         aria-pressed={selected === index}
+                        data-pin-align={
+                          hasLabels ? (x / width < 0.16 ? 'start' : x / width > 0.8 ? 'end' : 'center') : undefined
+                        }
                         tabIndex={-1}
                         style={{
                           left: `${(100 * x) / width}%`,
@@ -270,9 +296,20 @@ function Equipment() {
                           height: `${(100 * h) / height}%`,
                         }}
                       >
-                        <span className="stereo-number" aria-hidden="true">
-                          {index + 1}
-                        </span>
+                        {variant ? (
+                          <span className="stereo-marker" aria-hidden="true">
+                            {variant === 'tags' ? (
+                              <span className="stereo-marker-dot" />
+                            ) : (
+                              <span className="stereo-number">{index + 1}</span>
+                            )}
+                            {hasLabels && <span className="stereo-marker-label">{name}</span>}
+                          </span>
+                        ) : (
+                          <span className="stereo-number" aria-hidden="true">
+                            {index + 1}
+                          </span>
+                        )}
                       </Popover.Trigger>
                     )),
                   )}
@@ -528,12 +565,14 @@ function FlowDiagrams() {
 }
 
 export default function TapToPlay() {
+  const [searchParams] = useSearchParams();
+  const variant = equipmentVariant(searchParams.get('equipment'));
   return (
     <Page className="tap-article">
       <Page.Header compact title="Tap to play">
         <p>Draft · A music player for my daughter</p>
       </Page.Header>
-      <Equipment />
+      <Equipment key={variant ?? 'current'} variant={variant} />
       <Cards />
       <FlowDiagrams />
     </Page>

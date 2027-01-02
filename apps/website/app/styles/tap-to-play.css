@@ -80,16 +80,16 @@
     opacity var(--site-motion-panel) var(--site-motion-easing);
 }
 
-.stereo-stage[data-equipment-visible='true'] .stereo-panorama,
+.stereo-stage[data-equipment-focused='true'] .stereo-panorama,
 .stereo-closeup-background {
   filter: grayscale(0.92) saturate(0.55) contrast(0.9);
 }
 
-.stereo-stage[data-equipment-visible='true'] .stereo-panorama {
+.stereo-stage[data-equipment-focused='true'] .stereo-panorama {
   opacity: 0.63;
 }
 
-[data-color-mode='dark'] .stereo-stage[data-equipment-visible='true'] .stereo-panorama {
+[data-color-mode='dark'] .stereo-stage[data-equipment-focused='true'] .stereo-panorama {
   opacity: 0.52;
 }
 
@@ -154,6 +154,104 @@
   width: clamp(1rem, 2.2vw, 1.5rem);
   height: clamp(1rem, 2.2vw, 1.5rem);
   box-shadow: 1px 1px 0 var(--site-ink);
+}
+
+/* Photo interaction comparisons preserve the original full-color panorama until
+   a specific item is selected. Its responsive markers need no extra layout. */
+.stereo-marker {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, calc(-100% - 3px));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.stereo-pin .stereo-marker .stereo-number {
+  position: static;
+  transform: none;
+  /* A visible, high-contrast affordance over any part of the photo. */
+  background: var(--site-background);
+  color: var(--site-ink);
+  border-color: var(--site-ink);
+  box-shadow: 0 0 0 1px var(--site-background);
+}
+
+.stereo-pin[data-pin-align='start'] .stereo-marker {
+  transform: translate(0, calc(-100% - 3px));
+}
+
+.stereo-pin[data-pin-align='end'] .stereo-marker {
+  flex-direction: row-reverse;
+  transform: translate(-100%, calc(-100% - 3px));
+}
+
+.stereo-marker-label {
+  padding: 0.18rem 0.36rem;
+  font-size: clamp(0.65rem, 1.25vw, 0.75rem);
+  font-weight: 650;
+  line-height: 1.15;
+  color: var(--site-ink);
+  background: var(--site-background);
+  border: 1px solid var(--site-ink);
+  border-radius: var(--site-radius-subtle);
+  box-shadow: 1px 1px 0 var(--site-ink);
+}
+
+[data-equipment-variant='tags'] .stereo-marker {
+  gap: 0.25rem;
+  padding: 0.18rem 0.36rem;
+  background: var(--site-background);
+  color: var(--site-ink);
+  border: 1px solid var(--site-ink);
+  border-radius: var(--site-radius-round);
+  box-shadow: 1px 1px 0 var(--site-ink);
+}
+
+[data-equipment-variant='tags'] .stereo-marker-label {
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+}
+
+.stereo-marker-dot {
+  flex: 0 0 auto;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--site-accent);
+  border-radius: 50%;
+  border: 1px solid var(--site-ink);
+}
+
+.stereo-pin:hover .stereo-marker .stereo-number,
+.stereo-pin[aria-pressed='true'] .stereo-marker .stereo-number,
+.stereo-pin:hover .stereo-marker-label,
+.stereo-pin[aria-pressed='true'] .stereo-marker-label {
+  background: var(--site-accent);
+  color: var(--site-accent-ink);
+}
+
+[data-equipment-variant='tags'] .stereo-pin:is(:hover, [aria-pressed='true']) .stereo-marker {
+  background: var(--site-accent);
+  color: var(--site-accent-ink);
+}
+
+[data-equipment-variant='tags'] .stereo-pin:is(:hover, [aria-pressed='true']) .stereo-marker-label {
+  background: transparent;
+  color: inherit;
+}
+
+[data-equipment-variant='outlined'] .stereo-stage[data-equipment-focused='false'] .stereo-outline-keyline {
+  stroke-width: 2.5px;
+}
+
+[data-equipment-variant='outlined'] .stereo-stage[data-equipment-focused='false'] .stereo-outline-color {
+  stroke-width: 1.5px;
+  stroke: var(--site-accent);
 }
 
 .stereo-key {
