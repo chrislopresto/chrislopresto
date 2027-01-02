@@ -1481,6 +1481,25 @@ try {
         assert.equal(await stage.locator('.stereo-marker-label').count(), ['named', 'tags'].includes(variant) ? 5 : 0);
         assert.equal(await stage.locator('.stereo-outline').count(), variant === 'outlined' ? 5 : 0);
         assert.equal(await tour.locator('.stereo-key button').count(), 4);
+        if (variant === 'named' || variant === 'tags') {
+          const overlapping = await stage.locator('.stereo-marker').evaluateAll((markers) =>
+            markers.flatMap((marker, index) => {
+              const a = marker.getBoundingClientRect();
+              return markers
+                .slice(index + 1)
+                .filter((other) => {
+                  const b = other.getBoundingClientRect();
+                  return (
+                    Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+                  );
+                })
+                .map((other) => [marker.textContent.trim(), other.textContent.trim()]);
+            }),
+          );
+          assert.deepEqual(overlapping, [], 'On-image labels must not collide');
+        }
+
         const top = await cardsTop();
         await page.mouse.move(0, 0);
         if (output) await tour.screenshot({ path: `${output}/equipment-preview-${variant}-${width}.png` });

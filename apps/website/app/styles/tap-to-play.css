@@ -188,6 +188,16 @@
   transform: translate(-100%, calc(-100% - 3px));
 }
 
+/* At phone widths the right-hand speaker and Pi labels occupy neighboring
+   horizontal space. Place the Pi marker on the equipment instead of above it. */
+@media (max-width: 37.5rem) {
+  :is([data-equipment-variant='named'], [data-equipment-variant='tags'])
+    .stereo-pin[aria-label='Raspberry Pi']
+    .stereo-marker {
+    top: 1.25rem;
+  }
+}
+
 .stereo-marker-label {
   padding: 0.18rem 0.36rem;
   font-size: clamp(0.65rem, 1.25vw, 0.75rem);
