@@ -1268,6 +1268,8 @@ try {
       assert.equal(await flow.locator('.flow-arrow-line').count(), 5);
       assert.equal(await flow.locator('.flow-signal-toggle').count(), 1);
       assert.equal(await flow.locator('.flow-provider-links .flow-branch-line').count(), 2);
+      assert.equal(await flow.locator('.flow-database-link .flow-branch-line').count(), 2);
+      assert.equal(await flow.locator('.flow-provider-logo').count(), 2);
       const request = flow.locator('.flow-provider-request');
       const response = flow.locator('.flow-provider-return');
       const music = await flow.locator('[data-flow-node="music"]').boundingBox();
@@ -1275,6 +1277,9 @@ try {
       const branch = await request.boundingBox();
       assert.ok(branch.x >= music.x + music.width - 1 && branch.x + branch.width <= providers.x + 1);
       assert.ok((await response.boundingBox()).y > branch.y, 'Distinct outgoing and returning tracks');
+      const databaseRequest = flow.locator('.flow-database-request');
+      const databaseReturn = flow.locator('.flow-database-return');
+      assert.ok((await databaseReturn.boundingBox()).y > (await databaseRequest.boundingBox()).y);
       const toggle = flow.locator('.flow-signal-toggle');
       if (await toggle.isVisible()) {
         await toggle.click();
@@ -1286,6 +1291,10 @@ try {
           'infinite',
         );
         assert.equal(await response.evaluate((line) => getComputedStyle(line).transform), 'matrix(-1, 0, 0, -1, 0, 0)');
+        assert.equal(
+          await databaseReturn.evaluate((line) => getComputedStyle(line).transform),
+          'matrix(-1, 0, 0, -1, 0, 0)',
+        );
       }
       if (output) await flow.screenshot({ path: `${output}/tap-flow-${width}.png`, animations: 'disabled' });
     }

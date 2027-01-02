@@ -344,7 +344,7 @@
    portion of each cycle, including both legs of the provider round trip. */
 .flow-arrow-line::before,
 .flow-branch-line::before {
-  animation: flow-signal-vertical 7s linear var(--signal-delay, 0s) infinite both;
+  animation: flow-signal-vertical 8s linear var(--signal-delay, 0s) infinite both;
   animation-play-state: paused;
 }
 
@@ -356,23 +356,26 @@
 .flow-arrow-usb {
   --signal-delay: 0.8s;
 }
-.flow-branch-database {
+.flow-database-request {
   --signal-delay: 1.6s;
 }
-.flow-arrow-selection {
+.flow-database-return {
   --signal-delay: 2.4s;
 }
-.flow-provider-request {
+.flow-arrow-selection {
   --signal-delay: 3.2s;
 }
-.flow-provider-return {
+.flow-provider-request {
   --signal-delay: 4s;
 }
-.flow-arrow-network {
+.flow-provider-return {
   --signal-delay: 4.8s;
 }
-.flow-arrow-cables {
+.flow-arrow-network {
   --signal-delay: 5.6s;
+}
+.flow-arrow-cables {
+  --signal-delay: 6.4s;
 }
 
 @keyframes flow-signal-vertical {
@@ -384,11 +387,11 @@
     top: 10%;
     opacity: 1;
   }
-  9% {
+  8% {
     top: 90%;
     opacity: 1;
   }
-  10%,
+  9%,
   100% {
     top: 100%;
     opacity: 0;
@@ -404,11 +407,11 @@
     left: 10%;
     opacity: 1;
   }
-  9% {
+  8% {
     left: 90%;
     opacity: 1;
   }
-  10%,
+  9%,
   100% {
     left: 100%;
     opacity: 0;
@@ -558,6 +561,7 @@
   border-inline-end: 0;
 }
 
+.flow-database-return,
 .flow-provider-return {
   transform: rotate(180deg);
 }
@@ -575,13 +579,32 @@
   margin-block-start: var(--site-spacing-xs);
 }
 
-.flow-provider-list span {
+.flow-provider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--site-spacing-xxs);
   padding: var(--site-spacing-xxs);
   border-radius: var(--site-radius-subtle);
   background: var(--site-background);
   color: var(--site-ink);
-  font-size: var(--site-type-small);
+  font-size: var(--site-type-micro);
   font-weight: 650;
+  line-height: 1.25;
+}
+
+.flow-provider-logo {
+  display: block;
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+@container (min-width: 54rem) {
+  .flow-provider {
+    font-size: var(--site-type-small);
+  }
 }
 
 .flow-expansion-lines {
