@@ -1239,19 +1239,40 @@ try {
     await page.goto(base + '/thoughts#articles');
     await page.locator('#articles a[href="/thoughts/tap-to-play"]').click();
     await page.getByRole('heading', { name: 'Tap to play', exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Show equipment' }).click();
+    const highlightToggle = page.getByRole('switch', { name: 'Equipment highlights' });
+    assert.equal(await highlightToggle.getAttribute('aria-checked'), 'true');
+    const photoStage = page.locator('.stereo-stage');
+    const cardsTop = () =>
+      page.locator('.stereo-cards').evaluate((element) => element.getBoundingClientRect().top + scrollY);
+    const originalCardsTop = await cardsTop();
+    await highlightToggle.click();
+    assert.equal(await highlightToggle.getAttribute('aria-checked'), 'false');
+    assert.equal(await photoStage.locator('.stereo-outline').count(), 0);
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
+    await highlightToggle.click();
+    assert.equal(await highlightToggle.getAttribute('aria-checked'), 'true');
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
+    assert.equal(await page.locator('.stereo-key button').count(), 4);
+
     await page.locator('.stereo-key button').first().click();
     await page.getByRole('heading', { name: 'NFC reader' }).waitFor();
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
+    await page.keyboard.press('Escape');
+    await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+
     const ampControl = page.locator('.stereo-key button').filter({ hasText: 'WiiM Amp' });
     await ampControl.press('Enter');
     await page.getByRole('heading', { name: 'WiiM Amp', exact: true }).waitFor();
     assert.equal(await ampControl.getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 1);
     assert.equal(await page.locator('.stereo-closeup-background').count(), 1);
-    assert.equal(await page.locator('.stereo-key button').count(), 4);
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
     if (output && (width === 390 || width === 1280)) {
-      await page.locator('.stereo-detail').screenshot({ path: `${output}/equipment-amp-${width}.png` });
+      await page.locator('.stereo-detail-popup').screenshot({ path: `${output}/equipment-amp-${width}.png` });
     }
+    await page.getByRole('button', { name: 'Close equipment details' }).click();
+    await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+
     const speakerControl = page.locator('.stereo-key button').filter({ hasText: 'Speakers' });
     await speakerControl.click();
     await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
@@ -1259,10 +1280,12 @@ try {
     assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 2);
     assert.equal(await page.locator('.stereo-pin[aria-pressed="true"]').count(), 2);
     assert.equal(await page.locator('.stereo-closeup-background').count(), 2);
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
     if (output && (width === 390 || width === 1280)) {
-      await page.locator('.stereo-detail').screenshot({ path: `${output}/equipment-speakers-${width}.png` });
+      await page.locator('.stereo-detail-popup').screenshot({ path: `${output}/equipment-speakers-${width}.png` });
     }
-    await page.getByRole('button', { name: 'Hide equipment' }).click();
+    await page.getByRole('button', { name: 'Close equipment details' }).click();
+    await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
     assert.equal(await page.locator('.stereo-card-photos img').count(), 3);
     const flow = page.locator('.stereo-diagrams');
     for (const node of ['card', 'reader', 'pi', 'service', 'database', 'music', 'amp', 'speakers']) {

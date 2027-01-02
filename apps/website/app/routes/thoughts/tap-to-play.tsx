@@ -1,6 +1,7 @@
+import { Popover } from '@base-ui/react/popover';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/button/button';
-import { Card } from '../../components/card/card';
+import { DotIcon } from '../../components/dot-icon/dot-icon';
 import { FilterList } from '../../components/filter-list/filter-list';
 import { Heading } from '../../components/heading/heading';
 import { Link } from '../../components/link/link';
@@ -186,116 +187,130 @@ function EquipmentCloseup({ region }: { region: EquipmentRegion }) {
 }
 
 function Equipment() {
-  const [visible, setVisible] = useState(false);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [visible, setVisible] = useState(true);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const actionsRef = useRef<Popover.Root.Actions>(null);
   const clipId = useId();
-  const detailsId = useId();
-  const part = selected === null ? undefined : parts[selected];
-  const select = (index: number) => setSelected((current) => (current === index ? null : index));
+  const toggleHighlights = () => {
+    if (visible) actionsRef.current?.close();
+    setVisible((current) => !current);
+  };
 
   return (
-    <figure className="stereo-tour">
-      <div className="stereo-toolbar">
-        <Button
-          aria-expanded={visible}
-          aria-controls={detailsId}
-          onClick={() => {
-            setVisible((current) => !current);
-            setSelected(null);
-          }}
-        >
-          {visible ? 'Hide equipment' : 'Show equipment'}
-        </Button>
-      </div>
-      <div className="stereo-stage" data-equipment-visible={visible}>
-        <img
-          className="stereo-panorama"
-          src={photo}
-          width={width}
-          height={height}
-          alt="The stereo on the toy room bookshelves"
-        />
-        {visible && (
-          <>
-            <svg className="stereo-equipment-overlay" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-              <defs>
-                <clipPath id={clipId}>
-                  {parts.flatMap(({ regions }) => regions.map(({ label, path }) => <path key={label} d={path} />))}
-                </clipPath>
-              </defs>
-              <image href={photo} width={width} height={height} clipPath={`url(#${clipId})`} />
-              {parts.flatMap(({ regions }, index) =>
-                regions.map(({ label, path }) => (
-                  <g key={label} className="stereo-outline" data-selected={selected === index}>
-                    <path className="stereo-outline-keyline" d={path} vectorEffect="non-scaling-stroke" />
-                    <path className="stereo-outline-color" d={path} vectorEffect="non-scaling-stroke" />
-                  </g>
-                )),
+    <Popover.Root<number> actionsRef={actionsRef} onOpenChange={setDetailsOpen}>
+      {({ payload }) => {
+        const selected = detailsOpen ? payload : undefined;
+        const part = payload === undefined ? undefined : parts[payload];
+
+        return (
+          <figure className="stereo-tour">
+            <div className="stereo-stage" data-equipment-visible={visible}>
+              <img
+                className="stereo-panorama"
+                src={photo}
+                width={width}
+                height={height}
+                alt="The stereo on the toy room bookshelves"
+              />
+              {visible && (
+                <>
+                  <svg className="stereo-equipment-overlay" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+                    <defs>
+                      <clipPath id={clipId}>
+                        {parts.flatMap(({ regions }) =>
+                          regions.map(({ label, path }) => <path key={label} d={path} />),
+                        )}
+                      </clipPath>
+                    </defs>
+                    <image href={photo} width={width} height={height} clipPath={`url(#${clipId})`} />
+                    {parts.flatMap(({ regions }, index) =>
+                      regions.map(({ label, path }) => (
+                        <g key={label} className="stereo-outline" data-selected={selected === index}>
+                          <path className="stereo-outline-keyline" d={path} vectorEffect="non-scaling-stroke" />
+                          <path className="stereo-outline-color" d={path} vectorEffect="non-scaling-stroke" />
+                        </g>
+                      )),
+                    )}
+                  </svg>
+                  {parts.flatMap(({ name, regions }, index) =>
+                    regions.map(({ label, x, y, w, h }) => (
+                      <Popover.Trigger
+                        key={label}
+                        payload={index}
+                        render={<Button variant="bare" />}
+                        className="stereo-pin"
+                        aria-label={regions.length > 1 ? `${name}: ${label}` : name}
+                        aria-pressed={selected === index}
+                        tabIndex={-1}
+                        style={{
+                          left: `${(100 * x) / width}%`,
+                          top: `${(100 * (y - h / 2)) / height}%`,
+                          width: `${(100 * w) / width}%`,
+                          height: `${(100 * h) / height}%`,
+                        }}
+                      >
+                        <span className="stereo-number" aria-hidden="true">
+                          {index + 1}
+                        </span>
+                      </Popover.Trigger>
+                    )),
+                  )}
+                </>
               )}
-            </svg>
-            {parts.flatMap(({ name, regions }, index) =>
-              regions.map(({ label, x, y, w, h }) => (
-                <Button
-                  key={label}
-                  variant="bare"
-                  className="stereo-pin"
-                  aria-label={regions.length > 1 ? `${name}: ${label}` : name}
-                  aria-pressed={selected === index}
-                  aria-controls={detailsId}
-                  tabIndex={-1}
-                  onClick={() => select(index)}
-                  style={{
-                    left: `${(100 * x) / width}%`,
-                    top: `${(100 * (y - h / 2)) / height}%`,
-                    width: `${(100 * w) / width}%`,
-                    height: `${(100 * h) / height}%`,
-                  }}
-                >
-                  <span className="stereo-number" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                </Button>
-              )),
-            )}
-          </>
-        )}
-      </div>
-      <figcaption id={detailsId} hidden={!visible}>
-        {visible && (
-          <FilterList className="stereo-key" aria-label="Stereo equipment">
-            {parts.map(({ name }, index) => (
-              <FilterList.Item key={name} pressed={selected === index} onClick={() => select(index)}>
-                <span className="stereo-number" aria-hidden="true">
-                  {index + 1}
-                </span>
-                {name}
-              </FilterList.Item>
-            ))}
-          </FilterList>
-        )}
-        <div aria-live="polite">
-          {part && (
-            <Card>
-              <Card.Body>
-                <div className="stereo-detail">
-                  <div className="stereo-detail-photos" data-pair={part.regions.length > 1}>
-                    {part.regions.map((region) => (
-                      <EquipmentCloseup key={region.label} region={region} />
-                    ))}
-                  </div>
-                  <div className="stereo-detail-copy">
-                    <Heading as="h2" variant="heading">
-                      {part.title}
-                    </Heading>
-                    <p>{part.detail}</p>
-                  </div>
-                </div>
-              </Card.Body>
-            </Card>
-          )}
-        </div>
-      </figcaption>
-    </figure>
+              <Button
+                variant="bare"
+                className="stereo-highlight-toggle"
+                role="switch"
+                aria-checked={visible}
+                onClick={toggleHighlights}
+              >
+                <span className="stereo-switch-track" aria-hidden="true" />
+                Equipment highlights
+              </Button>
+            </div>
+            <figcaption>
+              <FilterList className="stereo-key" aria-label="Stereo equipment">
+                {parts.map(({ name }, index) => (
+                  <Popover.Trigger key={name} payload={index} render={<FilterList.Item pressed={selected === index} />}>
+                    <span className="stereo-number" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    {name}
+                  </Popover.Trigger>
+                ))}
+              </FilterList>
+            </figcaption>
+            <Popover.Portal>
+              <Popover.Positioner
+                className="stereo-detail-positioner"
+                sideOffset={8}
+                collisionPadding={12}
+                positionMethod="fixed"
+              >
+                <Popover.Popup className="stereo-detail-popup">
+                  {part && (
+                    <div className="stereo-detail">
+                      <div className="stereo-detail-heading">
+                        <Popover.Title render={<Heading as="h2" variant="heading" />}>{part.title}</Popover.Title>
+                        <Popover.Close render={<Button variant="bare" />} aria-label="Close equipment details">
+                          <DotIcon name="close" size={20} />
+                        </Popover.Close>
+                      </div>
+                      <div className="stereo-detail-photos" data-pair={part.regions.length > 1}>
+                        {part.regions.map((region) => (
+                          <EquipmentCloseup key={region.label} region={region} />
+                        ))}
+                      </div>
+                      <Popover.Description>{part.detail}</Popover.Description>
+                    </div>
+                  )}
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </figure>
+        );
+      }}
+    </Popover.Root>
   );
 }
 
