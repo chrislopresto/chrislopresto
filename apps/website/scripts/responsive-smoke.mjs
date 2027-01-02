@@ -276,8 +276,30 @@ try {
     const signatureBounds = await signature.boundingBox();
     assert.ok(signatureBounds.y > signoffBounds.y + signoffBounds.height - 1, 'Signature belongs beneath signoff');
     assert.equal(await thanks.evaluate((el) => getComputedStyle(el).fontWeight), '400');
-    await footer.getByRole('heading', { name: 'Social', exact: true }).waitFor();
+    const socialProfiles = footer.getByRole('navigation', { name: 'Social profiles' });
+    await socialProfiles.getByRole('heading', { name: 'Social', exact: true }).waitFor();
+    const socialLinks = socialProfiles.getByRole('list');
+    assert.equal(await socialLinks.getByRole('link').count(), 4);
+    for (const [label, url] of [
+      ['Twitter / X', 'https://twitter.com/chrislopresto'],
+      ['GitHub', 'https://github.com/chrislopresto'],
+      ['LinkedIn', 'https://www.linkedin.com/in/chrislopresto'],
+      ['Bluesky', 'https://bsky.app/profile/chrislopresto.bsky.social'],
+    ]) {
+      const link = socialLinks.getByRole('link', { name: label, exact: true });
+      assert.equal(await link.getAttribute('href'), url);
+      assert.ok((await link.boundingBox()).height >= 24, label + ' has a compact, accessible tap target');
+    }
     await footer.getByRole('heading', { name: 'Appearance', exact: true }).waitFor();
+    if (width >= 640) {
+      const socialBox = await socialLinks.boundingBox();
+      const appearanceBox = await footer.getByRole('button', { name: 'Appearance settings' }).boundingBox();
+      assert.ok(Math.abs(socialBox.y - appearanceBox.y) < 2, 'Footer panels align at top');
+      assert.ok(
+        Math.abs(socialBox.y + socialBox.height - appearanceBox.y - appearanceBox.height) < 2,
+        'Collapsed footer panels align at bottom',
+      );
+    }
     if (width === 1280) {
       await signature.scrollIntoViewIfNeeded();
       const signatureBefore = await signature.boundingBox();
