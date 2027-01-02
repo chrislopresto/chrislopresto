@@ -243,10 +243,38 @@
 }
 
 .stereo-detail-heading {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 32px;
   align-items: center;
-  justify-content: space-between;
   gap: var(--site-spacing-xs);
+}
+
+.stereo-brand-logo {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 2rem;
+  padding: 0.2rem;
+  border-radius: var(--site-radius-subtle);
+  background: #fff;
+}
+
+.stereo-brand-logo[data-dark='true'] {
+  background: #161616;
+}
+
+.stereo-brand-logo img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.stereo-product-link {
+  font-size: var(--site-type-small);
+  font-weight: 650;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 
 .stereo-detail-heading button {
@@ -311,29 +339,64 @@
   margin-bottom: var(--site-spacing-md);
 }
 
-.stereo-card-photos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--site-spacing-md);
+.stereo-shopping {
+  margin-block: var(--site-spacing-xl);
 }
 
-.stereo-card-photos figure {
-  min-width: 0;
+.stereo-shopping h2 {
+  margin-block-end: var(--site-spacing-md);
+}
+
+.stereo-shopping-list {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--site-border-fine) solid var(--site-control-border);
+}
+
+.stereo-shopping-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-areas: 'name link' 'description description';
+  gap: var(--site-spacing-xxs) var(--site-spacing-md);
+  align-items: baseline;
+  padding-block: var(--site-spacing-sm);
+  border-block-end: var(--site-border-fine) solid var(--site-control-border);
+  font-size: var(--site-type-small);
+}
+
+.stereo-shopping-list strong {
+  grid-area: name;
+  font-weight: 650;
+}
+
+.stereo-shopping-list p {
+  grid-area: description;
+  color: var(--site-muted);
   margin: 0;
 }
 
-.stereo-card-photos img,
-.stereo-card-photos a {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--site-radius-subtle);
+.stereo-shopping-list a {
+  grid-area: link;
+  justify-self: start;
+  white-space: nowrap;
+  text-decoration: underline;
 }
 
-.stereo-card-photos figcaption {
-  margin-top: var(--site-spacing-xs);
+.stereo-trademark {
+  margin-block-start: var(--site-spacing-md);
   color: var(--site-muted);
-  text-align: center;
+  font-size: var(--site-type-micro);
+}
+
+@media (min-width: 42rem) {
+  .stereo-shopping-list li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(8rem, max-content);
+    grid-template-areas: 'name description link';
+    gap: var(--site-spacing-md);
+  }
 }
 
 .stereo-diagrams {
@@ -374,11 +437,7 @@
 }
 
 .flow-signal-toggle {
-  color: var(--site-link);
-  font-size: var(--site-type-micro);
-  text-decoration: underline;
-  padding: var(--site-spacing-xxs);
-  min-height: 24px;
+  flex: 0 0 2.75rem;
 }
 
 :root[data-motion='reduced'] .flow-signal-toggle {
@@ -909,7 +968,8 @@
   color: var(--site-ink);
 }
 
-.stereo-diagrams :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
+.stereo-diagrams
+  :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path, .flow-sound-wave) {
   animation-duration: var(--signal-cycle);
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -918,6 +978,28 @@
 }
 
 .stereo-diagrams[data-signal-active='true']
-  :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
+  :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path, .flow-sound-wave) {
   animation-play-state: running;
+}
+
+.flow-sound-waves {
+  overflow: visible;
+}
+
+.flow-sound-wave {
+  opacity: 0;
+  fill: none;
+  stroke: var(--site-accent);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+}
+
+:root[data-motion='reduced'] .flow-sound-wave {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) .flow-sound-wave {
+    animation: none;
+  }
 }

@@ -1274,6 +1274,13 @@ try {
           p.bottom <= innerHeight + 1
         );
       }, name);
+    const assertProduct = async (name, brand, productUrl) => {
+      const detail = page.locator('.stereo-detail-popup');
+      await detail.getByRole('heading', { name, exact: true }).waitFor();
+      const logo = detail.getByRole('img', { name: `${brand} logo`, exact: true });
+      await logo.evaluate((image) => image.decode());
+      assert.equal(await detail.locator('.stereo-product-link').getAttribute('href'), productUrl);
+    };
     const fullColor = () =>
       page.waitForFunction(() => {
         const image = document.querySelector('.stereo-panorama');
@@ -1341,7 +1348,7 @@ try {
     assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
 
     await marker('NFC reader').click();
-    await page.getByRole('heading', { name: 'NFC reader', exact: true }).waitFor();
+    await assertProduct('NFC reader', 'ACS', 'https://www.acs.com.hk/en/products/575/');
     await assertAnchored('NFC reader');
     assert.equal(await photoStage.getAttribute('data-equipment-focused'), 'true');
     assert.equal(await photoStage.locator('.stereo-equipment-overlay clipPath path').count(), 1);
@@ -1351,7 +1358,7 @@ try {
     await fullColor();
 
     await marker('Raspberry Pi').click();
-    await page.getByRole('heading', { name: 'Raspberry Pi 5', exact: true }).waitFor();
+    await assertProduct('Raspberry Pi', 'Raspberry Pi', 'https://www.raspberrypi.com/products/raspberry-pi-5/');
     await assertAnchored('Raspberry Pi');
     await page.getByRole('button', { name: 'Close equipment details' }).click();
     await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
@@ -1359,7 +1366,7 @@ try {
 
     const ampControl = photoStage.getByRole('button', { name: 'WiiM Amp', exact: true });
     await ampControl.press('Enter');
-    await page.getByRole('heading', { name: 'WiiM Amp', exact: true }).waitFor();
+    await assertProduct('WiiM Amp', 'WiiM', 'https://www.wiimhome.com/wiimamp/');
     await assertAnchored('WiiM Amp');
     assert.equal(await ampControl.getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 1);
@@ -1389,7 +1396,11 @@ try {
     await fullColor();
 
     await marker('Speakers: Left speaker').click();
-    await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
+    await assertProduct(
+      'Speakers',
+      'Mirage',
+      'https://radique.com/product/mirage-omnisat-os-1pb-1-omnipolar-satellite-made-in-canada-2/',
+    );
     assert.equal(await page.locator('.stereo-pin[aria-pressed="true"]').count(), 2);
     assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 2);
     assert.equal(await photoStage.locator('.stereo-equipment-overlay clipPath path').count(), 2);
@@ -1403,7 +1414,11 @@ try {
     await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
     await fullColor();
     await marker('Speakers: Right speaker').click();
-    await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
+    await assertProduct(
+      'Speakers',
+      'Mirage',
+      'https://radique.com/product/mirage-omnisat-os-1pb-1-omnipolar-satellite-made-in-canada-2/',
+    );
     await assertAnchored('Speakers: Right speaker');
     if (width === 390) {
       // Keep the same popup open through desktop, narrow phone, and original viewport.
@@ -1415,7 +1430,7 @@ try {
         await page.setViewportSize(viewport);
         await assertAnchored('Speakers: Right speaker');
         assert.equal(await photoStage.locator('.stereo-pin[aria-pressed="true"]').count(), 2);
-        assert.ok(await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).isVisible());
+        assert.ok(await page.getByRole('heading', { name: 'Speakers', exact: true }).isVisible());
       }
     }
     await page.getByRole('button', { name: 'Close equipment details' }).click();
@@ -1423,12 +1438,49 @@ try {
     await fullColor();
     assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
     await assertNoOverflow(page, '/thoughts/tap-to-play equipment', width);
-    assert.equal(await page.locator('.stereo-card-photos img').count(), 3);
+    const gallery = page.getByRole('region', { name: 'Music card photos' });
+    await gallery.waitFor();
+    assert.equal(await gallery.locator('.site-gallery-thumbnail').count(), 3);
+    assert.equal(await gallery.locator('.site-gallery-photo img').count(), 1);
+    const galleryPhoto = gallery.locator('.site-gallery-photo img');
+    await galleryPhoto.evaluate((image) => image.decode());
+    assert.match(await galleryPhoto.getAttribute('src'), /cards-albums/);
+    const galleryBounds = await gallery.locator('.site-gallery-photo').boundingBox();
+    await gallery.getByRole('button', { name: 'Next photo' }).click();
+    assert.match(await galleryPhoto.getAttribute('src'), /cards-tracks/);
+    await gallery.getByRole('button', { name: 'Show photo 3: The collection', exact: true }).click();
+    assert.match(await galleryPhoto.getAttribute('src'), /cards-collection/);
+    await gallery.getByRole('button', { name: 'Next photo' }).click();
+    assert.match(await galleryPhoto.getAttribute('src'), /cards-albums/);
+    await gallery.getByRole('button', { name: 'Previous photo' }).press('Enter');
+    assert.match(await galleryPhoto.getAttribute('src'), /cards-collection/);
+    const finalGalleryBounds = await gallery.locator('.site-gallery-photo').boundingBox();
+    assert.equal(finalGalleryBounds.width, galleryBounds.width, 'Gallery width stays stable');
+    assert.equal(finalGalleryBounds.height, galleryBounds.height, 'Gallery height stays stable');
+    await gallery.getByRole('button', { name: 'Show photo 1: Albums', exact: true }).click();
+    await galleryPhoto.evaluate((image) => image.decode());
+    await page.mouse.move(0, 0);
+    if (output && (width === 390 || width === 1280)) {
+      await gallery.screenshot({ path: `${output}/music-card-gallery-${width}.png` });
+    }
+    const shopping = page.getByRole('region', { name: 'Shopping list' });
+    assert.equal(await shopping.locator('li').count(), 9);
+    assert.equal(await shopping.locator('li a[href^="https://"]').count(), 9);
+    assert.ok(await shopping.getByRole('link', { name: 'Black NTAG215 NFC cards at Amazon', exact: true }).count());
+    assert.ok(
+      await shopping.getByRole('link', { name: 'Mirage OmniSat OS 1PB-1 at Radique (used)', exact: true }).count(),
+    );
+    await assertNoOverflow(page, '/thoughts/tap-to-play gallery and shopping list', width);
+    if (output && (width === 390 || width === 1280)) {
+      await shopping.screenshot({ path: `${output}/music-shopping-list-${width}.png` });
+    }
     const flow = page.locator('.stereo-diagrams');
     for (const node of ['card', 'reader', 'pi', 'service', 'database', 'music', 'amp', 'speakers']) {
       assert.equal(await flow.locator(`[data-flow-node="${node}"]`).count(), 1);
       assert.equal(await flow.locator(`[data-flow-node="${node}"]:visible`).count(), 1);
     }
+    assert.equal(await flow.getByRole('heading', { name: 'How it works', exact: true }).count(), 1);
+    assert.equal(await flow.locator('[data-flow-node="card"]').innerText(), 'Music Card\nNFC');
     assert.equal(await flow.getByRole('heading', { name: 'What happens on a tap' }).count(), 1);
     assert.equal(await flow.locator('[data-assistant-logo="music-assistant"]').count(), 1);
     assert.equal(await flow.locator('.flow-icon').count(), 8);
@@ -1465,6 +1517,9 @@ try {
       assert.ok((await databaseReturn.boundingBox()).y > (await databaseRequest.boundingBox()).y);
       const toggle = flow.locator('.flow-signal-toggle');
       if (await toggle.isVisible()) {
+        assert.equal(await toggle.innerText(), '');
+        const toggleBounds = await toggle.boundingBox();
+        assert.ok(toggleBounds.width >= 43 && toggleBounds.height >= 43);
         await toggle.click();
         assert.equal(await flow.getAttribute('data-signal-active'), 'false');
         await toggle.click();
@@ -1510,6 +1565,11 @@ try {
               providers: style('.flow-provider-logo').color === accent,
               speakers: style('[data-flow-node="speakers"] .flow-icon').color === accent,
               speakerWeight: parseFloat(style('[data-flow-node="speakers"] .flow-icon').strokeWidth),
+              soundWaveOpacity: Math.max(
+                ...[...diagram.querySelectorAll('.flow-sound-wave')].map((wave) =>
+                  Number(getComputedStyle(wave).opacity),
+                ),
+              ),
               softwareBorder: style('.flow-software').borderLeftColor,
               piBorder: style('[data-flow-node="pi"]').borderTopColor,
               softwareBackground: style('.flow-software').backgroundColor,
@@ -1522,6 +1582,7 @@ try {
             };
           }, node);
         const idle = await frame('card');
+        assert.equal(idle.soundWaveOpacity, 0);
         const database = await frame('database');
         assert.equal(database.database, true);
         assert.equal(database.pi, true);
@@ -1551,8 +1612,10 @@ try {
         const amp = await frame('amp');
         assert.equal(amp.amp, true);
         assert.ok(amp.hold >= 700, 'Amplifier is visibly held rather than flashed');
+        assert.equal(amp.soundWaveOpacity, 0);
         const speakers = await frame('speakers');
         assert.equal(speakers.speakers, true);
+        assert.ok(speakers.soundWaveOpacity > 0, 'Sound waves radiate during the speaker hold');
         assert.equal(speakers.pi, false);
         assert.ok(speakers.hold >= 1200, 'Speakers receive a deliberate final hold');
         assert.equal(amp.softwareBorder, idle.softwareBorder, 'Software enclosure fades before the amp is active');

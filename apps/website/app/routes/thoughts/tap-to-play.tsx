@@ -1,11 +1,17 @@
 import { Popover } from '@base-ui/react/popover';
 import { useEffect, useId, useRef, useState } from 'react';
+import { AnimationToggle } from '../../components/animation-toggle/animation-toggle';
 import { Button } from '../../components/button/button';
 import { DotIcon } from '../../components/dot-icon/dot-icon';
+import { Gallery } from '../../components/gallery/gallery';
 import { Heading } from '../../components/heading/heading';
 import { Link } from '../../components/link/link';
 import { Page } from '../../components/page/page';
+import acsLogo from '../../images/tap-to-play/acs-logo.png';
 import flowIcons from '../../images/tap-to-play/flow-icons.svg?raw';
+import mirageLogo from '../../images/tap-to-play/mirage-logo.png';
+import raspberryPiLogo from '../../images/tap-to-play/raspberry-pi-logo.png';
+import wiimLogo from '../../images/tap-to-play/wiim-logo.svg';
 import '../../styles/tap-to-play.css';
 import { flowMotionCss } from './tap-flow-motion';
 
@@ -28,9 +34,19 @@ type EquipmentRegion = {
   path: string;
 };
 
+type ShoppingItem = {
+  name: string;
+  description: string;
+  href: string;
+  retailer: string;
+};
+
 type EquipmentPart = {
   name: string;
-  title: string;
+  productName: string;
+  productUrl: string;
+  logo: { src: string; brand: string; lightOnDark?: boolean };
+  shopping: ShoppingItem;
   regions: EquipmentRegion[];
   detail: string;
 };
@@ -39,7 +55,16 @@ type EquipmentPart = {
 const parts: EquipmentPart[] = [
   {
     name: 'NFC reader',
-    title: 'NFC reader',
+    productName: 'ACS ACR1552U USB NFC Reader IV',
+    productUrl: 'https://www.acs.com.hk/en/products/575/',
+    // Original ACS mark from the manufacturer's ACR1552U May 2023 datasheet.
+    logo: { src: acsLogo, brand: 'ACS' },
+    shopping: {
+      name: 'ACS ACR1552U-MF',
+      description: 'USB-C NFC reader for reading the ID of each music card.',
+      href: 'https://store.gototags.com/acs-acr1552u-nfc-usb-c-reader/',
+      retailer: 'GoToTags',
+    },
     regions: [
       {
         label: 'NFC reader',
@@ -57,7 +82,16 @@ const parts: EquipmentPart[] = [
   },
   {
     name: 'Raspberry Pi',
-    title: 'Raspberry Pi 5',
+    productName: 'Raspberry Pi 5',
+    productUrl: 'https://www.raspberrypi.com/products/raspberry-pi-5/',
+    // The original Raspberry Pi trademark artwork, used for identification.
+    logo: { src: raspberryPiLogo, brand: 'Raspberry Pi' },
+    shopping: {
+      name: 'CanaKit Raspberry Pi 5 starter kit',
+      description: 'Pi, case, cooling, power supply and 128 GB microSD card.',
+      href: 'https://www.canakit.com/canakit-raspberry-pi-5-starter-kit-turbine-black.html',
+      retailer: 'CanaKit',
+    },
     regions: [
       {
         label: 'Raspberry Pi',
@@ -75,7 +109,15 @@ const parts: EquipmentPart[] = [
   },
   {
     name: 'WiiM Amp',
-    title: 'WiiM Amp',
+    productName: 'WiiM Amp',
+    productUrl: 'https://www.wiimhome.com/wiimamp/',
+    logo: { src: wiimLogo, brand: 'WiiM', lightOnDark: true },
+    shopping: {
+      name: 'WiiM Amp',
+      description: 'Network streaming amplifier that powers the passive speakers.',
+      href: 'https://www.crutchfield.com/p_399WIMAMPG/WiiM-Amp-Space-Gray.html',
+      retailer: 'Crutchfield',
+    },
     regions: [
       {
         label: 'WiiM Amp',
@@ -94,7 +136,16 @@ const parts: EquipmentPart[] = [
   },
   {
     name: 'Speakers',
-    title: 'Mirage speakers',
+    productName: 'Mirage OmniSat OS 1PB-1',
+    productUrl: 'https://radique.com/product/mirage-omnisat-os-1pb-1-omnipolar-satellite-made-in-canada-2/',
+    // Original Mirage wordmark from the manufacturer's 2006 OM Design brochure.
+    logo: { src: mirageLogo, brand: 'Mirage', lightOnDark: true },
+    shopping: {
+      name: 'Mirage OmniSat OS 1PB-1',
+      description: 'My dad’s old passive speakers. Any suitable pair of passive speakers will work.',
+      href: 'https://radique.com/product/mirage-omnisat-os-1pb-1-omnipolar-satellite-made-in-canada-2/',
+      retailer: 'Radique (used)',
+    },
     regions: [
       {
         label: 'Left speaker',
@@ -118,7 +169,7 @@ const parts: EquipmentPart[] = [
       },
     ],
     detail:
-      'A pair of passive Mirage speakers from my dad. The WiiM Amp drives the left and right channels directly through speaker cables, and spacing the speakers across the room creates a stereo image.',
+      'A pair of passive Mirage OmniSat speakers from my dad. The WiiM Amp drives the left and right channels directly through speaker cables, and spacing the speakers across the room creates a stereo image.',
   },
 ];
 
@@ -146,16 +197,63 @@ function Cards() {
       <Heading id="stereo-cards-heading" as="h2" variant="heading">
         Music cards
       </Heading>
-      <div className="stereo-card-photos">
-        {cardPhotos.map(({ src, alt, caption }) => (
-          <figure key={src}>
-            <Link href={src} className="stereo-photo-link" aria-label={`View larger photo: ${caption}`}>
-              <img src={src} width={1440} height={1440} alt={alt} loading="lazy" decoding="async" />
+      <Gallery label="Music card photos" photos={cardPhotos.map((item) => ({ ...item, width: 1440, height: 1440 }))} />
+    </section>
+  );
+}
+
+const shoppingItems: ShoppingItem[] = [
+  ...parts.map(({ shopping }) => shopping),
+  {
+    name: 'Speaker wire',
+    description: 'Two lengths of ordinary speaker wire to connect the amp to the speakers.',
+    href: 'https://www.crutchfield.com/p_007CC16L/Crutchfield-Speaker-Wire-50-ft-roll.html',
+    retailer: 'Crutchfield',
+  },
+  {
+    name: 'Black NTAG215 NFC cards',
+    description: '50 blank, credit-card-sized PVC cards.',
+    href: 'https://www.amazon.com/dp/B0DJX6GXFL',
+    retailer: 'Amazon',
+  },
+  {
+    name: 'Avery 2 × 3″ printable labels',
+    description: 'White adhesive labels, eight per sheet, for the card artwork.',
+    href: 'https://www.avery.com/blank/labels/94237',
+    retailer: 'Avery',
+  },
+  {
+    name: 'Epson EcoTank Photo ET-8500',
+    description: 'Refillable color photo printer for the labels; use any compatible color printer.',
+    href: 'https://www.bhphotovideo.com/c/product/1639047-REG/epson_c11cj20201_ecotank_et_8500_all_in_one_printer.html',
+    retailer: 'B&H',
+  },
+  {
+    name: 'USB-A to USB-C adapter',
+    description: 'Data-capable adapter for connecting the USB-C reader to the Pi.',
+    href: 'https://www.cablematters.com/pc-1722-125-2-pack-10gbps-usb-a-male-to-usb-c-female-adapter.aspx',
+    retailer: 'Cable Matters',
+  },
+];
+
+function ShoppingList() {
+  return (
+    <section className="stereo-shopping" aria-labelledby="stereo-shopping-heading">
+      <Heading id="stereo-shopping-heading" as="h2" variant="heading">
+        Shopping list
+      </Heading>
+      <ul className="stereo-shopping-list">
+        {shoppingItems.map(({ name, description, href, retailer }) => (
+          <li key={name}>
+            <strong>{name}</strong>
+            <p>{description}</p>
+            <Link href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} at ${retailer}`}>
+              {retailer} <span aria-hidden="true">↗</span>
             </Link>
-            <figcaption>{caption}</figcaption>
-          </figure>
+          </li>
         ))}
-      </div>
+      </ul>
+      <p className="stereo-trademark">Raspberry Pi is a trademark of Raspberry Pi Ltd.</p>
     </section>
   );
 }
@@ -311,7 +409,10 @@ function Equipment() {
                   {part && (
                     <div className="stereo-detail">
                       <div className="stereo-detail-heading">
-                        <Popover.Title render={<Heading as="h2" variant="heading" />}>{part.title}</Popover.Title>
+                        <Popover.Title render={<Heading as="h2" variant="heading" />}>{part.name}</Popover.Title>
+                        <span className="stereo-brand-logo" data-dark={part.logo.lightOnDark ?? false}>
+                          <img src={part.logo.src} alt={`${part.logo.brand} logo`} />
+                        </span>
                         <Popover.Close render={<Button variant="bare" />} aria-label="Close equipment details">
                           <DotIcon name="close" size={20} />
                         </Popover.Close>
@@ -322,6 +423,14 @@ function Equipment() {
                         ))}
                       </div>
                       <Popover.Description>{part.detail}</Popover.Description>
+                      <Link
+                        className="stereo-product-link"
+                        href={part.productUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {part.productName} <span aria-hidden="true">↗</span>
+                      </Link>
                     </div>
                   )}
                 </Popover.Popup>
@@ -340,6 +449,17 @@ function FlowIcon({ name }: { name: FlowIconName }) {
   return (
     <svg className="flow-icon" aria-hidden="true" focusable="false">
       <use href={`#tap-icon-${name}`} />
+      {name === 'speakers' && (
+        <svg className="flow-sound-waves" viewBox="-32 -17 64 34" width="100%" height="100%" overflow="visible">
+          {[5, 9, 13].map((radius, index) => (
+            <g key={radius} className={`flow-sound-wave flow-sound-wave-${index}`}>
+              {[-16, 16].map((center) => (
+                <path key={center} d={`M${center - radius} -13 A${radius} ${radius} 0 0 1 ${center + radius} -13`} />
+              ))}
+            </g>
+          ))}
+        </svg>
+      )}
     </svg>
   );
 }
@@ -466,13 +586,15 @@ function FlowDiagrams() {
       <div className="flow-layout">
         <div className="flow-title">
           <Heading id="tap-flow-heading" as="h2" variant="heading">
-            Tap-to-play flow
+            How it works
           </Heading>
-          <Button variant="bare" className="flow-signal-toggle" onClick={() => setSignalPaused((paused) => !paused)}>
-            {signalPaused ? 'Resume signal' : 'Pause signal'}
-          </Button>
+          <AnimationToggle
+            className="flow-signal-toggle"
+            paused={signalPaused}
+            onToggle={() => setSignalPaused((paused) => !paused)}
+          />
         </div>
-        <FlowNode name="card" label="NFC card" />
+        <FlowNode name="card" label="Music Card" detail="NFC" />
         <FlowArrow name="tap" label="Tap" />
         <FlowNode name="reader" label="NFC reader" detail="Reads the card ID" />
         <FlowArrow name="usb" label="USB" />
@@ -545,6 +667,7 @@ export default function TapToPlay() {
       <Equipment />
       <Cards />
       <FlowDiagrams />
+      <ShoppingList />
     </Page>
   );
 }

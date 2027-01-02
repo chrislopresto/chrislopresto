@@ -151,5 +151,22 @@ export function flowMotionCss() {
       [cycle, guideIdle],
     ]),
   );
+  // Two staggered ripples radiate from the speakers during their existing hold.
+  const speakerArrival = segments[segments.length - 1][1];
+  for (let index = 0; index < 3; index += 1) {
+    const name = `tap-flow-sound-wave-${index}`;
+    const frames: Frame[] = [[0, 'opacity: 0;']];
+    for (const pulse of [0, 0.92]) {
+      const start = speakerArrival + pulse + 0.04 + index * 0.21;
+      frames.push(
+        [start, 'opacity: 0;'],
+        [start + 0.12, 'opacity: 1;'],
+        [start + 0.28, 'opacity: 1;'],
+        [start + 0.5, 'opacity: 0;'],
+      );
+    }
+    frames.push([cycle, 'opacity: 0;']);
+    rules.push(`${scope} .flow-sound-wave-${index} { animation-name: ${name}; }`, keyframes(name, frames));
+  }
   return rules.join('\n');
 }
