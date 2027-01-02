@@ -190,6 +190,31 @@ async function run(engine, browser, viewport) {
   for (const label of labels)
     await page.getByRole('option', { name: label, exact: true }).waitFor({ state: 'attached' });
   assert.equal(await page.getByRole('option', { name: 'Thoughts / Articles', exact: true }).count(), 0);
+  // A prefix match in a later group must beat weak fuzzy matches in Pages.
+  // Upstream cmdk #422 fixes the reordering by registering group element refs.
+  const initialPalette = await page.evaluate(() => document.documentElement.dataset.palette);
+  await input.fill('sage');
+  const sage = page.getByRole('option', { name: 'Sage + Gold', exact: true });
+  await sage.waitFor();
+  await page.waitForFunction(() => {
+    const first = document.querySelector('[cmdk-group]:not([hidden]) [cmdk-item]');
+    const selected = document.querySelector('[cmdk-item][aria-selected="true"]');
+    return first === selected && first?.textContent?.trim() === 'Sage + Gold';
+  });
+  await page.keyboard.press('Enter');
+  await input.waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => document.documentElement.dataset.palette === 'sage');
+  const restoredInput = await openPalette(page, 'meta');
+  if (initialPalette !== 'sage') {
+    const paletteLabels = { teal: 'Teal + Pink', turquoise: 'Turquoise + Mint', blackwhite: 'Black + White' };
+    const paletteLabel = paletteLabels[initialPalette];
+    assert.ok(paletteLabel, 'Expected a known initial palette');
+    await restoredInput.fill(paletteLabel);
+    await page.getByRole('option', { name: paletteLabel, exact: true }).click();
+    await restoredInput.waitFor({ state: 'hidden' });
+    await page.waitForFunction((palette) => document.documentElement.dataset.palette === palette, initialPalette);
+    await openPalette(page, 'meta');
+  }
   await input.fill('Music');
   for (const label of ['Music', 'Home / Music', 'Home / Bio / Music', 'Music / Gear', 'Music / Contact']) {
     await page.getByRole('option', { name: label, exact: true }).waitFor({ state: 'attached' });

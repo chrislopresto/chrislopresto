@@ -41,3 +41,7 @@ overrides:
   'compression@>=1.0.0 <1.8.2': ^1.8.2
   'morgan@>=1.0.0 <1.12.1': ^1.12.1
   'path-to-regexp@>=0.1.0 <0.1.13': ~0.1.13
+
+# Backport dip/cmdk#422 until the fix is released upstream.
+patchedDependencies:
+  cmdk@1.1.1: patches/cmdk@1.1.1.patch
