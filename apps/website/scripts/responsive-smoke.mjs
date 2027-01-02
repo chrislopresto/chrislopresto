@@ -1363,7 +1363,7 @@ try {
     }
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
     if (width === 390 || width === 1280) {
-      for (const variant of ['cadence', 'bold', 'handoff', 'afterglow', 'finale']) {
+      for (const variant of ['pi-outline', 'pi-wash', 'pi-expansion', 'pi-halo', 'pi-handoff']) {
         await page.goto(base + `/thoughts/tap-to-play?animation=${variant}#tap-flow-heading`);
         const comparison = page.locator('.stereo-diagrams');
         await comparison.waitFor();
@@ -1396,18 +1396,37 @@ try {
               speakerWeight: parseFloat(style('[data-flow-node="speakers"] .flow-icon').strokeWidth),
               softwareBorder: style('.flow-software').borderLeftColor,
               piBorder: style('[data-flow-node="pi"]').borderTopColor,
+              softwareBackground: style('.flow-software').backgroundColor,
+              piBackground: style('[data-flow-node="pi"]').backgroundColor,
+              softwareShadow: style('.flow-software').boxShadow,
+              softwareWidth: diagram.querySelector('.flow-software').getBoundingClientRect().width,
+              softwareHeight: diagram.querySelector('.flow-software').getBoundingClientRect().height,
               databaseOutline: style('[data-flow-node="database"]').outlineStyle,
               duration: target.effect.getComputedTiming().duration,
               hold: target.effect.getComputedTiming().duration * (frames[3].offset - frames[2].offset),
             };
           }, node);
+        const idle = await frame('card');
         const database = await frame('database');
         assert.equal(database.database, true);
         assert.equal(database.pi, true);
         assert.equal(database.databaseOutline, 'none');
+        assert.notEqual(database.softwareBorder, idle.softwareBorder, 'Software enclosure lights up');
+        assert.notEqual(database.piBorder, idle.piBorder, 'Pi hardware frame lights up');
+        assert.equal(database.softwareWidth, idle.softwareWidth, 'No layout shift while highlighting');
+        assert.equal(database.softwareHeight, idle.softwareHeight, 'No layout shift while highlighting');
+        if (variant !== 'pi-outline') assert.notEqual(database.softwareBackground, idle.softwareBackground);
+        if (variant === 'pi-halo') assert.notEqual(database.softwareShadow, idle.softwareShadow);
+        if (output) await comparison.screenshot({ path: `${output}/tap-context-${variant}-${width}.png` });
         const providers = await frame('providers');
         assert.equal(providers.providers, true);
         assert.equal(providers.pi, true);
+        assert.equal(
+          providers.softwareBorder,
+          database.softwareBorder,
+          'Enclosure stays lit during music source lookup',
+        );
+        assert.equal(providers.piBorder, database.piBorder);
         const amp = await frame('amp');
         assert.equal(amp.amp, true);
         assert.ok(amp.hold >= 700, 'Amplifier is visibly held rather than flashed');
@@ -1415,9 +1434,11 @@ try {
         assert.equal(speakers.speakers, true);
         assert.equal(speakers.pi, false);
         assert.ok(speakers.hold >= 1200, 'Speakers receive a deliberate final hold');
-        assert.equal(speakers.softwareBorder, database.softwareBorder, 'Software box does not animate');
-        assert.equal(speakers.piBorder, database.piBorder, 'Pi box does not animate');
-        assert.equal(speakers.speakerWeight > 0, variant !== 'cadence');
+        assert.equal(amp.softwareBorder, idle.softwareBorder, 'Software enclosure fades before the amp is active');
+        assert.equal(amp.piBorder, idle.piBorder, 'Pi enclosure fades before the amp is active');
+        assert.equal(speakers.softwareBorder, idle.softwareBorder);
+        assert.equal(speakers.piBorder, idle.piBorder);
+        assert.ok(speakers.speakerWeight > 0);
         const travel = await comparison.evaluate((diagram) => {
           const animations = diagram.getAnimations({ subtree: true });
           const animation = animations.find((entry) => /-provider-request-x$/.test(entry.animationName));
@@ -1430,7 +1451,7 @@ try {
         });
         assert.equal(travel.opacity, 1);
         assert.ok(travel.duration < 600, 'Travel is quicker than the destination hold');
-        if (output && (variant === 'bold' || variant === 'finale')) {
+        if (output && variant === 'pi-handoff') {
           await frame('speakers');
           await comparison.screenshot({ path: `${output}/tap-motion-${variant}-speakers-${width}.png` });
         }

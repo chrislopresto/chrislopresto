@@ -1005,6 +1005,10 @@
 
 [data-signal-variant]:not([data-signal-variant='off']) :is(.flow-icon, .flow-provider-logo) {
   color: var(--site-ink);
+}
+
+[data-signal-variant]:not([data-signal-variant='off'])
+  :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
   animation-duration: var(--signal-cycle);
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -1012,16 +1016,21 @@
   animation-play-state: paused;
 }
 
-[data-signal-variant]:not([data-signal-variant='off'])[data-signal-active='true'] :is(.flow-icon, .flow-provider-logo) {
+[data-signal-variant]:not([data-signal-variant='off'])[data-signal-active='true']
+  :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
   animation-play-state: running;
 }
 
-:root[data-motion='reduced'] [data-signal-variant] :is(.flow-icon, .flow-provider-logo) {
+:root[data-motion='reduced']
+  [data-signal-variant]
+  :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
   animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion]) [data-signal-variant] :is(.flow-icon, .flow-provider-logo) {
+  :root:not([data-motion])
+    [data-signal-variant]
+    :is(.flow-icon, .flow-provider-logo, .flow-node-pi, .flow-software, .flow-expansion-lines path) {
     animation: none !important;
   }
 }
