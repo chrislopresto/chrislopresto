@@ -1,7 +1,14 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { Button } from '../../components/button/button';
+import { Card } from '../../components/card/card';
+import { FilterList } from '../../components/filter-list/filter-list';
+import { Heading } from '../../components/heading/heading';
+import { Link } from '../../components/link/link';
 import { Page } from '../../components/page/page';
 import stereoDiagram from '../../images/tap-to-play/stereo.svg?raw';
 import tapDiagram from '../../images/tap-to-play/tap.svg?raw';
+import stereoMobileDiagram from '../../images/tap-to-play/stereo-mobile.svg?raw';
+import tapMobileDiagram from '../../images/tap-to-play/tap-mobile.svg?raw';
 import '../../styles/tap-to-play.css';
 
 export const meta = () => [{ title: 'Tap to play | Chris LoPresto' }, { name: 'robots', content: 'noindex' }];
@@ -10,52 +17,67 @@ const photo = '/tap-to-play/room.png';
 const width = 2172;
 const height = 724;
 
-// Centers and bounds in pixels of the original panorama.
+// Measured in original panorama pixels. The paths follow the equipment silhouettes.
 const parts = [
   {
     name: 'NFC reader',
+    title: 'NFC reader',
     x: 1903,
-    y: 609,
-    w: 54,
-    h: 39,
-    span: 215,
-    detail: 'Tap a card on the white reader just left of the round clock.',
+    y: 608,
+    w: 40,
+    h: 24,
+    span: 180,
+    path: 'M1885 598 Q1886 596 1891 596 L1917 596 Q1921 596 1922 600 L1924 615 Q1924 620 1918 620 H1888 Q1883 620 1884 615 Z',
+    detail:
+      'The ACS ACR1552U USB reader detects the unique ID of each card. The card contains no audio: its ID tells the Raspberry Pi which album or song to play.',
   },
   {
     name: 'Raspberry Pi',
+    title: 'Raspberry Pi 5',
     x: 2037,
     y: 264,
-    w: 67,
-    h: 36,
-    span: 265,
-    detail: 'The black box beside the camera runs the card service and Music Assistant.',
+    w: 51,
+    h: 24,
+    span: 180,
+    path: 'M2013 259 L2027 253 L2058 253 Q2062 253 2063 257 V270 Q2063 274 2058 274 H2014 Z',
+    detail:
+      'The little black computer runs the NFC card service and Music Assistant. When a card is tapped, it looks up the saved selection and requests playback over the home network.',
   },
   {
     name: 'WiiM Amp',
+    title: 'WiiM Amp',
     x: 663,
-    y: 593,
-    w: 128,
-    h: 69,
-    span: 345,
-    detail: 'The amp under the IKEA lamp drives both passive speakers.',
+    y: 590,
+    w: 111,
+    h: 60,
+    span: 216,
+    path: 'M610 567 L630 557 L687 560 L716 582 Q719 585 718 592 L717 610 Q717 616 710 617 L633 620 Q626 620 621 615 L608 602 L608 572 Q608 568 610 567 Z',
+    detail:
+      'A network streamer and amplifier in a single box. Music Assistant controls it over Wi-Fi, and ordinary speaker wire connects it to the two passive speakers.',
   },
   {
     name: 'Left speaker',
-    x: 100,
-    y: 245,
-    w: 106,
-    h: 111,
-    span: 294,
-    detail: 'On the first bookcase, just below the air conditioner.',
+    title: 'Left Mirage speaker',
+    x: 103,
+    y: 244,
+    w: 82,
+    h: 92,
+    span: 210,
+    path: 'M104 198 C126 198 143 218 144 242 C145 264 135 283 121 289 L77 290 Q62 280 62 251 C61 222 77 198 104 198 Z',
+    detail:
+      'One of a pair of passive Mirage speakers from my dad. The WiiM Amp drives the left channel directly through speaker cable; the speaker needs no separate power or network connection.',
   },
   {
     name: 'Right speaker',
+    title: 'Right Mirage speaker',
     x: 1170,
-    y: 254,
-    w: 96,
-    h: 104,
-    span: 290,
-    detail: 'Beside the trophies on the second bookcase.',
+    y: 255,
+    w: 79,
+    h: 86,
+    span: 210,
+    path: 'M1170 212 C1192 212 1207 230 1209 254 C1210 275 1200 293 1185 297 H1153 Q1131 291 1130 258 C1130 232 1145 212 1170 212 Z',
+    detail:
+      'The matching right-channel speaker sits on the second bookcase. Spacing the pair across the room gives the music a proper stereo image.',
   },
 ];
 
@@ -80,13 +102,15 @@ const cardPhotos = [
 function Cards() {
   return (
     <section className="stereo-cards" aria-labelledby="stereo-cards-heading">
-      <h2 id="stereo-cards-heading">Music cards</h2>
+      <Heading id="stereo-cards-heading" as="h2" variant="heading">
+        Music cards
+      </Heading>
       <div className="stereo-card-photos">
         {cardPhotos.map(({ src, alt, caption }) => (
           <figure key={src}>
-            <a href={src} aria-label={`View larger photo: ${caption}`}>
+            <Link href={src} className="stereo-photo-link" aria-label={`View larger photo: ${caption}`}>
               <img src={src} width={1440} height={1440} alt={alt} loading="lazy" decoding="async" />
-            </a>
+            </Link>
             <figcaption>{caption}</figcaption>
           </figure>
         ))}
@@ -104,75 +128,136 @@ function cropPosition(center: number, total: number, span: number) {
 function Equipment() {
   const [visible, setVisible] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
+  const clipId = useId();
+  const detailsId = useId();
   const part = selected === null ? undefined : parts[selected];
-  const select = (index: number) => setSelected(selected === index ? null : index);
+  const select = (index: number) => setSelected((current) => (current === index ? null : index));
 
   return (
     <figure className="stereo-tour">
-      <button
-        type="button"
-        className="stereo-toggle"
-        aria-expanded={visible}
-        onClick={() => {
-          setVisible(!visible);
-          setSelected(null);
-        }}
-      >
-        {visible ? 'Hide equipment' : 'Show equipment'}
-      </button>
-      <div className="stereo-stage">
-        <img src={photo} width={width} height={height} alt="The stereo on the toy room bookshelves" />
-        {visible &&
-          parts.map(({ name, x, y, w, h }, index) => (
-            <button
-              key={name}
-              type="button"
-              className="stereo-pin"
-              aria-label={name}
-              aria-pressed={selected === index}
-              onClick={() => select(index)}
-              style={{
-                left: `${(100 * x) / width}%`,
-                top: `${(100 * y) / height}%`,
-                width: `${(100 * w) / width}%`,
-                height: `${(100 * h) / height}%`,
-                borderRadius: index >= 3 ? '50%' : '5px',
-              }}
-            >
-              <span>{index + 1}</span>
-            </button>
-          ))}
+      <div className="stereo-toolbar">
+        <Button
+          aria-expanded={visible}
+          aria-controls={detailsId}
+          onClick={() => {
+            setVisible((current) => !current);
+            setSelected(null);
+          }}
+        >
+          {visible ? 'Hide equipment' : 'Show equipment'}
+        </Button>
       </div>
-      {visible && (
-        <div className="stereo-key">
-          {parts.map(({ name }, index) => (
-            <button key={name} type="button" aria-pressed={selected === index} onClick={() => select(index)}>
-              <span>{index + 1}</span>
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
-      <figcaption aria-live="polite">
-        {part && (
-          <div className="stereo-detail">
-            <div
-              role="img"
-              aria-label={`Close-up of ${part.name}`}
-              style={{
-                backgroundImage: `url(${photo})`,
-                backgroundSize: `${(100 * width) / part.span}% auto`,
-                backgroundPosition: `${cropPosition(part.x, width, part.span)}% ${cropPosition(part.y, height, part.span / 2)}%`,
-              }}
-            />
-            <div>
-              <h2>{part.name}</h2>
-              <p>{part.detail}</p>
-            </div>
-          </div>
+      <div className="stereo-stage" data-equipment-visible={visible}>
+        <img
+          className="stereo-panorama"
+          src={photo}
+          width={width}
+          height={height}
+          alt="The stereo on the toy room bookshelves"
+        />
+        {visible && (
+          <>
+            <svg className="stereo-equipment-overlay" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+              <defs>
+                <clipPath id={clipId}>
+                  {parts.map(({ name, path }) => (
+                    <path key={name} d={path} />
+                  ))}
+                </clipPath>
+              </defs>
+              <image href={photo} width={width} height={height} clipPath={`url(#${clipId})`} />
+              {parts.map(({ name, path }, index) => (
+                <g key={name} className="stereo-outline" data-selected={selected === index}>
+                  <path className="stereo-outline-keyline" d={path} vectorEffect="non-scaling-stroke" />
+                  <path className="stereo-outline-color" d={path} vectorEffect="non-scaling-stroke" />
+                </g>
+              ))}
+            </svg>
+            {parts.map(({ name, x, y, w, h }, index) => (
+              <Button
+                key={name}
+                variant="bare"
+                className="stereo-pin"
+                aria-label={name}
+                aria-pressed={selected === index}
+                aria-controls={detailsId}
+                tabIndex={-1}
+                onClick={() => select(index)}
+                style={{
+                  left: `${(100 * x) / width}%`,
+                  top: `${(100 * (y - h / 2)) / height}%`,
+                  width: `${(100 * w) / width}%`,
+                  height: `${(100 * h) / height}%`,
+                }}
+              >
+                <span className="stereo-number" aria-hidden="true">
+                  {index + 1}
+                </span>
+              </Button>
+            ))}
+          </>
         )}
+      </div>
+      <figcaption id={detailsId} hidden={!visible}>
+        {visible && (
+          <FilterList className="stereo-key" aria-label="Stereo equipment">
+            {parts.map(({ name }, index) => (
+              <FilterList.Item key={name} pressed={selected === index} onClick={() => select(index)}>
+                <span className="stereo-number" aria-hidden="true">
+                  {index + 1}
+                </span>
+                {name}
+              </FilterList.Item>
+            ))}
+          </FilterList>
+        )}
+        <div aria-live="polite">
+          {part && (
+            <Card>
+              <Card.Body>
+                <div className="stereo-detail">
+                  <div
+                    className="stereo-closeup"
+                    role="img"
+                    aria-label={`Close-up of ${part.name}`}
+                    style={{
+                      backgroundImage: `url(${photo})`,
+                      backgroundSize: `${(100 * width) / part.span}% auto`,
+                      backgroundPosition: `${cropPosition(part.x, width, part.span)}% ${cropPosition(part.y, height, part.span / 2)}%`,
+                    }}
+                  />
+                  <div className="stereo-detail-copy">
+                    <Heading as="h2" variant="heading">
+                      {part.title}
+                    </Heading>
+                    <p>{part.detail}</p>
+                  </div>
+                </div>
+              </Card.Body>
+            </Card>
+          )}
+        </div>
       </figcaption>
     </figure>
+  );
+}
+
+function FlowDiagrams() {
+  return (
+    <div className="stereo-diagrams">
+      {/* Trusted, locally authored SVGs are inlined so all palettes share the same art. */}
+      <figure className="stereo-flow stereo-flow-hardware">
+        <div className="stereo-diagram-wide" dangerouslySetInnerHTML={{ __html: stereoDiagram }} />
+        <div className="stereo-diagram-narrow" dangerouslySetInnerHTML={{ __html: stereoMobileDiagram }} />
+      </figure>
+      <svg className="stereo-diagram-connector" viewBox="0 0 1560 761" aria-hidden="true">
+        <path d="M720 106 L820 216 M720 288 L820 627" />
+      </svg>
+      <figure className="stereo-flow stereo-flow-software">
+        <div className="stereo-diagram-wide" dangerouslySetInnerHTML={{ __html: tapDiagram }} />
+        <div className="stereo-diagram-narrow" dangerouslySetInnerHTML={{ __html: tapMobileDiagram }} />
+      </figure>
+    </div>
   );
 }
 
@@ -184,11 +269,7 @@ export default function TapToPlay() {
       </Page.Header>
       <Equipment />
       <Cards />
-      <div className="stereo-diagrams">
-        {/* Static, locally authored SVGs are inlined so their colors inherit CSS tokens. */}
-        <figure dangerouslySetInnerHTML={{ __html: stereoDiagram }} />
-        <figure dangerouslySetInnerHTML={{ __html: tapDiagram }} />
-      </div>
+      <FlowDiagrams />
     </Page>
   );
 }

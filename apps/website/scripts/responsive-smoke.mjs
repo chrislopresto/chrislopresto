@@ -924,10 +924,7 @@ try {
     assert.equal(await hallCoverage.locator('img').count(), 0, 'Original publisher photographs are linked, not copied');
 
     assert.equal(await page.locator('#performance-cbs-morning').count(), 0);
-    assert.equal(
-      await page.locator('#performance-x-factor iframe[title="X Factor / US Season 1"]').count(),
-      1,
-    );
+    assert.equal(await page.locator('#performance-x-factor iframe[title="X Factor / US Season 1"]').count(), 1);
     assert.equal(await page.locator('#performance-x-factor .music-performance-stills').count(), 0);
     assert.equal(await page.locator('#photos img[src*="chris-lopresto-x-factor"]').count(), 1);
     const timelineIndex = page.locator('.music-timeline-index');
@@ -1245,11 +1242,21 @@ try {
     await page.getByRole('button', { name: 'Show equipment' }).click();
     await page.locator('.stereo-key button').first().click();
     await page.getByRole('heading', { name: 'NFC reader' }).waitFor();
+    const ampControl = page.locator('.stereo-key button').filter({ hasText: 'WiiM Amp' });
+    await ampControl.press('Enter');
+    await page.getByRole('heading', { name: 'WiiM Amp', exact: true }).waitFor();
+    assert.equal(await ampControl.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 1);
     await page.getByRole('button', { name: 'Hide equipment' }).click();
     assert.equal(await page.locator('.stereo-card-photos img').count(), 3);
-    assert.equal(await page.locator('.stereo-diagrams svg').count(), 2);
+    assert.equal(await page.locator('.stereo-diagrams svg[role="img"]:visible').count(), 2);
     assert.equal(
-      await page.locator('.stereo-diagrams svg').first().locator('rect').first().getAttribute('fill'),
+      await page
+        .locator('.stereo-diagrams svg[role="img"]:visible')
+        .first()
+        .locator('rect')
+        .first()
+        .getAttribute('fill'),
       'var(--site-background)',
     );
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
