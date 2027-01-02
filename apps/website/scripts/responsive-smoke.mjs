@@ -1242,26 +1242,85 @@ try {
     const highlightToggle = page.getByRole('switch', { name: 'Explore equipment' });
     assert.equal(await highlightToggle.getAttribute('aria-checked'), 'true');
     const photoStage = page.locator('.stereo-stage');
-    assert.equal(await photoStage.locator('.stereo-highlight-toggle').count(), 0, 'Toggle is outside the image');
+    const tour = page.locator('.stereo-tour');
+    const marker = (name) => photoStage.getByRole('button', { name, exact: true }).locator('.stereo-marker');
+    const fullColor = () =>
+      page.waitForFunction(() => {
+        const image = document.querySelector('.stereo-panorama');
+        const style = getComputedStyle(image);
+        return image.complete && image.naturalWidth > 0 && style.filter === 'none' && style.opacity === '1';
+      });
+    await fullColor();
+    assert.equal(await photoStage.getAttribute('data-equipment-focused'), 'false');
+    assert.equal(await photoStage.locator('.stereo-pin').count(), 5);
+    assert.equal(await photoStage.locator('.stereo-marker-label').count(), 5);
+    assert.equal(await photoStage.locator('.stereo-outline').count(), 0);
+    assert.equal(await tour.locator('.stereo-key').count(), 0, 'No duplicate gear controls');
+    const photoBounds = await photoStage.boundingBox();
+    const toggleBounds = await highlightToggle.boundingBox();
+    assert.ok(toggleBounds.y > photoBounds.y + photoBounds.height, 'Toggle is beneath the image');
+    const gearColors = await photoStage
+      .locator('.stereo-gear-circle')
+      .evaluateAll((circles) =>
+        circles.map((circle) => [circle.textContent.trim(), getComputedStyle(circle).backgroundColor]),
+      );
+    assert.deepEqual(
+      gearColors.map(([number]) => number),
+      ['1', '2', '3', '4', '4'],
+    );
+    assert.equal(new Set(gearColors.map(([, color]) => color)).size, 4);
+    const overlapping = await photoStage.locator('.stereo-marker').evaluateAll((markers) =>
+      markers.flatMap((marker, index) => {
+        const a = marker.getBoundingClientRect();
+        return markers
+          .slice(index + 1)
+          .filter((other) => {
+            const b = other.getBoundingClientRect();
+            return (
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+            );
+          })
+          .map((other) => [marker.textContent.trim(), other.textContent.trim()]);
+      }),
+    );
+    assert.deepEqual(overlapping, [], 'On-image labels must not collide');
+    const tabIndexes = await photoStage.locator('.stereo-pin').evaluateAll((pins) => pins.map((pin) => pin.tabIndex));
+    assert.deepEqual(tabIndexes, [0, 0, 0, 0, 0], 'On-image equipment controls are keyboard accessible');
+    await page.mouse.move(0, 0);
+    if (output && (width === 390 || width === 1280)) {
+      await tour.screenshot({ path: `${output}/equipment-preview-${width}.png` });
+    }
     const cardsTop = () =>
       page.locator('.stereo-cards').evaluate((element) => element.getBoundingClientRect().top + scrollY);
     const originalCardsTop = await cardsTop();
     await highlightToggle.click();
     assert.equal(await highlightToggle.getAttribute('aria-checked'), 'false');
-    assert.equal(await photoStage.locator('.stereo-outline').count(), 0);
+    assert.equal(await photoStage.locator('.stereo-pin').count(), 0);
+    await fullColor();
     assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
     await highlightToggle.click();
     assert.equal(await highlightToggle.getAttribute('aria-checked'), 'true');
+    assert.equal(await photoStage.locator('.stereo-pin').count(), 5);
+    await fullColor();
     assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
-    assert.equal(await page.locator('.stereo-key button').count(), 4);
 
-    await page.locator('.stereo-key button').first().click();
-    await page.getByRole('heading', { name: 'NFC reader' }).waitFor();
+    await marker('NFC reader').click();
+    await page.getByRole('heading', { name: 'NFC reader', exact: true }).waitFor();
+    assert.equal(await photoStage.getAttribute('data-equipment-focused'), 'true');
+    assert.equal(await photoStage.locator('.stereo-equipment-overlay clipPath path').count(), 1);
     assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
     await page.keyboard.press('Escape');
     await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+    await fullColor();
 
-    const ampControl = page.locator('.stereo-key button').filter({ hasText: 'WiiM Amp' });
+    await marker('Raspberry Pi').click();
+    await page.getByRole('heading', { name: 'Raspberry Pi 5', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Close equipment details' }).click();
+    await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+    await fullColor();
+
+    const ampControl = photoStage.getByRole('button', { name: 'WiiM Amp', exact: true });
     await ampControl.press('Enter');
     await page.getByRole('heading', { name: 'WiiM Amp', exact: true }).waitFor();
     assert.equal(await ampControl.getAttribute('aria-pressed'), 'true');
@@ -1289,20 +1348,40 @@ try {
     }
     await page.getByRole('button', { name: 'Close equipment details' }).click();
     await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+    await fullColor();
 
-    const speakerControl = page.locator('.stereo-key button').filter({ hasText: 'Speakers' });
-    await speakerControl.click();
+    const placement = () =>
+      page.locator('.stereo-detail-positioner').evaluate((element) => {
+        const anchor = document.querySelector('.stereo-toolbar');
+        const a = anchor.getBoundingClientRect();
+        const p = element.getBoundingClientRect();
+        return { x: p.x - a.x, y: p.y - a.y, side: element.getAttribute('data-side') };
+      });
+    await marker('Speakers: Left speaker').click();
     await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
-    assert.equal(await speakerControl.getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 2);
     assert.equal(await page.locator('.stereo-pin[aria-pressed="true"]').count(), 2);
+    assert.equal(await page.locator('.stereo-outline[data-selected="true"]').count(), 2);
+    assert.equal(await photoStage.locator('.stereo-equipment-overlay clipPath path').count(), 2);
     assert.equal(await page.locator('.stereo-closeup-background').count(), 2);
+    const leftPlacement = await placement();
     assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
     if (output && (width === 390 || width === 1280)) {
       await page.locator('.stereo-detail-popup').screenshot({ path: `${output}/equipment-speakers-${width}.png` });
     }
     await page.getByRole('button', { name: 'Close equipment details' }).click();
     await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+    await fullColor();
+    await marker('Speakers: Right speaker').click();
+    await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
+    const rightPlacement = await placement();
+    assert.equal(rightPlacement.side, leftPlacement.side);
+    assert.ok(Math.abs(rightPlacement.x - leftPlacement.x) < 2);
+    assert.ok(Math.abs(rightPlacement.y - leftPlacement.y) < 2);
+    await page.getByRole('button', { name: 'Close equipment details' }).click();
+    await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
+    await fullColor();
+    assert.ok(Math.abs((await cardsTop()) - originalCardsTop) < 1);
+    await assertNoOverflow(page, '/thoughts/tap-to-play equipment', width);
     assert.equal(await page.locator('.stereo-card-photos img').count(), 3);
     const flow = page.locator('.stereo-diagrams');
     for (const node of ['card', 'reader', 'pi', 'service', 'database', 'music', 'amp', 'speakers']) {
@@ -1459,141 +1538,6 @@ try {
           await comparison.screenshot({ path: `${output}/tap-context-speakers-${width}.png` });
         }
         await assertNoOverflow(page, '/thoughts/tap-to-play', width);
-      }
-    }
-    if (width === 390 || width === 1280) {
-      for (const variant of [
-        'tag-plain',
-        'tag-numbered',
-        'tag-colors',
-        'tag-color-numbers',
-        'tag-unified',
-        'tag-unified-numbers',
-      ]) {
-        await page.goto(base + `/thoughts/tap-to-play?equipment=${variant}`);
-        const tour = page.locator('.stereo-tour');
-        const stage = tour.locator('.stereo-stage');
-        const toggle = tour.getByRole('switch', { name: 'Explore equipment' });
-        const fullColor = () =>
-          page.waitForFunction(() => {
-            const image = document.querySelector('.stereo-panorama');
-            const style = getComputedStyle(image);
-            return image.complete && image.naturalWidth > 0 && style.filter === 'none' && style.opacity === '1';
-          });
-        await tour.waitFor();
-        assert.equal(await tour.getAttribute('data-equipment-variant'), variant);
-        await fullColor();
-        assert.equal(await stage.getAttribute('data-equipment-focused'), 'false');
-        assert.equal(await stage.locator('.stereo-pin').count(), 5);
-        assert.equal(await stage.locator('.stereo-marker-label').count(), 5);
-        assert.equal(await stage.locator('.stereo-outline').count(), 0);
-        assert.equal(await tour.locator('.stereo-key button').count(), 4);
-        const numbered = ['tag-numbered', 'tag-color-numbers', 'tag-unified-numbers'].includes(variant);
-        const coded = ['tag-colors', 'tag-color-numbers', 'tag-unified', 'tag-unified-numbers'].includes(variant);
-        assert.equal(await stage.locator('.stereo-gear-circle[data-numbered="true"]').count(), numbered ? 5 : 0);
-        assert.equal(
-          await tour.locator('.stereo-key .stereo-gear-circle[data-numbered="true"]').count(),
-          variant === 'tag-plain' || numbered ? 4 : 0,
-        );
-        if (coded) {
-          const colors = await tour.evaluate((element) =>
-            [0, 1, 2, 3].map((index) => {
-              const name = `[data-gear-index="${index}"]`;
-              const marker = element.querySelector(`.stereo-marker ${name}`);
-              const legend = element.querySelector(`.stereo-key ${name}`);
-              return [getComputedStyle(marker).backgroundColor, getComputedStyle(legend).backgroundColor];
-            }),
-          );
-          assert.equal(new Set(colors.map(([marker]) => marker)).size, 4);
-          for (const [marker, legend] of colors) assert.equal(marker, legend);
-        }
-        const overlapping = await stage.locator('.stereo-marker').evaluateAll((markers) =>
-          markers.flatMap((marker, index) => {
-            const a = marker.getBoundingClientRect();
-            return markers
-              .slice(index + 1)
-              .filter((other) => {
-                const b = other.getBoundingClientRect();
-                return (
-                  Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
-                  Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
-                );
-              })
-              .map((other) => [marker.textContent.trim(), other.textContent.trim()]);
-          }),
-        );
-        assert.deepEqual(overlapping, [], 'On-image labels must not collide');
-        const top = await cardsTop();
-        await page.mouse.move(0, 0);
-        if (output) await tour.screenshot({ path: `${output}/equipment-preview-${variant}-${width}.png` });
-        const y = await page.evaluate(() => scrollY);
-        const placement = () =>
-          page.locator('.stereo-detail-positioner').evaluate((element, variant) => {
-            const anchor = document.querySelector(
-              variant === 'tag-unified-numbers' ? '.stereo-stage' : '.stereo-tour figcaption',
-            );
-            const a = anchor.getBoundingClientRect();
-            const p = element.getBoundingClientRect();
-            return { x: p.x - a.x, y: p.y - a.y, side: element.getAttribute('data-side') };
-          }, variant);
-        const matchFilter = () =>
-          page.waitForFunction(() => {
-            const panorama = getComputedStyle(document.querySelector('.stereo-panorama'));
-            const detail = getComputedStyle(document.querySelector('.stereo-closeup-background'));
-            return (
-              panorama.filter !== 'none' &&
-              panorama.filter === detail.filter &&
-              Math.abs(Number(panorama.opacity) - Number(detail.opacity)) < 0.001
-            );
-          });
-
-        await stage.locator('.stereo-pin[aria-label="NFC reader"] .stereo-marker').click();
-        await page.getByRole('heading', { name: 'NFC reader', exact: true }).waitFor();
-        assert.equal(await stage.getAttribute('data-equipment-focused'), 'true');
-        assert.equal(await stage.locator('.stereo-outline[data-selected="true"]').count(), 1);
-        assert.equal(await stage.locator('.stereo-equipment-overlay clipPath path').count(), 1);
-        await matchFilter();
-        const markerPlacement = await placement();
-        assert.ok(Math.abs((await cardsTop()) - top) < 1, 'Selection does not move article content');
-        if (output)
-          await page
-            .locator('.stereo-detail-popup')
-            .screenshot({ path: `${output}/equipment-detail-${variant}-${width}.png` });
-        await page.getByRole('button', { name: 'Close equipment details' }).click();
-        await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
-        await fullColor();
-        await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y);
-        await tour.locator('.stereo-key button').first().click();
-        await page.getByRole('heading', { name: 'NFC reader', exact: true }).waitFor();
-        await matchFilter();
-        if (variant !== 'tag-plain') {
-          const legendPlacement = await placement();
-          assert.equal(
-            legendPlacement.side,
-            markerPlacement.side,
-            'Shared detail location does not depend on the trigger',
-          );
-          assert.ok(Math.abs(legendPlacement.x - markerPlacement.x) < 2);
-          assert.ok(Math.abs(legendPlacement.y - markerPlacement.y) < 2);
-        }
-        await page.getByRole('button', { name: 'Close equipment details' }).click();
-        await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
-        await fullColor();
-        await tour.locator('.stereo-key button').filter({ hasText: 'Speakers' }).click();
-        await page.getByRole('heading', { name: 'Mirage speakers', exact: true }).waitFor();
-        assert.equal(await stage.locator('.stereo-outline[data-selected="true"]').count(), 2);
-        assert.equal(await stage.locator('.stereo-equipment-overlay clipPath path').count(), 2);
-        assert.equal(await page.locator('.stereo-closeup-background').count(), 2);
-        await page.getByRole('button', { name: 'Close equipment details' }).click();
-        await page.locator('.stereo-detail-popup').waitFor({ state: 'hidden' });
-        await toggle.click();
-        await fullColor();
-        assert.equal(await stage.locator('.stereo-pin').count(), 0);
-        assert.ok(Math.abs((await cardsTop()) - top) < 1, 'Closing and toggling do not shift content');
-        await toggle.click();
-        await fullColor();
-        assert.equal(await stage.locator('.stereo-pin').count(), 5);
-        await assertNoOverflow(page, '/thoughts/tap-to-play equipment', width);
       }
     }
     await page.goto(base + '/thoughts#talks');

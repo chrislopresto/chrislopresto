@@ -1,9 +1,7 @@
 import { Popover } from '@base-ui/react/popover';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
 import { Button } from '../../components/button/button';
 import { DotIcon } from '../../components/dot-icon/dot-icon';
-import { FilterList } from '../../components/filter-list/filter-list';
 import { Heading } from '../../components/heading/heading';
 import { Link } from '../../components/link/link';
 import { Page } from '../../components/page/page';
@@ -196,80 +194,40 @@ function EquipmentCloseup({ region }: { region: EquipmentRegion }) {
   );
 }
 
-const equipmentVariants = {
-  'tag-plain': { numbered: false, legendNumbers: true, coded: false, unified: false, anchor: 'trigger' },
-  'tag-numbered': { numbered: true, legendNumbers: true, coded: false, unified: false, anchor: 'legend' },
-  'tag-colors': { numbered: false, legendNumbers: false, coded: true, unified: false, anchor: 'legend' },
-  'tag-color-numbers': { numbered: true, legendNumbers: true, coded: true, unified: false, anchor: 'legend' },
-  'tag-unified': { numbered: false, legendNumbers: false, coded: true, unified: true, anchor: 'legend' },
-  'tag-unified-numbers': { numbered: true, legendNumbers: true, coded: true, unified: true, anchor: 'photo' },
-} as const;
-
-type EquipmentVariant = keyof typeof equipmentVariants;
-function equipmentVariant(value: string | null): EquipmentVariant | null {
-  return value && Object.hasOwn(equipmentVariants, value) ? (value as EquipmentVariant) : null;
-}
-
-function EquipmentCircle({ index, numbered }: { index: number; numbered: boolean }) {
+function EquipmentCircle({ index }: { index: number }) {
   return (
-    <span className="stereo-gear-circle" data-gear-index={index} data-numbered={numbered} aria-hidden="true">
-      {numbered ? index + 1 : null}
+    <span className="stereo-gear-circle" data-gear-index={index} aria-hidden="true">
+      {index + 1}
     </span>
   );
 }
 
-function Equipment({ variant }: { variant: EquipmentVariant | null }) {
-  const treatment = variant ? equipmentVariants[variant] : null;
+function Equipment() {
   const [visible, setVisible] = useState(true);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const legendRef = useRef<HTMLElement>(null);
+  const toolbarRef = useRef<HTMLElement>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const actionsRef = useRef<Popover.Root.Actions>(null);
   const clipId = useId();
+  const stageId = useId();
   const toggleHighlights = () => {
     if (visible) actionsRef.current?.close();
     setVisible((current) => !current);
   };
 
   return (
-    <Popover.Root<number>
-      actionsRef={actionsRef}
-      onOpenChange={(open) => {
-        setDetailsOpen(open);
-        if (open && variant) setVisible(true);
-      }}
-    >
+    <Popover.Root<number> actionsRef={actionsRef} onOpenChange={setDetailsOpen}>
       {({ payload }) => {
         const selected = detailsOpen ? payload : undefined;
         const part = payload === undefined ? undefined : parts[payload];
-        const focused = visible && (!variant || selected !== undefined);
-        const showOutlines = visible && focused;
-        const regions = parts.flatMap(({ regions }, index) => regions.map((region) => ({ ...region, index })));
-        const outlinedRegions =
-          variant && selected !== undefined ? regions.filter(({ index }) => index === selected) : regions;
-        const hasLabels = treatment !== null;
+        const focused = visible && selected !== undefined;
+        const outlinedRegions = parts.flatMap(({ regions }, index) =>
+          index === selected ? regions.map((region) => ({ ...region, index })) : [],
+        );
 
         return (
-          <figure
-            className="stereo-tour"
-            data-equipment-variant={variant ?? 'current'}
-            data-gear-coded={treatment?.coded ?? false}
-            data-gear-unified={treatment?.unified ?? false}
-          >
-            <div className="stereo-toolbar">
-              <Button
-                variant="bare"
-                className="stereo-highlight-toggle"
-                role="switch"
-                aria-checked={visible}
-                onClick={toggleHighlights}
-              >
-                <span className="stereo-switch-track" aria-hidden="true" />
-                Explore equipment
-              </Button>
-            </div>
+          <figure className="stereo-tour">
             <div
-              ref={stageRef}
+              id={stageId}
               className="stereo-stage"
               data-equipment-visible={visible}
               data-equipment-focused={focused}
@@ -281,20 +239,16 @@ function Equipment({ variant }: { variant: EquipmentVariant | null }) {
                 height={height}
                 alt="The stereo on the toy room bookshelves"
               />
-              {showOutlines && (
+              {focused && (
                 <svg className="stereo-equipment-overlay" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-                  {focused && (
-                    <>
-                      <defs>
-                        <clipPath id={clipId}>
-                          {outlinedRegions.map(({ label, path }) => (
-                            <path key={label} d={path} />
-                          ))}
-                        </clipPath>
-                      </defs>
-                      <image href={photo} width={width} height={height} clipPath={`url(#${clipId})`} />
-                    </>
-                  )}
+                  <defs>
+                    <clipPath id={clipId}>
+                      {outlinedRegions.map(({ label, path }) => (
+                        <path key={label} d={path} />
+                      ))}
+                    </clipPath>
+                  </defs>
+                  <image href={photo} width={width} height={height} clipPath={`url(#${clipId})`} />
                   {outlinedRegions.map(({ label, path, index }) => (
                     <g key={label} className="stereo-outline" data-selected={selected === index}>
                       <path className="stereo-outline-keyline" d={path} vectorEffect="non-scaling-stroke" />
@@ -303,66 +257,49 @@ function Equipment({ variant }: { variant: EquipmentVariant | null }) {
                   ))}
                 </svg>
               )}
-              {visible && (
-                <>
-                  {parts.flatMap(({ name, regions }, index) =>
-                    regions.map(({ label, x, y, w, h }) => (
-                      <Popover.Trigger
-                        key={label}
-                        payload={index}
-                        render={<Button variant="bare" />}
-                        className="stereo-pin"
-                        aria-label={regions.length > 1 ? `${name}: ${label}` : name}
-                        aria-pressed={selected === index}
-                        data-pin-align={
-                          hasLabels ? (x / width < 0.16 ? 'start' : x / width > 0.8 ? 'end' : 'center') : undefined
-                        }
-                        tabIndex={-1}
-                        style={{
-                          left: `${(100 * x) / width}%`,
-                          top: `${(100 * (y - h / 2)) / height}%`,
-                          width: `${(100 * w) / width}%`,
-                          height: `${(100 * h) / height}%`,
-                        }}
-                      >
-                        {treatment ? (
-                          <span className="stereo-marker stereo-tag" aria-hidden="true">
-                            <EquipmentCircle index={index} numbered={treatment.numbered} />
-                            <span className="stereo-marker-label">{name}</span>
-                          </span>
-                        ) : (
-                          <span className="stereo-number" aria-hidden="true">
-                            {index + 1}
-                          </span>
-                        )}
-                      </Popover.Trigger>
-                    )),
-                  )}
-                </>
-              )}
-            </div>
-            <figcaption ref={legendRef}>
-              <FilterList className="stereo-key" aria-label="Stereo equipment">
-                {parts.map(({ name }, index) => (
-                  <Popover.Trigger key={name} payload={index} render={<FilterList.Item pressed={selected === index} />}>
-                    {treatment ? (
-                      <EquipmentCircle index={index} numbered={treatment.legendNumbers} />
-                    ) : (
-                      <span className="stereo-number" aria-hidden="true">
-                        {index + 1}
+              {visible &&
+                parts.flatMap(({ name, regions }, index) =>
+                  regions.map(({ label, x, y, w, h }) => (
+                    <Popover.Trigger
+                      key={label}
+                      payload={index}
+                      render={<Button variant="bare" />}
+                      className="stereo-pin"
+                      aria-label={regions.length > 1 ? `${name}: ${label}` : name}
+                      aria-pressed={selected === index}
+                      data-pin-align={x / width < 0.16 ? 'start' : x / width > 0.8 ? 'end' : 'center'}
+                      style={{
+                        left: `${(100 * x) / width}%`,
+                        top: `${(100 * (y - h / 2)) / height}%`,
+                        width: `${(100 * w) / width}%`,
+                        height: `${(100 * h) / height}%`,
+                      }}
+                    >
+                      <span className="stereo-marker stereo-tag" aria-hidden="true">
+                        <EquipmentCircle index={index} />
+                        <span className="stereo-marker-label">{name}</span>
                       </span>
-                    )}
-                    {name}
-                  </Popover.Trigger>
-                ))}
-              </FilterList>
+                    </Popover.Trigger>
+                  )),
+                )}
+            </div>
+            <figcaption ref={toolbarRef} className="stereo-toolbar">
+              <Button
+                variant="bare"
+                className="stereo-highlight-toggle"
+                role="switch"
+                aria-checked={visible}
+                aria-controls={stageId}
+                onClick={toggleHighlights}
+              >
+                <span className="stereo-switch-track" aria-hidden="true" />
+                Explore equipment
+              </Button>
             </figcaption>
             <Popover.Portal>
               <Popover.Positioner
                 className="stereo-detail-positioner"
-                anchor={
-                  treatment?.anchor === 'legend' ? legendRef : treatment?.anchor === 'photo' ? stageRef : undefined
-                }
+                anchor={toolbarRef}
                 align="center"
                 side="bottom"
                 sideOffset={8}
@@ -599,14 +536,12 @@ function FlowDiagrams() {
 }
 
 export default function TapToPlay() {
-  const [searchParams] = useSearchParams();
-  const variant = equipmentVariant(searchParams.get('equipment'));
   return (
     <Page className="tap-article">
       <Page.Header compact title="Tap to play">
         <p>Draft · A music player for my daughter</p>
       </Page.Header>
-      <Equipment key={variant ?? 'current'} variant={variant} />
+      <Equipment />
       <Cards />
       <FlowDiagrams />
     </Page>

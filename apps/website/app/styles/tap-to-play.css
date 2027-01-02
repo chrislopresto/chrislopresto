@@ -18,7 +18,7 @@
 .stereo-toolbar {
   display: flex;
   justify-content: flex-end;
-  margin-block-end: var(--site-spacing-xs);
+  margin-block-start: var(--site-spacing-md);
 }
 
 .stereo-highlight-toggle {
@@ -133,32 +133,7 @@
   z-index: var(--site-layer-local);
 }
 
-.stereo-number {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 1px solid var(--site-ink);
-  border-radius: var(--site-radius-round);
-  background: var(--site-highlight);
-  color: var(--site-highlight-ink);
-  font-size: var(--site-type-micro);
-  font-weight: 700;
-  line-height: 1;
-}
-
-.stereo-pin .stereo-number {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translate(-50%, calc(-100% - 3px));
-  width: clamp(1rem, 2.2vw, 1.5rem);
-  height: clamp(1rem, 2.2vw, 1.5rem);
-  box-shadow: 1px 1px 0 var(--site-ink);
-}
-
-/* D-style title tags retain full color until an item is selected. */
+/* Title tags retain full color until an item is selected. */
 .stereo-marker {
   position: absolute;
   top: 0;
@@ -198,122 +173,47 @@
   line-height: 1.15;
 }
 
-.stereo-pin:is(:hover, [aria-pressed='true']) .stereo-marker {
+.stereo-pin:is(:hover, :focus-visible, [aria-pressed='true']) .stereo-marker {
   background: var(--site-accent);
   color: var(--site-accent-ink);
 }
 
-.stereo-gear-circle {
-  --gear-circle-color: var(--site-accent);
-  --gear-circle-ink: var(--site-accent-ink);
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 0.5rem;
-  height: 0.5rem;
-  color: var(--gear-circle-ink);
-  background: var(--gear-circle-color);
-  border: 1px solid var(--site-ink);
-  border-radius: 50%;
-  font-size: var(--site-type-micro);
-  font-weight: 700;
-  line-height: 1;
-}
-
-.stereo-gear-circle[data-numbered='true'] {
-  width: 1.5rem;
-  height: 1.5rem;
-  --gear-circle-color: var(--site-highlight);
-  --gear-circle-ink: var(--site-highlight-ink);
-}
-
-.stereo-marker .stereo-gear-circle[data-numbered='true'] {
-  width: clamp(0.87rem, 2.2vw, 1.25rem);
-  height: clamp(0.87rem, 2.2vw, 1.25rem);
-  font-size: clamp(0.57rem, 1.3vw, 0.75rem);
-}
-
-.stereo-key .stereo-gear-circle[data-numbered='false'] {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-/* Registration-inspired colors identify the same equipment in both views,
-   regardless of the user's current site palette or color mode. */
-[data-gear-coded='true'] .stereo-gear-circle {
-  --gear-circle-ink: var(--site-color-black);
-}
-
-[data-gear-coded='true'] [data-gear-index='0'] {
-  --gear-circle-color: var(--site-color-turquoise);
-}
-
-[data-gear-coded='true'] [data-gear-index='1'] {
-  --gear-circle-color: var(--site-color-pink);
-}
-
-[data-gear-coded='true'] [data-gear-index='2'] {
-  --gear-circle-color: var(--site-color-gold);
-}
-
-[data-gear-coded='true'] [data-gear-index='3'] {
-  --gear-circle-color: var(--site-color-sage);
-}
-
-.stereo-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--site-spacing-xs);
-  margin-block: var(--site-spacing-lg) var(--site-spacing-md);
-}
-
-.stereo-key .filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--site-spacing-xs);
-  padding: var(--site-spacing-xxs) var(--site-spacing-xs);
-  min-height: 44px;
-  border: var(--site-border-fine) solid var(--site-control-border);
-  border-radius: var(--site-radius-subtle);
-  color: var(--site-ink);
-  background: transparent;
-  font-size: var(--site-type-small);
-  font-weight: 650;
-  cursor: pointer;
-}
-
-[data-gear-unified='true'] .stereo-key .filter-chip {
-  border-radius: var(--site-radius-round);
-  border-color: var(--site-ink);
-  background: var(--site-background);
-  box-shadow: 1px 1px 0 var(--site-ink);
-  gap: var(--site-spacing-xxs);
-}
-
-[data-gear-unified='true'] .stereo-key .filter-chip:is(:hover, [aria-pressed='true']) {
-  color: var(--site-accent-ink);
-  background: var(--site-accent);
-}
-
-.stereo-key .filter-chip:hover {
-  background: var(--site-surface);
-}
-
-.stereo-key .filter-chip[aria-pressed='true'] {
-  color: var(--site-accent-ink);
-  background: var(--site-accent);
-  border-color: var(--site-ink);
-  box-shadow: 2px 2px 0 var(--site-ink);
-}
-
-.stereo-key .filter-chip:focus-visible {
+.stereo-pin:focus-visible .stereo-marker {
   outline: 2px solid var(--site-link);
   outline-offset: 3px;
 }
 
-.stereo-tour [aria-pressed='true'] .stereo-number {
-  background: var(--site-accent);
-  color: var(--site-accent-ink);
+/* Registration-inspired colors identify equipment across palettes and modes. */
+.stereo-gear-circle {
+  --gear-circle-color: var(--site-accent);
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(0.87rem, 2.2vw, 1.25rem);
+  height: clamp(0.87rem, 2.2vw, 1.25rem);
+  color: var(--site-color-black);
+  background: var(--gear-circle-color);
+  border: 1px solid var(--site-ink);
+  border-radius: 50%;
+  font-size: clamp(0.57rem, 1.3vw, 0.75rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+[data-gear-index='0'] {
+  --gear-circle-color: var(--site-color-turquoise);
+}
+
+[data-gear-index='1'] {
+  --gear-circle-color: var(--site-color-pink);
+}
+
+[data-gear-index='2'] {
+  --gear-circle-color: var(--site-color-gold);
+}
+
+[data-gear-index='3'] {
+  --gear-circle-color: var(--site-color-sage);
 }
 
 .stereo-detail-positioner {
@@ -985,10 +885,6 @@
 }
 
 @media (max-width: 37.5rem) {
-  .stereo-pin .stereo-number {
-    font-size: 0.65rem;
-  }
-
   .stereo-outline-keyline {
     stroke-width: 2.5px;
   }
