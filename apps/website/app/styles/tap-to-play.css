@@ -230,11 +230,38 @@
   border-radius: var(--site-radius-subtle);
 }
 
-.flow-layout > h2 {
+.flow-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--site-spacing-xs);
   padding-block-end: var(--site-spacing-xs);
   margin-block-end: var(--site-spacing-md);
   border-block-end: 2px solid var(--site-wordmark-disc);
   color: var(--site-ink);
+}
+
+.flow-replay {
+  color: var(--site-link);
+  font-size: var(--site-type-micro);
+  text-decoration: underline;
+  padding: var(--site-spacing-xxs);
+  min-height: 24px;
+}
+
+.flow-replay:disabled {
+  opacity: 0.55;
+}
+
+:root[data-motion='reduced'] .flow-replay {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) .flow-replay {
+    display: none;
+  }
 }
 
 .flow-node {
@@ -300,6 +327,69 @@
   border-block-end: 0;
 }
 
+.flow-arrow-line::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: -1px;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--site-accent);
+  box-shadow: 0 0 0 1px var(--site-background);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-signal-active='true'] .flow-arrow-line::before {
+  animation: flow-signal-vertical 0.65s linear var(--signal-delay, 0s) both;
+}
+
+.flow-arrow-usb {
+  --signal-delay: 0.8s;
+}
+.flow-arrow-selection {
+  --signal-delay: 1.85s;
+}
+.flow-arrow-network {
+  --signal-delay: 2.9s;
+}
+.flow-arrow-cables {
+  --signal-delay: 3.9s;
+}
+
+@keyframes flow-signal-vertical {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes flow-signal-horizontal {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
 .flow-arrow-tap .flow-arrow-line,
 .flow-arrow-network .flow-arrow-line {
   border-style: dashed;
@@ -353,6 +443,46 @@
   border-block-start: 2px dashed var(--site-wordmark-disc);
 }
 
+.flow-sidecar::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--site-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-signal-active='true'] .flow-sidecar::after {
+  animation: flow-branch 0.45s linear var(--branch-delay) both;
+}
+
+.flow-database {
+  --branch-delay: 1.45s;
+}
+.flow-providers {
+  --branch-delay: 2.5s;
+}
+
+@keyframes flow-branch {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: var(--site-spacing-xs);
+    opacity: 0;
+  }
+}
+
 .flow-sidecar .flow-icon {
   width: 2.5rem;
   height: 2.5rem;
@@ -390,18 +520,20 @@
   .flow-layout {
     --flow-step: 5rem;
     max-width: none;
-    grid-template-columns: minmax(0, 1fr) minmax(2.8rem, .6fr) minmax(0, 1.1fr) minmax(2.8rem, .6fr) minmax(0, 1.25fr) 1.75rem minmax(0, 4.2fr);
+    grid-template-columns:
+      minmax(0, 1fr) minmax(2.8rem, 0.6fr) minmax(0, 1.1fr) minmax(2.8rem, 0.6fr) minmax(0, 1.25fr)
+      1.75rem minmax(0, 4.2fr);
     grid-template-rows: auto minmax(9rem, 1fr) 3.5rem minmax(8rem, 1fr);
     grid-template-areas:
-      "title title title title title . ."
-      "card tap reader usb pi expansion-top software"
-      ". . . . network expansion-bottom software"
-      "speakers cables cables cables amp expansion-bottom software";
+      'title title title title title . .'
+      'card tap reader usb pi expansion-top software'
+      '. . . . network expansion-bottom software'
+      'speakers cables cables cables amp expansion-bottom software';
     align-items: stretch;
     column-gap: var(--site-spacing-xxs);
   }
 
-  .flow-layout > h2 {
+  .flow-title {
     grid-area: title;
   }
   .flow-node-card {
@@ -465,6 +597,15 @@
     margin: 0 0.35rem 0 0;
   }
 
+  .flow-layout > .flow-arrow .flow-arrow-line::before {
+    left: 0;
+    top: -1px;
+  }
+
+  [data-signal-active='true'] .flow-layout > .flow-arrow .flow-arrow-line::before {
+    animation-name: flow-signal-horizontal;
+  }
+
   .flow-layout > .flow-arrow .flow-arrow-line::after {
     bottom: auto;
     top: -0.3rem;
@@ -480,21 +621,41 @@
   }
 
   .flow-layout > .flow-arrow-network {
+    position: relative;
     flex-direction: row;
     align-items: center;
-    padding-inline: var(--site-spacing-xs);
+    padding-inline: 0;
     text-align: start;
   }
 
   .flow-layout > .flow-arrow-network small {
+    position: absolute;
+    right: calc(50% + 0.65rem);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8rem;
+    text-align: end;
     font-size: var(--site-type-micro);
   }
 
   .flow-layout > .flow-arrow-network .flow-arrow-line {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
     flex: 0 0 0;
     border-inline-start: 2px dashed var(--site-wordmark-disc);
     border-block-start: 0;
     margin: 0 0 0.35rem;
+  }
+
+  .flow-layout > .flow-arrow-network .flow-arrow-line::before {
+    left: -1px;
+    top: 0;
+  }
+
+  [data-signal-active='true'] .flow-layout > .flow-arrow-network .flow-arrow-line::before {
+    animation-name: flow-signal-vertical;
   }
 
   .flow-layout > .flow-arrow-network .flow-arrow-line::after {
@@ -551,8 +712,8 @@
   }
 
   .flow-software-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
-    grid-template-areas: "service database" "selection ." "music providers";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    grid-template-areas: 'service database' 'selection .' 'music providers';
     align-items: center;
     column-gap: var(--site-spacing-xs);
   }
@@ -587,6 +748,32 @@
 
   .flow-sidecar {
     margin-inline-start: 0;
+    border-inline-start: 0;
+    padding-inline-start: var(--site-spacing-xs);
+  }
+
+  .flow-sidecar::before {
+    inset-inline-start: -0.75rem;
+    width: 1.25rem;
+  }
+
+  [data-signal-active='true'] .flow-sidecar::after {
+    animation-name: flow-branch-wide;
+  }
+
+  @keyframes flow-branch-wide {
+    0% {
+      left: -0.75rem;
+      opacity: 0;
+    }
+    20%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      left: 0.5rem;
+      opacity: 0;
+    }
   }
 
   .flow-database .flow-node {

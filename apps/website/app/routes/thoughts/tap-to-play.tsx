@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/button/button';
 import { Card } from '../../components/card/card';
 import { FilterList } from '../../components/filter-list/filter-list';
@@ -261,23 +261,51 @@ function FlowNode({ name, label, detail }: { name: FlowIconName; label: string; 
   );
 }
 
-function FlowArrow({ name, label }: { name: string; label: string }) {
+function FlowArrow({ name, label, onComplete }: { name: string; label: string; onComplete?: () => void }) {
   return (
     <div className={`flow-arrow flow-arrow-${name}`}>
-      <span className="flow-arrow-line" aria-hidden="true" />
+      <span className="flow-arrow-line" aria-hidden="true" onAnimationEnd={onComplete} />
       <small>{label}</small>
     </div>
   );
 }
 
 function FlowDiagrams() {
+  const diagramRef = useRef<HTMLElement>(null);
+  const [signalActive, setSignalActive] = useState(false);
+
+  useEffect(() => {
+    const diagram = diagramRef.current;
+    if (!diagram) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setSignalActive(true);
+        observer.disconnect();
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(diagram);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="stereo-diagrams" aria-labelledby="tap-flow-heading">
+    <section
+      ref={diagramRef}
+      className="stereo-diagrams"
+      aria-labelledby="tap-flow-heading"
+      data-signal-active={signalActive}
+    >
       <div className="flow-symbols" dangerouslySetInnerHTML={{ __html: flowIcons }} />
       <div className="flow-layout">
-        <Heading id="tap-flow-heading" as="h2" variant="heading">
-          Tap-to-play flow
-        </Heading>
+        <div className="flow-title">
+          <Heading id="tap-flow-heading" as="h2" variant="heading">
+            Tap-to-play flow
+          </Heading>
+          <Button variant="bare" className="flow-replay" disabled={signalActive} onClick={() => setSignalActive(true)}>
+            Replay signal
+          </Button>
+        </div>
         <FlowNode name="card" label="NFC card" />
         <FlowArrow name="tap" label="Tap" />
         <FlowNode name="reader" label="NFC reader" detail="Reads the card ID" />
@@ -321,7 +349,7 @@ function FlowDiagrams() {
         </div>
         <FlowArrow name="network" label="Playback command · Home network" />
         <FlowNode name="amp" label="WiiM Amp" />
-        <FlowArrow name="cables" label="Speaker cables" />
+        <FlowArrow name="cables" label="Speaker cables" onComplete={() => setSignalActive(false)} />
         <FlowNode name="speakers" label="Passive speakers" />
       </div>
     </section>

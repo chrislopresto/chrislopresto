@@ -1264,7 +1264,11 @@ try {
       assert.ok(software.y >= pi.y + pi.height - 1, 'Software is immediately below the Pi');
       assert.ok(Math.abs(software.x - pi.x) < 1, 'Pi and software share an inline enclosure');
     }
-    if (width === 390 || width === 1280) await screenshot(page, `tap-flow-${width}`, true);
+    if (width === 390 || width === 1280) {
+      assert.equal(await flow.locator('.flow-arrow-line').count(), 5);
+      assert.equal(await flow.locator('.flow-replay').count(), 1);
+      await screenshot(page, `tap-flow-${width}`, true);
+    }
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
     await page.goto(base + '/thoughts#talks');
     await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');
