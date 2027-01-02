@@ -339,7 +339,11 @@ const musicAssistantLogoPath =
 
 function MusicAssistantDotLogo() {
   const patternId = useId();
+  const edgePatternId = useId();
+  const edgeMaskId = useId();
   const spacing = 150 / 24;
+  // The first closed subpath is the house exterior; the remaining paths are the cutouts.
+  const silhouette = musicAssistantLogoPath.slice(0, musicAssistantLogoPath.indexOf('Z') + 1);
   return (
     <svg
       className="flow-icon"
@@ -352,8 +356,21 @@ function MusicAssistantDotLogo() {
         <pattern id={patternId} width={spacing} height={spacing} patternUnits="userSpaceOnUse">
           <circle cx={spacing / 2} cy={spacing / 2} r={spacing * 0.44} fill="var(--site-ink)" />
         </pattern>
+        <pattern id={edgePatternId} width={spacing} height={spacing} patternUnits="userSpaceOnUse">
+          <circle cx={spacing / 2} cy={spacing / 2} r={spacing * 0.44} fill="currentColor" />
+        </pattern>
+        <mask id={edgeMaskId} maskUnits="userSpaceOnUse" x="0" y="0" width="150" height="150">
+          <path d={silhouette} fill="none" stroke="white" strokeWidth={spacing * 2.5} />
+        </mask>
       </defs>
       <path d={musicAssistantLogoPath} fill={`url(#${patternId})`} fillRule="evenodd" />
+      <path
+        d={musicAssistantLogoPath}
+        fill={`url(#${edgePatternId})`}
+        fillRule="evenodd"
+        mask={`url(#${edgeMaskId})`}
+        data-flow-edge="true"
+      />
     </svg>
   );
 }
@@ -393,7 +410,7 @@ function ProviderLogo({ name }: { name: keyof typeof providerLogoPaths }) {
     <svg className="flow-provider-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <defs>
         <pattern id={patternId} width="1.5" height="1.5" patternUnits="userSpaceOnUse">
-          <circle cx="0.75" cy="0.75" r="0.63" fill="var(--site-accent)" />
+          <circle cx="0.75" cy="0.75" r="0.63" fill="currentColor" />
         </pattern>
       </defs>
       <path d={providerLogoPaths[name]} fill={`url(#${patternId})`} />

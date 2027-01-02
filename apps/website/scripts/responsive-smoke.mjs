@@ -1384,18 +1384,22 @@ try {
             const accent = getComputedStyle(probe).color;
             probe.remove();
             return {
-              database: style('[data-flow-node="database"]').outlineColor === accent,
-              service: style('[data-flow-node="service"]').outlineColor === accent,
-              pi: style('[data-flow-node="pi"]').borderTopColor === accent,
-              software: style('.flow-software').borderLeftColor === accent,
-              providers: style('.flow-providers').borderTopColor === accent,
-              speakers: style('[data-flow-node="speakers"]').outlineColor === accent,
+              database: style('[data-flow-node="database"] .flow-icon').color === accent,
+              service: style('[data-flow-node="service"] .flow-icon').color === accent,
+              pi: style('[data-flow-node="pi"] .flow-icon').color === accent,
+              music: style('[data-flow-node="music"] .flow-icon').color === accent,
+              amp: style('[data-flow-node="amp"] .flow-icon').color === accent,
+              providers: style('.flow-provider-logo').color === accent,
+              speakers: style('[data-flow-node="speakers"] .flow-icon').color === accent,
+              softwareBorder: style('.flow-software').borderLeftColor,
+              piBorder: style('[data-flow-node="pi"]').borderTopColor,
+              databaseOutline: style('[data-flow-node="database"]').outlineStyle,
             };
           }, time);
         const database = await frame(2500);
         assert.equal(database.database, true);
         assert.equal(database.pi, highlight === 'context');
-        assert.equal(database.software, highlight === 'context');
+        assert.equal(database.databaseOutline, 'none');
         assert.equal(database.service, false);
         if (output) await comparison.screenshot({ path: `${output}/tap-highlight-${highlight}-${width}.png` });
         const serviceReturn = await frame(3200);
@@ -1403,9 +1407,16 @@ try {
         const provider = await frame(4850);
         assert.equal(provider.providers, true);
         assert.equal(provider.pi, highlight === 'context');
+        const music = await frame(5520);
+        assert.equal(music.music, true);
+        const amp = await frame(6500);
+        assert.equal(amp.amp, true);
         const speakers = await frame(7350);
         assert.equal(speakers.speakers, true);
         assert.equal(speakers.pi, false);
+        assert.equal(speakers.softwareBorder, database.softwareBorder, 'Software box does not animate');
+        assert.equal(speakers.piBorder, database.piBorder, 'Pi box does not animate');
+        if (output) await comparison.screenshot({ path: `${output}/tap-highlight-speakers-${highlight}-${width}.png` });
         await assertNoOverflow(page, '/thoughts/tap-to-play', width);
       }
     }

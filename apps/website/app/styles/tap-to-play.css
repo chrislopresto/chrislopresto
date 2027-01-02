@@ -411,6 +411,7 @@
   height: var(--flow-step);
   flex: 0 0 var(--flow-step);
   overflow: visible;
+  color: var(--site-ink);
 }
 
 .flow-node-speakers .flow-icon {
@@ -718,6 +719,7 @@
 
 .flow-provider-logo {
   display: block;
+  color: var(--site-accent);
   flex: 0 0 auto;
   width: 1.75rem;
   height: 1.75rem;
@@ -960,109 +962,68 @@
   }
 }
 
-/* Review variants: outlines share the same cycle and pause state as the signal
-   dots. No geometry changes, regardless of the active node. */
-[data-signal-highlight='nodes'],
-[data-signal-highlight='context'] {
-  --flow-context-idle: var(--site-control-border);
-}
-
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node:where(:not(.flow-node-pi)) {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  border-radius: var(--site-radius-subtle);
-  animation: flow-node-pulse var(--signal-cycle) linear var(--node-delay, 0s) infinite both;
+/* Recolor the existing perimeter dots, not the node's layout box.
+   The SVG's edge paths use currentColor; its interior retains its own palette. */
+:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) :is(.flow-icon, .flow-provider-logo) {
+  color: var(--site-ink);
+  animation: flow-art-pulse var(--signal-cycle) linear var(--node-delay, 0s) infinite both;
   animation-play-state: paused;
 }
 
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-reader {
+.flow-node-reader {
   --node-delay: 0.55s;
 }
 
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-service {
-  animation-name: flow-service-pulse;
-}
-
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-database {
-  --node-delay: 2.15s;
-}
-
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-music {
-  animation-name: flow-music-pulse;
-}
-
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-amp {
-  --node-delay: 6.18s;
-}
-
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-speakers {
-  --node-delay: 6.98s;
-}
-
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-pi,
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-providers {
-  border-color: var(--flow-context-idle);
-  animation: flow-border-pulse var(--signal-cycle) linear var(--node-delay) infinite both;
-  animation-play-state: paused;
-}
-
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-pi {
+.flow-node-pi {
   --node-delay: 1.35s;
 }
 
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-providers {
+.flow-node-database {
+  --node-delay: 2.15s;
+}
+
+.flow-providers {
   --node-delay: 4.55s;
 }
 
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-software {
-  border-color: var(--flow-context-idle);
+.flow-node-amp {
+  --node-delay: 6.18s;
 }
 
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-expansion-lines path {
-  stroke: var(--flow-context-idle);
+.flow-node-speakers {
+  --node-delay: 6.98s;
 }
 
-/* Hold both views of the Raspberry Pi as a single operating context until
-   Music Assistant hands off playback to the amplifier. */
-[data-signal-highlight='context'] .flow-node-pi,
-[data-signal-highlight='context'] .flow-software {
-  animation: flow-context-border var(--signal-cycle) linear infinite both;
+/* The card service and Music Assistant each receive a round-trip response. */
+:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-service .flow-icon {
+  animation-name: flow-service-pulse;
+}
+
+:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-music .flow-icon {
+  animation-name: flow-music-pulse;
+}
+
+/* The persistent variant keeps the physical Pi artwork lit throughout
+   the software work, without animating either enclosing rectangle. */
+[data-signal-highlight='context'] .flow-node-pi .flow-icon {
+  animation: flow-context-art var(--signal-cycle) linear infinite both;
   animation-play-state: paused;
 }
 
-[data-signal-highlight='context'] .flow-expansion-lines path {
-  animation: flow-context-stroke var(--signal-cycle) linear infinite both;
-  animation-play-state: paused;
-}
-
-[data-signal-active='true']:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node,
-[data-signal-active='true']:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-providers,
-[data-signal-active='true'][data-signal-highlight='context'] .flow-software,
-[data-signal-active='true'][data-signal-highlight='context'] .flow-expansion-lines path {
+[data-signal-active='true']:is([data-signal-highlight='nodes'], [data-signal-highlight='context'])
+  :is(.flow-icon, .flow-provider-logo) {
   animation-play-state: running;
 }
 
-@keyframes flow-node-pulse {
+@keyframes flow-art-pulse {
   0%,
   9%,
   100% {
-    outline-color: transparent;
+    color: var(--site-ink);
   }
   1%,
   7% {
-    outline-color: var(--site-accent);
-  }
-}
-
-@keyframes flow-border-pulse {
-  0%,
-  9%,
-  100% {
-    border-color: var(--flow-context-idle);
-  }
-  1%,
-  7% {
-    border-color: var(--site-accent);
+    color: var(--site-accent);
   }
 }
 
@@ -1073,13 +1034,13 @@
   37%,
   45%,
   100% {
-    outline-color: transparent;
+    color: var(--site-ink);
   }
   19%,
   24%,
   38%,
   44% {
-    outline-color: var(--site-accent);
+    color: var(--site-accent);
   }
 }
 
@@ -1090,52 +1051,35 @@
   67%,
   75%,
   100% {
-    outline-color: transparent;
+    color: var(--site-ink);
   }
   48%,
   53%,
   68%,
   74% {
-    outline-color: var(--site-accent);
+    color: var(--site-accent);
   }
 }
 
-@keyframes flow-context-border {
+@keyframes flow-context-art {
   0%,
   16%,
   73%,
   100% {
-    border-color: var(--flow-context-idle);
+    color: var(--site-ink);
   }
   18%,
   70% {
-    border-color: var(--site-accent);
+    color: var(--site-accent);
   }
 }
 
-@keyframes flow-context-stroke {
-  0%,
-  16%,
-  73%,
-  100% {
-    stroke: var(--flow-context-idle);
-  }
-  18%,
-  70% {
-    stroke: var(--site-accent);
-  }
-}
-
-:root[data-motion='reduced']
-  [data-signal-highlight]
-  :is(.flow-node, .flow-providers, .flow-software, .flow-expansion-lines path) {
+:root[data-motion='reduced'] [data-signal-highlight] :is(.flow-icon, .flow-provider-logo) {
   animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion])
-    [data-signal-highlight]
-    :is(.flow-node, .flow-providers, .flow-software, .flow-expansion-lines path) {
+  :root:not([data-motion]) [data-signal-highlight] :is(.flow-icon, .flow-provider-logo) {
     animation: none !important;
   }
 }
