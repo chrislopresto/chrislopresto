@@ -326,7 +326,6 @@
 }
 
 .stereo-diagrams {
-  --signal-cycle: 8s;
   container-type: inline-size;
   margin: var(--site-spacing-xl) auto;
 }
@@ -411,7 +410,6 @@
   height: var(--flow-step);
   flex: 0 0 var(--flow-step);
   overflow: visible;
-  color: var(--site-ink);
 }
 
 .flow-node-speakers .flow-icon {
@@ -466,7 +464,7 @@
    portion of each cycle, including both legs of the provider round trip. */
 .flow-arrow-line::before,
 .flow-branch-line::before {
-  animation: flow-signal-vertical var(--signal-cycle) linear var(--signal-delay, 0s) infinite both;
+  animation: flow-signal-vertical 8s linear var(--signal-delay, 0s) infinite both;
   animation-play-state: paused;
 }
 
@@ -719,7 +717,6 @@
 
 .flow-provider-logo {
   display: block;
-  color: var(--site-accent);
   flex: 0 0 auto;
   width: 1.75rem;
   height: 1.75rem;
@@ -959,127 +956,5 @@
 
   .stereo-outline[data-selected='true'] .stereo-outline-color {
     stroke-width: 2px;
-  }
-}
-
-/* Recolor the existing perimeter dots, not the node's layout box.
-   The SVG's edge paths use currentColor; its interior retains its own palette. */
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) :is(.flow-icon, .flow-provider-logo) {
-  color: var(--site-ink);
-  animation: flow-art-pulse var(--signal-cycle) linear var(--node-delay, 0s) infinite both;
-  animation-play-state: paused;
-}
-
-.flow-node-reader {
-  --node-delay: 0.55s;
-}
-
-.flow-node-pi {
-  --node-delay: 1.35s;
-}
-
-.flow-node-database {
-  --node-delay: 2.15s;
-}
-
-.flow-providers {
-  --node-delay: 4.55s;
-}
-
-.flow-node-amp {
-  --node-delay: 6.18s;
-}
-
-.flow-node-speakers {
-  --node-delay: 6.98s;
-}
-
-/* The card service and Music Assistant each receive a round-trip response. */
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-service .flow-icon {
-  animation-name: flow-service-pulse;
-}
-
-:is([data-signal-highlight='nodes'], [data-signal-highlight='context']) .flow-node-music .flow-icon {
-  animation-name: flow-music-pulse;
-}
-
-/* The persistent variant keeps the physical Pi artwork lit throughout
-   the software work, without animating either enclosing rectangle. */
-[data-signal-highlight='context'] .flow-node-pi .flow-icon {
-  animation: flow-context-art var(--signal-cycle) linear infinite both;
-  animation-play-state: paused;
-}
-
-[data-signal-active='true']:is([data-signal-highlight='nodes'], [data-signal-highlight='context'])
-  :is(.flow-icon, .flow-provider-logo) {
-  animation-play-state: running;
-}
-
-@keyframes flow-art-pulse {
-  0%,
-  9%,
-  100% {
-    color: var(--site-ink);
-  }
-  1%,
-  7% {
-    color: var(--site-accent);
-  }
-}
-
-@keyframes flow-service-pulse {
-  0%,
-  18%,
-  26%,
-  37%,
-  45%,
-  100% {
-    color: var(--site-ink);
-  }
-  19%,
-  24%,
-  38%,
-  44% {
-    color: var(--site-accent);
-  }
-}
-
-@keyframes flow-music-pulse {
-  0%,
-  46%,
-  55%,
-  67%,
-  75%,
-  100% {
-    color: var(--site-ink);
-  }
-  48%,
-  53%,
-  68%,
-  74% {
-    color: var(--site-accent);
-  }
-}
-
-@keyframes flow-context-art {
-  0%,
-  16%,
-  73%,
-  100% {
-    color: var(--site-ink);
-  }
-  18%,
-  70% {
-    color: var(--site-accent);
-  }
-}
-
-:root[data-motion='reduced'] [data-signal-highlight] :is(.flow-icon, .flow-provider-logo) {
-  animation: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion]) [data-signal-highlight] :is(.flow-icon, .flow-provider-logo) {
-    animation: none !important;
   }
 }
