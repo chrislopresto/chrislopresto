@@ -1362,6 +1362,53 @@ try {
       if (output) await flow.screenshot({ path: `${output}/tap-flow-${width}.png`, animations: 'disabled' });
     }
     await assertNoOverflow(page, '/thoughts/tap-to-play', width);
+    if (width === 390 || width === 1280) {
+      for (const highlight of ['nodes', 'context']) {
+        await page.goto(base + `/thoughts/tap-to-play?highlight=${highlight}#tap-flow-heading`);
+        const comparison = page.locator('.stereo-diagrams');
+        await comparison.waitFor();
+        assert.equal(await comparison.getAttribute('data-signal-highlight'), highlight);
+        const signalToggle = comparison.locator('.flow-signal-toggle');
+        if (!(await signalToggle.isVisible())) continue;
+        await signalToggle.click();
+        const frame = (time) =>
+          comparison.evaluate((diagram, milliseconds) => {
+            // Seek all the synchronized animations on a paused frame.
+            for (const animation of diagram.getAnimations({ subtree: true })) {
+              animation.currentTime = milliseconds;
+            }
+            const style = (selector) => getComputedStyle(diagram.querySelector(selector));
+            const probe = document.createElement('span');
+            probe.style.color = 'var(--site-accent)';
+            diagram.append(probe);
+            const accent = getComputedStyle(probe).color;
+            probe.remove();
+            return {
+              database: style('[data-flow-node="database"]').outlineColor === accent,
+              service: style('[data-flow-node="service"]').outlineColor === accent,
+              pi: style('[data-flow-node="pi"]').borderTopColor === accent,
+              software: style('.flow-software').borderLeftColor === accent,
+              providers: style('.flow-providers').borderTopColor === accent,
+              speakers: style('[data-flow-node="speakers"]').outlineColor === accent,
+            };
+          }, time);
+        const database = await frame(2500);
+        assert.equal(database.database, true);
+        assert.equal(database.pi, highlight === 'context');
+        assert.equal(database.software, highlight === 'context');
+        assert.equal(database.service, false);
+        if (output) await comparison.screenshot({ path: `${output}/tap-highlight-${highlight}-${width}.png` });
+        const serviceReturn = await frame(3200);
+        assert.equal(serviceReturn.service, true);
+        const provider = await frame(4850);
+        assert.equal(provider.providers, true);
+        assert.equal(provider.pi, highlight === 'context');
+        const speakers = await frame(7350);
+        assert.equal(speakers.speakers, true);
+        assert.equal(speakers.pi, false);
+        await assertNoOverflow(page, '/thoughts/tap-to-play', width);
+      }
+    }
     await page.goto(base + '/thoughts#talks');
     await assertBreadcrumb(page, [['Thoughts', '/thoughts']], 'Talks');
     await page.goto(base + '/thoughts/hot-swapping-our-rails-front-end-in-secret');

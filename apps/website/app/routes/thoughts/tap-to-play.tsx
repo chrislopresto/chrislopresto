@@ -1,5 +1,6 @@
 import { Popover } from '@base-ui/react/popover';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Button } from '../../components/button/button';
 import { DotIcon } from '../../components/dot-icon/dot-icon';
 import { FilterList } from '../../components/filter-list/filter-list';
@@ -401,6 +402,9 @@ function ProviderLogo({ name }: { name: keyof typeof providerLogoPaths }) {
 }
 
 function FlowDiagrams() {
+  const [searchParams] = useSearchParams();
+  const requestedHighlight = searchParams.get('highlight');
+  const highlight = requestedHighlight === 'nodes' || requestedHighlight === 'context' ? requestedHighlight : 'off';
   const diagramRef = useRef<HTMLElement>(null);
   const [signalVisible, setSignalVisible] = useState(false);
   const [signalPaused, setSignalPaused] = useState(false);
@@ -424,6 +428,7 @@ function FlowDiagrams() {
       className="stereo-diagrams"
       aria-labelledby="tap-flow-heading"
       data-signal-active={signalVisible && !signalPaused}
+      data-signal-highlight={highlight}
     >
       <div className="flow-symbols" dangerouslySetInnerHTML={{ __html: flowIcons }} />
       <div className="flow-layout">
